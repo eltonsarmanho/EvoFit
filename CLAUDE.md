@@ -1,0 +1,59 @@
+# CLAUDE.md
+
+This file provides guidance to Claude Code (claude.ai/code) when working with code in this repository.
+
+## What this repository is
+
+EvoFit is the **mobile app** (React Native + Expo + TypeScript) of the EvoFit training-monitoring platform. It is the athlete-facing client: follow the prescribed training cycle, execute workouts at the gym (including with bad connectivity), browse the diary, and track progress. Trainer and admin management stays in the existing web app.
+
+The app has **no backend of its own**. It consumes the FastAPI backend of the sibling repository `../DashboardMonitoramentoTreinos` (private), which also serves the Next.js web app and owns the single PostgreSQL database. Never create another backend, database, or business-rule copy here.
+
+**Status:** Expo SDK 58 project scaffolded (foundation smoke test only: one connectivity screen). Feature work follows the roadmap below.
+
+## Commands
+
+```bash
+npm install
+cp .env.example .env      # set EXPO_PUBLIC_API_URL (phone on same Wi-Fi: http://<LAN-IP>:8000/api); .env is gitignored
+npx expo start --lan      # open in Expo Go (scan QR); add --tunnel if the phone is not on the same network
+npm run typecheck         # tsc --noEmit
+npm run lint              # expo lint
+npm test                  # jest (jest-expo); single file: npx jest tests/env.test.ts ; by name: npx jest -t "<name>"
+npx expo-doctor           # dependency/config diagnosis
+```
+
+- Always add packages with `npx expo install <pkg>` (resolves SDK-compatible versions). `react-test-renderer` must match the React version exactly (currently 19.3.0).
+- Expo changes between SDKs: check `https://docs.expo.dev/versions/v58.0.0/` (and `AGENTS.md`) before using an Expo/RN API from memory.
+- Run typecheck, lint and tests before declaring a task done. Tests live in `tests/` (jest config: `jest.config.js`, env stub: `tests/setup-env.js`); `@/` maps to `src/`.
+
+## This repository is PUBLIC
+
+- Never commit infrastructure details (server IPs, SSH, nginx, container names), vulnerability write-ups, audit reports, tokens, or `.env` files. Those live in the private repo under `Doc/MOBILE/`, which is the source for the plan, API mapping, auth design and infrastructure audit.
+- The API base URL comes only from `EXPO_PUBLIC_API_URL` (see `.env.example`). No production URL in code.
+
+## Workflow: spec-driven (`tlc-spec-driven` skill)
+
+- Every feature goes Specify → (Design) → (Tasks) → Execute, with artifacts in `.specs/features/<feature>/` (`spec.md` with EARS acceptance criteria and requirement IDs, `design.md`, `tasks.md`, `validation.md`) and project decisions in `.specs/STATE.md` (`AD-NNN`).
+- Do not implement anything without an approved spec. One atomic Conventional Commit per task. Tests derive from the acceptance criteria.
+- Approving a spec authorizes local work only. `git push`, deploys, production database changes, and any change on the server require explicit user go-ahead.
+- Feature roadmap (order): `backend-mobile-auth` (in the backend repo) → `mobile-foundation` → `mobile-auth` → `training-execution` → `diary-history` → `home-dashboard` → `evolution` → `profile-devices` → `ai-reports` → `hardening`.
+
+## Backend facts that shape the app (verified 2026-12)
+
+- Public API path: FastAPI `/api/*` is exposed as `<host>/dashboard/api/backend/*`. Local backend: `http://<LAN-IP>:8000/api`.
+- **Identity:** the web's session mechanism (Auth.js cookies plus a `google_id` query parameter) is not used by the app. The app authenticates only with backend-issued tokens (`/api/auth/mobile/*`, feature `backend-mobile-auth`) and sends `Authorization: Bearer <jwt>`. A backend middleware derives the user from the token, so the app never sends `google_id` itself. Tokens live only in `expo-secure-store`.
+- **Workout execution:** `GET /diary/exercises/{YYYY-MM-DD}` returns `schedule_id` and exercises with the suggested `weight` already resolved by the backend (do not recompute it). `POST /diary/exercise-executions` is an **idempotent upsert keyed by `(schedule_id, exercise_id)`**, which is the basis of the offline queue. Loads are strings; pyramid loads use the web convention `"10-20-30kg"`, and an empty string means bodyweight. There are no per-set rows in the backend. Per-set checkmarks and the rest timer are local UI state.
+- Scheduling (`POST /diary/calendar/schedule`) requires connectivity: the backend validates the active cycle and returns 409 if the day already has executions.
+- Do not call dead routes: `/training/*`, `/predictions/*`, `/polar/*` (Firestore, always 500), `/auth-nextauth/*`, and `/health-data/activities|daily-metrics|activity/{id}|body-composition`. Use `/health-data/raw-data`, `/charts/*` and `/body-composition/*`.
+- AI reports (`/reports/generate-analysis`) are generated on demand and not persisted server-side. Device sync and reports are slow synchronous calls, so use long timeouts and a "processing" state.
+- Polar and Garmin connection flows are web-only (OAuth callback to the web; Garmin requires the user's Garmin password). The app shows status and triggers sync, and opens the web for connect and disconnect.
+
+## Architecture conventions (planned, see the private `Doc/MOBILE/PLANO_MOBILE.md`)
+
+- Expo Router with routes in **`src/app/`** (not `app/`): `(auth)`, `(tabs)` with the tabs Início / Treinos / Diário / Evolução / Perfil, and `training/[date]` for workout execution. Keep non-route code outside `src/app/`.
+- `src/config/env.ts` validates `EXPO_PUBLIC_API_URL` with Zod at import time (the app fails fast if it is missing or invalid). Only literal `process.env.EXPO_PUBLIC_*` references are inlined by Expo.
+- The app is mobile-only (no web target).
+- `src/services/api` holds the single Axios instance (Bearer and single-flight refresh interceptors). `src/services/endpoints/*` holds the typed domain calls, with responses validated by Zod. Screens never call HTTP directly: screens use feature hooks (`src/features/<domain>`), hooks use TanStack Query, and the queries call the endpoints.
+- Zustand for session and UI state. `expo-sqlite` for the in-progress workout draft and the offline mutation queue. TanStack Query persistence for stale-while-offline reads, always labelled as stale. Never show "saved" before server confirmation.
+- **Brand: EvoFit.** All colors, typography and spacing come from tokens in `src/theme`. A visual-identity refresh is planned, so components must not hard-code colors.
+- UI copy is in Brazilian Portuguese.

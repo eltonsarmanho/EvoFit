@@ -1,0 +1,43 @@
+// EvoFit design tokens. Every color, size and radius in the UI must come from here,
+// so the planned visual-identity refresh only touches this file.
+export const palette = {
+  light: {
+    background: '#F8FAFC',
+    surface: '#FFFFFF',
+    surfaceMuted: '#F1F5F9',
+    border: '#E2E8F0',
+    text: '#0F172A',
+    textMuted: '#64748B',
+    primary: '#2563EB',
+    primaryAccent: '#9333EA',
+    onPrimary: '#FFFFFF',
+    success: '#16A34A',
+    warning: '#D97706',
+    danger: '#DC2626',
+  },
+  dark: {
+    background: '#0B1220',
+    surface: '#111A2E',
+    surfaceMuted: '#18233B',
+    border: '#243049',
+    text: '#F1F5F9',
+    textMuted: '#94A3B8',
+    primary: '#3B82F6',
+    primaryAccent: '#A855F7',
+    onPrimary: '#FFFFFF',
+    success: '#22C55E',
+    warning: '#F59E0B',
+    danger: '#EF4444',
+  },
+} as const;
+
+export type ThemeColors = { [K in keyof typeof palette.light]: string };
+
+export const spacing = { xs: 4, sm: 8, md: 12, lg: 16, xl: 24, xxl: 32 } as const;
+export const radius = { sm: 8, md: 12, lg: 16, pill: 999 } as const;
+export const typography = {
+  title: { fontSize: 28, fontWeight: '700' as const },
+  heading: { fontSize: 20, fontWeight: '600' as const },
+  body: { fontSize: 16, fontWeight: '400' as const },
+  caption: { fontSize: 13, fontWeight: '400' as const },
+};
