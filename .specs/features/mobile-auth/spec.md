@@ -308,7 +308,7 @@ O app só tem uma tela de conectividade. O aluno precisa entrar com o e-mail e a
 | AUTH-36 | P1: Sair | Specify | Pending |
 | AUTH-37 | P1: Sair | Specify | Done |
 | AUTH-38 | P1: Sair | Specify | Pending |
-| AUTH-39 | P1: Sair | Specify | Pending |
+| AUTH-39 | P1: Sair | Specify | Done |
 | AUTH-40 | P2: Formulário | Specify | Done |
 | AUTH-41 | P2: Formulário | Specify | Done |
 | AUTH-42 | P2: Formulário | Specify | Done |

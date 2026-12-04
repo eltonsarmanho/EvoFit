@@ -911,15 +911,16 @@ T30 → T31 → T32 → T33
 
 **Done when**:
 
-- [ ] O arquivo antigo `src/app/index.tsx` não existe mais (teste de sistema de arquivos) e `getHealth` e seu teste continuam presentes e passando
-- [ ] `renderRouter` (helper acima, layout raiz neutro) com a rota real em `/` mostra a tela inicial (saudação e "Sair") e o caminho é `/`
-- [ ] Não existem duas rotas resolvendo para `/` em `src/app` (o teste lista os arquivos de rota e falha se houver colisão)
-- [ ] Gate check passes: `npm run typecheck && npm run lint && npm test`
-- [ ] Test count: ≥ 3 new tests pass; suíte inteira verde (no silent deletions)
+- [x] O arquivo antigo `src/app/index.tsx` não existe mais (teste de sistema de arquivos) e `getHealth` e seu teste continuam presentes e passando
+- [x] `renderRouter` (helper acima, layout raiz neutro) com a rota real em `/` mostra a tela inicial (saudação e "Sair") e o caminho é `/`
+- [x] Não existem duas rotas resolvendo para `/` em `src/app` (o teste lista os arquivos de rota e falha se houver colisão)
+- [x] Gate check passes: `npm run typecheck && npm run lint && npm test`
+- [x] Test count: ≥ 3 new tests pass; suíte inteira verde (no silent deletions)
 
 **Tests**: integration
 **Gate**: full
 **Commit**: `feat(auth): add the authenticated home route, drop connectivity screen`
+**Status**: Done
 
 ---
 
