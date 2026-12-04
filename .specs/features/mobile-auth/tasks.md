@@ -1088,20 +1088,21 @@ T30 → T31 → T32 → T33
 
 **Done when**:
 
-- [ ] Entrar → reiniciar o app (`resetAppForTest()` e nova chamada de `renderRouter`, mesmo SecureStore falso) com `/auth/mobile/me` falhando por rede → continua na tela inicial (offline)
-- [ ] Duas requisições simultâneas com 401 de token inválido: uma só renovação, as duas concluem; renovação com 401 volta ao login com "Sua sessão expirou. Entre novamente."; renovação com erro de rede mantém a sessão
-- [ ] Usuário administrador de teste é recusado, o SecureStore falso fica vazio, o `logout` do servidor é chamado e a tela mostra a mensagem de treinador
-- [ ] Sair com o `logout` do servidor falhando: SecureStore vazio, cache de queries vazio, login visível sem aviso
-- [ ] Sessão encerrada com `expired` (renovação com 401): o login mostra "Sua sessão expirou. Entre novamente."; reiniciar o app com `resetAppForTest()` mostra o login **sem** aviso nenhum (AUTH-47)
-- [ ] Sessão restaurada cujo `/auth/mobile/me` responde 200 com `admin: true`: SecureStore falso vazio, `logout` do servidor chamado uma vez e o login mostra "Esta conta é de treinador. Use a versão web do EvoFit." (AUTH-21, AUTH-45)
-- [ ] Depois do login válido, do logout e do login recusado (administrador), o `pathname` e os parâmetros de busca do roteador (`toHavePathname` e `JSON.stringify` de `useGlobalSearchParams()`) não contêm a senha digitada nem os tokens (AUTH-24)
-- [ ] Entrar depois de uma sessão expirada remove o aviso; 5 tentativas com 401 seguidas de 429 mostram a contagem regressiva e o botão bloqueado até 0:00 (relógio falso)
-- [ ] Gate check passes: `npm run typecheck && npm run lint && npm test`
-- [ ] Test count: ≥ 10 tests pass (no silent deletions)
+- [x] Entrar → reiniciar o app (`resetAppForTest()` e nova chamada de `renderRouter`, mesmo SecureStore falso) com `/auth/mobile/me` falhando por rede → continua na tela inicial (offline)
+- [x] Duas requisições simultâneas com 401 de token inválido: uma só renovação, as duas concluem; renovação com 401 volta ao login com "Sua sessão expirou. Entre novamente."; renovação com erro de rede mantém a sessão
+- [x] Usuário administrador de teste é recusado, o SecureStore falso fica vazio, o `logout` do servidor é chamado e a tela mostra a mensagem de treinador
+- [x] Sair com o `logout` do servidor falhando: SecureStore vazio, cache de queries vazio, login visível sem aviso
+- [x] Sessão encerrada com `expired` (renovação com 401): o login mostra "Sua sessão expirou. Entre novamente."; reiniciar o app com `resetAppForTest()` mostra o login **sem** aviso nenhum (AUTH-47)
+- [x] Sessão restaurada cujo `/auth/mobile/me` responde 200 com `admin: true`: SecureStore falso vazio, `logout` do servidor chamado uma vez e o login mostra "Esta conta é de treinador. Use a versão web do EvoFit." (AUTH-21, AUTH-45)
+- [x] Depois do login válido, do logout e do login recusado (administrador), o `pathname` e os parâmetros de busca do roteador (`toHavePathname` e `JSON.stringify` de `useGlobalSearchParams()`) não contêm a senha digitada nem os tokens (AUTH-24)
+- [x] Entrar depois de uma sessão expirada remove o aviso; 5 tentativas com 401 seguidas de 429 mostram a contagem regressiva e o botão bloqueado até 0:00 (relógio falso)
+- [x] Gate check passes: `npm run typecheck && npm run lint && npm test`
+- [x] Test count: ≥ 10 tests pass (no silent deletions)
 
 **Tests**: integration
 **Gate**: full
 **Commit**: `test(auth): cover the end-to-end auth journeys`
+**Status**: Done
 
 ---
 
