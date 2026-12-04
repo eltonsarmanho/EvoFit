@@ -345,19 +345,20 @@ T30 → T31 → T32 → T33
 
 **Done when**:
 
-- [ ] `applyRefreshed(generation, tokens, user?)` com geração atual atualiza a memória (novo par, e o usuário quando vem válido) e grava o item; devolve `'applied'`; `generation` não muda
-- [ ] Com geração diferente da atual (sessão encerrada ou substituída) devolve `'stale'` e não altera memória nem armazenamento
-- [ ] Gravação falha: a memória mantém o novo par, o manager tenta apagar o item guardado (para a próxima abertura mostrar o login) e devolve `'applied'` (AUTH-31)
-- [ ] `updateUser(generation, user)` com geração atual atualiza nome e e-mail em memória e grava o item com os tokens vigentes (inclusive os já rotacionados); falha de gravação é ignorada; com geração antiga não faz nada (AUTH-20, AUTH-50)
-- [ ] Depois de `end` seguido de novo `signIn`, um `updateUser` com a geração da conta anterior não altera a conta nova (AUTH-50 / caso de borda)
-- [ ] `applyRefreshed` com geração atual e `user.admin` ou `user.super_admin` verdadeiro (um teste para `admin`, um para `super_admin`, um para ambos): não grava o usuário em memória nem no item; mantém o novo par só em memória até `end`, chama `end('trainer', generation)` de modo que `effects.revoke` recebe o **novo** refresh token (nunca o antigo), o item guardado é apagado e devolve `'trainer'` (AUTH-63)
-- [ ] Ordenação: com um `save` que resolve tarde, `applyRefreshed` seguido de `end('user')` no meio da gravação deixa, quando a fila esvazia, o item ausente ou vazio e um manager novo faz `restore` como `anonymous`; o mesmo teste com `updateUser`
-- [ ] Gate check passes: `npx jest tests/session/session-manager.test.ts && npm run typecheck`
-- [ ] Test count: ≥ 12 new tests, total do arquivo ≥ 37 (no silent deletions)
+- [x] `applyRefreshed(generation, tokens, user?)` com geração atual atualiza a memória (novo par, e o usuário quando vem válido) e grava o item; devolve `'applied'`; `generation` não muda
+- [x] Com geração diferente da atual (sessão encerrada ou substituída) devolve `'stale'` e não altera memória nem armazenamento
+- [x] Gravação falha: a memória mantém o novo par, o manager tenta apagar o item guardado (para a próxima abertura mostrar o login) e devolve `'applied'` (AUTH-31)
+- [x] `updateUser(generation, user)` com geração atual atualiza nome e e-mail em memória e grava o item com os tokens vigentes (inclusive os já rotacionados); falha de gravação é ignorada; com geração antiga não faz nada (AUTH-20, AUTH-50)
+- [x] Depois de `end` seguido de novo `signIn`, um `updateUser` com a geração da conta anterior não altera a conta nova (AUTH-50 / caso de borda)
+- [x] `applyRefreshed` com geração atual e `user.admin` ou `user.super_admin` verdadeiro (um teste para `admin`, um para `super_admin`, um para ambos): não grava o usuário em memória nem no item; mantém o novo par só em memória até `end`, chama `end('trainer', generation)` de modo que `effects.revoke` recebe o **novo** refresh token (nunca o antigo), o item guardado é apagado e devolve `'trainer'` (AUTH-63)
+- [x] Ordenação: com um `save` que resolve tarde, `applyRefreshed` seguido de `end('user')` no meio da gravação deixa, quando a fila esvazia, o item ausente ou vazio e um manager novo faz `restore` como `anonymous`; o mesmo teste com `updateUser`
+- [x] Gate check passes: `npx jest tests/session/session-manager.test.ts && npm run typecheck`
+- [x] Test count: ≥ 12 new tests, total do arquivo ≥ 37 (no silent deletions)
 
 **Tests**: unit
 **Gate**: quick
 **Commit**: `feat(auth): apply refreshed tokens only to the live session`
+**Status**: Done
 
 ---
 

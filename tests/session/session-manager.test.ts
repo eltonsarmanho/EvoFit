@@ -507,3 +507,220 @@ describe('failing effects', () => {
     }
   });
 });
+
+describe('applyRefreshed (AUTH-31, AUTH-32, AUTH-50, AUTH-26, AUTH-63)', () => {
+  const pair2 = { accessToken: 'ggg.hhh.iii', refreshToken: 'refresh-2' };
+  const pair3 = { accessToken: 'jjj.kkk.lll', refreshToken: 'refresh-3' };
+
+  async function authenticated() {
+    const ctx = setup({ stored: session });
+    await ctx.manager.restore();
+    return ctx;
+  }
+
+  it('applies the new pair to memory and storage, keeps the user and the generation', async () => {
+    const { manager, storage } = await authenticated();
+    expect(manager.applyRefreshed(0, pair2)).toBe('applied');
+    await flush();
+    const expected = { ...pair2, user };
+    expect(manager.getCurrent()).toEqual({ generation: 0, session: expected });
+    expect(storage.stored()).toBe(JSON.stringify(expected));
+  });
+
+  it('also applies the user when it comes valid', async () => {
+    const { manager, storage } = await authenticated();
+    const renamed = { ...user, name: 'Ana Renomeada', email: 'nova@example.com' };
+    expect(manager.applyRefreshed(0, pair2, renamed)).toBe('applied');
+    await flush();
+    expect(manager.getCurrent()?.session).toEqual({ ...pair2, user: renamed });
+    expect(JSON.parse(storage.stored() as string)).toEqual({ ...pair2, user: renamed });
+  });
+
+  it('returns stale and changes nothing when the generation is not the current one', async () => {
+    const { manager, storage, effects } = await authenticated();
+    manager.end('user');
+    await manager.signIn(otherUser, tokensB);
+    const sessionB = { ...tokensB, user: otherUser };
+    const savesBefore = storage.attempts.save;
+    (effects.revoke as jest.Mock).mockClear();
+
+    expect(manager.applyRefreshed(0, pair2, user)).toBe('stale');
+    await flush();
+    expect(manager.getCurrent()).toEqual({ generation: 2, session: sessionB });
+    expect(storage.attempts.save).toBe(savesBefore);
+    expect(storage.stored()).toBe(JSON.stringify(sessionB));
+    expect(effects.revoke).not.toHaveBeenCalled();
+  });
+
+  it('returns stale when there is no session any more', async () => {
+    const { manager, storage } = await authenticated();
+    manager.end('expired');
+    await flush();
+    expect(manager.applyRefreshed(0, pair2)).toBe('stale');
+    await flush();
+    expect(manager.getCurrent()).toBeNull();
+    expect(storage.stored()).toBeNull();
+  });
+
+  it('on a failed write keeps the new pair in memory, tries to erase the item and still returns applied (AUTH-31)', async () => {
+    const { manager, storage } = await authenticated();
+    storage.failNext('save');
+    expect(manager.applyRefreshed(0, pair2)).toBe('applied');
+    await flush();
+    expect(manager.getCurrent()?.session).toEqual({ ...pair2, user });
+    expect(storage.attempts.erase).toBe(1);
+    expect(storage.stored()).toBeNull();
+  });
+
+  it.each([
+    ['admin', { admin: true, super_admin: false }],
+    ['super_admin', { admin: false, super_admin: true }],
+    ['admin and super_admin', { admin: true, super_admin: true }],
+  ])('treats a refreshed user with %s as trainer: ends the session, revokes the NEW token, stores nothing (AUTH-63)', async (_label, flags) => {
+    const { manager, storage, effects } = await authenticated();
+    const states: SessionState[] = [];
+    manager.store.subscribe((state) => states.push(state));
+    const trainerUser = { ...user, ...flags };
+    const savesBefore = storage.attempts.save;
+
+    expect(manager.applyRefreshed(0, pair2, trainerUser)).toBe('trainer');
+    await flush();
+
+    expect(effects.revoke).toHaveBeenCalledTimes(1);
+    expect(effects.revoke).toHaveBeenCalledWith('refresh-2');
+    expect(manager.store.getState()).toMatchObject({ status: 'anonymous', endReason: 'trainer', session: null });
+    expect(storage.stored()).toBeNull();
+    expect(storage.attempts.save).toBe(savesBefore);
+    for (const state of states) {
+      if (state.session) expect(state.session.user).toEqual(user);
+    }
+    expect(JSON.stringify(states)).not.toContain('"admin":true');
+    expect(JSON.stringify(states)).not.toContain('"super_admin":true');
+  });
+
+  it('ends with the trainer reason only when the generation is current', async () => {
+    const { manager, effects } = await authenticated();
+    manager.end('user');
+    await manager.signIn(otherUser, tokensB);
+    (effects.revoke as jest.Mock).mockClear();
+    expect(manager.applyRefreshed(0, pair2, { ...user, admin: true })).toBe('stale');
+    expect(manager.getCurrent()?.session.user).toEqual(otherUser);
+    expect(effects.revoke).not.toHaveBeenCalled();
+  });
+
+  it('leaves the item absent when end(user) arrives in the middle of the write', async () => {
+    const { manager, storage, effects } = await authenticated();
+    const releaseSave = storage.holdNext('save');
+    manager.applyRefreshed(0, pair2);
+    await flush();
+    manager.end('user');
+    releaseSave();
+    await flush();
+
+    expect(storage.stored()).toBeNull();
+    const reopened = createSessionManager({ storage, effects });
+    await reopened.restore();
+    expect(reopened.store.getState().status).toBe('anonymous');
+  });
+
+  it('discards a queued write when the session ended before it ran, and writes only the live session', async () => {
+    const { manager, storage, effects } = await authenticated();
+    const releaseFirst = storage.holdNext('save');
+    manager.applyRefreshed(0, pair2); // first save starts and is held
+    await flush();
+    manager.applyRefreshed(0, pair3); // second save waits in the queue
+    manager.end('user');
+    releaseFirst();
+    await flush();
+
+    const saves = storage.log.filter((entry) => entry.op === 'save');
+    expect(saves).toHaveLength(1);
+    expect(storage.stored()).toBeNull();
+    const reopened = createSessionManager({ storage, effects });
+    await reopened.restore();
+    expect(reopened.store.getState().status).toBe('anonymous');
+  });
+});
+
+describe('updateUser (AUTH-20, AUTH-50)', () => {
+  const pair2 = { accessToken: 'ggg.hhh.iii', refreshToken: 'refresh-2' };
+  const pair3 = { accessToken: 'jjj.kkk.lll', refreshToken: 'refresh-3' };
+
+  async function authenticated() {
+    const ctx = setup({ stored: session });
+    await ctx.manager.restore();
+    return ctx;
+  }
+
+  it('updates name and email in memory and writes the item with the current tokens', async () => {
+    const { manager, storage } = await authenticated();
+    manager.applyRefreshed(0, pair2); // tokens rotated before /me answers
+    manager.updateUser(0, { ...user, name: 'Ana Maria', email: 'ana.maria@example.com' });
+    await flush();
+    const expected = { ...pair2, user: { ...user, name: 'Ana Maria', email: 'ana.maria@example.com' } };
+    expect(manager.getCurrent()?.session).toEqual(expected);
+    expect(JSON.parse(storage.stored() as string)).toEqual(expected);
+  });
+
+  it('writes the live tokens, not the ones present when it was called', async () => {
+    const { manager, storage } = await authenticated();
+    const releaseFirst = storage.holdNext('save');
+    manager.applyRefreshed(0, pair2); // save held
+    await flush();
+    manager.updateUser(0, { ...user, name: 'Nome Novo' }); // queued behind the held save
+    manager.applyRefreshed(0, pair3); // rotates again before the queued write runs
+    releaseFirst();
+    await flush();
+
+    const saves = storage.log.flatMap((entry) => (entry.op === 'save' ? [entry.session] : []));
+    expect(saves.map((saved) => saved.refreshToken)).toEqual(['refresh-2', 'refresh-3', 'refresh-3']);
+    expect(saves[1].user.name).toBe('Nome Novo');
+    expect(JSON.parse(storage.stored() as string)).toEqual({ ...pair3, user: { ...user, name: 'Nome Novo' } });
+  });
+
+  it('ignores a failed write: memory keeps the update and nothing is erased', async () => {
+    const { manager, storage } = await authenticated();
+    storage.failNext('save');
+    expect(() => manager.updateUser(0, { ...user, name: 'Outro Nome' })).not.toThrow();
+    await flush();
+    expect(manager.getCurrent()?.session.user.name).toBe('Outro Nome');
+    expect(storage.attempts.erase).toBe(0);
+  });
+
+  it('does nothing with a stale generation', async () => {
+    const { manager, storage } = await authenticated();
+    manager.end('user');
+    await flush();
+    const savesBefore = storage.attempts.save;
+    manager.updateUser(0, { ...user, name: 'Fantasma' });
+    await flush();
+    expect(manager.getCurrent()).toBeNull();
+    expect(storage.attempts.save).toBe(savesBefore);
+  });
+
+  it('does not alter the new account after end and a new signIn (AUTH-50)', async () => {
+    const { manager, storage } = await authenticated();
+    manager.end('user');
+    await manager.signIn(otherUser, tokensB);
+    manager.updateUser(0, { ...user, name: 'Conta Antiga', email: 'antiga@example.com' });
+    await flush();
+    const sessionB = { ...tokensB, user: otherUser };
+    expect(manager.getCurrent()).toEqual({ generation: 2, session: sessionB });
+    expect(storage.stored()).toBe(JSON.stringify(sessionB));
+  });
+
+  it('leaves the item absent when end(user) arrives in the middle of the write', async () => {
+    const { manager, storage, effects } = await authenticated();
+    const releaseSave = storage.holdNext('save');
+    manager.updateUser(0, { ...user, name: 'Nome Novo' });
+    await flush();
+    manager.end('user');
+    releaseSave();
+    await flush();
+
+    expect(storage.stored()).toBeNull();
+    const reopened = createSessionManager({ storage, effects });
+    await reopened.restore();
+    expect(reopened.store.getState().status).toBe('anonymous');
+  });
+});

@@ -113,6 +113,58 @@ export function createSessionManager({ storage, effects }: { storage: SessionSto
     }
   }
 
+  /** Persists whatever session is live when the task runs; `onFailure` handles a failed write. */
+  function persistLive(generation: number, onFailure: () => Promise<void>): void {
+    void enqueue(async () => {
+      const current = store.getState();
+      if (current.status !== 'authenticated' || current.generation !== generation) return;
+      try {
+        await storage.save(current.session);
+      } catch {
+        await onFailure();
+      }
+    });
+  }
+
+  /**
+   * Applies a renewed token pair to the live session (AUTH-26, AUTH-31, AUTH-50, AUTH-63).
+   * `'stale'`: the session it belongs to is gone. `'trainer'`: the refreshed user is a trainer,
+   * so the session was ended and the NEW refresh token revoked.
+   */
+  function applyRefreshed(
+    generation: number,
+    tokens: SessionTokens,
+    user?: SessionUser,
+  ): 'applied' | 'stale' | 'trainer' {
+    const state = store.getState();
+    if (state.status !== 'authenticated' || state.generation !== generation) return 'stale';
+
+    if (user && (user.admin || user.super_admin)) {
+      // The new pair lives in memory only, so `end` revokes the new refresh token; nothing is written.
+      set({ ...state, session: { ...state.session, ...tokens } });
+      end('trainer', generation);
+      return 'trainer';
+    }
+
+    set({ ...state, session: { ...tokens, user: user ?? state.session.user } });
+    persistLive(generation, async () => {
+      try {
+        await storage.erase(); // the stored refresh token was rotated away: next launch shows the login
+      } catch {
+        // best effort (AUTH-31)
+      }
+    });
+    return 'applied';
+  }
+
+  /** Applies the name and e-mail from `/me` to the live session (AUTH-20); a stale generation is ignored. */
+  function updateUser(generation: number, user: SessionUser): void {
+    const state = store.getState();
+    if (state.status !== 'authenticated' || state.generation !== generation) return;
+    set({ ...state, session: { ...state.session, user: { ...state.session.user, name: user.name, email: user.email } } });
+    persistLive(generation, async () => undefined);
+  }
+
   function clearEndReason(): void {
     const state = store.getState();
     if (state.status === 'anonymous' && state.endReason !== null) set({ ...state, endReason: null });
@@ -146,7 +198,7 @@ export function createSessionManager({ storage, effects }: { storage: SessionSto
     return state.status === 'authenticated' ? { generation: state.generation, session: state.session } : null;
   }
 
-  return { store, restore, signIn, end, clearEndReason, getCurrent };
+  return { store, restore, signIn, end, clearEndReason, applyRefreshed, updateUser, getCurrent };
 }
 
 export type SessionManager = ReturnType<typeof createSessionManager>;
