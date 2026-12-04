@@ -627,19 +627,20 @@ T30 → T31 → T32 → T33
 
 **Done when**:
 
-- [ ] 200 de aluno: `login` chamado com e-mail aparado e senha intacta, `signIn` executado, resultado `{ok: true}`; o estado do manager é `authenticated` e a senha não aparece em estado, item guardado, cache de queries nem argumentos de `signIn`
-- [ ] 401 → `invalid_credentials`; 422 → `invalid_email`; 429 → `rate_limited` com `retryAfter` (60 quando o cabeçalho falta ou é inválido); 503 → `unavailable`; rede/timeout → `network`; 500, 404, 403 e corpo 200 fora do contrato → `generic`; em todos o manager continua `anonymous` e nada foi gravado (SecureStore falso vazio)
-- [ ] 200 com `admin` verdadeiro, com `super_admin` verdadeiro e com ambos → `trainer`: nada gravado, `revoke` chamado uma vez com o refresh token recebido, e o resultado é devolvido sem esperar o `revoke` terminar (um `revoke` pendente não atrasa o retorno); falha do `revoke` é ignorada
-- [ ] 200 de aluno com gravação da sessão falhando → `generic`, item apagado, `revoke` chamado com o refresh token recebido, manager `anonymous` (AUTH-49)
-- [ ] Nenhuma saída contém o `detail` do servidor (AUTH-12)
-- [ ] `LoginOutcome` é `{ok: true} | {ok: false; reason: LoginFailureReason; retryAfter?: number}` com `LoginFailureReason` importado de `messages.ts` (não redeclarado)
-- [ ] `performLogin` **nunca rejeita**: `login` ou `signIn` rejeitando com `new Error('segredo')` ou outro erro que não seja `AppApiError`/`SessionStorageError` resolvem `{ok: false, reason: 'generic'}` sem expor a mensagem da exceção (a saída não contém 'segredo'); se o 200 já tinha sido recebido e a sessão não foi estabelecida, `revoke` é chamado com o refresh token recebido
-- [ ] Gate check passes: `npx jest tests/auth/login-flow.test.ts && npm run typecheck`
-- [ ] Test count: ≥ 17 tests pass (no silent deletions)
+- [x] 200 de aluno: `login` chamado com e-mail aparado e senha intacta, `signIn` executado, resultado `{ok: true}`; o estado do manager é `authenticated` e a senha não aparece em estado, item guardado, cache de queries nem argumentos de `signIn`
+- [x] 401 → `invalid_credentials`; 422 → `invalid_email`; 429 → `rate_limited` com `retryAfter` (60 quando o cabeçalho falta ou é inválido); 503 → `unavailable`; rede/timeout → `network`; 500, 404, 403 e corpo 200 fora do contrato → `generic`; em todos o manager continua `anonymous` e nada foi gravado (SecureStore falso vazio)
+- [x] 200 com `admin` verdadeiro, com `super_admin` verdadeiro e com ambos → `trainer`: nada gravado, `revoke` chamado uma vez com o refresh token recebido, e o resultado é devolvido sem esperar o `revoke` terminar (um `revoke` pendente não atrasa o retorno); falha do `revoke` é ignorada
+- [x] 200 de aluno com gravação da sessão falhando → `generic`, item apagado, `revoke` chamado com o refresh token recebido, manager `anonymous` (AUTH-49)
+- [x] Nenhuma saída contém o `detail` do servidor (AUTH-12)
+- [x] `LoginOutcome` é `{ok: true} | {ok: false; reason: LoginFailureReason; retryAfter?: number}` com `LoginFailureReason` importado de `messages.ts` (não redeclarado)
+- [x] `performLogin` **nunca rejeita**: `login` ou `signIn` rejeitando com `new Error('segredo')` ou outro erro que não seja `AppApiError`/`SessionStorageError` resolvem `{ok: false, reason: 'generic'}` sem expor a mensagem da exceção (a saída não contém 'segredo'); se o 200 já tinha sido recebido e a sessão não foi estabelecida, `revoke` é chamado com o refresh token recebido
+- [x] Gate check passes: `npx jest tests/auth/login-flow.test.ts && npm run typecheck`
+- [x] Test count: ≥ 17 tests pass (no silent deletions)
 
 **Tests**: unit
 **Gate**: quick
 **Commit**: `feat(auth): add the login use case with trainer rejection`
+**Status**: Done
 
 ---
 
