@@ -410,17 +410,18 @@ T30 → T31 → T32 → T33
 
 **Done when**:
 
-- [ ] Erro de rede, timeout, 500, 503, 422 e 429 (com `Retry-After`) chegam ao chamador como `AppApiError` com `kind` e `status` corretos; nenhum chega como `AxiosError` (asserção por `instanceof`)
-- [ ] 401 com `detail` "Senha atual incorreta" (e com `detail` ausente) chega como `AppApiError` `http` com `status` 401; **não** faz chamada de renovação, **não** repete a requisição e **não** encerra a sessão (contagem de chamadas no adaptador e estado do manager)
-- [ ] Nenhuma propriedade do erro entregue contém o corpo da requisição, o cabeçalho `Authorization` nem o `detail` do servidor (AUTH-51, AUTH-12)
-- [ ] Um 401 "Token inválido ou expirado" nas rotas `login`, `refresh` e `logout` (sem geração carimbada) chega como `AppApiError` `http` 401, sem chamada de renovação e sem `end`
-- [ ] O 401 de token inválido de requisição com Bearer ainda não tem renovação nesta task: o teste dele fica em T11
-- [ ] Gate check passes: `npx jest tests/api && npm run typecheck`
-- [ ] Test count: ≥ 9 tests pass; testes de T3 e T9 continuam passando (no silent deletions)
+- [x] Erro de rede, timeout, 500, 503, 422 e 429 (com `Retry-After`) chegam ao chamador como `AppApiError` com `kind` e `status` corretos; nenhum chega como `AxiosError` (asserção por `instanceof`)
+- [x] 401 com `detail` "Senha atual incorreta" (e com `detail` ausente) chega como `AppApiError` `http` com `status` 401; **não** faz chamada de renovação, **não** repete a requisição e **não** encerra a sessão (contagem de chamadas no adaptador e estado do manager)
+- [x] Nenhuma propriedade do erro entregue contém o corpo da requisição, o cabeçalho `Authorization` nem o `detail` do servidor (AUTH-51, AUTH-12)
+- [x] Um 401 "Token inválido ou expirado" nas rotas `login`, `refresh` e `logout` (sem geração carimbada) chega como `AppApiError` `http` 401, sem chamada de renovação e sem `end`
+- [x] O 401 de token inválido de requisição com Bearer ainda não tem renovação nesta task: o teste dele fica em T11
+- [x] Gate check passes: `npx jest tests/api && npm run typecheck`
+- [x] Test count: ≥ 9 tests pass; testes de T3 e T9 continuam passando (no silent deletions)
 
 **Tests**: unit
 **Gate**: quick
 **Commit**: `feat(auth): normalize HTTP errors and pass business 401s through`
+**Status**: Done
 
 ---
 

@@ -1,5 +1,6 @@
 import type { AxiosInstance } from 'axios';
 
+import { toAppApiError } from '@/services/api/errors';
 import type { RefreshTokens } from '@/services/endpoints/auth';
 import type { SessionUser } from '@/services/session/schemas';
 
@@ -33,7 +34,7 @@ export type AuthInterceptorOptions = {
 
 const NO_BEARER_PATHS = new Set(['/auth/mobile/login', '/auth/mobile/refresh', '/auth/mobile/logout']);
 
-const installed = new WeakMap<AxiosInstance, { request: number }>();
+const installed = new WeakMap<AxiosInstance, { request: number; response: number }>();
 
 /** True when the resolved URL belongs to the API (text prefix; `new URL` is only partly supported in React Native). */
 function isApiUrl(url: string, baseUrl: string): boolean {
@@ -46,12 +47,15 @@ function isAuthRoute(url: string, baseUrl: string): boolean {
 }
 
 /**
- * Installs the request side of the auth interceptors on `client`, replacing any earlier
+ * Installs the auth interceptors on `client`, replacing any earlier
  * installation made on the same client (idempotent, safe under Fast Refresh).
  */
 export function installAuthInterceptors(client: AxiosInstance, options: AuthInterceptorOptions): void {
   const previous = installed.get(client);
-  if (previous) client.interceptors.request.eject(previous.request);
+  if (previous) {
+    client.interceptors.request.eject(previous.request);
+    client.interceptors.response.eject(previous.response);
+  }
 
   const { session, baseUrl } = options;
 
@@ -68,5 +72,11 @@ export function installAuthInterceptors(client: AxiosInstance, options: AuthInte
     return config;
   });
 
-  installed.set(client, { request });
+  // Every error leaves `services/api` as an AppApiError (AUTH-51, AD-003). A 401 that is not the
+  // token rejection is an ordinary http error: no refresh, no retry, session kept (AUTH-53).
+  const response = client.interceptors.response.use(undefined, (error: unknown) => {
+    throw toAppApiError(error);
+  });
+
+  installed.set(client, { request, response });
 }
