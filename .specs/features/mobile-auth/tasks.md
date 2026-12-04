@@ -539,16 +539,17 @@ T30 → T31 → T32 → T33
 
 **Done when**:
 
-- [ ] Depois de importar o módulo e entrar com uma sessão, uma chamada de `apiClient` (adaptador falso) sai com `Authorization: Bearer` (integração real, sem mock do interceptor)
-- [ ] `revokeRefreshToken(token)` envia `POST /auth/mobile/logout` com timeout de 5 s sem `Authorization`, não é esperado por quem chama e nunca produz rejeição não tratada quando o servidor falha ou está sem rede
-- [ ] `sessionManager.end('user')` chama o `logout` do servidor com o refresh token e limpa o cache do `queryClient` (uma query previamente carregada some); `end('expired')` limpa o cache e não chama o `logout`
-- [ ] `useSession(selector)` reflete as mudanças de estado (teste com `renderHook`)
-- [ ] Gate check passes: `npx jest tests/auth/session.test.ts && npm run typecheck`
-- [ ] Test count: ≥ 6 tests pass (no silent deletions)
+- [x] Depois de importar o módulo e entrar com uma sessão, uma chamada de `apiClient` (adaptador falso) sai com `Authorization: Bearer` (integração real, sem mock do interceptor)
+- [x] `revokeRefreshToken(token)` envia `POST /auth/mobile/logout` com timeout de 5 s sem `Authorization`, não é esperado por quem chama e nunca produz rejeição não tratada quando o servidor falha ou está sem rede
+- [x] `sessionManager.end('user')` chama o `logout` do servidor com o refresh token e limpa o cache do `queryClient` (uma query previamente carregada some); `end('expired')` limpa o cache e não chama o `logout`
+- [x] `useSession(selector)` reflete as mudanças de estado (teste com `renderHook`)
+- [x] Gate check passes: `npx jest tests/auth/session.test.ts && npm run typecheck`
+- [x] Test count: ≥ 6 tests pass (no silent deletions)
 
 **Tests**: integration
 **Gate**: full
 **Commit**: `feat(auth): compose the session manager, interceptors and cache reset`
+**Status**: Done
 
 ---
 
