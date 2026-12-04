@@ -511,14 +511,15 @@ T30 → T31 → T32 → T33
 
 **Done when**:
 
-- [ ] `queryClient` é uma instância única exportada
-- [ ] `resetQueryCache()` cancela as queries em andamento (o `signal` de uma query em voo é abortado) e limpa o cache de queries e o de mutações (`getQueryCache().getAll()` e `getMutationCache().getAll()` vazios)
-- [ ] Gate check passes: `npx jest tests/session/query-client.test.ts && npm run typecheck`
-- [ ] Test count: ≥ 3 tests pass (no silent deletions)
+- [x] `queryClient` é uma instância única exportada
+- [x] `resetQueryCache()` cancela as queries em andamento (o `signal` de uma query em voo é abortado) e limpa o cache de queries e o de mutações (`getQueryCache().getAll()` e `getMutationCache().getAll()` vazios)
+- [x] Gate check passes: `npx jest tests/session/query-client.test.ts && npm run typecheck`
+- [x] Test count: ≥ 3 tests pass (no silent deletions)
 
 **Tests**: unit
 **Gate**: quick
 **Commit**: `feat(auth): expose a module-level QueryClient with a cache reset`
+**Status**: Done
 
 ---
 
