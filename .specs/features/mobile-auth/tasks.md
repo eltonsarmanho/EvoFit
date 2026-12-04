@@ -597,16 +597,17 @@ T30 → T31 → T32 → T33
 
 **Done when**:
 
-- [ ] Cada texto é exatamente o da spec: credenciais "E-mail ou senha incorretos."; e-mail "Informe um e-mail válido."; senha "Informe a senha."; indisponível "Login indisponível no momento. Tente novamente mais tarde."; rede "Sem conexão com o servidor. Verifique sua internet e tente novamente."; genérico "Não foi possível entrar. Tente novamente."; treinador "Esta conta é de treinador. Use a versão web do EvoFit."; sessão expirada "Sua sessão expirou. Entre novamente."; ajuda "Esqueceu a senha? Peça ao seu treinador para gerar uma nova."
-- [ ] `formatRateLimit(seconds)` devolve "Muitas tentativas. Tente novamente em m:ss." (`61` → `1:01`, `60` → `1:00`, `59` → `0:59`, `5` → `0:05`, `0` → `0:00`, `880` → `14:40`, `3600` → `60:00`)
-- [ ] `messages.ts` exporta `type LoginFailureReason = 'invalid_credentials' | 'invalid_email' | 'rate_limited' | 'unavailable' | 'network' | 'trainer' | 'generic'` e `messageForOutcome` recebe `{reason: LoginFailureReason}` (sem importar de `login-flow.ts`)
-- [ ] `messageForOutcome` mapeia cada `LoginFailureReason` ao texto correto e nenhuma função recebe nem devolve `detail` do servidor ou mensagem de exceção (AUTH-12: as funções aceitam só códigos)
-- [ ] Gate check passes: `npx jest tests/auth/messages.test.ts && npm run typecheck`
-- [ ] Test count: ≥ 10 tests pass (no silent deletions)
+- [x] Cada texto é exatamente o da spec: credenciais "E-mail ou senha incorretos."; e-mail "Informe um e-mail válido."; senha "Informe a senha."; indisponível "Login indisponível no momento. Tente novamente mais tarde."; rede "Sem conexão com o servidor. Verifique sua internet e tente novamente."; genérico "Não foi possível entrar. Tente novamente."; treinador "Esta conta é de treinador. Use a versão web do EvoFit."; sessão expirada "Sua sessão expirou. Entre novamente."; ajuda "Esqueceu a senha? Peça ao seu treinador para gerar uma nova."
+- [x] `formatRateLimit(seconds)` devolve "Muitas tentativas. Tente novamente em m:ss." (`61` → `1:01`, `60` → `1:00`, `59` → `0:59`, `5` → `0:05`, `0` → `0:00`, `880` → `14:40`, `3600` → `60:00`)
+- [x] `messages.ts` exporta `type LoginFailureReason = 'invalid_credentials' | 'invalid_email' | 'rate_limited' | 'unavailable' | 'network' | 'trainer' | 'generic'` e `messageForOutcome` recebe `{reason: LoginFailureReason}` (sem importar de `login-flow.ts`)
+- [x] `messageForOutcome` mapeia cada `LoginFailureReason` ao texto correto e nenhuma função recebe nem devolve `detail` do servidor ou mensagem de exceção (AUTH-12: as funções aceitam só códigos)
+- [x] Gate check passes: `npx jest tests/auth/messages.test.ts && npm run typecheck`
+- [x] Test count: ≥ 10 tests pass (no silent deletions)
 
 **Tests**: unit
 **Gate**: quick
 **Commit**: `feat(auth): centralize fixed Portuguese login messages`
+**Status**: Done
 
 ---
 

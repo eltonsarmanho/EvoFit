@@ -1,0 +1,51 @@
+/** Every user-facing text of the login flow, fixed and in Brazilian Portuguese (AUTH-12). */
+export const messages = {
+  invalidCredentials: 'E-mail ou senha incorretos.',
+  invalidEmail: 'Informe um e-mail válido.',
+  passwordRequired: 'Informe a senha.',
+  unavailable: 'Login indisponível no momento. Tente novamente mais tarde.',
+  network: 'Sem conexão com o servidor. Verifique sua internet e tente novamente.',
+  generic: 'Não foi possível entrar. Tente novamente.',
+  trainer: 'Esta conta é de treinador. Use a versão web do EvoFit.',
+  sessionExpired: 'Sua sessão expirou. Entre novamente.',
+  forgotPassword: 'Esqueceu a senha? Peça ao seu treinador para gerar uma nova.',
+} as const;
+
+export type LoginFailureReason =
+  | 'invalid_credentials'
+  | 'invalid_email'
+  | 'rate_limited'
+  | 'unavailable'
+  | 'network'
+  | 'trainer'
+  | 'generic';
+
+const DEFAULT_RETRY_AFTER_SECONDS = 60;
+
+/** "Muitas tentativas. Tente novamente em m:ss." (AUTH-08). */
+export function formatRateLimit(seconds: number): string {
+  const total = Math.max(0, Math.floor(seconds));
+  const minutes = Math.floor(total / 60);
+  const rest = String(total % 60).padStart(2, '0');
+  return `Muitas tentativas. Tente novamente em ${minutes}:${rest}.`;
+}
+
+/** Text for a failed login. Takes only codes, never a server detail or an exception message. */
+export function messageForOutcome({ reason, retryAfter }: { reason: LoginFailureReason; retryAfter?: number }): string {
+  switch (reason) {
+    case 'invalid_credentials':
+      return messages.invalidCredentials;
+    case 'invalid_email':
+      return messages.invalidEmail;
+    case 'rate_limited':
+      return formatRateLimit(retryAfter ?? DEFAULT_RETRY_AFTER_SECONDS);
+    case 'unavailable':
+      return messages.unavailable;
+    case 'network':
+      return messages.network;
+    case 'trainer':
+      return messages.trainer;
+    case 'generic':
+      return messages.generic;
+  }
+}
