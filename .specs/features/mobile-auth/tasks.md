@@ -117,15 +117,16 @@ T30 → T31 → T32 → T33
 
 **Done when**:
 
-- [ ] `loginResponseSchema` aceita o corpo completo do contrato (inclui `name: null`) e rejeita, um caso por teste: `access_token` ou `refresh_token` vazio/ausente, `token_type` diferente de `"bearer"`, `user.id` não inteiro, `user.email` não texto, `user.name` que não seja texto nem nulo (`123`, `{}`) ou ausente, `admin` ou `super_admin` não booleano, `user` ausente
-- [ ] `refreshResponseSchema` exige `access_token` e `refresh_token` não vazios e aceita `user` ausente ou malformado sem falhar (o campo vira `undefined`)
-- [ ] `storedSessionSchema` aceita access token com três segmentos não vazios separados por ponto e rejeita: dois segmentos, segmento vazio, refresh token vazio, usuário inválido, `user.name` numérico ou ausente, chaves ausentes
-- [ ] Gate check passes: `npx jest tests/session/schemas.test.ts && npm run typecheck`
-- [ ] Test count: ≥ 17 tests pass (no silent deletions)
+- [x] `loginResponseSchema` aceita o corpo completo do contrato (inclui `name: null`) e rejeita, um caso por teste: `access_token` ou `refresh_token` vazio/ausente, `token_type` diferente de `"bearer"`, `user.id` não inteiro, `user.email` não texto, `user.name` que não seja texto nem nulo (`123`, `{}`) ou ausente, `admin` ou `super_admin` não booleano, `user` ausente
+- [x] `refreshResponseSchema` exige `access_token` e `refresh_token` não vazios e aceita `user` ausente ou malformado sem falhar (o campo vira `undefined`)
+- [x] `storedSessionSchema` aceita access token com três segmentos não vazios separados por ponto e rejeita: dois segmentos, segmento vazio, refresh token vazio, usuário inválido, `user.name` numérico ou ausente, chaves ausentes
+- [x] Gate check passes: `npx jest tests/session/schemas.test.ts && npm run typecheck`
+- [x] Test count: ≥ 17 tests pass (no silent deletions)
 
 **Tests**: unit
 **Gate**: quick
 **Commit**: `feat(auth): add Zod schemas for the mobile auth contract`
+**Status**: Done
 
 ---
 
