@@ -758,15 +758,16 @@ T30 → T31 → T32 → T33
 
 **Done when**:
 
-- [ ] Renderiza o rótulo, dispara `onPress` ao toque e tem `accessibilityRole="button"`
-- [ ] `loading` mostra indicador, desabilita o toque (`onPress` não é chamado) e expõe `accessibilityState.busy` e `disabled`; `disabled` desabilita sem indicador
-- [ ] Cores e raios vêm dos tokens (nenhuma cor literal no arquivo: teste varre o texto do arquivo por `#[0-9a-fA-F]{3,8}` e `rgb(`)
-- [ ] Gate check passes: `npx jest tests/ui/button.test.tsx && npm run typecheck`
-- [ ] Test count: ≥ 5 tests pass (no silent deletions)
+- [x] Renderiza o rótulo, dispara `onPress` ao toque e tem `accessibilityRole="button"`
+- [x] `loading` mostra indicador, desabilita o toque (`onPress` não é chamado) e expõe `accessibilityState.busy` e `disabled`; `disabled` desabilita sem indicador
+- [x] Cores e raios vêm dos tokens (nenhuma cor literal no arquivo: teste varre o texto do arquivo por `#[0-9a-fA-F]{3,8}` e `rgb(`)
+- [x] Gate check passes: `npx jest tests/ui/button.test.tsx && npm run typecheck`
+- [x] Test count: ≥ 5 tests pass (no silent deletions)
 
 **Tests**: component
 **Gate**: quick
 **Commit**: `feat(ui): add the Button component`
+**Status**: Done
 
 ---
 
