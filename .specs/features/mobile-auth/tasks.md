@@ -477,20 +477,21 @@ T30 → T31 → T32 → T33
 
 **Done when**:
 
-- [ ] Renovação 401 com a geração ainda atual (inclui sessão com mais de 90 dias): `end('expired', geração)` uma vez, todas as requisições que esperavam rejeitam com `session_expired`, nenhuma é repetida
-- [ ] Renovação com erro de rede, timeout, 500, 503, 429, 404 e 200 sem `access_token` ou sem `refresh_token`: sessão e tokens intactos (estado e item guardado inalterados), as esperas rejeitam com `network` (nunca `session_expired`), e o próximo 401 de token inválido tenta renovar de novo
-- [ ] Sessão encerrada (`end('user')`) enquanto a renovação está em andamento e a renovação responde **200**: o resultado não é gravado (`applyRefreshed` devolve `'stale'`), nenhuma requisição é repetida, as esperas rejeitam com `session_expired`; como a resposta traz `refresh_token`, `revoke` é chamado com ele exatamente uma vez (AUTH-58); com a resposta **sem** `refresh_token` (200 inválido), `revoke` não é chamado
-- [ ] Mesmo caso com falha em `revoke` (rejeição): não vira erro não tratado
-- [ ] Requisição enviada na sessão A que recebe o 401 de token inválido depois de a sessão B ter iniciado: rejeita com `session_expired`, **sem** renovar, **sem** repetir e **sem** encerrar a sessão B (AUTH-50)
-- [ ] Matriz de sessão velha: sessão A encerrada e B iniciada (e também A encerrada sem B) durante o voo, com a renovação de A respondendo 200, 401, erro de rede e 5xx: B (ou o estado anônimo) fica intacto em todos os casos, `end` **não** chama `resetCache`, `revoke` nem apagamento por causa de A (exceto o `revoke` de AUTH-58 no 200), e as esperas rejeitam com `session_expired`
-- [ ] Uma requisição de B que recebe o 401 de token inválido enquanto o voo de A está pendente faz a **sua própria** chamada de renovação com o refresh token de B (2 chamadas a `/auth/mobile/refresh` no adaptador), não se junta à promessa de A, e a conclusão de A não sobrescreve nem limpa o voo de B
-- [ ] Renovação 401 com geração ainda atual continua chamando `end('expired', geração)` uma vez
-- [ ] Gate check passes: `npx jest tests/api && npm run typecheck`
-- [ ] Test count: ≥ 14 new tests; os anteriores continuam passando (no silent deletions)
+- [x] Renovação 401 com a geração ainda atual (inclui sessão com mais de 90 dias): `end('expired', geração)` uma vez, todas as requisições que esperavam rejeitam com `session_expired`, nenhuma é repetida
+- [x] Renovação com erro de rede, timeout, 500, 503, 429, 404 e 200 sem `access_token` ou sem `refresh_token`: sessão e tokens intactos (estado e item guardado inalterados), as esperas rejeitam com `network` (nunca `session_expired`), e o próximo 401 de token inválido tenta renovar de novo
+- [x] Sessão encerrada (`end('user')`) enquanto a renovação está em andamento e a renovação responde **200**: o resultado não é gravado (`applyRefreshed` devolve `'stale'`), nenhuma requisição é repetida, as esperas rejeitam com `session_expired`; como a resposta traz `refresh_token`, `revoke` é chamado com ele exatamente uma vez (AUTH-58); com a resposta **sem** `refresh_token` (200 inválido), `revoke` não é chamado
+- [x] Mesmo caso com falha em `revoke` (rejeição): não vira erro não tratado
+- [x] Requisição enviada na sessão A que recebe o 401 de token inválido depois de a sessão B ter iniciado: rejeita com `session_expired`, **sem** renovar, **sem** repetir e **sem** encerrar a sessão B (AUTH-50)
+- [x] Matriz de sessão velha: sessão A encerrada e B iniciada (e também A encerrada sem B) durante o voo, com a renovação de A respondendo 200, 401, erro de rede e 5xx: B (ou o estado anônimo) fica intacto em todos os casos, `end` **não** chama `resetCache`, `revoke` nem apagamento por causa de A (exceto o `revoke` de AUTH-58 no 200), e as esperas rejeitam com `session_expired`
+- [x] Uma requisição de B que recebe o 401 de token inválido enquanto o voo de A está pendente faz a **sua própria** chamada de renovação com o refresh token de B (2 chamadas a `/auth/mobile/refresh` no adaptador), não se junta à promessa de A, e a conclusão de A não sobrescreve nem limpa o voo de B
+- [x] Renovação 401 com geração ainda atual continua chamando `end('expired', geração)` uma vez
+- [x] Gate check passes: `npx jest tests/api && npm run typecheck`
+- [x] Test count: ≥ 14 new tests; os anteriores continuam passando (no silent deletions)
 
 **Tests**: unit
 **Gate**: quick
 **Commit**: `feat(auth): handle refresh outcomes and discard stale-session responses`
+**Status**: Done
 
 ---
 

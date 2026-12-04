@@ -62,15 +62,38 @@ export function installAuthInterceptors(client: AxiosInstance, options: AuthInte
   // Single flight (AUTH-27): one refresh per session generation; a different generation never joins it.
   let inflight: { generation: number; promise: Promise<void> } | null = null;
 
-  /** Resolves when the new pair was applied; rejects with the error the waiters must see. */
+  /** Best effort: a refresh token that was issued but will not be used is revoked (AUTH-58). */
+  function discard(refreshToken: string): void {
+    try {
+      void Promise.resolve(options.revoke(refreshToken)).catch(() => undefined);
+    } catch {
+      // revoking is best effort
+    }
+  }
+
+  /**
+   * Resolves when the new pair was applied; otherwise rejects with what every waiter must see:
+   * `session_expired` (definitive 401, trainer, or the session is gone) or `network` (AUTH-29..32, AUTH-63).
+   */
   function refreshOnce(generation: number, refreshToken: string): Promise<void> {
     if (inflight?.generation === generation) return inflight.promise;
     const promise = (async () => {
-      const result = await options.refresh(refreshToken);
-      const tokens = { accessToken: result.access_token, refreshToken: result.refresh_token };
-      if (session.applyRefreshed(generation, tokens, result.user) !== 'applied') {
-        throw new AppApiError('session_expired'); // trainer (AUTH-63) or the session is gone (AUTH-32)
+      let result: RefreshTokens;
+      try {
+        result = await options.refresh(refreshToken);
+      } catch (failure) {
+        const error = toAppApiError(failure);
+        if (error.kind === 'http' && error.status === 401) {
+          session.end('expired', generation); // ignored when the generation is no longer the live one
+          throw new AppApiError('session_expired');
+        }
+        // Anything else keeps the session (AUTH-30), unless it is already gone (AUTH-32).
+        throw new AppApiError(session.getCurrent()?.generation === generation ? 'network' : 'session_expired');
       }
+      const tokens = { accessToken: result.access_token, refreshToken: result.refresh_token };
+      const applied = session.applyRefreshed(generation, tokens, result.user);
+      if (applied === 'stale') discard(result.refresh_token);
+      if (applied !== 'applied') throw new AppApiError('session_expired'); // stale (AUTH-32) or trainer (AUTH-63)
     })();
     const flight = { generation, promise };
     inflight = flight;
