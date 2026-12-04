@@ -323,14 +323,14 @@ O app só tem uma tela de conectividade. O aluno precisa entrar com o e-mail e a
 | AUTH-51 | P1: Sessão | Specify | Pending |
 | AUTH-52 | P1: Renovação | Specify | Pending |
 | AUTH-53 | P1: Renovação | Specify | Pending |
-| AUTH-54 | P1: Sair | Specify | Pending |
+| AUTH-54 | P1: Sair | Specify | Done |
 | AUTH-55 | P1: Sessão | Specify | Pending |
 | AUTH-56 | P2: Formulário | Specify | Pending |
 | AUTH-57 | P2: Formulário | Specify | Pending |
 | AUTH-58 | P1: Renovação | Specify | Pending |
 | AUTH-59 | P1: Entrar | Specify | Pending |
-| AUTH-60 | P1: Sair | Specify | Pending |
-| AUTH-61 | P1: Sair | Specify | Pending |
+| AUTH-60 | P1: Sair | Specify | Done |
+| AUTH-61 | P1: Sair | Specify | Done |
 | AUTH-62 | P1: Entrar | Specify | Pending |
 | AUTH-63 | P1: Renovação | Specify | Pending |
 

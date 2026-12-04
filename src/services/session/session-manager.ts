@@ -33,7 +33,7 @@ export class SessionStorageError extends Error {
 }
 SessionStorageError.prototype.name = 'SessionStorageError';
 
-export function createSessionManager({ storage }: { storage: SessionStorage; effects: SessionEffects }) {
+export function createSessionManager({ storage, effects }: { storage: SessionStorage; effects: SessionEffects }) {
   const store: StoreApi<SessionState> = createStore<SessionState>(() => ({
     status: 'restoring',
     session: null,
@@ -75,6 +75,49 @@ export function createSessionManager({ storage }: { storage: SessionStorage; eff
     });
   }
 
+  /**
+   * Ends the live session (AUTH-36, AUTH-60, AUTH-61). The state switch and the cache reset happen
+   * synchronously; erasing the item and revoking on the server follow without being awaited.
+   * With `generation`, it only ends the session born in that generation (AUTH-50).
+   */
+  function end(reason: EndReason, generation?: number): void {
+    const state = store.getState();
+    if (state.status !== 'authenticated') return;
+    if (generation !== undefined && generation !== state.generation) return;
+
+    const { refreshToken } = state.session;
+    const nextGeneration = state.generation + 1;
+    set({ status: 'anonymous', generation: nextGeneration, session: null, endReason: reason });
+    try {
+      effects.resetCache();
+    } catch {
+      // a failing cache reset must not keep the session alive
+    }
+
+    void enqueue(async () => {
+      const current = store.getState();
+      if (current.status !== 'anonymous' || current.generation !== nextGeneration) return;
+      try {
+        await storage.erase();
+      } catch {
+        // retry and the empty overwrite belong to the storage (AUTH-54)
+      }
+    });
+
+    if (reason !== 'expired') {
+      try {
+        void Promise.resolve(effects.revoke(refreshToken)).catch(() => undefined);
+      } catch {
+        // revoking is best effort (AUTH-37)
+      }
+    }
+  }
+
+  function clearEndReason(): void {
+    const state = store.getState();
+    if (state.status === 'anonymous' && state.endReason !== null) set({ ...state, endReason: null });
+  }
+
   async function signIn(user: SessionUser, tokens: SessionTokens): Promise<void> {
     const expected = store.getState();
     if (expected.status !== 'anonymous') throw new Error('signIn requires an anonymous session');
@@ -103,7 +146,7 @@ export function createSessionManager({ storage }: { storage: SessionStorage; eff
     return state.status === 'authenticated' ? { generation: state.generation, session: state.session } : null;
   }
 
-  return { store, restore, signIn, getCurrent };
+  return { store, restore, signIn, end, clearEndReason, getCurrent };
 }
 
 export type SessionManager = ReturnType<typeof createSessionManager>;

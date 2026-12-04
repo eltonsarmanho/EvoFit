@@ -311,20 +311,21 @@ T30 → T31 → T32 → T33
 
 **Done when**:
 
-- [ ] `end(reason)` em `authenticated` troca **de forma síncrona** (antes de qualquer `await`) o estado para `anonymous`, `session: null`, sobe `generation` e define `endReason`; chama `effects.resetCache()` na mesma chamada síncrona; só depois apaga o item guardado (asserção: ao retornar de `end`, `getCurrent()` já é `null` e o apagamento ainda não terminou)
-- [ ] `end('user')` e `end('trainer')` chamam `effects.revoke(refreshToken da sessão encerrada)` uma vez; `end('expired')` não chama `revoke`
-- [ ] `end` fora de `authenticated` (anônimo, restaurando, segunda chamada seguida) não faz nada: não sobe `generation`, não chama efeitos, não altera `endReason` (AUTH-60)
-- [ ] `end(reason, generation)` com `generation` diferente da atual (sessão já encerrada ou substituída por outra) não faz nada: não sobe `generation`, não chama `resetCache`, `revoke` nem apagamento e não altera `endReason` nem a sessão B; sem o argumento, encerra a sessão atual. Toda chamada vinda de interceptor ou de `startSession` passa a geração que carimbou ou capturou (AUTH-50, AUTH-60)
-- [ ] `SessionStorage.erase` que resolve `false` ou rejeita: `end` não lança, a sessão em memória já foi descartada (`getCurrent()` nulo, estado `anonymous`, `endReason` definido) e o manager não tenta de novo (a repetição e a sobrescrita com `''` pertencem a `eraseStoredSession`, T4); um teste compõe o `secure-session-store` real sobre `fake-secure-store` com `deleteItemAsync` sempre falhando, chama `end('expired')` e prova que um manager novo, ao `restore`, fica `anonymous` (AUTH-54)
-- [ ] Ordenação do armazenamento: `end` seguido imediatamente de `signIn` (com a remoção atrasada ou falhando) termina com o item guardado sendo o da conta nova, e um manager novo faz `restore` como `authenticated` com ela; duas chamadas de `end` e um `signIn` em sequência rápida deixam o armazenamento coerente com o estado final em memória
-- [ ] `endReason` existe só no estado em memória: um manager novo criado sobre o mesmo armazenamento começa com `endReason: null` (AUTH-47); `clearEndReason()` o zera e `signIn` também
-- [ ] Falha em `effects.revoke` ou `effects.resetCache` (lançamento) não impede a troca de estado nem o apagamento do item
-- [ ] Gate check passes: `npx jest tests/session/session-manager.test.ts && npm run typecheck`
-- [ ] Test count: ≥ 13 new tests, total do arquivo ≥ 25 (no silent deletions)
+- [x] `end(reason)` em `authenticated` troca **de forma síncrona** (antes de qualquer `await`) o estado para `anonymous`, `session: null`, sobe `generation` e define `endReason`; chama `effects.resetCache()` na mesma chamada síncrona; só depois apaga o item guardado (asserção: ao retornar de `end`, `getCurrent()` já é `null` e o apagamento ainda não terminou)
+- [x] `end('user')` e `end('trainer')` chamam `effects.revoke(refreshToken da sessão encerrada)` uma vez; `end('expired')` não chama `revoke`
+- [x] `end` fora de `authenticated` (anônimo, restaurando, segunda chamada seguida) não faz nada: não sobe `generation`, não chama efeitos, não altera `endReason` (AUTH-60)
+- [x] `end(reason, generation)` com `generation` diferente da atual (sessão já encerrada ou substituída por outra) não faz nada: não sobe `generation`, não chama `resetCache`, `revoke` nem apagamento e não altera `endReason` nem a sessão B; sem o argumento, encerra a sessão atual. Toda chamada vinda de interceptor ou de `startSession` passa a geração que carimbou ou capturou (AUTH-50, AUTH-60)
+- [x] `SessionStorage.erase` que resolve `false` ou rejeita: `end` não lança, a sessão em memória já foi descartada (`getCurrent()` nulo, estado `anonymous`, `endReason` definido) e o manager não tenta de novo (a repetição e a sobrescrita com `''` pertencem a `eraseStoredSession`, T4); um teste compõe o `secure-session-store` real sobre `fake-secure-store` com `deleteItemAsync` sempre falhando, chama `end('expired')` e prova que um manager novo, ao `restore`, fica `anonymous` (AUTH-54)
+- [x] Ordenação do armazenamento: `end` seguido imediatamente de `signIn` (com a remoção atrasada ou falhando) termina com o item guardado sendo o da conta nova, e um manager novo faz `restore` como `authenticated` com ela; duas chamadas de `end` e um `signIn` em sequência rápida deixam o armazenamento coerente com o estado final em memória
+- [x] `endReason` existe só no estado em memória: um manager novo criado sobre o mesmo armazenamento começa com `endReason: null` (AUTH-47); `clearEndReason()` o zera e `signIn` também
+- [x] Falha em `effects.revoke` ou `effects.resetCache` (lançamento) não impede a troca de estado nem o apagamento do item
+- [x] Gate check passes: `npx jest tests/session/session-manager.test.ts && npm run typecheck`
+- [x] Test count: ≥ 13 new tests, total do arquivo ≥ 25 (no silent deletions)
 
 **Tests**: unit
 **Gate**: quick
 **Commit**: `feat(auth): end sessions synchronously and clear credentials`
+**Status**: Done
 
 ---
 
