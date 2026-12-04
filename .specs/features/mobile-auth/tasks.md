@@ -694,17 +694,18 @@ T30 → T31 → T32 → T33
 
 **Done when**:
 
-- [ ] Com `endsAt = agora + 90 s`, devolve 90 e decresce a cada segundo até 0, calculando sempre `ceil((endsAt - Date.now()) / 1000)` (relógio falso fixado)
-- [ ] Se os ticks atrasam (avançar o relógio 30 s de uma vez com um único tick), o valor reflete o relógio, não a contagem de ticks
-- [ ] Ao voltar o `AppState` para `active`, recalcula na hora (relógio avançado 45 s com o app em segundo plano mostra o valor correto)
-- [ ] Ao chegar a 0, devolve 0 e chama `clearInterval` com o id devolvido por `setInterval` (verificado com `jest.spyOn(global, 'setInterval')` e `jest.spyOn(global, 'clearInterval')`; **não** usar `jest.getTimerCount()`, porque o RNTL 14 e o React criam timers próprios); `endsAt` nulo devolve 0 sem chamar `setInterval`
-- [ ] Desmontar o hook chama `clearInterval` com o id do `setInterval` e `remove()` na subscription devolvida por `AppState.addEventListener` (spy em ambos)
-- [ ] Gate check passes: `npx jest tests/auth/use-countdown.test.tsx && npm run typecheck`
-- [ ] Test count: ≥ 6 tests pass (no silent deletions)
+- [x] Com `endsAt = agora + 90 s`, devolve 90 e decresce a cada segundo até 0, calculando sempre `ceil((endsAt - Date.now()) / 1000)` (relógio falso fixado)
+- [x] Se os ticks atrasam (avançar o relógio 30 s de uma vez com um único tick), o valor reflete o relógio, não a contagem de ticks
+- [x] Ao voltar o `AppState` para `active`, recalcula na hora (relógio avançado 45 s com o app em segundo plano mostra o valor correto)
+- [x] Ao chegar a 0, devolve 0 e chama `clearInterval` com o id devolvido por `setInterval` (verificado com `jest.spyOn(global, 'setInterval')` e `jest.spyOn(global, 'clearInterval')`; **não** usar `jest.getTimerCount()`, porque o RNTL 14 e o React criam timers próprios); `endsAt` nulo devolve 0 sem chamar `setInterval`
+- [x] Desmontar o hook chama `clearInterval` com o id do `setInterval` e `remove()` na subscription devolvida por `AppState.addEventListener` (spy em ambos)
+- [x] Gate check passes: `npx jest tests/auth/use-countdown.test.tsx && npm run typecheck`
+- [x] Test count: ≥ 6 tests pass (no silent deletions)
 
 **Tests**: unit
 **Gate**: quick
 **Commit**: `feat(auth): add a clock-based countdown hook for the login lockout`
+**Status**: Done
 
 ---
 
