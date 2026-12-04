@@ -853,14 +853,15 @@ T30 → T31 → T32 → T33
 
 **Done when**:
 
-- [ ] `"Maria da Silva"` → "Olá, Maria!"; `"  João  Pedro "` → "Olá, João!"; `"Ana"` → "Olá, Ana!"
-- [ ] `null`, `""` e `"   "` → "Olá!"; nome com tabulação ou quebra de linha como separador usa o primeiro trecho separado por espaço em branco
-- [ ] Gate check passes: `npx jest tests/auth/greeting.test.ts && npm run typecheck`
-- [ ] Test count: ≥ 5 tests pass (no silent deletions)
+- [x] `"Maria da Silva"` → "Olá, Maria!"; `"  João  Pedro "` → "Olá, João!"; `"Ana"` → "Olá, Ana!"
+- [x] `null`, `""` e `"   "` → "Olá!"; nome com tabulação ou quebra de linha como separador usa o primeiro trecho separado por espaço em branco
+- [x] Gate check passes: `npx jest tests/auth/greeting.test.ts && npm run typecheck`
+- [x] Test count: ≥ 5 tests pass (no silent deletions)
 
 **Tests**: unit
 **Gate**: quick
 **Commit**: `feat(auth): add the home greeting helper`
+**Status**: Done
 
 ---
 
