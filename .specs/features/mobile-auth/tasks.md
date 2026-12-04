@@ -1122,15 +1122,16 @@ T30 → T31 → T32 → T33
 
 **Done when**:
 
-- [ ] `CLAUDE.md`: a linha "Status" reflete que `mobile-auth` está implementada; a seção de convenções cita `AppApiError` (erros só saem de `services/api`), a regra de nunca usar `useMutation`/`useQuery` com segredos e a localização da sessão (`src/services/session`, `src/features/auth/session.ts`); nenhuma URL, token ou detalhe de infraestrutura é adicionado (repositório público)
-- [ ] Se a T30 descobriu um comando para regenerar os tipos de rota, ele consta na seção Commands
-- [ ] `.specs/STATE.md`: Handoff atualizado (feature em Execute concluída, próximo passo: Verifier e a seção "Manual Verification" deste arquivo)
-- [ ] Gate check passes: `npm run typecheck && npm run lint && npm test && npx expo-doctor`
-- [ ] Test count: suíte inteira verde, mesma contagem da T32 (no silent deletions)
+- [x] `CLAUDE.md`: a linha "Status" reflete que `mobile-auth` está implementada; a seção de convenções cita `AppApiError` (erros só saem de `services/api`), a regra de nunca usar `useMutation`/`useQuery` com segredos e a localização da sessão (`src/services/session`, `src/features/auth/session.ts`); nenhuma URL, token ou detalhe de infraestrutura é adicionado (repositório público)
+- [x] Se a T30 descobriu um comando para regenerar os tipos de rota, ele consta na seção Commands
+- [x] `.specs/STATE.md`: Handoff atualizado (feature em Execute concluída, próximo passo: Verifier e a seção "Manual Verification" deste arquivo)
+- [x] Gate check passes: `npm run typecheck && npm run lint && npm test && npx expo-doctor`
+- [x] Test count: suíte inteira verde, mesma contagem da T32 (no silent deletions)
 
 **Tests**: none
 **Gate**: build
 **Commit**: `docs(auth): record the auth conventions and project status`
+**Status**: Done
 
 ---
 

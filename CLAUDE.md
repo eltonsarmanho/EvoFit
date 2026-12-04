@@ -8,7 +8,7 @@ EvoFit is the **mobile app** (React Native + Expo + TypeScript) of the EvoFit tr
 
 The app has **no backend of its own**. It consumes the FastAPI backend of the sibling repository `../DashboardMonitoramentoTreinos` (private), which also serves the Next.js web app and owns the single PostgreSQL database. Never create another backend, database, or business-rule copy here.
 
-**Status:** Expo SDK 58 project scaffolded (foundation smoke test only: one connectivity screen). Feature work follows the roadmap below.
+**Status:** Expo SDK 58 project with `mobile-auth` implemented (login, session restore, token refresh, logout, route guards; the home is a provisional placeholder). Feature work follows the roadmap below.
 
 ## Commands
 
@@ -55,5 +55,8 @@ npx expo-doctor           # dependency/config diagnosis
 - The app is mobile-only (no web target).
 - `src/services/api` holds the single Axios instance (Bearer and single-flight refresh interceptors). `src/services/endpoints/*` holds the typed domain calls, with responses validated by Zod. Screens never call HTTP directly: screens use feature hooks (`src/features/<domain>`), hooks use TanStack Query, and the queries call the endpoints.
 - Zustand for session and UI state. `expo-sqlite` for the in-progress workout draft and the offline mutation queue. TanStack Query persistence for stale-while-offline reads, always labelled as stale. Never show "saved" before server confirmation.
+- **Errors:** every HTTP error leaves `src/services/api` as an `AppApiError` (`kind`, `status`, `retryAfter`); screens, hooks and caches never see an `AxiosError` (AD-003). Only `src/services/api` and `src/services/endpoints` import `axios`.
+- **Secrets:** the password and the tokens never go through `useMutation` or `useQuery`; secret flows are plain async functions with local state (AD-002). Nothing secret reaches logs, caches, route params or URLs.
+- **Session:** the domain lives in `src/services/session` (manager, secure storage, schemas; it never imports `services/api`, effects are injected) and is composed in `src/features/auth/session.ts` (the single `sessionManager`, `useSession`, interceptor installation). Routes are guarded by session state in `src/app/_layout.tsx`.
 - **Brand: EvoFit.** All colors, typography and spacing come from tokens in `src/theme`. A visual-identity refresh is planned, so components must not hard-code colors.
 - UI copy is in Brazilian Portuguese.

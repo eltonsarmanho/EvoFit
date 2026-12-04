@@ -29,10 +29,10 @@
 ## Handoff
 
 - **Feature**: `.specs/features/mobile-auth`
-- **Phase / Task**: Execute: spec, design e tasks aprovados; lotes L1 (T1-T8), L2 (T9-T19), L3 (T20-T30), L4 (T31-T33), depois Verifier
-- **Completed**: scaffold Expo SDK 58 (tela de conectividade)
+- **Phase / Task**: Execute concluída (T1-T33, todas com commit); falta a validação
+- **Completed**: scaffold Expo SDK 58; feature `mobile-auth` implementada (T1-T33)
 - **In-progress** (file:line): none
-- **Next step**: T1 (lote L1)
+- **Next step**: Verifier independente (validation.md), depois a verificação manual M1-M7 (seção "Manual Verification" de `tasks.md`) pelo responsável, no aparelho com Expo Go contra o backend local
 - **Blockers**: deploy do `backend-mobile-auth` em produção depende de autorização (o app testa contra o backend local)
 - **Uncommitted files**: none
 - **Branch**: main (local, sem push)
