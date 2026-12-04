@@ -302,9 +302,9 @@ O app só tem uma tela de conectividade. O aluno precisa entrar com o e-mail e a
 | AUTH-30 | P1: Renovação | Specify | Done |
 | AUTH-31 | P1: Renovação | Specify | Done |
 | AUTH-32 | P1: Renovação | Specify | Done |
-| AUTH-33 | P1: Sair | Specify | Pending |
-| AUTH-34 | P1: Sair | Specify | Pending |
-| AUTH-35 | P1: Sair | Specify | Pending |
+| AUTH-33 | P1: Sair | Specify | Done |
+| AUTH-34 | P1: Sair | Specify | Done |
+| AUTH-35 | P1: Sair | Specify | Done |
 | AUTH-36 | P1: Sair | Specify | Pending |
 | AUTH-37 | P1: Sair | Specify | Done |
 | AUTH-38 | P1: Sair | Specify | Pending |

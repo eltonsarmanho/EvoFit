@@ -881,16 +881,17 @@ T30 → T31 → T32 → T33
 
 **Done when**:
 
-- [ ] Mostra a saudação do usuário da sessão em uma linha com `numberOfLines={1}` e reticências, e o botão "Sair"; sem sessão mostra "Olá!"
-- [ ] Tocar em "Sair" chama `Alert.alert('Sair da conta?', ...)` com os botões "Cancelar" (estilo `cancel`) e "Sair" (estilo `destructive`) e `cancelable: true`; **não** encerra a sessão ainda
-- [ ] Acionar "Sair" da confirmação chama `end('user')` uma vez; acionar "Cancelar" e o `onDismiss` (Android: voltar/tocar fora) mantêm a sessão e não chamam `end`
-- [ ] Nenhuma cor literal no arquivo
-- [ ] Gate check passes: `npx jest tests/auth/home-placeholder.test.tsx && npm run typecheck`
-- [ ] Test count: ≥ 6 tests pass (no silent deletions)
+- [x] Mostra a saudação do usuário da sessão em uma linha com `numberOfLines={1}` e reticências, e o botão "Sair"; sem sessão mostra "Olá!"
+- [x] Tocar em "Sair" chama `Alert.alert('Sair da conta?', ...)` com os botões "Cancelar" (estilo `cancel`) e "Sair" (estilo `destructive`) e `cancelable: true`; **não** encerra a sessão ainda
+- [x] Acionar "Sair" da confirmação chama `end('user')` uma vez; acionar "Cancelar" e o `onDismiss` (Android: voltar/tocar fora) mantêm a sessão e não chamam `end`
+- [x] Nenhuma cor literal no arquivo
+- [x] Gate check passes: `npx jest tests/auth/home-placeholder.test.tsx && npm run typecheck`
+- [x] Test count: ≥ 6 tests pass (no silent deletions)
 
 **Tests**: component
 **Gate**: quick
 **Commit**: `feat(auth): add the provisional home screen with logout confirmation`
+**Status**: Done
 
 ---
 
