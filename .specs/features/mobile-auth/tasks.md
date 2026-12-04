@@ -10,7 +10,7 @@ Implement these tasks with the `tlc-spec-driven` skill: **activate it by name an
 
 **Design**: `.specs/features/mobile-auth/design.md`
 **Spec**: `.specs/features/mobile-auth/spec.md`
-**Status**: Draft
+**Status**: Approved
 
 ---
 

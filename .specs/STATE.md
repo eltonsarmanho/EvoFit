@@ -29,10 +29,10 @@
 ## Handoff
 
 - **Feature**: `.specs/features/mobile-auth`
-- **Phase / Task**: Specify aprovada; Design em revisão (`design.md`, Draft); nada implementado
+- **Phase / Task**: Execute: spec, design e tasks aprovados; lotes L1 (T1-T8), L2 (T9-T19), L3 (T20-T30), L4 (T31-T33), depois Verifier
 - **Completed**: scaffold Expo SDK 58 (tela de conectividade)
 - **In-progress** (file:line): none
-- **Next step**: Aprovar `design.md`; depois Tasks (`tasks.md`) e Execute.
+- **Next step**: T1 (lote L1)
 - **Blockers**: deploy do `backend-mobile-auth` em produção depende de autorização (o app testa contra o backend local)
 - **Uncommitted files**: none
 - **Branch**: main (local, sem push)

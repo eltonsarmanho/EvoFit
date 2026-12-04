@@ -1,7 +1,7 @@
 # Autenticação do App (mobile-auth) — Design
 
 **Spec**: `.specs/features/mobile-auth/spec.md`
-**Status**: Draft (aguarda aprovação)
+**Status**: Approved
 
 ---
 
