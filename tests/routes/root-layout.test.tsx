@@ -1,0 +1,244 @@
+import AsyncStorage from '@react-native-async-storage/async-storage';
+import { router } from 'expo-router';
+import { act, fireEvent, renderRouter, screen, waitFor } from 'expo-router/testing-library';
+import * as SplashScreen from 'expo-splash-screen';
+import { StrictMode } from 'react';
+import { Alert } from 'react-native';
+
+import { sessionManager } from '@/features/auth/session';
+import { apiClient } from '@/services/api/client';
+
+import { installFakeAdapter, type FakeAdapter } from '../support/fake-adapter';
+import { peekFakeSecureStore, resetFakeSecureStore, setItemAsync } from '../support/fake-secure-store';
+import { APP_DIR } from '../support/render-routes';
+import { resetAppForTest } from '../support/reset-app';
+
+// Mocks that must exist before the real root layout is imported: the splash module is replaced, the
+// SecureStore is the in-memory fake and AsyncStorage is the global jest mock (tests/setup-async-storage.js).
+jest.mock('expo-splash-screen', () => ({
+  preventAutoHideAsync: jest.fn(() => Promise.resolve(true)),
+  hide: jest.fn(),
+  hideAsync: jest.fn(() => Promise.resolve()),
+}));
+jest.mock('expo-secure-store', () => jest.requireActual('../support/fake-secure-store'));
+
+const SESSION_KEY = 'evofit.session.v1';
+const FIRST_RUN_KEY = 'evofit.first-run.v1';
+const ME = '/auth/mobile/me';
+const user = { id: 7, name: 'Ana Souza', email: 'ana@example.com', admin: false, super_admin: false };
+const stored = { accessToken: 'aaa.bbb.ccc', refreshToken: 'refresh-1', user };
+
+const preventAutoHide = jest.mocked(SplashScreen.preventAutoHideAsync);
+const hide = jest.mocked(SplashScreen.hide);
+
+let fake: FakeAdapter;
+
+function deferred<T = void>() {
+  let resolve!: (value: T) => void;
+  const promise = new Promise<T>((res) => (resolve = res));
+  return { promise, resolve };
+}
+
+async function seedStoredSession() {
+  await setItemAsync(SESSION_KEY, JSON.stringify(stored));
+}
+
+/** Renders the REAL src/app tree, root layout included. */
+async function renderApp(initialUrl: string, options: { strict?: boolean } = {}) {
+  return renderRouter(APP_DIR, { initialUrl, wrapper: options.strict ? StrictMode : undefined });
+}
+
+async function settled() {
+  await act(async () => {
+    for (let i = 0; i < 10; i += 1) await Promise.resolve();
+  });
+}
+
+const loginFormVisible = () => screen.queryByLabelText('E-mail') !== null;
+const homeVisible = () => screen.queryByRole('button', { name: 'Sair' }) !== null;
+
+beforeEach(async () => {
+  resetFakeSecureStore();
+  await AsyncStorage.clear();
+  await AsyncStorage.setItem(FIRST_RUN_KEY, '1'); // not the first launch
+  await resetAppForTest();
+  hide.mockClear();
+  fake = installFakeAdapter(apiClient);
+});
+afterEach(async () => {
+  await settled();
+  jest.restoreAllMocks();
+  fake.uninstall();
+});
+
+describe('splash and restoring (AUTH-15)', () => {
+  it('renders no route (not even the login) and keeps the splash while restore is pending; hides it once afterwards', async () => {
+    const gate = deferred<string | null>();
+    jest.spyOn(AsyncStorage, 'getItem').mockImplementationOnce(() => gate.promise);
+
+    await renderApp('/');
+
+    expect(preventAutoHide).toHaveBeenCalled(); // called at module scope, before any render
+    expect(sessionManager.store.getState().status).toBe('restoring');
+    expect(loginFormVisible()).toBe(false);
+    expect(homeVisible()).toBe(false);
+    expect(hide).not.toHaveBeenCalled();
+
+    await act(async () => {
+      gate.resolve('1');
+    });
+    await waitFor(() => expect(loginFormVisible()).toBe(true));
+
+    expect(hide).toHaveBeenCalledTimes(1);
+    await settled();
+    expect(hide).toHaveBeenCalledTimes(1);
+  });
+});
+
+describe('initial route by stored session (AUTH-15, AUTH-16, AUTH-20)', () => {
+  it('without a stored session, "/" shows the login', async () => {
+    await renderApp('/');
+    await waitFor(() => expect(loginFormVisible()).toBe(true));
+
+    expect(screen).toHavePathname('/login');
+    expect(homeVisible()).toBe(false);
+    expect(fake.calls).toHaveLength(0);
+  });
+
+  it('with a stored session, "/" shows the home with no network call to restore (only the background /me)', async () => {
+    await seedStoredSession();
+    const gate = deferred();
+    fake.on('GET', ME, { data: user, wait: gate.promise });
+
+    await renderApp('/');
+    await waitFor(() => expect(homeVisible()).toBe(true));
+
+    expect(screen).toHavePathname('/');
+    expect(screen.getByText('Olá, Ana!')).toBeTruthy();
+    expect(loginFormVisible()).toBe(false);
+    expect(fake.calls.map((call) => `${call.method} ${call.url}`)).toEqual([`GET http://api.test/api${ME}`]); // /me still unanswered
+    gate.resolve();
+  });
+
+  it('calls /me exactly once per mount even under StrictMode', async () => {
+    await seedStoredSession();
+    fake.on('GET', ME, { data: user }, { data: user });
+    jest.spyOn(console, 'error').mockImplementation(() => undefined); // react-native-screens warns about findNodeHandle under StrictMode
+
+    await renderApp('/', { strict: true });
+    await waitFor(() => expect(homeVisible()).toBe(true));
+    await settled();
+
+    expect(fake.callsTo('GET', ME)).toHaveLength(1);
+  });
+});
+
+describe('route guards without a session (AUTH-18)', () => {
+  it.each([
+    ['/', '/'],
+    ['/(tabs)', '/(tabs)'],
+    ['a path that does not exist', '/qualquer-coisa'],
+  ])('a deep link to %s ends at the login form', async (_label, url) => {
+    await renderApp(url);
+    await waitFor(() => expect(loginFormVisible()).toBe(true));
+
+    // observed: the default unmatched-route screen is NOT behind the guard; src/app/+not-found.tsx
+    // redirects to "/", and the guard then sends the anonymous user to the login
+    expect(screen).toHavePathname('/login');
+    expect(homeVisible()).toBe(false);
+  });
+});
+
+describe('route guards with a session (AUTH-19)', () => {
+  beforeEach(async () => {
+    await seedStoredSession();
+    fake.on('GET', ME, { data: user });
+  });
+
+  it('a deep link to /login ends at the home', async () => {
+    await renderApp('/login');
+    await waitFor(() => expect(homeVisible()).toBe(true));
+
+    expect(screen).toHavePathname('/');
+    expect(loginFormVisible()).toBe(false);
+  });
+
+  it('a deep link to a path that does not exist ends at the home', async () => {
+    await renderApp('/qualquer-coisa');
+    await waitFor(() => expect(homeVisible()).toBe(true));
+
+    expect(screen).toHavePathname('/');
+  });
+
+  it.each([['push'], ['replace']] as const)('router.%s("/login") at run time ends at the home', async (method) => {
+    await renderApp('/');
+    await waitFor(() => expect(homeVisible()).toBe(true));
+
+    await act(async () => {
+      router[method]('/login');
+    });
+    await settled();
+
+    expect(screen).toHavePathname('/');
+    expect(homeVisible()).toBe(true);
+    expect(loginFormVisible()).toBe(false);
+  });
+});
+
+describe('guard flips (AUTH-06, AUTH-36; design risk: Stack.Protected false to true)', () => {
+  it('login: valid credentials lead to the home, canGoBack() is false and the path is "/"', async () => {
+    fake.on('POST', '/auth/mobile/login', {
+      data: { access_token: 'aaa.bbb.ccc', refresh_token: 'refresh-9', token_type: 'bearer', expires_in: 900, user },
+    });
+    await renderApp('/');
+    await waitFor(() => expect(loginFormVisible()).toBe(true));
+    expect(screen).toHavePathname('/login');
+
+    await fireEvent.changeText(screen.getByLabelText('E-mail'), 'ana@example.com');
+    await fireEvent.changeText(screen.getByLabelText('Senha'), 'minha-senha');
+    await fireEvent.press(screen.getByRole('button', { name: 'Entrar' }));
+    await waitFor(() => expect(homeVisible()).toBe(true));
+
+    expect(screen).toHavePathname('/');
+    expect(router.canGoBack()).toBe(false); // the login screen is not left in the history
+    expect(loginFormVisible()).toBe(false);
+    expect(JSON.parse(peekFakeSecureStore(SESSION_KEY) ?? 'null')).toMatchObject({ refreshToken: 'refresh-9' });
+  });
+
+  it('logout: Sair then confirm leads to the login with canGoBack() false and no notice', async () => {
+    await seedStoredSession();
+    fake.on('GET', ME, { data: user });
+    fake.on('POST', '/auth/mobile/logout', { status: 204 });
+    jest.spyOn(Alert, 'alert').mockImplementation((_title, _message, buttons) => {
+      buttons?.find((button) => button.text === 'Sair')?.onPress?.();
+    });
+    await renderApp('/');
+    await waitFor(() => expect(homeVisible()).toBe(true));
+
+    await fireEvent.press(screen.getByRole('button', { name: 'Sair' }));
+    await waitFor(() => expect(loginFormVisible()).toBe(true));
+
+    expect(screen).toHavePathname('/login');
+    expect(router.canGoBack()).toBe(false);
+    expect(homeVisible()).toBe(false);
+    expect(screen.queryByRole('alert')).toBeNull();
+    expect(peekFakeSecureStore(SESSION_KEY)).toBeFalsy();
+  });
+
+  it('a session that ends as expired while on the home leads to the login with its notice and no history', async () => {
+    await seedStoredSession();
+    fake.on('GET', ME, { data: user });
+    fake.on('POST', '/auth/mobile/logout', { status: 204 });
+    await renderApp('/');
+    await waitFor(() => expect(homeVisible()).toBe(true));
+
+    await act(async () => {
+      sessionManager.end('expired');
+    });
+    await waitFor(() => expect(loginFormVisible()).toBe(true));
+
+    expect(screen).toHavePathname('/login');
+    expect(router.canGoBack()).toBe(false);
+    expect(screen.getByText('Sua sessão expirou. Entre novamente.')).toBeTruthy();
+  });
+});

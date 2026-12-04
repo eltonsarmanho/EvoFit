@@ -1022,20 +1022,21 @@ T30 → T31 → T32 → T33
 
 **Done when**:
 
-- [ ] Com `renderRouter` usando os arquivos reais de `src/app`: enquanto `restore` está pendente nenhuma rota é renderizada (nem login) e `SplashScreen.preventAutoHideAsync` foi chamada; ao terminar, `SplashScreen.hide` é chamada uma vez
-- [ ] Sem sessão guardada, a rota inicial `/` mostra o login; com sessão guardada, mostra a tela inicial sem nenhuma requisição de rede para restaurar
-- [ ] Sem sessão: o deep link para `/`, para `/(tabs)` e para um caminho inexistente (`/qualquer-coisa`) terminam no formulário de login (AUTH-18; o caminho inexistente cai no `redirectTo` da guarda, e o teste registra o comportamento observado); com sessão: o deep link para `/login`, e também `router.push('/login')` e `router.replace('/login')` em execução, terminam na tela inicial (AUTH-19)
-- [ ] **Verificação do risco do design:** entrar pelo formulário (resposta 200 falsa de aluno) leva à tela inicial e `router.canGoBack()` é falso e o `pathname` é `/`; sair (Sair → confirmar) leva ao login com `canGoBack()` falso; o teste documenta o comportamento observado de `guard` false→true (o botão voltar de hardware do Android entra na verificação manual)
-- [ ] Se a navegação por `Stack.Protected` não se comportar assim, o plano B do design (`<Redirect>` dentro de cada grupo) é implementado nesta task e o teste passa com ele
-- [ ] `npm run typecheck` aceita `redirectTo="/login"` e `"/"` (se os tipos de rota precisarem ser regenerados, o comando descoberto é anotado em `CLAUDE.md` na T33)
-- [ ] `startSession` é chamada uma vez por montagem (StrictMode não duplica o `/me`)
-- [ ] O teste faz mock de `expo-splash-screen` e usa os mocks globais de SecureStore falso e AsyncStorage antes de importar o layout real; `npx jest tests/routes` continua verde com os testes de T26 a T29 inalterados
-- [ ] Gate check passes: `npm run typecheck && npm run lint && npm test`
-- [ ] Test count: ≥ 10 new tests pass; suíte inteira verde (no silent deletions)
+- [x] Com `renderRouter` usando os arquivos reais de `src/app`: enquanto `restore` está pendente nenhuma rota é renderizada (nem login) e `SplashScreen.preventAutoHideAsync` foi chamada; ao terminar, `SplashScreen.hide` é chamada uma vez
+- [x] Sem sessão guardada, a rota inicial `/` mostra o login; com sessão guardada, mostra a tela inicial sem nenhuma requisição de rede para restaurar
+- [x] Sem sessão: o deep link para `/`, para `/(tabs)` e para um caminho inexistente (`/qualquer-coisa`) terminam no formulário de login (AUTH-18; o caminho inexistente cai no `redirectTo` da guarda, e o teste registra o comportamento observado); com sessão: o deep link para `/login`, e também `router.push('/login')` e `router.replace('/login')` em execução, terminam na tela inicial (AUTH-19)
+- [x] **Verificação do risco do design:** entrar pelo formulário (resposta 200 falsa de aluno) leva à tela inicial e `router.canGoBack()` é falso e o `pathname` é `/`; sair (Sair → confirmar) leva ao login com `canGoBack()` falso; o teste documenta o comportamento observado de `guard` false→true (o botão voltar de hardware do Android entra na verificação manual)
+- [x] Se a navegação por `Stack.Protected` não se comportar assim, o plano B do design (`<Redirect>` dentro de cada grupo) é implementado nesta task e o teste passa com ele
+- [x] `npm run typecheck` aceita `redirectTo="/login"` e `"/"` (se os tipos de rota precisarem ser regenerados, o comando descoberto é anotado em `CLAUDE.md` na T33)
+- [x] `startSession` é chamada uma vez por montagem (StrictMode não duplica o `/me`)
+- [x] O teste faz mock de `expo-splash-screen` e usa os mocks globais de SecureStore falso e AsyncStorage antes de importar o layout real; `npx jest tests/routes` continua verde com os testes de T26 a T29 inalterados
+- [x] Gate check passes: `npm run typecheck && npm run lint && npm test`
+- [x] Test count: ≥ 10 new tests pass; suíte inteira verde (no silent deletions)
 
 **Tests**: integration
 **Gate**: full
 **Commit**: `feat(auth): guard routes by session state, keep splash on restore`
+**Status**: Done
 
 ---
 

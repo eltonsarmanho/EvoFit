@@ -284,11 +284,11 @@ O app só tem uma tela de conectividade. O aluno precisa entrar com o e-mail e a
 | AUTH-12 | P1: Entrar | Specify | Done |
 | AUTH-13 | P1: Treinador | Specify | Pending |
 | AUTH-14 | P1: Treinador | Specify | Pending |
-| AUTH-15 | P1: Sessão | Specify | Pending |
+| AUTH-15 | P1: Sessão | Specify | Done |
 | AUTH-16 | P1: Sessão | Specify | Done |
 | AUTH-17 | P1: Sessão | Specify | Done |
-| AUTH-18 | P1: Sessão | Specify | Pending |
-| AUTH-19 | P1: Sessão | Specify | Pending |
+| AUTH-18 | P1: Sessão | Specify | Done |
+| AUTH-19 | P1: Sessão | Specify | Done |
 | AUTH-20 | P1: Sessão | Specify | Pending |
 | AUTH-21 | P1: Sessão | Specify | Pending |
 | AUTH-22 | P1: Sessão | Specify | Pending |
@@ -305,7 +305,7 @@ O app só tem uma tela de conectividade. O aluno precisa entrar com o e-mail e a
 | AUTH-33 | P1: Sair | Specify | Done |
 | AUTH-34 | P1: Sair | Specify | Done |
 | AUTH-35 | P1: Sair | Specify | Done |
-| AUTH-36 | P1: Sair | Specify | Pending |
+| AUTH-36 | P1: Sair | Specify | Done |
 | AUTH-37 | P1: Sair | Specify | Done |
 | AUTH-38 | P1: Sair | Specify | Pending |
 | AUTH-39 | P1: Sair | Specify | Done |
