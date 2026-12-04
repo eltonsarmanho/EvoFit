@@ -292,9 +292,9 @@ O app só tem uma tela de conectividade. O aluno precisa entrar com o e-mail e a
 | AUTH-20 | P1: Sessão | Specify | Pending |
 | AUTH-21 | P1: Sessão | Specify | Pending |
 | AUTH-22 | P1: Sessão | Specify | Pending |
-| AUTH-23 | P1: Sessão | Specify | Pending |
+| AUTH-23 | P1: Sessão | Specify | Done |
 | AUTH-24 | P1: Sessão | Specify | Pending |
-| AUTH-25 | P1: Renovação | Specify | Pending |
+| AUTH-25 | P1: Renovação | Specify | Done |
 | AUTH-26 | P1: Renovação | Specify | Done |
 | AUTH-27 | P1: Renovação | Specify | Done |
 | AUTH-28 | P1: Renovação | Specify | Done |
@@ -320,7 +320,7 @@ O app só tem uma tela de conectividade. O aluno precisa entrar com o e-mail e a
 | AUTH-48 | P1: Entrar | Specify | Done |
 | AUTH-49 | P1: Entrar | Specify | Done |
 | AUTH-50 | P1: Sessão | Specify | Done |
-| AUTH-51 | P1: Sessão | Specify | Pending |
+| AUTH-51 | P1: Sessão | Specify | Done |
 | AUTH-52 | P1: Renovação | Specify | Done |
 | AUTH-53 | P1: Renovação | Specify | Done |
 | AUTH-54 | P1: Sair | Specify | Done |

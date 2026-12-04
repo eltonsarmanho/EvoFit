@@ -1056,18 +1056,19 @@ T30 → T31 → T32 → T33
 
 **Done when**:
 
-- [ ] Espiões em `console.log/info/warn/error/debug` durante: login válido, login com erro (401, 429, 503, rede), renovação (ok, 401, falha), `/me`, sair com servidor falhando; nenhuma chamada contém a senha, o access token nem o refresh token
-- [ ] A senha não aparece em nenhum item do SecureStore falso, no `AsyncStorage` falso, em `queryClient` (queries e mutações), em `sessionManager.store.getState()` nem na URL de nenhuma requisição registrada (a ausência em parâmetros de rota é verificada em T32, onde há roteador)
-- [ ] Os tokens só aparecem em: item único do SecureStore, estado em memória do manager, cabeçalho `Authorization` e corpo de `refresh`/`logout` (varredura das requisições registradas: nenhum token em URL ou query string)
-- [ ] Varredura estática: nenhum arquivo em `src/services/session`, `src/services/api`, `src/services/endpoints/auth.ts` e `src/features/auth` contém `console.`
-- [ ] Todo erro rejeitado por chamadas de `apiClient` nessas execuções é `AppApiError` e nenhum tem propriedades `config`, `request`, `response` ou `headers`
-- [ ] Varredura estática da arquitetura (lê os arquivos de `src` com `fs`): (a) nenhum arquivo em `src/features/auth` referencia `useMutation` nem `useQuery` (AD-002); (b) nenhum arquivo fora de `src/services/api` e `src/services/endpoints` importa `axios` nem referencia `AxiosError`, e `src/features`, `src/app` e `src/components` não importam `@/services/api` diretamente (AD-003); (c) a string `google_id` não aparece em nenhum arquivo de `src` (AUTH-25); (d) nenhum arquivo em `src/services/session` importa `@/services/api`
-- [ ] Gate check passes: `npm run typecheck && npm run lint && npm test`
-- [ ] Test count: ≥ 8 tests pass (no silent deletions)
+- [x] Espiões em `console.log/info/warn/error/debug` durante: login válido, login com erro (401, 429, 503, rede), renovação (ok, 401, falha), `/me`, sair com servidor falhando; nenhuma chamada contém a senha, o access token nem o refresh token
+- [x] A senha não aparece em nenhum item do SecureStore falso, no `AsyncStorage` falso, em `queryClient` (queries e mutações), em `sessionManager.store.getState()` nem na URL de nenhuma requisição registrada (a ausência em parâmetros de rota é verificada em T32, onde há roteador)
+- [x] Os tokens só aparecem em: item único do SecureStore, estado em memória do manager, cabeçalho `Authorization` e corpo de `refresh`/`logout` (varredura das requisições registradas: nenhum token em URL ou query string)
+- [x] Varredura estática: nenhum arquivo em `src/services/session`, `src/services/api`, `src/services/endpoints/auth.ts` e `src/features/auth` contém `console.`
+- [x] Todo erro rejeitado por chamadas de `apiClient` nessas execuções é `AppApiError` e nenhum tem propriedades `config`, `request`, `response` ou `headers`
+- [x] Varredura estática da arquitetura (lê os arquivos de `src` com `fs`): (a) nenhum arquivo em `src/features/auth` referencia `useMutation` nem `useQuery` (AD-002); (b) nenhum arquivo fora de `src/services/api` e `src/services/endpoints` importa `axios` nem referencia `AxiosError`, e `src/features`, `src/app` e `src/components` não importam `@/services/api` diretamente (AD-003); (c) a string `google_id` não aparece em nenhum arquivo de `src` (AUTH-25); (d) nenhum arquivo em `src/services/session` importa `@/services/api`
+- [x] Gate check passes: `npm run typecheck && npm run lint && npm test`
+- [x] Test count: ≥ 8 tests pass (no silent deletions)
 
 **Tests**: integration
 **Gate**: full
 **Commit**: `test(auth): assert no secret reaches logs, caches or URLs`
+**Status**: Done
 
 ---
 
