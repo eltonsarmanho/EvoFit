@@ -277,10 +277,10 @@ O app só tem uma tela de conectividade. O aluno precisa entrar com o e-mail e a
 | AUTH-05 | P1: Entrar | Specify | Pending |
 | AUTH-06 | P1: Entrar | Specify | Pending |
 | AUTH-07 | P1: Entrar | Specify | Done |
-| AUTH-08 | P1: Entrar | Specify | Pending |
-| AUTH-09 | P1: Entrar | Specify | Pending |
-| AUTH-10 | P1: Entrar | Specify | Pending |
-| AUTH-11 | P1: Entrar | Specify | Pending |
+| AUTH-08 | P1: Entrar | Specify | Done |
+| AUTH-09 | P1: Entrar | Specify | Done |
+| AUTH-10 | P1: Entrar | Specify | Done |
+| AUTH-11 | P1: Entrar | Specify | Done |
 | AUTH-12 | P1: Entrar | Specify | Done |
 | AUTH-13 | P1: Treinador | Specify | Pending |
 | AUTH-14 | P1: Treinador | Specify | Pending |
@@ -317,7 +317,7 @@ O app só tem uma tela de conectividade. O aluno precisa entrar com o e-mail e a
 | AUTH-45 | P1: Sair | Specify | Pending |
 | AUTH-46 | P1: Sair | Specify | Pending |
 | AUTH-47 | P1: Sair | Specify | Pending |
-| AUTH-48 | P1: Entrar | Specify | Pending |
+| AUTH-48 | P1: Entrar | Specify | Done |
 | AUTH-49 | P1: Entrar | Specify | Done |
 | AUTH-50 | P1: Sessão | Specify | Done |
 | AUTH-51 | P1: Sessão | Specify | Pending |
@@ -331,7 +331,7 @@ O app só tem uma tela de conectividade. O aluno precisa entrar com o e-mail e a
 | AUTH-59 | P1: Entrar | Specify | Pending |
 | AUTH-60 | P1: Sair | Specify | Done |
 | AUTH-61 | P1: Sair | Specify | Done |
-| AUTH-62 | P1: Entrar | Specify | Pending |
+| AUTH-62 | P1: Entrar | Specify | Done |
 | AUTH-63 | P1: Renovação | Specify | Done |
 
 **Coverage:** 63 total, 0 mapped to tasks, 63 unmapped ⚠️ (tasks vêm depois do Design)

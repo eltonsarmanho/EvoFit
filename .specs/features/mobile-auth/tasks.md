@@ -725,19 +725,20 @@ T30 → T31 → T32 → T33
 
 **Done when**:
 
-- [ ] Envio com e-mail inválido ou vazio define o erro "Informe um e-mail válido." e **não** chama `performLogin`; senha vazia define "Informe a senha."; os dois erros aparecem juntos quando ambos falham; editar um campo remove só o erro dele
-- [ ] Envio válido chama `performLogin(email aparado, senha)` uma vez; durante a chamada `busy` é verdadeiro e um segundo `submit()` no mesmo instante (inclusive no mesmo tick, antes de nova renderização) **não** inicia outra requisição (trava por ref, AUTH-05)
-- [ ] Sucesso: campo de senha esvaziado e `busy` falso; a senha digitada nunca é guardada fora do estado local do hook (asserção: `queryClient` sem mutações e `sessionManager.store.getState()` sem a senha)
-- [ ] `invalid_credentials`: mensagem de AUTH-07, e-mail mantido, senha limpa; `unavailable`, `network` e `generic`: mensagem fixa correspondente, e-mail **e** senha mantidos; `invalid_email` (422): erro no campo e-mail, senha mantida; `trainer`: mensagem de treinador, e-mail mantido, senha esvaziada
-- [ ] `rate_limited` com relógio fixado: `retryAfter` 90 mostra exatamente "Muitas tentativas. Tente novamente em 1:30.", após 1 s mostra "1:29"; sem cabeçalho (`retryAfter` 60) mostra "1:00"; `submit` desabilitado e ignorado para qualquer e-mail digitado enquanto a contagem está ativa; ao chegar a 0:00 a mensagem some e o envio é liberado (AUTH-59, AUTH-62)
-- [ ] Um envio válido remove o aviso de sessão encerrada (`clearEndReason`) (AUTH-46)
-- [ ] `submit()` libera a trava por ref e `busy` num `finally`: se `performLogin` rejeitar (mock rejeitado), `busy` volta a falso, a trava é liberada, a mensagem genérica fixa aparece, e-mail e senha são mantidos e um novo `submit()` chama `performLogin` de novo; a trava também é liberada depois de cada resultado que não é sucesso
-- [ ] Gate check passes: `npx jest tests/auth/use-login.test.tsx && npm run typecheck`
-- [ ] Test count: ≥ 15 tests pass (no silent deletions)
+- [x] Envio com e-mail inválido ou vazio define o erro "Informe um e-mail válido." e **não** chama `performLogin`; senha vazia define "Informe a senha."; os dois erros aparecem juntos quando ambos falham; editar um campo remove só o erro dele
+- [x] Envio válido chama `performLogin(email aparado, senha)` uma vez; durante a chamada `busy` é verdadeiro e um segundo `submit()` no mesmo instante (inclusive no mesmo tick, antes de nova renderização) **não** inicia outra requisição (trava por ref, AUTH-05)
+- [x] Sucesso: campo de senha esvaziado e `busy` falso; a senha digitada nunca é guardada fora do estado local do hook (asserção: `queryClient` sem mutações e `sessionManager.store.getState()` sem a senha)
+- [x] `invalid_credentials`: mensagem de AUTH-07, e-mail mantido, senha limpa; `unavailable`, `network` e `generic`: mensagem fixa correspondente, e-mail **e** senha mantidos; `invalid_email` (422): erro no campo e-mail, senha mantida; `trainer`: mensagem de treinador, e-mail mantido, senha esvaziada
+- [x] `rate_limited` com relógio fixado: `retryAfter` 90 mostra exatamente "Muitas tentativas. Tente novamente em 1:30.", após 1 s mostra "1:29"; sem cabeçalho (`retryAfter` 60) mostra "1:00"; `submit` desabilitado e ignorado para qualquer e-mail digitado enquanto a contagem está ativa; ao chegar a 0:00 a mensagem some e o envio é liberado (AUTH-59, AUTH-62)
+- [x] Um envio válido remove o aviso de sessão encerrada (`clearEndReason`) (AUTH-46)
+- [x] `submit()` libera a trava por ref e `busy` num `finally`: se `performLogin` rejeitar (mock rejeitado), `busy` volta a falso, a trava é liberada, a mensagem genérica fixa aparece, e-mail e senha são mantidos e um novo `submit()` chama `performLogin` de novo; a trava também é liberada depois de cada resultado que não é sucesso
+- [x] Gate check passes: `npx jest tests/auth/use-login.test.tsx && npm run typecheck`
+- [x] Test count: ≥ 15 tests pass (no silent deletions)
 
 **Tests**: unit
 **Gate**: quick
 **Commit**: `feat(auth): add the login form hook with submit and lockout guards`
+**Status**: Done
 
 ---
 
