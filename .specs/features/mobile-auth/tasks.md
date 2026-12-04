@@ -968,13 +968,14 @@ T30 → T31 → T32 → T33
 
 **Done when**:
 
-- [ ] Pelo helper de T26 (layout raiz neutro), a rota real em `/login` mostra o formulário (campos, botão, texto de ajuda) e o caminho é `/login`
-- [ ] Gate check passes: `npm run typecheck && npm run lint && npm test`
-- [ ] Test count: ≥ 1 new test passes (no silent deletions)
+- [x] Pelo helper de T26 (layout raiz neutro), a rota real em `/login` mostra o formulário (campos, botão, texto de ajuda) e o caminho é `/login`
+- [x] Gate check passes: `npm run typecheck && npm run lint && npm test`
+- [x] Test count: ≥ 1 new test passes (no silent deletions)
 
 **Tests**: integration
 **Gate**: full
 **Commit**: `feat(auth): add the login route`
+**Status**: Done
 
 ---
 

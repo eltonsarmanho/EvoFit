@@ -270,7 +270,7 @@ O app só tem uma tela de conectividade. O aluno precisa entrar com o e-mail e a
 
 | Requirement ID | Story | Phase | Status |
 | -------------- | ----- | ----- | ------ |
-| AUTH-01 | P1: Entrar | Specify | Pending |
+| AUTH-01 | P1: Entrar | Specify | Done |
 | AUTH-02 | P1: Entrar | Specify | Done |
 | AUTH-03 | P1: Entrar | Specify | Done |
 | AUTH-04 | P1: Entrar | Specify | Done |
