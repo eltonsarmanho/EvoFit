@@ -272,9 +272,9 @@ O app só tem uma tela de conectividade. O aluno precisa entrar com o e-mail e a
 | -------------- | ----- | ----- | ------ |
 | AUTH-01 | P1: Entrar | Specify | Pending |
 | AUTH-02 | P1: Entrar | Specify | Done |
-| AUTH-03 | P1: Entrar | Specify | Pending |
-| AUTH-04 | P1: Entrar | Specify | Pending |
-| AUTH-05 | P1: Entrar | Specify | Pending |
+| AUTH-03 | P1: Entrar | Specify | Done |
+| AUTH-04 | P1: Entrar | Specify | Done |
+| AUTH-05 | P1: Entrar | Specify | Done |
 | AUTH-06 | P1: Entrar | Specify | Pending |
 | AUTH-07 | P1: Entrar | Specify | Done |
 | AUTH-08 | P1: Entrar | Specify | Done |
@@ -309,11 +309,11 @@ O app só tem uma tela de conectividade. O aluno precisa entrar com o e-mail e a
 | AUTH-37 | P1: Sair | Specify | Done |
 | AUTH-38 | P1: Sair | Specify | Pending |
 | AUTH-39 | P1: Sair | Specify | Pending |
-| AUTH-40 | P2: Formulário | Specify | Pending |
-| AUTH-41 | P2: Formulário | Specify | Pending |
-| AUTH-42 | P2: Formulário | Specify | Pending |
+| AUTH-40 | P2: Formulário | Specify | Done |
+| AUTH-41 | P2: Formulário | Specify | Done |
+| AUTH-42 | P2: Formulário | Specify | Done |
 | AUTH-43 | P2: Reinstalação | Specify | Done |
-| AUTH-44 | P2: Senha esquecida | Specify | Pending |
+| AUTH-44 | P2: Senha esquecida | Specify | Done |
 | AUTH-45 | P1: Sair | Specify | Pending |
 | AUTH-46 | P1: Sair | Specify | Pending |
 | AUTH-47 | P1: Sair | Specify | Pending |
@@ -325,10 +325,10 @@ O app só tem uma tela de conectividade. O aluno precisa entrar com o e-mail e a
 | AUTH-53 | P1: Renovação | Specify | Done |
 | AUTH-54 | P1: Sair | Specify | Done |
 | AUTH-55 | P1: Sessão | Specify | Pending |
-| AUTH-56 | P2: Formulário | Specify | Pending |
-| AUTH-57 | P2: Formulário | Specify | Pending |
+| AUTH-56 | P2: Formulário | Specify | Done |
+| AUTH-57 | P2: Formulário | Specify | Done |
 | AUTH-58 | P1: Renovação | Specify | Done |
-| AUTH-59 | P1: Entrar | Specify | Pending |
+| AUTH-59 | P1: Entrar | Specify | Done |
 | AUTH-60 | P1: Sair | Specify | Done |
 | AUTH-61 | P1: Sair | Specify | Done |
 | AUTH-62 | P1: Entrar | Specify | Done |

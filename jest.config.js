@@ -2,5 +2,9 @@ module.exports = {
   preset: 'jest-expo',
   setupFiles: ['<rootDir>/tests/setup-env.js', '<rootDir>/tests/setup-async-storage.js'],
   testMatch: ['<rootDir>/tests/**/*.test.ts?(x)'],
-  moduleNameMapper: { '^@/(.*)$': '<rootDir>/src/$1' },
+  moduleNameMapper: {
+    '^@/(.*)$': '<rootDir>/src/$1',
+    // the package's `react-native` field points to an .mjs build that Jest does not load
+    '^lucide-react-native$': '<rootDir>/node_modules/lucide-react-native/dist/cjs/lucide-react-native.js',
+  },
 };

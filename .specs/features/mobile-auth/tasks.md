@@ -818,21 +818,22 @@ T30 → T31 → T32 → T33
 
 **Done when**:
 
-- [ ] `import { Eye, EyeOff } from 'lucide-react-native'` renderiza sob jest-expo com o mapper de `jest.config.js`, sem mock do lucide em nenhum teste, e `npm test` continua verde
-- [ ] Renderiza o logo, os campos "E-mail" e "Senha", o botão "Entrar" e o texto de AUTH-44 como `Text` simples: nenhum ancestral host de `getByText(<texto de AUTH-44>)` tem `onClick` nem `onStartShouldSetResponder`, e `queryAllByRole('button')`/`queryAllByRole('link')` não incluem o texto (o RNTL 14 só enxerga nós host: `onPress` nunca aparece neles)
-- [ ] E-mail: `keyboardType="email-address"`, `autoCapitalize="none"`, `autoCorrect={false}`, `autoComplete="email"`, `textContentType="emailAddress"`; senha: `secureTextEntry`, `autoCorrect={false}`, `autoComplete="current-password"`, `textContentType="password"`
-- [ ] O ícone de visibilidade alterna `secureTextEntry` e o rótulo de acessibilidade entre "Mostrar senha" e "Ocultar senha"; um evento de `AppState` para `background` ou `inactive` volta a senha ao modo oculto
-- [ ] "Próximo" no campo de e-mail move o foco para a senha; "Enviar" no campo de senha submete o formulário (mesma regra do botão, sem segundo envio durante o carregamento nem durante a contagem)
-- [ ] Durante o login, o botão mostra carregamento e fica desabilitado e os campos ficam `editable={false}`
-- [ ] Erros de campo e mensagens de resultado aparecem abaixo dos campos; com `endReason` `expired` mostra "Sua sessão expirou. Entre novamente."; com `trainer` mostra a mensagem de treinador; com `user` ou `null` não mostra aviso; um envio válido remove o aviso
-- [ ] O conteúdo fica dentro de `KeyboardAvoidingView` com `behavior="padding"` (verificado com um spy/mock do componente que registre as props, ou subindo a árvore até `type === KeyboardAvoidingView`, pois `behavior` não aparece no nó host) e `ScrollView` com `keyboardShouldPersistTaps="handled"` (legível no nó host); o comportamento no aparelho é verificação manual (seção "Manual Verification")
-- [ ] Nenhuma cor literal no arquivo
-- [ ] Gate check passes: `npx jest tests/auth/login-form.test.tsx && npm run typecheck`
-- [ ] Test count: ≥ 15 tests pass (no silent deletions)
+- [x] `import { Eye, EyeOff } from 'lucide-react-native'` renderiza sob jest-expo com o mapper de `jest.config.js`, sem mock do lucide em nenhum teste, e `npm test` continua verde
+- [x] Renderiza o logo, os campos "E-mail" e "Senha", o botão "Entrar" e o texto de AUTH-44 como `Text` simples: nenhum ancestral host de `getByText(<texto de AUTH-44>)` tem `onClick` nem `onStartShouldSetResponder`, e `queryAllByRole('button')`/`queryAllByRole('link')` não incluem o texto (o RNTL 14 só enxerga nós host: `onPress` nunca aparece neles)
+- [x] E-mail: `keyboardType="email-address"`, `autoCapitalize="none"`, `autoCorrect={false}`, `autoComplete="email"`, `textContentType="emailAddress"`; senha: `secureTextEntry`, `autoCorrect={false}`, `autoComplete="current-password"`, `textContentType="password"`
+- [x] O ícone de visibilidade alterna `secureTextEntry` e o rótulo de acessibilidade entre "Mostrar senha" e "Ocultar senha"; um evento de `AppState` para `background` ou `inactive` volta a senha ao modo oculto
+- [x] "Próximo" no campo de e-mail move o foco para a senha; "Enviar" no campo de senha submete o formulário (mesma regra do botão, sem segundo envio durante o carregamento nem durante a contagem)
+- [x] Durante o login, o botão mostra carregamento e fica desabilitado e os campos ficam `editable={false}`
+- [x] Erros de campo e mensagens de resultado aparecem abaixo dos campos; com `endReason` `expired` mostra "Sua sessão expirou. Entre novamente."; com `trainer` mostra a mensagem de treinador; com `user` ou `null` não mostra aviso; um envio válido remove o aviso
+- [x] O conteúdo fica dentro de `KeyboardAvoidingView` com `behavior="padding"` (verificado com um spy/mock do componente que registre as props, ou subindo a árvore até `type === KeyboardAvoidingView`, pois `behavior` não aparece no nó host) e `ScrollView` com `keyboardShouldPersistTaps="handled"` (legível no nó host); o comportamento no aparelho é verificação manual (seção "Manual Verification")
+- [x] Nenhuma cor literal no arquivo
+- [x] Gate check passes: `npx jest tests/auth/login-form.test.tsx && npm run typecheck`
+- [x] Test count: ≥ 15 tests pass (no silent deletions)
 
 **Tests**: component
 **Gate**: quick
 **Commit**: `feat(auth): add the login form component`
+**Status**: Done
 
 ---
 
