@@ -146,17 +146,18 @@ T30 → T31 → T32 → T33
 
 **Done when**:
 
-- [ ] `AppApiError` tem `kind` (`session_expired`, `network`, `http`, `invalid_response`), `status` e `retryAfter` opcionais, `message` fixo por `kind`, sem `cause`; `Object.keys(erro)` contém somente `kind` e as chaves `status`/`retryAfter` quando definidas
-- [ ] `toAppApiError` converte: `AxiosError` sem resposta (rede, timeout, `ECONNABORTED`) e cancelamento → `network`; com resposta → `http` com `status`; `ZodError` → `invalid_response`; um `AppApiError` volta o mesmo objeto
-- [ ] Para 429, `retryAfter` é o valor inteiro positivo do cabeçalho `Retry-After`; ausente, `0`, negativo, decimal ou texto → 60
-- [ ] Um `AxiosError` construído com `config.headers.Authorization` e `config.data` contendo senha e refresh token produz erro cuja serialização (`JSON.stringify` e `String`) e propriedades próprias não contêm nenhum desses valores (AUTH-51, AUTH-24)
-- [ ] `isTokenInvalid401` é verdadeiro somente para status 401 com `data.detail === "Token inválido ou expirado"` exato; falso para 401 com outro `detail` (ex.: "Senha atual incorreta"), `detail` com diferença de caixa ou espaço, `data` ausente ou não objeto, e status diferente de 401 (AUTH-53)
-- [ ] Gate check passes: `npx jest tests/api/errors.test.ts && npm run typecheck`
-- [ ] Test count: ≥ 14 tests pass (no silent deletions)
+- [x] `AppApiError` tem `kind` (`session_expired`, `network`, `http`, `invalid_response`), `status` e `retryAfter` opcionais, `message` fixo por `kind`, sem `cause`; `Object.keys(erro)` contém somente `kind` e as chaves `status`/`retryAfter` quando definidas
+- [x] `toAppApiError` converte: `AxiosError` sem resposta (rede, timeout, `ECONNABORTED`) e cancelamento → `network`; com resposta → `http` com `status`; `ZodError` → `invalid_response`; um `AppApiError` volta o mesmo objeto
+- [x] Para 429, `retryAfter` é o valor inteiro positivo do cabeçalho `Retry-After`; ausente, `0`, negativo, decimal ou texto → 60
+- [x] Um `AxiosError` construído com `config.headers.Authorization` e `config.data` contendo senha e refresh token produz erro cuja serialização (`JSON.stringify` e `String`) e propriedades próprias não contêm nenhum desses valores (AUTH-51, AUTH-24)
+- [x] `isTokenInvalid401` é verdadeiro somente para status 401 com `data.detail === "Token inválido ou expirado"` exato; falso para 401 com outro `detail` (ex.: "Senha atual incorreta"), `detail` com diferença de caixa ou espaço, `data` ausente ou não objeto, e status diferente de 401 (AUTH-53)
+- [x] Gate check passes: `npx jest tests/api/errors.test.ts && npm run typecheck`
+- [x] Test count: ≥ 14 tests pass (no silent deletions)
 
 **Tests**: unit
 **Gate**: quick
 **Commit**: `feat(auth): add AppApiError and HTTP error normalization`
+**Status**: Done
 
 ---
 
