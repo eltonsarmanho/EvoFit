@@ -10,13 +10,29 @@
 - **Date**: 2026-12-04
 - **Status**: active
 
+### AD-002
+- **Decision**: Dados secretos (senha, access token, refresh token) nunca passam por `useMutation` nem `useQuery`. Fluxos com segredo são funções assíncronas com estado local.
+- **Reason**: O `MutationCache` guarda `variables` e o cache de queries guarda os dados; ambos ficam em memória e visíveis a ferramentas de depuração.
+- **Trade-off**: Esses fluxos não ganham retry, estado de mutação nem devtools do TanStack Query.
+- **Scope**: `src/features/auth`, e qualquer feature futura que envie senha (por exemplo, alterar senha em `profile-devices`).
+- **Date**: 2026-12-04
+- **Status**: active
+
+### AD-003
+- **Decision**: Todo erro HTTP sai de `src/services/api` como `AppApiError` (`kind`, `status`, `retryAfter`). Telas, hooks e cache nunca veem `AxiosError`.
+- **Reason**: O `AxiosError` carrega o cabeçalho Authorization e o corpo da requisição (senha, refresh token).
+- **Trade-off**: Detalhes do corpo de erro do backend não chegam à UI; a UI usa textos fixos por `kind` e `status`.
+- **Scope**: `src/services/api`, `src/services/endpoints/*`, toda feature que chame a API.
+- **Date**: 2026-12-04
+- **Status**: active
+
 ## Handoff
 
 - **Feature**: `.specs/features/mobile-auth`
-- **Phase / Task**: Specify em revisão; nada implementado
+- **Phase / Task**: Specify aprovada; Design em revisão (`design.md`, Draft); nada implementado
 - **Completed**: scaffold Expo SDK 58 (tela de conectividade)
 - **In-progress** (file:line): none
-- **Next step**: Confirmar `spec.md`; depois Design e Tasks.
+- **Next step**: Aprovar `design.md`; depois Tasks (`tasks.md`) e Execute.
 - **Blockers**: deploy do `backend-mobile-auth` em produção depende de autorização (o app testa contra o backend local)
-- **Uncommitted files**: `.specs/`
+- **Uncommitted files**: none
 - **Branch**: main (local, sem push)
