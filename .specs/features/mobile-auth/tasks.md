@@ -787,16 +787,17 @@ T30 → T31 → T32 → T33
 
 **Done when**:
 
-- [ ] Renderiza o rótulo (associado por `accessibilityLabel`), o valor e repassa `keyboardType`, `autoCapitalize`, `autoCorrect`, `autoComplete`, `textContentType`, `secureTextEntry`, `editable`, `returnKeyType`, `onSubmitEditing`, `onChangeText` e `ref` ao `TextInput`
-- [ ] Com `error`, mostra o texto abaixo do campo com `accessibilityRole="alert"`; sem `error`, não renderiza o texto
-- [ ] Aceita um elemento à direita (para o ícone de visibilidade da senha) com seu próprio `accessibilityLabel`
-- [ ] Nenhuma cor literal no arquivo (mesma varredura de T21)
-- [ ] Gate check passes: `npx jest tests/ui/text-field.test.tsx && npm run typecheck`
-- [ ] Test count: ≥ 5 tests pass (no silent deletions)
+- [x] Renderiza o rótulo (associado por `accessibilityLabel`), o valor e repassa `keyboardType`, `autoCapitalize`, `autoCorrect`, `autoComplete`, `textContentType`, `secureTextEntry`, `editable`, `returnKeyType`, `onSubmitEditing`, `onChangeText` e `ref` ao `TextInput`
+- [x] Com `error`, mostra o texto abaixo do campo com `accessibilityRole="alert"`; sem `error`, não renderiza o texto
+- [x] Aceita um elemento à direita (para o ícone de visibilidade da senha) com seu próprio `accessibilityLabel`
+- [x] Nenhuma cor literal no arquivo (mesma varredura de T21)
+- [x] Gate check passes: `npx jest tests/ui/text-field.test.tsx && npm run typecheck`
+- [x] Test count: ≥ 5 tests pass (no silent deletions)
 
 **Tests**: component
 **Gate**: quick
 **Commit**: `feat(ui): add the TextField component`
+**Status**: Done
 
 ---
 
