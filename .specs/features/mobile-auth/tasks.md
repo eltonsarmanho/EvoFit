@@ -940,14 +940,15 @@ T30 → T31 → T32 → T33
 
 **Done when**:
 
-- [ ] Pelo helper de T26 (layout raiz neutro), o layout real de `(tabs)` e a rota `index` mostram a aba "Início" e a tela inicial em `/`
-- [ ] Cabeçalho oculto e cores da barra vindas dos tokens (varredura de cor literal no arquivo)
-- [ ] Gate check passes: `npm run typecheck && npm run lint && npm test`
-- [ ] Test count: ≥ 2 new tests pass (no silent deletions)
+- [x] Pelo helper de T26 (layout raiz neutro), o layout real de `(tabs)` e a rota `index` mostram a aba "Início" e a tela inicial em `/`
+- [x] Cabeçalho oculto e cores da barra vindas dos tokens (varredura de cor literal no arquivo)
+- [x] Gate check passes: `npm run typecheck && npm run lint && npm test`
+- [x] Test count: ≥ 2 new tests pass (no silent deletions)
 
 **Tests**: integration
 **Gate**: full
 **Commit**: `feat(auth): add the tabs layout with the home tab`
+**Status**: Done
 
 ---
 
