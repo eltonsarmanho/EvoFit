@@ -441,22 +441,23 @@ T30 → T31 → T32 → T33
 
 **Done when**:
 
-- [ ] Um 401 de token inválido numa requisição com Bearer dispara exatamente uma chamada a `/auth/mobile/refresh` com o refresh token da memória, grava o novo par e repete a requisição original **uma vez**, com o novo access token, devolvendo o resultado da repetição
-- [ ] Duas e cinco requisições simultâneas que recebem o 401 durante a mesma renovação produzem **uma** chamada de renovação (asserção sobre o adaptador) e cada uma é repetida exatamente uma vez com o novo token
-- [ ] A repetição que recebe de novo o 401 de token inválido chama `end('expired', <geração da requisição>)`, rejeita com `session_expired` e **não** faz segunda renovação; o total é **exatamente 3 chamadas** ao adaptador (original, renovação, repetição)
-- [ ] Se a sessão A foi encerrada e a B iniciada antes de a repetição receber o 401, a repetição rejeita com `session_expired` e **não** encerra B (tokens e usuário de B intactos, `revoke` não chamado, `endReason` de B inalterado)
-- [ ] 401 de token inválido com sessão sem refresh token (sessão construída sem ele) chama `end('expired')`, rejeita com `session_expired` e não chama a renovação
-- [ ] O corpo e o método da requisição repetida são idênticos aos da original (POST com corpo JSON)
-- [ ] Depois de uma renovação concluída, um novo 401 numa requisição posterior dispara uma nova renovação (o voo único não fica preso)
-- [ ] O `user` do corpo da renovação, quando válido, chega a `applyRefreshed` como terceiro argumento; com `user` malformado ou ausente chega `undefined` e a requisição original é repetida normalmente (AUTH-26)
-- [ ] Com o gerenciador real e o SecureStore falso com falha de gravação, a requisição original ainda é repetida uma vez com o novo access token e resolve (AUTH-31 no nível do interceptor)
-- [ ] Renovação 200 cujo `user` tem `admin` ou `super_admin` verdadeiro: `applyRefreshed` devolve `'trainer'`, a sessão termina com o motivo `trainer`, a requisição original **não** é repetida e rejeita com `session_expired` (AUTH-63)
-- [ ] Gate check passes: `npx jest tests/api && npm run typecheck`
-- [ ] Test count: ≥ 11 new tests; os de T9 e T10 continuam passando (no silent deletions)
+- [x] Um 401 de token inválido numa requisição com Bearer dispara exatamente uma chamada a `/auth/mobile/refresh` com o refresh token da memória, grava o novo par e repete a requisição original **uma vez**, com o novo access token, devolvendo o resultado da repetição
+- [x] Duas e cinco requisições simultâneas que recebem o 401 durante a mesma renovação produzem **uma** chamada de renovação (asserção sobre o adaptador) e cada uma é repetida exatamente uma vez com o novo token
+- [x] A repetição que recebe de novo o 401 de token inválido chama `end('expired', <geração da requisição>)`, rejeita com `session_expired` e **não** faz segunda renovação; o total é **exatamente 3 chamadas** ao adaptador (original, renovação, repetição)
+- [x] Se a sessão A foi encerrada e a B iniciada antes de a repetição receber o 401, a repetição rejeita com `session_expired` e **não** encerra B (tokens e usuário de B intactos, `revoke` não chamado, `endReason` de B inalterado)
+- [x] 401 de token inválido com sessão sem refresh token (sessão construída sem ele) chama `end('expired')`, rejeita com `session_expired` e não chama a renovação
+- [x] O corpo e o método da requisição repetida são idênticos aos da original (POST com corpo JSON)
+- [x] Depois de uma renovação concluída, um novo 401 numa requisição posterior dispara uma nova renovação (o voo único não fica preso)
+- [x] O `user` do corpo da renovação, quando válido, chega a `applyRefreshed` como terceiro argumento; com `user` malformado ou ausente chega `undefined` e a requisição original é repetida normalmente (AUTH-26)
+- [x] Com o gerenciador real e o SecureStore falso com falha de gravação, a requisição original ainda é repetida uma vez com o novo access token e resolve (AUTH-31 no nível do interceptor)
+- [x] Renovação 200 cujo `user` tem `admin` ou `super_admin` verdadeiro: `applyRefreshed` devolve `'trainer'`, a sessão termina com o motivo `trainer`, a requisição original **não** é repetida e rejeita com `session_expired` (AUTH-63)
+- [x] Gate check passes: `npx jest tests/api && npm run typecheck`
+- [x] Test count: ≥ 11 new tests; os de T9 e T10 continuam passando (no silent deletions)
 
 **Tests**: unit
 **Gate**: quick
 **Commit**: `feat(auth): refresh the session once on token 401 and retry requests`
+**Status**: Done
 
 ---
 

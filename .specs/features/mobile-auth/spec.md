@@ -295,12 +295,12 @@ O app só tem uma tela de conectividade. O aluno precisa entrar com o e-mail e a
 | AUTH-23 | P1: Sessão | Specify | Pending |
 | AUTH-24 | P1: Sessão | Specify | Pending |
 | AUTH-25 | P1: Renovação | Specify | Pending |
-| AUTH-26 | P1: Renovação | Specify | Pending |
-| AUTH-27 | P1: Renovação | Specify | Pending |
-| AUTH-28 | P1: Renovação | Specify | Pending |
+| AUTH-26 | P1: Renovação | Specify | Done |
+| AUTH-27 | P1: Renovação | Specify | Done |
+| AUTH-28 | P1: Renovação | Specify | Done |
 | AUTH-29 | P1: Renovação | Specify | Pending |
 | AUTH-30 | P1: Renovação | Specify | Pending |
-| AUTH-31 | P1: Renovação | Specify | Pending |
+| AUTH-31 | P1: Renovação | Specify | Done |
 | AUTH-32 | P1: Renovação | Specify | Pending |
 | AUTH-33 | P1: Sair | Specify | Pending |
 | AUTH-34 | P1: Sair | Specify | Pending |
@@ -332,7 +332,7 @@ O app só tem uma tela de conectividade. O aluno precisa entrar com o e-mail e a
 | AUTH-60 | P1: Sair | Specify | Done |
 | AUTH-61 | P1: Sair | Specify | Done |
 | AUTH-62 | P1: Entrar | Specify | Pending |
-| AUTH-63 | P1: Renovação | Specify | Pending |
+| AUTH-63 | P1: Renovação | Specify | Done |
 
 **Coverage:** 63 total, 0 mapped to tasks, 63 unmapped ⚠️ (tasks vêm depois do Design)
 

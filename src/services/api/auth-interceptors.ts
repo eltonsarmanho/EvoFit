@@ -1,6 +1,6 @@
-import type { AxiosInstance } from 'axios';
+import { isAxiosError, type AxiosInstance, type InternalAxiosRequestConfig } from 'axios';
 
-import { toAppApiError } from '@/services/api/errors';
+import { AppApiError, isTokenInvalid401, toAppApiError } from '@/services/api/errors';
 import type { RefreshTokens } from '@/services/endpoints/auth';
 import type { SessionUser } from '@/services/session/schemas';
 
@@ -59,9 +59,47 @@ export function installAuthInterceptors(client: AxiosInstance, options: AuthInte
 
   const { session, baseUrl } = options;
 
+  // Single flight (AUTH-27): one refresh per session generation; a different generation never joins it.
+  let inflight: { generation: number; promise: Promise<void> } | null = null;
+
+  /** Resolves when the new pair was applied; rejects with the error the waiters must see. */
+  function refreshOnce(generation: number, refreshToken: string): Promise<void> {
+    if (inflight?.generation === generation) return inflight.promise;
+    const promise = (async () => {
+      const result = await options.refresh(refreshToken);
+      const tokens = { accessToken: result.access_token, refreshToken: result.refresh_token };
+      if (session.applyRefreshed(generation, tokens, result.user) !== 'applied') {
+        throw new AppApiError('session_expired'); // trainer (AUTH-63) or the session is gone (AUTH-32)
+      }
+    })();
+    const flight = { generation, promise };
+    inflight = flight;
+    const clear = () => {
+      if (inflight === flight) inflight = null;
+    };
+    promise.then(clear, clear);
+    return promise;
+  }
+
+  /** A 401 "Token inválido ou expirado" on a Bearer request (AUTH-26..28, AUTH-50). */
+  async function handleTokenInvalid(config: InternalAxiosRequestConfig, generation: number): Promise<unknown> {
+    const current = session.getCurrent();
+    if (!current || current.generation !== generation) throw new AppApiError('session_expired');
+    if (config.retried || !current.session.refreshToken) {
+      session.end('expired', generation);
+      throw new AppApiError('session_expired');
+    }
+    await refreshOnce(generation, current.session.refreshToken);
+    return client.request({ ...config, retried: true });
+  }
+
   const request = client.interceptors.request.use((config) => {
     const url = client.getUri(config);
     const current = isApiUrl(url, baseUrl) && !isAuthRoute(url, baseUrl) ? session.getCurrent() : null;
+    // A repeated request belongs to the session that sent it: never send it with another account's token (AUTH-50).
+    if (config.retried && config.sessionGeneration !== undefined && current?.generation !== config.sessionGeneration) {
+      throw new AppApiError('session_expired');
+    }
     if (current) {
       config.headers.set('Authorization', `Bearer ${current.session.accessToken}`);
       config.sessionGeneration = current.generation;
@@ -74,7 +112,14 @@ export function installAuthInterceptors(client: AxiosInstance, options: AuthInte
 
   // Every error leaves `services/api` as an AppApiError (AUTH-51, AD-003). A 401 that is not the
   // token rejection is an ordinary http error: no refresh, no retry, session kept (AUTH-53).
-  const response = client.interceptors.response.use(undefined, (error: unknown) => {
+  const response = client.interceptors.response.use(undefined, async (error: unknown) => {
+    if (isTokenInvalid401(error) && isAxiosError(error) && error.config?.sessionGeneration !== undefined) {
+      try {
+        return await handleTokenInvalid(error.config, error.config.sessionGeneration);
+      } catch (failure) {
+        throw toAppApiError(failure);
+      }
+    }
     throw toAppApiError(error);
   });
 
