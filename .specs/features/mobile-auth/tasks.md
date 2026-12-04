@@ -569,14 +569,15 @@ T30 → T31 → T32 → T33
 
 **Done when**:
 
-- [ ] `"  a@b.com  "` é aceito e sai como `"a@b.com"`; a senha sai exatamente como digitada, inclusive com espaços nas pontas
-- [ ] E-mail vazio, só espaços, sem `@`, sem domínio são rejeitados com o campo `email`; senha vazia é rejeitada com o campo `password`; senha só com espaços é aceita (só vazio é inválido)
-- [ ] Gate check passes: `npx jest tests/auth/login-schema.test.ts && npm run typecheck`
-- [ ] Test count: ≥ 6 tests pass (no silent deletions)
+- [x] `"  a@b.com  "` é aceito e sai como `"a@b.com"`; a senha sai exatamente como digitada, inclusive com espaços nas pontas
+- [x] E-mail vazio, só espaços, sem `@`, sem domínio são rejeitados com o campo `email`; senha vazia é rejeitada com o campo `password`; senha só com espaços é aceita (só vazio é inválido)
+- [x] Gate check passes: `npx jest tests/auth/login-schema.test.ts && npm run typecheck`
+- [x] Test count: ≥ 6 tests pass (no silent deletions)
 
 **Tests**: unit
 **Gate**: quick
 **Commit**: `feat(auth): add the login form schema`
+**Status**: Done
 
 ---
 
