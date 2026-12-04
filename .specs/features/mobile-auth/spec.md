@@ -161,6 +161,7 @@ O app só tem uma tela de conectividade. O aluno precisa entrar com o e-mail e a
 9. IF a gravação do novo par de tokens falha THEN the system SHALL manter o novo par como a sessão em memória pelo restante da execução, continuar a requisição e tentar apagar o item guardado, para que a próxima abertura mostre o login em vez de reutilizar o refresh token já rotacionado.  <!-- AUTH-31 -->
 10. IF a sessão é encerrada enquanto uma renovação está em andamento THEN the system SHALL descartar o resultado da renovação, sem gravá-lo e sem repetir requisições, e SHALL rejeitar as requisições que aguardavam com erro `session_expired`.  <!-- AUTH-32 -->
 11. IF uma renovação descartada por AUTH-32 responde 200 com `refresh_token` THEN the system SHALL enviar `POST /auth/mobile/logout` com esse refresh token, sem esperar a resposta e ignorando falhas.  <!-- AUTH-58 -->
+12. IF a renovação responde 200 com `user.admin` ou `user.super_admin` verdadeiro THEN the system SHALL encerrar a sessão com o motivo `trainer`, enviar `POST /auth/mobile/logout` com o refresh token **novo** recebido, SHALL NOT gravar esse usuário nem repetir a requisição e SHALL rejeitar as requisições que aguardavam com erro `session_expired`.  <!-- AUTH-63 -->
 
 **Independent Test**: Com mock de HTTP, devolver 401 em duas requisições simultâneas e contar uma só chamada de renovação; devolver 401 na renovação e ver a volta ao login; devolver erro de rede na renovação e ver a sessão intacta.
 
@@ -331,8 +332,9 @@ O app só tem uma tela de conectividade. O aluno precisa entrar com o e-mail e a
 | AUTH-60 | P1: Sair | Specify | Pending |
 | AUTH-61 | P1: Sair | Specify | Pending |
 | AUTH-62 | P1: Entrar | Specify | Pending |
+| AUTH-63 | P1: Renovação | Specify | Pending |
 
-**Coverage:** 62 total, 0 mapped to tasks, 62 unmapped ⚠️ (tasks vêm depois do Design)
+**Coverage:** 63 total, 0 mapped to tasks, 63 unmapped ⚠️ (tasks vêm depois do Design)
 
 ---
 

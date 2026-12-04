@@ -153,11 +153,12 @@ stateDiagram-v2
   - `store` — store Zustand vanilla com `SessionState` (abaixo)
   - `restore(): Promise<void>` — `restoring → authenticated | anonymous`; item inválido é apagado (AUTH-17)
   - `signIn(user, tokens): Promise<void>` — só se `anonymous`; grava no SecureStore **antes** de trocar o estado; se gravar falha: apaga o item e lança `SessionStorageError` (AUTH-49); sobe `generation`; zera `endReason`
-  - `end(reason: 'user'|'expired'|'trainer'): void` — se não está `authenticated`, não faz nada (AUTH-60). Em ordem **síncrona**: troca o estado para `anonymous` com `session: null`, sobe `generation`, guarda `endReason`, chama `effects.resetCache()`. Depois, sem esperar: `eraseStoredSession()` e, para `user`/`trainer`, `effects.revoke(refreshToken)` (AUTH-37). Navegar é consequência do estado (guarda de rota)
-  - `applyRefreshed(generation, tokens, user?): 'applied' | 'stale'` — se a geração mudou, `'stale'`; senão atualiza a memória primeiro e depois tenta gravar; se gravar falha, tenta apagar o item guardado e mantém a memória (AUTH-31)
+  - `end(reason: 'user'|'expired'|'trainer', generation?: number): void` — se não está `authenticated`, ou se `generation` é dado e difere da atual, não faz nada (AUTH-60, AUTH-50); todo chamador que age em nome de uma requisição, renovação ou `/me` passa a geração que carimbou ou capturou, e sem o argumento encerra a sessão atual (ação do usuário). Em ordem **síncrona**: troca o estado para `anonymous` com `session: null`, sobe `generation`, guarda `endReason`, chama `effects.resetCache()`. Depois, sem esperar: `eraseStoredSession()` e, para `user`/`trainer`, `effects.revoke(refreshToken)` (AUTH-37). Navegar é consequência do estado (guarda de rota)
+  - `applyRefreshed(generation, tokens, user?): 'applied' | 'stale' | 'trainer'` — se a geração mudou, `'stale'`; se o `user` recebido é de treinador (`admin` ou `super_admin`), guarda o novo par só em memória, chama `end('trainer', generation)` (o `revoke` recebe o refresh token novo) e devolve `'trainer'` (AUTH-63); senão atualiza a memória primeiro e depois tenta gravar; se gravar falha, tenta apagar o item guardado e mantém a memória (AUTH-31)
   - `updateUser(generation, user): void` — `/me` (AUTH-20); ignora geração antiga; grava o item com os tokens atuais, falha ignorada
   - `getCurrent(): {generation, session} | null`, `clearEndReason()`
 - **`effects`** (injetados): `revoke(refreshToken)` e `resetCache()`.
+- **Ordenação do armazenamento**: toda operação (`save`, `erase`, sobrescrita vazia) passa por uma única fila de promessas dentro do gerenciador. Cada escrita enfileirada relê o estado ao executar, só grava se a geração e o status ainda correspondem aos capturados na chamada e grava sempre a sessão vigente em memória, nunca um valor capturado. `signIn` espera a fila esvaziar (inclusive um apagamento pendente) antes do seu `save`. Sem isso, uma gravação atrasada de `applyRefreshed`/`updateUser` poderia ressuscitar a sessão encerrada ou sobrescrever a da conta nova.
 - **Dependências**: `zustand/vanilla`, `SessionStorage`.
 
 `SessionState`:
@@ -183,16 +184,16 @@ O `endReason` vive só na memória (AUTH-47); a senha nunca entra aqui (AUTH-06)
 - **Propósito**: Bearer, 401 de token, renovação de voo único, descarte de respostas velhas (AUTH-25..32, 50, 52, 53, 58).
 - **Interfaces**:
   - `installAuthInterceptors(client, {session: SessionAccess, baseUrl, refresh: (refreshToken) => Promise<RefreshTokens>, revoke})`
-  - `SessionAccess = { getCurrent(); applyRefreshed(...); end(reason) }` (satisfeita pelo gerenciador)
+  - `SessionAccess = { getCurrent(); applyRefreshed(...); end(reason, generation?) }` (satisfeita pelo gerenciador)
 - **Comportamento**:
   - *Requisição*: resolve a URL completa (`axios.getUri(config)`); só se ela é igual a `baseUrl` ou começa com `baseUrl + '/'` **e** não é `/auth/mobile/login|refresh|logout`: anexa `Authorization` com o token da sessão atual e grava `config.sessionGeneration`. Em qualquer outro caso remove um `Authorization` eventual (AUTH-52). Nunca toca em `params` (sem `google_id`, AUTH-25). Comparação por prefixo de texto (sem `new URL`, que no React Native tem suporte parcial).
   - *Erro de resposta*: se `isTokenInvalid401` **e** a requisição tem `sessionGeneration`:
     1. geração diferente da atual → rejeita `session_expired` sem renovar e sem encerrar (AUTH-50);
-    2. requisição já repetida (`config.retried`) → `session.end('expired')` (só se a geração ainda vale) e rejeita `session_expired` (AUTH-28);
-    3. sem refresh token → `end('expired')`, rejeita `session_expired`;
+    2. requisição já repetida (`config.retried`) → `session.end('expired', geração da requisição)` e rejeita `session_expired` (AUTH-28);
+    3. sem refresh token → `end('expired', geração)`, rejeita `session_expired`;
     4. senão `await refreshOnce(generation)` e, em `ok`, repete **uma vez** com o novo token e `retried = true` (AUTH-26/27).
     Qualquer outro erro → `toAppApiError` (AUTH-12, AUTH-51, AUTH-53).
-  - *`refreshOnce(generation)`*: mantém um único `inflight: {generation, promise}`; chamadores da mesma geração compartilham a promessa (AUTH-27). Resultado: `ok` (aplicado), `expired` (401 → `end('expired')`, AUTH-29), `network` (sessão mantida, AUTH-30), `stale` (geração mudou durante o voo: descarta o resultado; se veio `refresh_token`, `revoke(refresh_token)` — AUTH-32/58). `network` rejeita as esperas com `AppApiError('network')`; `expired` e `stale` com `session_expired`.
+  - *`refreshOnce(generation)`*: mantém um único `inflight: {generation, promise}`; chamadores da mesma geração compartilham a promessa (AUTH-27). Resultado: `ok` (aplicado), `expired` (401 → `end('expired', geração)`, AUTH-29), `network` (sessão mantida, AUTH-30), `stale` (geração mudou durante o voo: descarta o resultado, seja 200, 401 ou falha; se veio 200 com `refresh_token`, `revoke(refresh_token)` — AUTH-32/58), `trainer` (200 com usuário de treinador, AUTH-63). `network` rejeita as esperas com `AppApiError('network')`; `expired`, `stale` e `trainer` com `session_expired`.
 - **Dependências**: `axios`, `errors.ts`.
 
 ### `services/endpoints/auth.ts`
@@ -210,12 +211,13 @@ O `endReason` vive só na memória (AUTH-47); a senha nunca entra aqui (AUTH-06)
 
 ### `features/auth/login-flow.ts`
 - **Propósito**: caso de uso do login, sem React (AUTH-02, 06, 07..11, 13, 14, 48, 49).
-- **Interface**: `performLogin(email, password, deps?): Promise<LoginOutcome>`
+- **Interface**: `performLogin(email, password, deps?): Promise<LoginOutcome>` — nunca rejeita: qualquer exceção inesperada vira `generic` sem expor a mensagem, com `revoke` do refresh token recebido se a sessão não chegou a ser estabelecida
   ```ts
   type LoginOutcome =
     | { ok: true }
-    | { ok: false; reason: 'invalid_credentials' | 'invalid_email' | 'rate_limited' | 'unavailable'
-        | 'network' | 'trainer' | 'generic'; retryAfter?: number };
+    | { ok: false; reason: LoginFailureReason; retryAfter?: number };
+  // LoginFailureReason = 'invalid_credentials' | 'invalid_email' | 'rate_limited' | 'unavailable'
+  //   | 'network' | 'trainer' | 'generic'  (declarado em messages.ts)
   ```
   Ordem: `login()` → se `admin||super_admin` → `revoke(refresh)` e `trainer`; senão `sessionManager.signIn`; se `signIn` lançar `SessionStorageError` → `revoke(refresh)` e `generic`.
 - **Reuso**: `endpoints/auth.ts`, `sessionManager`.
@@ -230,7 +232,7 @@ O `endReason` vive só na memória (AUTH-47); a senha nunca entra aqui (AUTH-06)
 - Formulário (AUTH-01, 03..05, 40..42, 44, 56, 57): `KeyboardAvoidingView` + `ScrollView keyboardShouldPersistTaps="handled"`; campos com as propriedades de AUTH-40; ícone de olho (`lucide-react-native`) com `accessibilityLabel`; `AppState` volta o campo a oculto (AUTH-57); aviso de sessão encerrada por `endReason` (AUTH-38, 45, 46). A rota é um arquivo de duas linhas.
 
 ### `features/auth/bootstrap.ts`
-- **Propósito**: `startSession()` memoizada (executa uma vez por processo): `eraseResidualSessionOnFirstRun` → `sessionManager.restore()` → se autenticado, `refreshProfile(generation)` em segundo plano (AUTH-20..22): `getMe`; 200 de treinador → `end('trainer')`; 200 válido → `updateUser`; qualquer outro resultado → nada.
+- **Propósito**: `startSession()` memoizada (executa uma vez por processo): `eraseResidualSessionOnFirstRun` → `sessionManager.restore()` → se autenticado, `refreshProfile(generation)` em segundo plano (AUTH-20..22): `getMe`; 200 de treinador → `end('trainer', geração capturada)`; 200 válido → `updateUser(geração capturada, ...)`; qualquer outro resultado → nada.
 - Chamada pelo `_layout` num `useEffect`; a memoização garante "exatamente uma vez por abertura" mesmo com StrictMode.
 
 ### `features/auth/components/home-placeholder.tsx` e `src/app/(tabs)/index.tsx`
@@ -289,7 +291,7 @@ class AppApiError extends Error {
 | Treinador | descarta, `revoke`, `trainer` | "Esta conta é de treinador. Use a versão web do EvoFit." |
 | Gravação da sessão falha ao entrar | apaga item, `revoke`, `generic` | "Não foi possível entrar. Tente novamente." |
 | 401 de token + renovação ok | repete a requisição uma vez | nada |
-| Renovação 401 / repetição 401 / sem refresh token | `end('expired')`, esperas com `session_expired` | login com "Sua sessão expirou. Entre novamente." |
+| Renovação 401 / repetição 401 / sem refresh token | `end('expired', geração)`, esperas com `session_expired` | login com "Sua sessão expirou. Entre novamente." |
 | Renovação sem rede, 5xx, 429, corpo inválido | mantém sessão; esperas com `network` | a tela da feature mostra o erro de conexão dela |
 | Resposta de geração velha | descartada | nada |
 | `/me` falha (qualquer coisa exceto 401 de token e treinador) | ignora | nada |
@@ -311,6 +313,8 @@ class AppApiError extends Error {
 | Estado de módulo (`inflight`, gerenciador) com Fast Refresh | `session.ts`, `auth-interceptors.ts` | Só em desenvolvimento: pode duplicar interceptors | `installAuthInterceptors` guarda os ids e ejeta os anteriores (idempotente) |
 | Teclado no Android com edge-to-edge (AUTH-56) | `login-form.tsx` | Botão coberto | `KeyboardAvoidingView behavior="padding"` nas duas plataformas + `ScrollView`; verificação manual no aparelho (não automatizável); anotada como verificação manual no `validation.md` |
 | Texto vazio no SecureStore nativo (AUTH-54, plano B de remoção) | `secure-session-store.ts` | A validação JS aceita; o comportamento nativo não foi verificado | Só ocorre depois de duas remoções falharem; verificação manual impossível de provocar; coberta por teste com mock; risco aceito e documentado |
+| Infra de teste: o `lucide-react-native` não carrega no Jest (campo `react-native` aponta para `.mjs`), o AsyncStorage exige mock global e os testes que leem arquivos precisam dos tipos do Node | `jest.config.js`, `tsconfig.json` | Gate vermelho nas tasks de UI e de varredura | `moduleNameMapper` para o lucide (T23), `setupFiles` com o mock do AsyncStorage (T5), `types: ["jest", "node"]` (T4) |
+| Escritas de armazenamento fora de ordem (uma gravação atrasada ressuscita a sessão encerrada ou sobrescreve a da conta nova) | `session-manager.ts` | Sessão sobrevive ao logout ou conta nova perde a sessão | Fila única de operações com revalidação de geração (seção do gerenciador) e testes de interleaving em T7/T8 |
 | Reuso de refresh token se a resposta da renovação se perder | backend | Login obrigatório | Limitação aceita na spec (AD-001) |
 | React Compiler ativo (`experiments.reactCompiler`) | `login-form.tsx` | Refs lidos em render podem ser otimizados errado | Refs só em handlers/effects; estado de sessão fora de componentes |
 
