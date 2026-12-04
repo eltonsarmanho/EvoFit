@@ -277,20 +277,21 @@ T30 → T31 → T32 → T33
 
 **Done when**:
 
-- [ ] Estado inicial: `status: 'restoring'`, `session: null`, `generation: 0`, `endReason: null`
-- [ ] `restore` com item válido → `authenticated`, sessão em memória igual à guardada, nenhuma chamada de rede (o manager não conhece HTTP)
-- [ ] `restore` sem item, com item vazio, mal formado, incompleto ou com leitura que falha → `anonymous`, item apagado (ignorando erro de remoção) e `restore` nunca lança nem fica em `restoring`
-- [ ] `signIn(user, tokens)` só funciona em `anonymous`; grava no armazenamento **antes** de trocar o estado (asserção de ordem), passa a `authenticated`, sobe `generation` em 1 e zera `endReason`; em outro estado rejeita sem alterar nada
-- [ ] Se a gravação falha, `signIn` tenta apagar o item, lança `SessionStorageError` e o estado permanece `anonymous` com a mesma `generation` (AUTH-49)
-- [ ] O estado e o item guardado nunca contêm uma senha (o `signIn` não recebe senha; asserção sobre o JSON guardado)
-- [ ] `getCurrent` devolve `{generation, session}` quando `authenticated` e `null` nos demais estados
-- [ ] Toda operação de armazenamento do manager (`save`, `erase`, sobrescrita vazia) passa por **uma única fila de promessas**; cada escrita enfileirada relê o estado ao executar e só grava se a geração e o status ainda correspondem aos capturados na chamada (senão é descartada), e sempre grava a sessão **vigente** em memória, nunca um valor capturado; `signIn` espera a fila esvaziar (inclusive um apagamento pendente) antes do seu `save`
-- [ ] Gate check passes: `npx jest tests/session/session-manager.test.ts && npm run typecheck`
-- [ ] Test count: ≥ 12 tests pass (no silent deletions)
+- [x] Estado inicial: `status: 'restoring'`, `session: null`, `generation: 0`, `endReason: null`
+- [x] `restore` com item válido → `authenticated`, sessão em memória igual à guardada, nenhuma chamada de rede (o manager não conhece HTTP)
+- [x] `restore` sem item, com item vazio, mal formado, incompleto ou com leitura que falha → `anonymous`, item apagado (ignorando erro de remoção) e `restore` nunca lança nem fica em `restoring`
+- [x] `signIn(user, tokens)` só funciona em `anonymous`; grava no armazenamento **antes** de trocar o estado (asserção de ordem), passa a `authenticated`, sobe `generation` em 1 e zera `endReason`; em outro estado rejeita sem alterar nada
+- [x] Se a gravação falha, `signIn` tenta apagar o item, lança `SessionStorageError` e o estado permanece `anonymous` com a mesma `generation` (AUTH-49)
+- [x] O estado e o item guardado nunca contêm uma senha (o `signIn` não recebe senha; asserção sobre o JSON guardado)
+- [x] `getCurrent` devolve `{generation, session}` quando `authenticated` e `null` nos demais estados
+- [x] Toda operação de armazenamento do manager (`save`, `erase`, sobrescrita vazia) passa por **uma única fila de promessas**; cada escrita enfileirada relê o estado ao executar e só grava se a geração e o status ainda correspondem aos capturados na chamada (senão é descartada), e sempre grava a sessão **vigente** em memória, nunca um valor capturado; `signIn` espera a fila esvaziar (inclusive um apagamento pendente) antes do seu `save`
+- [x] Gate check passes: `npx jest tests/session/session-manager.test.ts && npm run typecheck`
+- [x] Test count: ≥ 12 tests pass (no silent deletions)
 
 **Tests**: unit
 **Gate**: quick
 **Commit**: `feat(auth): add the session manager state machine with restore`
+**Status**: Done
 
 ---
 
