@@ -995,13 +995,14 @@ T30 → T31 → T32 → T33
 
 **Done when**:
 
-- [ ] Pelo helper de T26 (layout raiz neutro), o layout real de `(auth)` e a rota `login` mostram o formulário sem cabeçalho de navegação
-- [ ] Gate check passes: `npm run typecheck && npm run lint && npm test`
-- [ ] Test count: ≥ 1 new test passes (no silent deletions)
+- [x] Pelo helper de T26 (layout raiz neutro), o layout real de `(auth)` e a rota `login` mostram o formulário sem cabeçalho de navegação
+- [x] Gate check passes: `npm run typecheck && npm run lint && npm test`
+- [x] Test count: ≥ 1 new test passes (no silent deletions)
 
 **Tests**: integration
 **Gate**: full
 **Commit**: `feat(auth): add the auth group layout`
+**Status**: Done
 
 ---
 
