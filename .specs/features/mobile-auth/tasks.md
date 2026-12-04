@@ -661,19 +661,20 @@ T30 → T31 → T32 → T33
 
 **Done when**:
 
-- [ ] A limpeza da primeira abertura roda **antes** de `restore` (asserção de ordem) e a falha dela não impede a restauração
-- [ ] Sessão restaurada: `/auth/mobile/me` é chamado em segundo plano exatamente uma vez por abertura, mesmo se `startSession` for chamada duas vezes (memoização); `restore` não faz nenhuma chamada de rede e o estado já é `authenticated` antes de o `/me` responder
-- [ ] `/me` 200 válido → nome e e-mail atualizados em memória e no item guardado; `/me` 200 com `admin` ou `super_admin` → `end('trainer')` (item apagado, `logout` do servidor chamado); `/me` com 5xx, 503, rede, timeout, 404 ou corpo inválido → sessão intacta e nenhuma exceção
-- [ ] `/me` 401 de token inválido segue o fluxo de renovação do interceptor (renovação ok → repetição → atualiza o usuário; renovação 401 → login com aviso de expirada)
-- [ ] `/me` 200 de aluno que chega depois de `end` e `signIn` de outra conta não altera nome nem e-mail da conta nova; `/me` 200 com `admin: true` (ou `super_admin`) da conta anterior não encerra a conta nova: ela continua `authenticated`, o item guardado é o dela, `revoke` não é chamado e `endReason` fica `null`; `startSession` passa a geração capturada a `updateUser` e a `end('trainer', geração)` (AUTH-50)
-- [ ] `resetAppForTest()` existe e, depois dele, `startSession` roda de novo e chama o `/me` outra vez
-- [ ] Sem sessão guardada, `/me` não é chamado
-- [ ] Gate check passes: `npx jest tests/auth/bootstrap.test.ts && npm run typecheck`
-- [ ] Test count: ≥ 11 tests pass (no silent deletions)
+- [x] A limpeza da primeira abertura roda **antes** de `restore` (asserção de ordem) e a falha dela não impede a restauração
+- [x] Sessão restaurada: `/auth/mobile/me` é chamado em segundo plano exatamente uma vez por abertura, mesmo se `startSession` for chamada duas vezes (memoização); `restore` não faz nenhuma chamada de rede e o estado já é `authenticated` antes de o `/me` responder
+- [x] `/me` 200 válido → nome e e-mail atualizados em memória e no item guardado; `/me` 200 com `admin` ou `super_admin` → `end('trainer')` (item apagado, `logout` do servidor chamado); `/me` com 5xx, 503, rede, timeout, 404 ou corpo inválido → sessão intacta e nenhuma exceção
+- [x] `/me` 401 de token inválido segue o fluxo de renovação do interceptor (renovação ok → repetição → atualiza o usuário; renovação 401 → login com aviso de expirada)
+- [x] `/me` 200 de aluno que chega depois de `end` e `signIn` de outra conta não altera nome nem e-mail da conta nova; `/me` 200 com `admin: true` (ou `super_admin`) da conta anterior não encerra a conta nova: ela continua `authenticated`, o item guardado é o dela, `revoke` não é chamado e `endReason` fica `null`; `startSession` passa a geração capturada a `updateUser` e a `end('trainer', geração)` (AUTH-50)
+- [x] `resetAppForTest()` existe e, depois dele, `startSession` roda de novo e chama o `/me` outra vez
+- [x] Sem sessão guardada, `/me` não é chamado
+- [x] Gate check passes: `npx jest tests/auth/bootstrap.test.ts && npm run typecheck`
+- [x] Test count: ≥ 11 tests pass (no silent deletions)
 
 **Tests**: unit
 **Gate**: quick
 **Commit**: `feat(auth): restore the session on launch and refresh the profile once`
+**Status**: Done
 
 ---
 

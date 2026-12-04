@@ -285,8 +285,8 @@ O app só tem uma tela de conectividade. O aluno precisa entrar com o e-mail e a
 | AUTH-13 | P1: Treinador | Specify | Pending |
 | AUTH-14 | P1: Treinador | Specify | Pending |
 | AUTH-15 | P1: Sessão | Specify | Pending |
-| AUTH-16 | P1: Sessão | Specify | Pending |
-| AUTH-17 | P1: Sessão | Specify | Pending |
+| AUTH-16 | P1: Sessão | Specify | Done |
+| AUTH-17 | P1: Sessão | Specify | Done |
 | AUTH-18 | P1: Sessão | Specify | Pending |
 | AUTH-19 | P1: Sessão | Specify | Pending |
 | AUTH-20 | P1: Sessão | Specify | Pending |
@@ -312,14 +312,14 @@ O app só tem uma tela de conectividade. O aluno precisa entrar com o e-mail e a
 | AUTH-40 | P2: Formulário | Specify | Pending |
 | AUTH-41 | P2: Formulário | Specify | Pending |
 | AUTH-42 | P2: Formulário | Specify | Pending |
-| AUTH-43 | P2: Reinstalação | Specify | Pending |
+| AUTH-43 | P2: Reinstalação | Specify | Done |
 | AUTH-44 | P2: Senha esquecida | Specify | Pending |
 | AUTH-45 | P1: Sair | Specify | Pending |
 | AUTH-46 | P1: Sair | Specify | Pending |
 | AUTH-47 | P1: Sair | Specify | Pending |
 | AUTH-48 | P1: Entrar | Specify | Pending |
 | AUTH-49 | P1: Entrar | Specify | Done |
-| AUTH-50 | P1: Sessão | Specify | Pending |
+| AUTH-50 | P1: Sessão | Specify | Done |
 | AUTH-51 | P1: Sessão | Specify | Pending |
 | AUTH-52 | P1: Renovação | Specify | Done |
 | AUTH-53 | P1: Renovação | Specify | Done |
