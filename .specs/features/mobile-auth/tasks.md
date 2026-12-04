@@ -244,19 +244,20 @@ T30 → T31 → T32 → T33
 
 **Done when**:
 
-- [ ] Marca ausente (leitura ok) e sessão guardada: a sessão é apagada e a marca `evofit.first-run.v1` só é gravada depois de a remoção ter sucesso (asserção de ordem)
-- [ ] Marca presente: nada é apagado nem gravado
-- [ ] Erro na leitura da marca: a sessão não é apagada e nada é gravado
-- [ ] Remoção falha (`eraseStoredSession` devolve `false`): a marca não é gravada
-- [ ] Erro na gravação da marca: nada é propagado e a sessão já apagada continua apagada; a abertura seguinte tenta de novo (segundo run com marca ausente apaga de novo)
-- [ ] A função nunca lança, em nenhum cenário
-- [ ] O mock global do AsyncStorage está registrado em `setupFiles` e um teste que importa o módulo sem nenhum `jest.mock` próprio passa; `npm test` continua verde
-- [ ] Gate check passes: `npx jest tests/session/first-run.test.ts && npm run typecheck`
-- [ ] Test count: ≥ 6 tests pass (no silent deletions)
+- [x] Marca ausente (leitura ok) e sessão guardada: a sessão é apagada e a marca `evofit.first-run.v1` só é gravada depois de a remoção ter sucesso (asserção de ordem)
+- [x] Marca presente: nada é apagado nem gravado
+- [x] Erro na leitura da marca: a sessão não é apagada e nada é gravado
+- [x] Remoção falha (`eraseStoredSession` devolve `false`): a marca não é gravada
+- [x] Erro na gravação da marca: nada é propagado e a sessão já apagada continua apagada; a abertura seguinte tenta de novo (segundo run com marca ausente apaga de novo)
+- [x] A função nunca lança, em nenhum cenário
+- [x] O mock global do AsyncStorage está registrado em `setupFiles` e um teste que importa o módulo sem nenhum `jest.mock` próprio passa; `npm test` continua verde
+- [x] Gate check passes: `npx jest tests/session/first-run.test.ts && npm run typecheck`
+- [x] Test count: ≥ 6 tests pass (no silent deletions)
 
 **Tests**: unit
 **Gate**: quick
 **Commit**: `feat(auth): clear a residual session on first launch after install`
+**Status**: Done
 
 ---
 
