@@ -177,18 +177,19 @@ T30 → T31 → T32 → T33
 
 **Done when**:
 
-- [ ] `login(email, password)` faz `POST /auth/mobile/login` com corpo exatamente `{email, password}` (valores recebidos, sem alteração), devolve o corpo validado e não envia `google_id` (a ausência de `Authorization` com sessão ativa é verificada em T9, quando o interceptor existe)
-- [ ] `refreshTokens(token)` faz `POST /auth/mobile/refresh` com `{refresh_token}`; `logout(token)` faz `POST /auth/mobile/logout` com `{refresh_token}` e `timeout` de 5000 ms; `getMe(signal)` faz `GET /auth/mobile/me` repassando o `signal`; `login`, `refreshTokens` e `getMe` chegam ao adaptador com `timeout === REQUEST_TIMEOUT_MS` (15000, importado de `src/services/api/client.ts`, sem sobrescrita na chamada) e `logout` com `timeout === 5000` (AUTH-10)
-- [ ] `refreshTokens` devolve `{access_token, refresh_token, user?}`: `user` quando válido e `undefined` quando malformado ou ausente (AUTH-26)
-- [ ] Corpo 200 fora do contrato (token vazio, `token_type` errado, `user` malformado no login) rejeita com `AppApiError` `invalid_response`, sem expor o corpo recebido
-- [ ] `getMe` valida `{id, name|null, email, admin, super_admin}` e rejeita com `invalid_response` um 200 com `name` numérico ou ausente
-- [ ] O adaptador falso registra método, URL completa, cabeçalhos, corpo e `timeout` de cada chamada e permite programar resposta por rota, atraso e erro de rede; tem limite rígido de chamadas por instância (padrão 20): ao exceder, ou quando a rota não tem resposta programada ou a fila se esgotou, lança um erro de teste com mensagem fixa ("fake adapter: limite de chamadas excedido") em vez de repetir a última resposta; um teste prova que um laço de requisições além do limite rejeita e não trava (protege a execução contra mutações que removem o limite de repetição)
-- [ ] Gate check passes: `npx jest tests/api/auth-endpoints.test.ts && npm run typecheck`
-- [ ] Test count: ≥ 13 tests pass (no silent deletions)
+- [x] `login(email, password)` faz `POST /auth/mobile/login` com corpo exatamente `{email, password}` (valores recebidos, sem alteração), devolve o corpo validado e não envia `google_id` (a ausência de `Authorization` com sessão ativa é verificada em T9, quando o interceptor existe)
+- [x] `refreshTokens(token)` faz `POST /auth/mobile/refresh` com `{refresh_token}`; `logout(token)` faz `POST /auth/mobile/logout` com `{refresh_token}` e `timeout` de 5000 ms; `getMe(signal)` faz `GET /auth/mobile/me` repassando o `signal`; `login`, `refreshTokens` e `getMe` chegam ao adaptador com `timeout === REQUEST_TIMEOUT_MS` (15000, importado de `src/services/api/client.ts`, sem sobrescrita na chamada) e `logout` com `timeout === 5000` (AUTH-10)
+- [x] `refreshTokens` devolve `{access_token, refresh_token, user?}`: `user` quando válido e `undefined` quando malformado ou ausente (AUTH-26)
+- [x] Corpo 200 fora do contrato (token vazio, `token_type` errado, `user` malformado no login) rejeita com `AppApiError` `invalid_response`, sem expor o corpo recebido
+- [x] `getMe` valida `{id, name|null, email, admin, super_admin}` e rejeita com `invalid_response` um 200 com `name` numérico ou ausente
+- [x] O adaptador falso registra método, URL completa, cabeçalhos, corpo e `timeout` de cada chamada e permite programar resposta por rota, atraso e erro de rede; tem limite rígido de chamadas por instância (padrão 20): ao exceder, ou quando a rota não tem resposta programada ou a fila se esgotou, lança um erro de teste com mensagem fixa ("fake adapter: limite de chamadas excedido") em vez de repetir a última resposta; um teste prova que um laço de requisições além do limite rejeita e não trava (protege a execução contra mutações que removem o limite de repetição)
+- [x] Gate check passes: `npx jest tests/api/auth-endpoints.test.ts && npm run typecheck`
+- [x] Test count: ≥ 13 tests pass (no silent deletions)
 
 **Tests**: unit
 **Gate**: quick
 **Commit**: `feat(auth): add typed mobile auth endpoints`
+**Status**: Done
 
 ---
 
