@@ -210,19 +210,20 @@ T30 → T31 → T32 → T33
 
 **Done when**:
 
-- [ ] Existe um único item de chave `evofit.session.v1` com JSON `{accessToken, refreshToken, user}`; toda chamada ao SecureStore (leitura, gravação, remoção e a sobrescrita vazia) recebe `{keychainAccessible: AFTER_FIRST_UNLOCK_THIS_DEVICE_ONLY}` (asserção sobre as opções registradas pelo falso)
-- [ ] `loadStoredSession` devolve a sessão para item válido e `null` para: item ausente, `''`, JSON inválido, item sem chaves, token com formato inválido, usuário inválido e erro de leitura do SecureStore (nunca lança)
-- [ ] `saveStoredSession` faz uma única gravação com o item completo e propaga o erro quando a gravação falha
-- [ ] `eraseStoredSession` com contagem exata de chamadas: remoção ok → 1 `deleteItemAsync`, 0 `setItemAsync`, `true`; 1ª remoção falha e 2ª ok → 2 `deleteItemAsync`, 0 `setItemAsync`, `true`; as duas falham → 2 `deleteItemAsync` e 1 `setItemAsync(KEY, '', OPTIONS)`, `true`, e `loadStoredSession` depois disso devolve `null`; as duas remoções e a sobrescrita falham → 2 + 1 chamadas, `false`, sem lançar
-- [ ] Nenhuma gravação usa `AsyncStorage` (o falso do AsyncStorage não é chamado)
-- [ ] Os dados do SecureStore falso sobrevivem a `jest.resetModules()`; um teste lê `app.json` (`fs` + `JSON.parse`) e afirma que `expo.plugins` contém `expo-secure-store` e que a entrada não define `configureAndroidBackup: false` (a exclusão efetiva do backup do Android é verificação manual)
-- [ ] `npm run typecheck` aceita um teste que importa `fs` e `path`
-- [ ] Gate check passes: `npx jest tests/session/secure-session-store.test.ts && npm run typecheck`
-- [ ] Test count: ≥ 15 tests pass (no silent deletions)
+- [x] Existe um único item de chave `evofit.session.v1` com JSON `{accessToken, refreshToken, user}`; toda chamada ao SecureStore (leitura, gravação, remoção e a sobrescrita vazia) recebe `{keychainAccessible: AFTER_FIRST_UNLOCK_THIS_DEVICE_ONLY}` (asserção sobre as opções registradas pelo falso)
+- [x] `loadStoredSession` devolve a sessão para item válido e `null` para: item ausente, `''`, JSON inválido, item sem chaves, token com formato inválido, usuário inválido e erro de leitura do SecureStore (nunca lança)
+- [x] `saveStoredSession` faz uma única gravação com o item completo e propaga o erro quando a gravação falha
+- [x] `eraseStoredSession` com contagem exata de chamadas: remoção ok → 1 `deleteItemAsync`, 0 `setItemAsync`, `true`; 1ª remoção falha e 2ª ok → 2 `deleteItemAsync`, 0 `setItemAsync`, `true`; as duas falham → 2 `deleteItemAsync` e 1 `setItemAsync(KEY, '', OPTIONS)`, `true`, e `loadStoredSession` depois disso devolve `null`; as duas remoções e a sobrescrita falham → 2 + 1 chamadas, `false`, sem lançar
+- [x] Nenhuma gravação usa `AsyncStorage` (o falso do AsyncStorage não é chamado)
+- [x] Os dados do SecureStore falso sobrevivem a `jest.resetModules()`; um teste lê `app.json` (`fs` + `JSON.parse`) e afirma que `expo.plugins` contém `expo-secure-store` e que a entrada não define `configureAndroidBackup: false` (a exclusão efetiva do backup do Android é verificação manual)
+- [x] `npm run typecheck` aceita um teste que importa `fs` e `path`
+- [x] Gate check passes: `npx jest tests/session/secure-session-store.test.ts && npm run typecheck`
+- [x] Test count: ≥ 15 tests pass (no silent deletions)
 
 **Tests**: unit
 **Gate**: quick
 **Commit**: `feat(auth): store the session as one SecureStore item`
+**Status**: Done
 
 ---
 
