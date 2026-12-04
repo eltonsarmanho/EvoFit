@@ -378,18 +378,19 @@ T30 → T31 → T32 → T33
 
 **Done when**:
 
-- [ ] Requisição relativa (`/diary/x`) com sessão autenticada sai com `Authorization: Bearer <access token da memória>` e `config.sessionGeneration` igual à geração atual; sem sessão, sai sem `Authorization` e sem geração
-- [ ] `/auth/mobile/login`, `/auth/mobile/refresh` e `/auth/mobile/logout` saem sem `Authorization` mesmo com sessão ativa (inclusive com query string); `/auth/mobile/me` leva o Bearer
-- [ ] URL absoluta de outra origem (inclusive `http://api.test/api.evil.com/x` e `http://api.test:9999/x`) sai sem `Authorization`, e um `Authorization` pré-definido pelo chamador nessa requisição é removido (AUTH-52)
-- [ ] URL absoluta da própria API (igual a `baseUrl` ou iniciada por `baseUrl + '/'`) leva o Bearer
-- [ ] Nenhuma requisição ganha `google_id` em `params` nem na URL (asserção sobre todas as requisições registradas)
-- [ ] Instalar duas vezes no mesmo cliente não duplica o cabeçalho nem os interceptors (idempotente: a segunda instalação ejeta a primeira)
-- [ ] Gate check passes: `npx jest tests/api/auth-interceptors-request.test.ts && npm run typecheck`
-- [ ] Test count: ≥ 9 tests pass (no silent deletions)
+- [x] Requisição relativa (`/diary/x`) com sessão autenticada sai com `Authorization: Bearer <access token da memória>` e `config.sessionGeneration` igual à geração atual; sem sessão, sai sem `Authorization` e sem geração
+- [x] `/auth/mobile/login`, `/auth/mobile/refresh` e `/auth/mobile/logout` saem sem `Authorization` mesmo com sessão ativa (inclusive com query string); `/auth/mobile/me` leva o Bearer
+- [x] URL absoluta de outra origem (inclusive `http://api.test/api.evil.com/x` e `http://api.test:9999/x`) sai sem `Authorization`, e um `Authorization` pré-definido pelo chamador nessa requisição é removido (AUTH-52)
+- [x] URL absoluta da própria API (igual a `baseUrl` ou iniciada por `baseUrl + '/'`) leva o Bearer
+- [x] Nenhuma requisição ganha `google_id` em `params` nem na URL (asserção sobre todas as requisições registradas)
+- [x] Instalar duas vezes no mesmo cliente não duplica o cabeçalho nem os interceptors (idempotente: a segunda instalação ejeta a primeira)
+- [x] Gate check passes: `npx jest tests/api/auth-interceptors-request.test.ts && npm run typecheck`
+- [x] Test count: ≥ 9 tests pass (no silent deletions)
 
 **Tests**: unit
 **Gate**: quick
 **Commit**: `feat(auth): attach the bearer token only to API requests`
+**Status**: Done
 
 ---
 

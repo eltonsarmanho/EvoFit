@@ -321,7 +321,7 @@ O app só tem uma tela de conectividade. O aluno precisa entrar com o e-mail e a
 | AUTH-49 | P1: Entrar | Specify | Pending |
 | AUTH-50 | P1: Sessão | Specify | Pending |
 | AUTH-51 | P1: Sessão | Specify | Pending |
-| AUTH-52 | P1: Renovação | Specify | Pending |
+| AUTH-52 | P1: Renovação | Specify | Done |
 | AUTH-53 | P1: Renovação | Specify | Pending |
 | AUTH-54 | P1: Sair | Specify | Done |
 | AUTH-55 | P1: Sessão | Specify | Pending |
