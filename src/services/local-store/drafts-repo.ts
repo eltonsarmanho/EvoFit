@@ -1,0 +1,89 @@
+import type { DraftRow, LocalDb } from '@/services/local-store/local-db';
+
+/** A draft as the caller writes it: the owner comes from `userId`, never from the row. */
+export type DraftInput = Omit<DraftRow, 'user_id'>;
+
+const RETENTION_DAYS = 7;
+
+/** Drafts of one training (`schedule_id`) for `userId` only (TRAIN-17, TRAIN-18). */
+export function getDrafts(db: LocalDb, userId: string, scheduleId: number): Promise<DraftRow[]> {
+  return db.all<DraftRow>('SELECT * FROM drafts WHERE user_id = ? AND schedule_id = ? ORDER BY exercise_id', [
+    userId,
+    scheduleId,
+  ]);
+}
+
+/**
+ * Inserts or replaces the draft of `(userId, schedule_id, exercise_id)` (TRAIN-16).
+ * `saved_version` is written on insert only: the server confirmation (`markDraftSaved`)
+ * is the only thing that moves it afterwards.
+ */
+export async function upsertDraft(db: LocalDb, userId: string, row: DraftInput): Promise<void> {
+  await db.run(
+    `INSERT INTO drafts (user_id, schedule_id, exercise_id, workout_date, loads, checked,
+       concluded_version, saved_version, dirty, updated_at)
+     VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+     ON CONFLICT (user_id, schedule_id, exercise_id) DO UPDATE SET
+       workout_date = excluded.workout_date,
+       loads = excluded.loads,
+       checked = excluded.checked,
+       concluded_version = excluded.concluded_version,
+       dirty = excluded.dirty,
+       updated_at = excluded.updated_at`,
+    [
+      userId,
+      row.schedule_id,
+      row.exercise_id,
+      row.workout_date,
+      row.loads,
+      row.checked,
+      row.concluded_version,
+      row.saved_version,
+      row.dirty,
+      row.updated_at,
+    ],
+  );
+}
+
+/**
+ * Records a server confirmation of `version`. `saved_version` only moves forward, and
+ * `dirty` is cleared only when `version` is the concluded one: a newer conclusion made
+ * during the send keeps the draft marked as changed (TRAIN-15, TRAIN-33).
+ */
+export async function markDraftSaved(
+  db: LocalDb,
+  userId: string,
+  scheduleId: number,
+  exerciseId: number,
+  version: number,
+): Promise<void> {
+  await db.run(
+    `UPDATE drafts
+     SET saved_version = MAX(saved_version, ?),
+         dirty = CASE WHEN concluded_version = ? THEN 0 ELSE dirty END
+     WHERE user_id = ? AND schedule_id = ? AND exercise_id = ?`,
+    [version, version, userId, scheduleId, exerciseId],
+  );
+}
+
+/**
+ * Deletes confirmed drafts whose workout date is more than 7 days before `todayIso`
+ * (YYYY-MM-DD). Never concluded drafts, drafts with a queue item (pending, sending or
+ * attention) or with a newer conclusion than the confirmed one (TRAIN-23).
+ */
+export async function purgeConfirmedDraftsOlderThan(db: LocalDb, userId: string, todayIso: string): Promise<void> {
+  await db.run(
+    `DELETE FROM drafts
+     WHERE user_id = ?
+       AND concluded_version > 0
+       AND saved_version = concluded_version
+       AND workout_date < date(?, '-${RETENTION_DAYS} days')
+       AND NOT EXISTS (
+         SELECT 1 FROM outbox o
+         WHERE o.user_id = drafts.user_id
+           AND o.schedule_id = drafts.schedule_id
+           AND o.exercise_id = drafts.exercise_id
+       )`,
+    [userId, todayIso],
+  );
+}

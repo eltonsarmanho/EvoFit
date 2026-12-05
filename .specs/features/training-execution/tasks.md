@@ -415,17 +415,17 @@ T53 → T54 → T55 → T56 → T57 → T58
 
 **Done when**:
 
-- [ ] `upsert` grava e `get(userId, scheduleId)` devolve só as linhas desse usuário; outro `user_id` nunca aparece (TRAIN-18)
-- [ ] `markSaved` define `saved_version` e `dirty = 0` somente quando a versão informada é a concluída
-- [ ] `purgeConfirmedOlderThan(userId, '2026-12-04')` apaga só rascunhos com `saved_version = concluded_version` e `workout_date` mais de 7 dias antes; pendentes e atenção ficam (TRAIN-23)
-- [ ] Falha do banco propaga o erro (insumo de TRAIN-19)
-- [ ] Gate: `npx jest tests/local-store/drafts-repo.test.ts && npm run typecheck`
-- [ ] `npm test` stays green with no test deleted or weakened
+- [x] `upsert` grava e `get(userId, scheduleId)` devolve só as linhas desse usuário; outro `user_id` nunca aparece (TRAIN-18)
+- [x] `markSaved` define `saved_version` e `dirty = 0` somente quando a versão informada é a concluída
+- [x] `purgeConfirmedOlderThan(userId, '2026-12-04')` apaga só rascunhos com `saved_version = concluded_version` e `workout_date` mais de 7 dias antes; pendentes e atenção ficam (TRAIN-23)
+- [x] Falha do banco propaga o erro (insumo de TRAIN-19)
+- [x] Gate: `npx jest tests/local-store/drafts-repo.test.ts && npm run typecheck`
+- [x] `npm test` stays green with no test deleted or weakened
 
 **Tests**: unit
 **Gate**: quick
 **Commit**: `feat(training): add the drafts repository`
-**Status**: Pending
+**Status**: Done
 
 ---
 
