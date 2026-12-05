@@ -33,3 +33,28 @@ export async function getDayExercises(date: string): Promise<DayExercises> {
   const { data } = await apiClient.get(`/diary/exercises/${date}`);
   return parse(dayExercisesSchema, data);
 }
+
+/** Body of `POST /diary/exercise-executions` (TRAIN-13). */
+export type ExecutionRequest = {
+  schedule_id: number;
+  exercise_id: number;
+  actual_weight: string;
+  sets_completed: number;
+  reps_completed: string | null;
+  notes: string | null;
+};
+
+/**
+ * Idempotent upsert keyed by `(schedule_id, exercise_id)`. Any 2xx confirms (TRAIN-26):
+ * the response body is deliberately never read or validated.
+ */
+export async function postExecution(payload: ExecutionRequest): Promise<void> {
+  await apiClient.post('/diary/exercise-executions', {
+    schedule_id: payload.schedule_id,
+    exercise_id: payload.exercise_id,
+    actual_weight: payload.actual_weight,
+    sets_completed: payload.sets_completed,
+    reps_completed: payload.reps_completed,
+    notes: payload.notes,
+  });
+}

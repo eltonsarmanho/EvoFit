@@ -593,16 +593,16 @@ T53 → T54 → T55 → T56 → T57 → T58
 
 **Done when**:
 
-- [ ] `POST /diary/exercise-executions` envia exatamente `{schedule_id, exercise_id, actual_weight, sets_completed, reps_completed, notes}`
-- [ ] Resposta 200 com corpo vazio ou inesperado resolve sem erro
-- [ ] 400, 404, 422, 408, 429 (com `Retry-After`) e 500 chegam como `AppApiError` com o `status` correto; falha de rede chega como `network`
-- [ ] Gate: `npx jest tests/api/diary-endpoints.test.ts && npm run typecheck`
-- [ ] `npm test` stays green with no test deleted or weakened
+- [x] `POST /diary/exercise-executions` envia exatamente `{schedule_id, exercise_id, actual_weight, sets_completed, reps_completed, notes}`
+- [x] Resposta 200 com corpo vazio ou inesperado resolve sem erro
+- [x] 400, 404, 422, 408, 429 (com `Retry-After`) e 500 chegam como `AppApiError` com o `status` correto; falha de rede chega como `network`
+- [x] Gate: `npx jest tests/api/diary-endpoints.test.ts && npm run typecheck`
+- [x] `npm test` stays green with no test deleted or weakened
 
 **Tests**: unit
 **Gate**: quick
 **Commit**: `feat(training): add the execution upsert endpoint`
-**Status**: Pending
+**Status**: Done
 
 ---
 

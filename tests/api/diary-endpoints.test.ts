@@ -1,7 +1,7 @@
 import { installAuthInterceptors } from '@/services/api/auth-interceptors';
 import { apiClient } from '@/services/api/client';
 import { AppApiError } from '@/services/api/errors';
-import { getDayExercises } from '@/services/endpoints/diary';
+import { getDayExercises, postExecution } from '@/services/endpoints/diary';
 
 import { installFakeAdapter, type FakeAdapter } from '../support/fake-adapter';
 
@@ -130,5 +130,76 @@ describe('getDayExercises (TRAIN-01, TRAIN-03, TRAIN-04)', () => {
     const error = await rejection(getDayExercises('2026-12-04'));
     expect(error).toBeInstanceOf(AppApiError);
     expect(error).toMatchObject({ kind: 'http', status: 404 });
+  });
+});
+
+describe('postExecution (TRAIN-13, TRAIN-26)', () => {
+  const payload = {
+    schedule_id: 10,
+    exercise_id: 5,
+    actual_weight: '40-42.5-45kg',
+    sets_completed: 3,
+    reps_completed: '10-10-10',
+    notes: null,
+  };
+
+  it('POSTs /diary/exercise-executions with exactly the six payload fields and no google_id', async () => {
+    fake.on('POST', '/diary/exercise-executions', { data: { message: 'ok' } });
+    await postExecution({ ...payload, extra: 'dropped', google_id: 'x' } as typeof payload);
+
+    expect(fake.calls).toHaveLength(1);
+    const call = fake.calls[0];
+    expect(call.method).toBe('POST');
+    expect(call.url).toBe('http://api.test/api/diary/exercise-executions');
+    expect(call.url).not.toContain('google_id');
+    expect(call.params).toBeUndefined();
+    expect(call.json).toEqual({
+      schedule_id: 10,
+      exercise_id: 5,
+      actual_weight: '40-42.5-45kg',
+      sets_completed: 3,
+      reps_completed: '10-10-10',
+      notes: null,
+    });
+  });
+
+  it.each([
+    ['an empty body', undefined],
+    ['an unexpected body', { surprise: [1, 2, 3] }],
+    ['a plain text body', 'created'],
+  ])('resolves on a 200 with %s', async (_label, data) => {
+    fake.on('POST', '/diary/exercise-executions', { status: 200, data });
+    await expect(postExecution(payload)).resolves.toBeUndefined();
+  });
+
+  it('resolves on any other 2xx, such as 204', async () => {
+    fake.on('POST', '/diary/exercise-executions', { status: 204 });
+    await expect(postExecution(payload)).resolves.toBeUndefined();
+  });
+
+  it.each([400, 404, 408, 422, 500])('rejects a %i as AppApiError http with that status', async (status) => {
+    fake.on('POST', '/diary/exercise-executions', { status, data: { detail: 'x' } });
+    const error = await rejection(postExecution(payload));
+    expect(error).toBeInstanceOf(AppApiError);
+    expect(error).toMatchObject({ kind: 'http', status });
+  });
+
+  it('rejects a 429 with the status and the Retry-After seconds', async () => {
+    fake.on('POST', '/diary/exercise-executions', { status: 429, headers: { 'Retry-After': '30' } });
+    const error = await rejection(postExecution(payload));
+    expect(error).toBeInstanceOf(AppApiError);
+    expect(error).toMatchObject({ kind: 'http', status: 429, retryAfter: 30 });
+  });
+
+  it('rejects a connection failure as network', async () => {
+    fake.on('POST', '/diary/exercise-executions', { networkError: true });
+    const error = await rejection(postExecution(payload));
+    expect(error).toBeInstanceOf(AppApiError);
+    expect(error).toMatchObject({ kind: 'network' });
+  });
+
+  it('rejects a timeout as network', async () => {
+    fake.on('POST', '/diary/exercise-executions', { timeout: true });
+    await expect(postExecution(payload)).rejects.toMatchObject({ kind: 'network' });
   });
 });
