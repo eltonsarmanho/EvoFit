@@ -276,6 +276,18 @@ describe('TRAIN-19: write failure', () => {
     expect(selectStatus(draftStore.getState(), 1)).toBe('not_done');
   });
 
+  it('an edit that could not be written stays in memory when the same workout is opened again', async () => {
+    await openWorkout(workout());
+    upsertSpy.mockRejectedValueOnce(new Error('disk full'));
+    await setLoad(1, 0, '55');
+    expect(await getDrafts(mockDb, '7', 10)).toEqual([]); // nothing reached SQLite
+
+    await openWorkout(workout()); // e.g. a refetch re-delivers the server data
+
+    expect(item(1).loads[0]).toBe('55');
+    expect(draftStore.getState().saveError).toBe(SAVE_ERROR);
+  });
+
   it('the next successful write clears the error', async () => {
     await openWorkout(workout());
     upsertSpy.mockRejectedValueOnce(new Error('disk full'));
