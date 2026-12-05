@@ -339,17 +339,17 @@ T17 → T18 → T19
 
 **Done when**:
 
-- [ ] Tocar em "Remover agendamento" abre `Alert.alert` "Remover agendamento?" com "O treino de dd/mm/aaaa deixa de estar agendado." e os botões "Cancelar" e "Remover"; Cancelar não chama o hook (UNSCH-06)
-- [ ] Confirmar chama o hook uma vez com a data; sucesso mostra "Agendamento removido." e as falhas mostram a mensagem do hook (UNSCH-07, UNSCH-08, UNSCH-10..12)
-- [ ] Durante a remoção o botão da data fica desabilitado (UNSCH-13) e as datas ficam ocultas sem `scheduled_dates`
-- [ ] Os testes existentes do detalhe (metadados e agendar) seguem passando sem edição
-- [ ] Gate: `npx jest tests/training/training-detail.test.tsx && npm run typecheck && npx eslint src/features/training/components/training-detail.tsx`
-- [ ] `npm test` stays green with no test deleted or weakened
+- [x] Tocar em "Remover agendamento" abre `Alert.alert` "Remover agendamento?" com "O treino de dd/mm/aaaa deixa de estar agendado." e os botões "Cancelar" e "Remover"; Cancelar não chama o hook (UNSCH-06)
+- [x] Confirmar chama o hook uma vez com a data; sucesso mostra "Agendamento removido." e as falhas mostram a mensagem do hook (UNSCH-07, UNSCH-08, UNSCH-10..12)
+- [x] Durante a remoção o botão da data fica desabilitado (UNSCH-13) e as datas ficam ocultas sem `scheduled_dates`
+- [x] Os testes existentes do detalhe (metadados e agendar) seguem passando sem edição
+- [x] Gate: `npx jest tests/training/training-detail.test.tsx && npm run typecheck && npx eslint src/features/training/components/training-detail.tsx`
+- [x] `npm test` stays green with no test deleted or weakened
 
 **Tests**: component
 **Gate**: quick
 **Commit**: `feat(training): remove a schedule from the training detail`
-**Status**: Pending
+**Status**: Done
 
 ---
 

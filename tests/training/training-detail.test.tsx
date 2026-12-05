@@ -3,11 +3,12 @@ import path from 'path';
 
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { act, fireEvent, render, screen } from '@testing-library/react-native';
+import { Alert, type AlertButton } from 'react-native';
 
 import { TrainingDetail } from '@/features/training/components/training-detail';
 import { isOnline } from '@/features/training/connectivity';
 import { AppApiError } from '@/services/api/errors';
-import { scheduleTraining, type Cycle, type CycleTraining } from '@/services/endpoints/diary';
+import { scheduleTraining, unscheduleTraining, type Cycle, type CycleTraining } from '@/services/endpoints/diary';
 
 jest.mock('@/features/training/outbox', () => ({ getLocalDb: () => ({}) }));
 jest.mock('@/features/training/connectivity', () => ({ isOnline: jest.fn() }));
@@ -15,11 +16,19 @@ jest.mock('@/features/auth/session', () => ({ sessionManager: { getCurrent: () =
 jest.mock('@/services/endpoints/diary', () => ({
   ...jest.requireActual('@/services/endpoints/diary'),
   scheduleTraining: jest.fn(),
+  unscheduleTraining: jest.fn(),
   getCycleTrainings: jest.fn(() => Promise.resolve([])),
   getAvailableTrainings: jest.fn(),
 }));
 
+let mockConcluded = new Set<string>();
+jest.mock('@/features/training/use-local-concluded-dates', () => ({
+  ...jest.requireActual('@/features/training/use-local-concluded-dates'),
+  useLocalConcludedDates: () => mockConcluded,
+}));
+
 const schedule = jest.mocked(scheduleTraining);
+const unschedule = jest.mocked(unscheduleTraining);
 const online = jest.mocked(isOnline);
 
 const training: CycleTraining = { template_id: 5, name: 'Treino A', level: 2, frequency: '3x por semana', exercise_count: 8, scheduled_count: 2 };
@@ -44,6 +53,7 @@ beforeEach(() => {
   jest.useFakeTimers({ now: new Date(2026, 11, 4, 12, 0, 0), doNotFake: ['nextTick', 'setImmediate', 'queueMicrotask'] });
   jest.clearAllMocks();
   online.mockReturnValue(true);
+  mockConcluded = new Set();
   client = new QueryClient({ defaultOptions: { queries: { retry: false }, mutations: { retry: false } } });
 });
 afterEach(() => jest.useRealTimers());
@@ -175,6 +185,117 @@ describe('TRAIN-63: one request at a time', () => {
     await act(async () => resolve({ schedule_id: 1, training_date: '2026-12-04' }));
     expect(await screen.findByText('Treino agendado.')).toBeTruthy();
     expect(isDisabled(agendar())).toBe(false);
+  });
+});
+
+describe('UNSCH-03..14: removing a schedule', () => {
+  const withDates: CycleTraining = {
+    ...training,
+    scheduled_dates: [
+      { date: '2026-12-07', has_executions: false },
+      { date: '2026-12-09', has_executions: true },
+    ],
+  };
+  const removeButton = () => screen.getByRole('button', { name: 'Remover agendamento de 07/12/2026' });
+  let alertSpy: jest.SpyInstance;
+  beforeEach(() => {
+    alertSpy = jest.spyOn(Alert, 'alert').mockImplementation(() => undefined);
+  });
+  afterEach(() => alertSpy.mockRestore());
+
+  function alertButtons(): AlertButton[] {
+    return alertSpy.mock.calls[0][2] as AlertButton[];
+  }
+  async function confirmRemoval() {
+    await fireEvent.press(removeButton());
+    const remove = alertButtons().find((button) => button.text === 'Remover');
+    await act(async () => {
+      remove?.onPress?.();
+    });
+  }
+
+  it('UNSCH-03, UNSCH-04, UNSCH-05: lists the dates, with the button only on the date without loads', async () => {
+    await renderDetail(withDates);
+
+    expect(screen.getByText('Agendado para 07/12/2026')).toBeTruthy();
+    expect(screen.getByText('Agendado para 09/12/2026')).toBeTruthy();
+    expect(removeButton()).toBeTruthy();
+    expect(screen.getAllByText('Treino concluído')).toHaveLength(1);
+  });
+
+  it('UNSCH-05: a date concluded on the device has no button', async () => {
+    mockConcluded = new Set(['2026-12-07']);
+    await renderDetail(withDates);
+
+    expect(screen.queryByRole('button', { name: 'Remover agendamento de 07/12/2026' })).toBeNull();
+  });
+
+  it('UNSCH-14: without scheduled_dates the list and the button are hidden and the rest stays', async () => {
+    await renderDetail();
+
+    expect(screen.queryByText(/Agendado para/)).toBeNull();
+    expect(screen.queryByText('Remover agendamento')).toBeNull();
+    expect(screen.getByText('Treino A')).toBeTruthy();
+    expect(agendar()).toBeTruthy();
+  });
+
+  it('UNSCH-06: tapping the button asks for confirmation; "Cancelar" does not call anything', async () => {
+    await renderDetail(withDates);
+
+    await fireEvent.press(removeButton());
+
+    expect(alertSpy).toHaveBeenCalledTimes(1);
+    expect(alertSpy.mock.calls[0][0]).toBe('Remover agendamento?');
+    expect(alertSpy.mock.calls[0][1]).toBe('O treino de 07/12/2026 deixa de estar agendado.');
+    expect(alertButtons().map((button) => button.text)).toEqual(['Cancelar', 'Remover']);
+    expect(unschedule).not.toHaveBeenCalled();
+    await act(async () => {
+      alertButtons()[0].onPress?.();
+    });
+    expect(unschedule).not.toHaveBeenCalled();
+  });
+
+  it('UNSCH-07, UNSCH-08: confirming calls the endpoint once with the date and shows "Agendamento removido."', async () => {
+    unschedule.mockResolvedValue(undefined);
+    await renderDetail(withDates);
+
+    await confirmRemoval();
+
+    expect(unschedule).toHaveBeenCalledTimes(1);
+    expect(unschedule).toHaveBeenCalledWith('2026-12-07');
+    expect(await screen.findByText('Agendamento removido.')).toBeTruthy();
+  });
+
+  it.each([
+    ['UNSCH-09', undefined, 'Remover precisa de internet.'],
+    ['UNSCH-10', new AppApiError('http', { status: 409 }), 'Este treino já tem cargas registradas e não pode ser desagendado.'],
+    ['UNSCH-11', new AppApiError('http', { status: 404 }), 'Este dia já não tem treino agendado.'],
+    ['UNSCH-12', new AppApiError('network'), 'Não foi possível remover o agendamento. Tente de novo.'],
+  ])('%s: shows the message of the hook', async (_id, error, message) => {
+    if (_id === 'UNSCH-09') online.mockReturnValue(false);
+    else unschedule.mockRejectedValue(error);
+    await renderDetail(withDates);
+
+    await confirmRemoval();
+
+    expect(await screen.findByText(message)).toBeTruthy();
+    expect(screen.queryByText('Agendamento removido.')).toBeNull();
+  });
+
+  it('UNSCH-13: the button of the date is disabled while the removal runs and a second confirmation calls nothing', async () => {
+    let resolve!: () => void;
+    unschedule.mockReturnValue(new Promise<void>((r) => (resolve = r)));
+    await renderDetail(withDates);
+
+    await confirmRemoval();
+    expect(removeButton().props.accessibilityState).toMatchObject({ disabled: true });
+    await fireEvent.press(removeButton());
+    expect(alertSpy).toHaveBeenCalledTimes(1);
+
+    await act(async () => resolve());
+    expect(await screen.findByText('Agendamento removido.')).toBeTruthy();
+    expect(unschedule).toHaveBeenCalledTimes(1);
+    expect(removeButton().props.accessibilityState).toMatchObject({ disabled: false });
   });
 });
 
