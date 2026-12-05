@@ -108,7 +108,7 @@ describe('TRAIN-04: what the card shows', () => {
     await render(<ExerciseCard exercise={exercise} />);
 
     expect(screen.getByText('Pendente de envio')).toBeTruthy();
-    expect(screen.getAllByRole('button', { name: 'Ver vídeo' })).toHaveLength(1);
+    expect(screen.getAllByRole('button', { name: 'Abrir vídeo' })).toHaveLength(1);
   });
 });
 

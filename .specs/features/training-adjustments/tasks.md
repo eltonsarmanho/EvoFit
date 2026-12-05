@@ -511,18 +511,18 @@ T17 → T18 → T19
 
 **Done when**:
 
-- [ ] Um botão "Ver vídeo" por endereço de YouTube e "Abrir vídeo" por `https` que não é do YouTube; endereço sem `https` não gera botão (VID-01, VID-08, VID-09)
-- [ ] Online, "Ver vídeo" mostra o player e o rótulo vira "Fechar vídeo"; tocar de novo remove o player (VID-02, VID-03); abrir outro endereço substitui o player (VID-05)
-- [ ] Offline mostra "Vídeo precisa de internet." e não monta o player (VID-06)
-- [ ] Falha do player mostra "Não foi possível carregar o vídeo." e "Abrir vídeo", que abre o navegador do sistema (VID-07); `active = false` desmonta o player
-- [ ] Os testes de links de vídeo que já existem seguem passando; os que descreviam abrir o YouTube para endereços de YouTube são atualizados à spec nova na mesma tarefa, sem apagar casos de `https` comum e de `http`
-- [ ] Gate: `npx jest tests/training/video-links.test.tsx && npm run typecheck && npx eslint src/features/training/components/video-links.tsx`
-- [ ] `npm test` stays green with no test deleted or weakened
+- [x] Um botão "Ver vídeo" por endereço de YouTube e "Abrir vídeo" por `https` que não é do YouTube; endereço sem `https` não gera botão (VID-01, VID-08, VID-09)
+- [x] Online, "Ver vídeo" mostra o player e o rótulo vira "Fechar vídeo"; tocar de novo remove o player (VID-02, VID-03); abrir outro endereço substitui o player (VID-05)
+- [x] Offline mostra "Vídeo precisa de internet." e não monta o player (VID-06)
+- [x] Falha do player mostra "Não foi possível carregar o vídeo." e "Abrir vídeo", que abre o navegador do sistema (VID-07); `active = false` desmonta o player
+- [x] Os testes de links de vídeo que já existem seguem passando; os que descreviam abrir o YouTube para endereços de YouTube são atualizados à spec nova na mesma tarefa, sem apagar casos de `https` comum e de `http`
+- [x] Gate: `npx jest tests/training/video-links.test.tsx && npm run typecheck && npx eslint src/features/training/components/video-links.tsx`
+- [x] `npm test` stays green with no test deleted or weakened
 
 **Tests**: component
 **Gate**: quick
 **Commit**: `feat(training): show the video inside the exercise`
-**Status**: Pending
+**Status**: Done
 
 ---
 

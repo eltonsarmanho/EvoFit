@@ -1,12 +1,14 @@
 import * as WebBrowser from 'expo-web-browser';
-import { View } from 'react-native';
+import { useEffect, useState } from 'react';
+import { Text, View } from 'react-native';
 
 import { Button } from '@/components/ui/button';
+import { VideoPlayer } from '@/features/training/components/video-player';
+import { isOnline } from '@/features/training/connectivity';
+import { classifyVideoUrl } from '@/features/training/domain/video';
 import { useTheme } from '@/theme/use-theme';
 
-const HTTPS_URL = /^https:\/\/[^\s/?#]+/i;
-
-async function openVideo(url: string) {
+async function openInBrowser(url: string) {
   try {
     await WebBrowser.openBrowserAsync(url);
   } catch {
@@ -14,17 +16,79 @@ async function openVideo(url: string) {
   }
 }
 
-/** One "Ver vídeo" button per `https` address; any other address is ignored (TRAIN-64, TRAIN-65). */
-export function VideoLinks({ urls }: { urls: string[] | null }) {
-  const { spacing } = useTheme();
-  const valid = (urls ?? []).map((url) => url.trim()).filter((url) => HTTPS_URL.test(url));
-  if (valid.length === 0) return null;
+type VideoLinksProps = {
+  urls: string[] | null;
+  /** False when the card is not the page in view: the open video is closed (VID-04). */
+  active?: boolean;
+};
+
+/**
+ * One button per video address (VID-01, VID-08, VID-09): YouTube plays in the card (VID-02 to VID-07),
+ * any other `https` address opens in the system browser.
+ */
+export function VideoLinks({ urls, active = true }: VideoLinksProps) {
+  const { colors, spacing, typography } = useTheme();
+  const [openIndex, setOpenIndex] = useState<number | null>(null);
+  const [failed, setFailed] = useState(false);
+  const [offline, setOffline] = useState(false);
+
+  useEffect(() => {
+    if (!active) {
+      setOpenIndex(null);
+      setFailed(false);
+      setOffline(false);
+    }
+  }, [active]);
+
+  const entries = (urls ?? []).flatMap((url, index) => {
+    const source = classifyVideoUrl(url);
+    return source ? [{ index, url: url.trim(), source }] : [];
+  });
+  if (entries.length === 0) return null;
+
+  const opened = active && openIndex !== null ? entries.find((entry) => entry.index === openIndex) : undefined;
+
+  const toggle = (index: number) => {
+    if (openIndex === index && !failed) {
+      setOpenIndex(null);
+    } else if (isOnline()) {
+      setFailed(false);
+      setOffline(false);
+      setOpenIndex(index);
+    } else {
+      setOffline(true);
+    }
+  };
 
   return (
     <View style={{ gap: spacing.sm }}>
-      {valid.map((url, index) => (
-        <Button key={`${index}:${url}`} label="Ver vídeo" onPress={() => void openVideo(url)} />
-      ))}
+      {opened && opened.source.kind === 'youtube' && !failed ? (
+        <VideoPlayer key={opened.index} id={opened.source.id} onFailure={() => setFailed(true)} />
+      ) : null}
+      {opened && failed ? (
+        <View style={{ gap: spacing.sm }}>
+          <Text accessibilityRole="alert" style={[typography.caption, { color: colors.danger }]}>
+            Não foi possível carregar o vídeo.
+          </Text>
+          <Button label="Abrir vídeo" onPress={() => void openInBrowser(opened.url)} />
+        </View>
+      ) : null}
+      {offline ? (
+        <Text accessibilityRole="alert" style={[typography.caption, { color: colors.warning }]}>
+          Vídeo precisa de internet.
+        </Text>
+      ) : null}
+      {entries.map(({ index, url, source }) =>
+        source.kind === 'youtube' ? (
+          <Button
+            key={`${index}:${url}`}
+            label={opened?.index === index && !failed ? 'Fechar vídeo' : 'Ver vídeo'}
+            onPress={() => toggle(index)}
+          />
+        ) : (
+          <Button key={`${index}:${url}`} label="Abrir vídeo" onPress={() => void openInBrowser(source.url)} />
+        ),
+      )}
     </View>
   );
 }
