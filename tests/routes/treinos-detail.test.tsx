@@ -113,6 +113,15 @@ describe('TRAIN-53: detail route', () => {
     expect(screen.queryByText('Treino A')).toBeNull();
   });
 
+  it('reads only the cycle list: no day exercises, no available trainings', async () => {
+    await open('/treinos/3/6');
+    await screen.findByText('Treino B');
+
+    expect(getCycles).toHaveBeenCalled();
+    expect(getDay).not.toHaveBeenCalled();
+    expect(getAvailable).not.toHaveBeenCalled();
+  });
+
   it.each([
     ['unknown template', '/treinos/3/99'],
     ['unknown cycle', '/treinos/99/5'],
