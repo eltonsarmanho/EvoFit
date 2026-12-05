@@ -250,15 +250,15 @@ T17 → T18 → T19
 
 **Done when**:
 
-- [ ] Devolve as datas dos rascunhos concluídos do usuário atual e atualiza quando o outbox notifica
-- [ ] Falha de leitura do SQLite devolve conjunto vazio sem lançar erro (o servidor ainda protege com 409)
-- [ ] Gate: `npx jest tests/training/use-local-concluded-dates.test.tsx && npm run typecheck`
-- [ ] `npm test` stays green with no test deleted or weakened
+- [x] Devolve as datas dos rascunhos concluídos do usuário atual e atualiza quando o outbox notifica
+- [x] Falha de leitura do SQLite devolve conjunto vazio sem lançar erro (o servidor ainda protege com 409)
+- [x] Gate: `npx jest tests/training/use-local-concluded-dates.test.tsx && npm run typecheck`
+- [x] `npm test` stays green with no test deleted or weakened
 
 **Tests**: unit
 **Gate**: quick
 **Commit**: `feat(training): read the locally concluded dates`
-**Status**: Pending
+**Status**: Done
 
 ---
 
