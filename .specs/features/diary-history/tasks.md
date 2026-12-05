@@ -337,16 +337,16 @@ T28 → T29 → T30
 
 **Done when**:
 
-- [ ] `canFallBack` e `shouldRetry` exportados sem mudar comportamento
-- [ ] Os testes existentes de leitura seguem verdes sem alteração
-- [ ] Gate: `npm test` inteiro
-- [ ] Gate (build): `npm run typecheck && npm run lint && npm test && npx expo-doctor`
-- [ ] Commit atômico feito, sem push
+- [x] `canFallBack` e `shouldRetry` exportados sem mudar comportamento
+- [x] Os testes existentes de leitura seguem verdes sem alteração
+- [x] Gate: `npm test` inteiro
+- [x] Gate (build): `npm run typecheck && npm run lint && npm test && npx expo-doctor`
+- [x] Commit atômico feito, sem push
 
 **Tests**: none
 **Gate**: build
 **Commit**: `refactor(training): export the read-through helpers`
-**Status**: Pending
+**Status**: Done
 
 ---
 

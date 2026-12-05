@@ -52,12 +52,12 @@ function currentUserId(): string | null {
 }
 
 /** Network down, timeout or a server failure: the cases where a stored copy may stand in (TRAIN-21, TRAIN-55). */
-function canFallBack(error: unknown): boolean {
+export function canFallBack(error: unknown): boolean {
   return error instanceof AppApiError && (error.kind === 'network' || (error.kind === 'http' && (error.status ?? 0) >= 500));
 }
 
 /** Only transient failures are repeated; a 4xx, a 404 included, never is. */
-function shouldRetry(failureCount: number, error: unknown): boolean {
+export function shouldRetry(failureCount: number, error: unknown): boolean {
   return failureCount < 2 && canFallBack(error);
 }
 
