@@ -3,7 +3,7 @@
   "promote_threshold": 2,
   "window_days": 45,
   "quarantine_threshold": 2,
-  "next_id": 9,
+  "next_id": 11,
   "lessons": [
     {
       "id": "L-001",
@@ -148,6 +148,42 @@
       ],
       "created": "2026-12-05T13:16:21Z",
       "last_seen": "2026-12-05T13:16:21Z"
+    },
+    {
+      "id": "L-009",
+      "key": "ac_gap::when a criterion says state is kept after a failure assert the rendered state after the failure not only that storage was untouched",
+      "text": "When a criterion says state is kept after a failure, assert the rendered state after the failure, not only that storage was untouched.",
+      "signal": "ac_gap",
+      "scope": "routes",
+      "status": "candidate",
+      "features": [
+        "training-adjustments"
+      ],
+      "recurrence": 1,
+      "harmful": 0,
+      "evidence": [
+        "UNSCH-12 use-unschedule.test.tsx:163 (routes)"
+      ],
+      "created": "2026-12-05T16:21:11Z",
+      "last_seen": "2026-12-05T16:21:11Z"
+    },
+    {
+      "id": "L-010",
+      "key": "spec_precision_gap::state the exact accepted forms of an allow list in the spec including neutral addresses and query parameters",
+      "text": "State the exact accepted forms of an allow-list in the spec, including neutral addresses and query parameters.",
+      "signal": "spec_precision_gap",
+      "scope": "spec",
+      "status": "candidate",
+      "features": [
+        "training-adjustments"
+      ],
+      "recurrence": 1,
+      "harmful": 0,
+      "evidence": [
+        "VID-10 domain/video.ts:49 (spec)"
+      ],
+      "created": "2026-12-05T16:21:11Z",
+      "last_seen": "2026-12-05T16:21:11Z"
     }
   ]
 }

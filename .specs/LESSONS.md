@@ -62,6 +62,18 @@ Seen once or not yet corroborated. Tracked, not trusted.
 - evidence: Md2 payload.ts:20, Mg use-rest-timer.ts:33 (TRAIN-13, TRAIN-50) (spec)
 - last seen: 2026-12-05T13:16:21Z
 
+### L-009 - When a criterion says state is kept after a failure, assert the rendered state after the failure, not only that storage was untouched.
+- signal: `ac_gap` · recurrence: 1 feature(s) · scope: `routes` · harmful: 0
+- features: training-adjustments
+- evidence: UNSCH-12 use-unschedule.test.tsx:163 (routes)
+- last seen: 2026-12-05T16:21:11Z
+
+### L-010 - State the exact accepted forms of an allow-list in the spec, including neutral addresses and query parameters.
+- signal: `spec_precision_gap` · recurrence: 1 feature(s) · scope: `spec` · harmful: 0
+- features: training-adjustments
+- evidence: VID-10 domain/video.ts:49 (spec)
+- last seen: 2026-12-05T16:21:11Z
+
 ## Quarantined (failed when applied - ignore)
 
 A confirmed lesson that recurred alongside failure. Kept for the maintainer to review.
