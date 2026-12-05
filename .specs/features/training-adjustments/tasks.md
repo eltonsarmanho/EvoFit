@@ -278,18 +278,18 @@ T17 → T18 → T19
 
 **Done when**:
 
-- [ ] Offline devolve `offline` com "Remover precisa de internet." sem chamar a API (UNSCH-09)
-- [ ] Data já concluída no aparelho devolve `conflict` sem chamar a API; 409 devolve `conflict` com "Este treino já tem cargas registradas e não pode ser desagendado." (UNSCH-10)
-- [ ] 404 devolve `gone` com "Este dia já não tem treino agendado."; rede, tempo esgotado e 5xx devolvem `error` com "Não foi possível remover o agendamento. Tente de novo." (UNSCH-11, UNSCH-12)
-- [ ] 2xx apaga os rascunhos não concluídos e a resposta `exercises:<date>` do usuário, remove a consulta `['exercises', date]` e invalida `cycle-trainings` e `available` (UNSCH-08); falha ao limpar o SQLite não desfaz o sucesso
-- [ ] Toque repetido durante a chamada devolve `busy` e faz uma só chamada (UNSCH-13)
-- [ ] Gate: `npx jest tests/training/use-unschedule.test.tsx && npm run typecheck`
-- [ ] `npm test` stays green with no test deleted or weakened
+- [x] Offline devolve `offline` com "Remover precisa de internet." sem chamar a API (UNSCH-09)
+- [x] Data já concluída no aparelho devolve `conflict` sem chamar a API; 409 devolve `conflict` com "Este treino já tem cargas registradas e não pode ser desagendado." (UNSCH-10)
+- [x] 404 devolve `gone` com "Este dia já não tem treino agendado."; rede, tempo esgotado e 5xx devolvem `error` com "Não foi possível remover o agendamento. Tente de novo." (UNSCH-11, UNSCH-12)
+- [x] 2xx apaga os rascunhos não concluídos e a resposta `exercises:<date>` do usuário, remove a consulta `['exercises', date]` e invalida `cycle-trainings` e `available` (UNSCH-08); falha ao limpar o SQLite não desfaz o sucesso
+- [x] Toque repetido durante a chamada devolve `busy` e faz uma só chamada (UNSCH-13)
+- [x] Gate: `npx jest tests/training/use-unschedule.test.tsx && npm run typecheck`
+- [x] `npm test` stays green with no test deleted or weakened
 
 **Tests**: unit
 **Gate**: quick
 **Commit**: `feat(training): add the unschedule hook`
-**Status**: Pending
+**Status**: Done
 
 ---
 
