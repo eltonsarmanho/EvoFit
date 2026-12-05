@@ -38,6 +38,12 @@ npx expo-doctor           # dependency/config diagnosis
 - Approving a spec authorizes local work only. `git push`, deploys, production database changes, and any change on the server require explicit user go-ahead.
 - Feature roadmap (order): `backend-mobile-auth` (in the backend repo) → `mobile-foundation` → `mobile-auth` → `training-execution` → `diary-history` → `home-dashboard` → `evolution` → `profile-devices` → `ai-reports` → `hardening`.
 
+## Implementation principles
+
+- **Consistent:** follow the conventions and patterns already in the repo (tokens, hooks, repositories, error and message style) instead of inventing new ones.
+- **Bug-free:** analyze before and after coding (edge cases, state transitions, failure paths, user scoping); the gate must pass, and a task is not done on a hunch.
+- **Concise and token-efficient above all:** the smallest correct change, reuse existing code, no speculative abstractions, no duplicated logic. The same applies to the work itself: read only what the task needs, keep tool output and replies short.
+
 ## Backend facts that shape the app (verified 2026-12)
 
 - Public API path: FastAPI `/api/*` is exposed as `<host>/dashboard/api/backend/*`. Local backend: `http://<LAN-IP>:8000/api`.
