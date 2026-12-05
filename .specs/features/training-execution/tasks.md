@@ -1527,17 +1527,17 @@ T53 → T54 → T55 → T56 → T57 → T58
 
 **Done when**:
 
-- [ ] Mostra cada ciclo com seus treinos (nome, nível, frequência)
-- [ ] Lista vazia: "Nenhum ciclo ativo. Fale com seu treinador."
-- [ ] Dado do cache: selo "Atualizado há <tempo>" e botão "Tentar de novo"; sem cache: "Não foi possível carregar os treinos." e o botão
-- [ ] Treino de hoje já agendado mostra "Executar", que abre `training/<hoje>`
-- [ ] Gate: `npx jest tests/training/cycle-list.test.tsx && npm run typecheck`
-- [ ] `npm test` stays green with no test deleted or weakened
+- [x] Mostra cada ciclo com seus treinos (nome, nível, frequência)
+- [x] Lista vazia: "Nenhum ciclo ativo. Fale com seu treinador."
+- [x] Dado do cache: selo "Atualizado há <tempo>" e botão "Tentar de novo"; sem cache: "Não foi possível carregar os treinos." e o botão
+- [x] Treino de hoje já agendado mostra "Executar", que abre `training/<hoje>`
+- [x] Gate: `npx jest tests/training/cycle-list.test.tsx && npm run typecheck`
+- [x] `npm test` stays green with no test deleted or weakened
 
 **Tests**: component
 **Gate**: quick
 **Commit**: `feat(training): add the cycle list`
-**Status**: Pending
+**Status**: Done
 
 ---
 
