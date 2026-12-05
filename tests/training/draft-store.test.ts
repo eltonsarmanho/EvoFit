@@ -384,6 +384,7 @@ describe('TRAIN-15: editing a saved exercise', () => {
     await concludeExercise(1);
 
     expect(item(1).dirty).toBe(false);
+    expect((await getDrafts(mockDb, '7', 10))[0].dirty).toBe(0); // stored, not only in memory
     expect(statusOf(1)).toBe('pending');
     const rows = await outboxRows();
     expect(rows).toHaveLength(1);
