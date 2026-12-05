@@ -453,16 +453,16 @@ T17 → T18 → T19
 
 **Done when**:
 
-- [ ] Reconhece `youtu.be/<id>`, `youtube.com/watch?v=<id>`, `www.` e `m.`, `/shorts/`, `/embed/`, `/live/`, `/v/` e `youtube-nocookie.com`, devolvendo `kind: 'youtube'` com `embedUrl` `https://www.youtube-nocookie.com/embed/<id>`
-- [ ] ID que não casa `^[A-Za-z0-9_-]{11}$` e hosts que não são do YouTube viram `external`; endereço sem `https` devolve `null`; entrada vazia ou inválida devolve `null` sem lançar erro
-- [ ] `isAllowedEmbedNavigation(url, id)` aceita só o embed daquele ID e `about:blank`; recusa outro ID, outro host, `http` e `javascript:`
-- [ ] Gate: `npx jest tests/training/video.test.ts && npm run typecheck && npx eslint src/features/training/domain/video.ts`
-- [ ] `npm test` stays green with no test deleted or weakened
+- [x] Reconhece `youtu.be/<id>`, `youtube.com/watch?v=<id>`, `www.` e `m.`, `/shorts/`, `/embed/`, `/live/`, `/v/` e `youtube-nocookie.com`, devolvendo `kind: 'youtube'` com `embedUrl` `https://www.youtube-nocookie.com/embed/<id>`
+- [x] ID que não casa `^[A-Za-z0-9_-]{11}$` e hosts que não são do YouTube viram `external`; endereço sem `https` devolve `null`; entrada vazia ou inválida devolve `null` sem lançar erro
+- [x] `isAllowedEmbedNavigation(url, id)` aceita só o embed daquele ID e `about:blank`; recusa outro ID, outro host, `http` e `javascript:`
+- [x] Gate: `npx jest tests/training/video.test.ts && npm run typecheck && npx eslint src/features/training/domain/video.ts`
+- [x] `npm test` stays green with no test deleted or weakened
 
 **Tests**: unit
 **Gate**: quick
 **Commit**: `feat(training): classify video links`
-**Status**: Pending
+**Status**: Done
 
 ---
 
