@@ -1326,16 +1326,16 @@ T53 → T54 → T55 → T56 → T57 → T58
 
 **Done when**:
 
-- [ ] Mostra um botão "Ver vídeo" por endereço `https` e abre com `openBrowserAsync`
-- [ ] Endereços `http`, `javascript:` e vazios são ignorados e não geram botão
-- [ ] Sem `urls` não renderiza nada
-- [ ] Gate: `npx jest tests/training/video-links.test.tsx && npm run typecheck`
-- [ ] `npm test` stays green with no test deleted or weakened
+- [x] Mostra um botão "Ver vídeo" por endereço `https` e abre com `openBrowserAsync`
+- [x] Endereços `http`, `javascript:` e vazios são ignorados e não geram botão
+- [x] Sem `urls` não renderiza nada
+- [x] Gate: `npx jest tests/training/video-links.test.tsx && npm run typecheck`
+- [x] `npm test` stays green with no test deleted or weakened
 
 **Tests**: component
 **Gate**: quick
 **Commit**: `feat(training): add the video links`
-**Status**: Pending
+**Status**: Done
 
 ---
 
