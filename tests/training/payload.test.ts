@@ -21,6 +21,11 @@ describe('buildPayload (TRAIN-13)', () => {
     expect(buildPayload(5, pyramid, ['', '', ''], [false, false, false]).actual_weight).toBe('');
   });
 
+  it('TRAIN-13: omits blank pyramid sets, keeping the filled ones in order', () => {
+    expect(buildPayload(5, pyramid, ['40', '', '45'], [true, false, true]).actual_weight).toBe('40-45kg');
+    expect(buildPayload(5, pyramid, ['40', '', ''], [true, false, false]).actual_weight).toBe('40kg');
+  });
+
   it('counts the ticked sets in sets_completed', () => {
     expect(buildPayload(5, pyramid, ['40', '40', '40'], [true, false, true]).sets_completed).toBe(2);
     expect(buildPayload(5, pyramid, ['40', '40', '40'], [false, false, false]).sets_completed).toBe(0);
