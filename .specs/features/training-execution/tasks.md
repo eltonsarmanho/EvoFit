@@ -358,14 +358,14 @@ T53 → T54 → T55 → T56 → T57 → T58
 
 **Done when**:
 
-- [ ] `'... 45seg de Descanso'` dá 45; `'60 seg'` e `'60SEG'` dão 60; sem o trecho, `null`; `0seg` dá `null`; `details` nulo dá `null`
-- [ ] Gate: `npx jest tests/training/rest.test.ts && npm run typecheck`
-- [ ] `npm test` stays green with no test deleted or weakened
+- [x] `'... 45seg de Descanso'` dá 45; `'60 seg'` e `'60SEG'` dão 60; sem o trecho, `null`; `0seg` dá `null`; `details` nulo dá `null`
+- [x] Gate: `npx jest tests/training/rest.test.ts && npm run typecheck`
+- [x] `npm test` stays green with no test deleted or weakened
 
 **Tests**: unit
 **Gate**: quick
 **Commit**: `feat(training): parse the rest time from details`
-**Status**: Pending
+**Status**: Done
 
 ---
 
