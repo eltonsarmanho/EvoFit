@@ -1182,16 +1182,16 @@ T53 → T54 → T55 → T56 → T57 → T58
 
 **Done when**:
 
-- [ ] Mostra "Não concluído", "Pendente de envio", "Enviando…", "Salvo no servidor" e "Precisa de atenção" conforme `exerciseStatus`
-- [ ] Cores só vêm de `useTheme` (sem hexadecimal no arquivo)
-- [ ] "Salvo no servidor" só aparece para `saved`
-- [ ] Gate: `npx jest tests/training/status-badge.test.tsx && npm run typecheck`
-- [ ] `npm test` stays green with no test deleted or weakened
+- [x] Mostra "Não concluído", "Pendente de envio", "Enviando…", "Salvo no servidor" e "Precisa de atenção" conforme `exerciseStatus`
+- [x] Cores só vêm de `useTheme` (sem hexadecimal no arquivo)
+- [x] "Salvo no servidor" só aparece para `saved`
+- [x] Gate: `npx jest tests/training/status-badge.test.tsx && npm run typecheck`
+- [x] `npm test` stays green with no test deleted or weakened
 
 **Tests**: component
 **Gate**: quick
 **Commit**: `feat(training): add the exercise status badge`
-**Status**: Pending
+**Status**: Done
 
 ---
 
