@@ -572,15 +572,15 @@ T17 → T18 → T19
 
 **Done when**:
 
-- [ ] Com o vídeo aberto no exercício 1, ir para o exercício 2 desmonta o player (VID-04)
-- [ ] Sair da tela desmonta o player; os testes existentes da rota seguem passando sem edição
-- [ ] Gate: `npm run typecheck && npm run lint && npm test`
-- [ ] `npm test` stays green with no test deleted or weakened
+- [x] Com o vídeo aberto no exercício 1, ir para o exercício 2 desmonta o player (VID-04)
+- [x] Sair da tela desmonta o player; os testes existentes da rota seguem passando sem edição
+- [x] Gate: `npm run typecheck && npm run lint && npm test`
+- [x] `npm test` stays green with no test deleted or weakened
 
 **Tests**: integration
 **Gate**: full
 **Commit**: `feat(training): close the video when the exercise changes`
-**Status**: Pending
+**Status**: Done
 
 ---
 

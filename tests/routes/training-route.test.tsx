@@ -26,7 +26,7 @@ jest.mock('@/features/training/outbox', () => ({
   getLocalDb: () => mockDb,
   getOutbox: () => ({ kick: mockKick, subscribe: () => () => undefined }),
 }));
-jest.mock('@/features/training/connectivity', () => ({ useIsOnline: () => mockOnline }));
+jest.mock('@/features/training/connectivity', () => ({ useIsOnline: () => mockOnline, isOnline: () => mockOnline }));
 jest.mock('expo-haptics', () => ({
   impactAsync: jest.fn(() => Promise.resolve()),
   ImpactFeedbackStyle: { Light: 'light' },
@@ -310,6 +310,70 @@ describe('TRAIN-10, TRAIN-11, TRAIN-12: one exercise at a time', () => {
     await act(async () => screen.unmount());
 
     expect(draftStore.getState().scheduleId).toBeNull();
+  });
+});
+
+describe('VID-04: the video closes when the exercise changes or the screen is left', () => {
+  const withVideos: DayExercises = {
+    ...day,
+    exercises: day.exercises.map((item) => ({ ...item, urls: [`https://youtu.be/${'abcdefghi'}0${item.id}`] })),
+  };
+  async function openWithVideo() {
+    getDay.mockResolvedValue(withVideos);
+    await open();
+    await screen.findByText('Exercício 1 de 3');
+    await fireEvent.press(screen.getAllByRole('button', { name: 'Ver vídeo' })[0]);
+    expect(screen.getAllByTestId('webview')).toHaveLength(1);
+  }
+
+  it('opens the player for the exercise in view', async () => {
+    await openWithVideo();
+
+    expect(screen.getByTestId('webview').props.source).toEqual({ uri: 'https://www.youtube-nocookie.com/embed/abcdefghi01' });
+  });
+
+  it('"Próximo" unmounts the player', async () => {
+    await openWithVideo();
+
+    await fireEvent.press(screen.getByRole('button', { name: 'Próximo' }));
+
+    expect(screen.getByText('Exercício 2 de 3')).toBeTruthy();
+    expect(screen.queryByTestId('webview')).toBeNull();
+  });
+
+  it('swiping to another exercise unmounts the player', async () => {
+    await openWithVideo();
+
+    await fireEvent(screen.getByTestId('exercise-pager'), 'momentumScrollEnd', {
+      nativeEvent: { contentOffset: { x: Dimensions.get('window').width, y: 0 } },
+    });
+
+    expect(screen.getByText('Exercício 2 de 3')).toBeTruthy();
+    expect(screen.queryByTestId('webview')).toBeNull();
+  });
+
+  it('coming back to the exercise does not bring the player back by itself', async () => {
+    await openWithVideo();
+    await fireEvent.press(screen.getByRole('button', { name: 'Próximo' }));
+
+    await fireEvent.press(screen.getByRole('button', { name: 'Anterior' }));
+
+    expect(screen.queryByTestId('webview')).toBeNull();
+  });
+
+  it('the video of the exercise in view stays open while it is the current one', async () => {
+    await openWithVideo();
+    await fireEvent.press(screen.getByRole('button', { name: 'Anterior' })); // already on the first: no change
+
+    expect(screen.getAllByTestId('webview')).toHaveLength(1);
+  });
+
+  it('leaving the screen unmounts the player', async () => {
+    await openWithVideo();
+
+    await act(async () => screen.unmount());
+
+    expect(screen.queryByTestId('webview')).toBeNull();
   });
 });
 

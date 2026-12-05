@@ -132,7 +132,7 @@ export default function TrainingRoute() {
         renderItem={({ item, index: position }) => (
           <View style={{ width }}>
             <ScrollView keyboardShouldPersistTaps="handled" contentContainerStyle={side}>
-              <ExerciseCard exercise={item} onConcluded={() => goTo(position + 1)} />
+              <ExerciseCard exercise={item} onConcluded={() => goTo(position + 1)} active={position === current} />
             </ScrollView>
           </View>
         )}
