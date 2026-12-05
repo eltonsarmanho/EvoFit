@@ -1,5 +1,5 @@
 import * as WebBrowser from 'expo-web-browser';
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
 import { Text, View } from 'react-native';
 
 import { Button } from '@/components/ui/button';
@@ -32,13 +32,16 @@ export function VideoLinks({ urls, active = true }: VideoLinksProps) {
   const [failed, setFailed] = useState(false);
   const [offline, setOffline] = useState(false);
 
-  useEffect(() => {
+  // Adjust state while rendering when `active` flips off (VID-04): no effect, no extra paint.
+  const [wasActive, setWasActive] = useState(active);
+  if (active !== wasActive) {
+    setWasActive(active);
     if (!active) {
       setOpenIndex(null);
       setFailed(false);
       setOffline(false);
     }
-  }, [active]);
+  }
 
   const entries = (urls ?? []).flatMap((url, index) => {
     const source = classifyVideoUrl(url);
