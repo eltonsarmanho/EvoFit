@@ -504,16 +504,16 @@ T53 → T54 → T55 → T56 → T57 → T58
 
 **Done when**:
 
-- [ ] `put` substitui a resposta da mesma chave e atualiza `fetched_at`; `get` devolve `{ body, fetchedAt }` ou `null`
-- [ ] Respostas de outro `user_id` nunca são devolvidas
-- [ ] Corpo guardado volta idêntico depois de JSON
-- [ ] Gate: `npx jest tests/local-store/response-cache-repo.test.ts && npm run typecheck`
-- [ ] `npm test` stays green with no test deleted or weakened
+- [x] `put` substitui a resposta da mesma chave e atualiza `fetched_at`; `get` devolve `{ body, fetchedAt }` ou `null`
+- [x] Respostas de outro `user_id` nunca são devolvidas
+- [x] Corpo guardado volta idêntico depois de JSON
+- [x] Gate: `npx jest tests/local-store/response-cache-repo.test.ts && npm run typecheck`
+- [x] `npm test` stays green with no test deleted or weakened
 
 **Tests**: unit
 **Gate**: quick
 **Commit**: `feat(training): add the response cache repository`
-**Status**: Pending
+**Status**: Done
 
 ---
 
