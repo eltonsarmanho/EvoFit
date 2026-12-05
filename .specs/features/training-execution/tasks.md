@@ -1757,16 +1757,16 @@ T53 → T54 → T55 → T56 → T57 → T58
 
 **Done when**:
 
-- [ ] Durante concluir, falhar, repetir e enviar, nenhuma saída de console contém token, senha nem o texto de `actual_weight`
-- [ ] Parâmetros de rota e chaves de cache de queries não carregam payload nem token
-- [ ] Nenhuma linha do SQLite contém access token, refresh token ou senha
-- [ ] Gate: `npm run typecheck && npm run lint && npm test`
-- [ ] `npm test` stays green with no test deleted or weakened
+- [x] Durante concluir, falhar, repetir e enviar, nenhuma saída de console contém token, senha nem o texto de `actual_weight`
+- [x] Parâmetros de rota e chaves de cache de queries não carregam payload nem token
+- [x] Nenhuma linha do SQLite contém access token, refresh token ou senha
+- [x] Gate: `npm run typecheck && npm run lint && npm test`
+- [x] `npm test` stays green with no test deleted or weakened
 
 **Tests**: integration
 **Gate**: full
 **Commit**: `test(training): assert no secret reaches logs or storage`
-**Status**: Pending
+**Status**: Done
 
 ---
 
