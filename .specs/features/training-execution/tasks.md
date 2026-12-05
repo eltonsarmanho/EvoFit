@@ -157,15 +157,15 @@ T53 → T54 → T55 → T56 → T57 → T58
 
 **Done when**:
 
-- [ ] `parse` devolve o dado validado e lança `AppApiError('invalid_response')` sem carregar o corpo recebido (nem na mensagem nem em propriedades)
-- [ ] `auth.ts` importa o helper e os testes de `tests/api/auth-endpoints.test.ts` seguem verdes
-- [ ] Gate: `npx jest tests/api && npm run typecheck`
-- [ ] `npm test` stays green with no test deleted or weakened
+- [x] `parse` devolve o dado validado e lança `AppApiError('invalid_response')` sem carregar o corpo recebido (nem na mensagem nem em propriedades)
+- [x] `auth.ts` importa o helper e os testes de `tests/api/auth-endpoints.test.ts` seguem verdes
+- [x] Gate: `npx jest tests/api && npm run typecheck`
+- [x] `npm test` stays green with no test deleted or weakened
 
 **Tests**: unit
 **Gate**: quick
 **Commit**: `refactor(api): share the response parse helper`
-**Status**: Pending
+**Status**: Done
 
 ---
 

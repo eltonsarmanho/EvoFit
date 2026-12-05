@@ -1,7 +1,5 @@
-import type { z } from 'zod';
-
 import { apiClient } from '@/services/api/client';
-import { AppApiError } from '@/services/api/errors';
+import { parse } from '@/services/endpoints/parse';
 import {
   loginResponseSchema,
   refreshResponseSchema,
@@ -12,13 +10,6 @@ import {
 } from '@/services/session/schemas';
 
 const LOGOUT_TIMEOUT_MS = 5000;
-
-/** Validates a response body; a mismatch never carries the received body (AUTH-11, AUTH-51). */
-function parse<S extends z.ZodType>(schema: S, data: unknown): z.output<S> {
-  const result = schema.safeParse(data);
-  if (!result.success) throw new AppApiError('invalid_response');
-  return result.data;
-}
 
 export async function login(email: string, password: string): Promise<LoginResponse> {
   const { data } = await apiClient.post('/auth/mobile/login', { email, password });
