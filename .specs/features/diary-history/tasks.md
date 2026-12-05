@@ -192,16 +192,16 @@ T28 → T29 → T30
 
 **Done when**:
 
-- [ ] `topLoad("40-45kg")` = 45; `"85kg"` = 85; `"42,5kg"` e `"42.5kg"` = 42.5; `""`, `null` e texto sem número = `null`
-- [ ] `formatVariation(40, 42.5)` = "+2,5 kg"; (45, 40) = "−5 kg" (sinal U+2212); iguais = "igual"; qualquer `null` = `null`
-- [ ] `describeLoad("")` = "Peso corporal"; formato desconhecido volta como veio
-- [ ] Gate (quick): `npx jest <arquivos de teste da task> && npm run typecheck && npx eslint <arquivos da task>`
-- [ ] Commit atômico feito, sem push
+- [x] `topLoad("40-45kg")` = 45; `"85kg"` = 85; `"42,5kg"` e `"42.5kg"` = 42.5; `""`, `null` e texto sem número = `null`
+- [x] `formatVariation(40, 42.5)` = "+2,5 kg"; (45, 40) = "−5 kg" (sinal U+2212); iguais = "igual"; qualquer `null` = `null`
+- [x] `describeLoad("")` = "Peso corporal"; formato desconhecido volta como veio
+- [x] Gate (quick): `npx jest <arquivos de teste da task> && npm run typecheck && npx eslint <arquivos da task>`
+- [x] Commit atômico feito, sem push
 
 **Tests**: unit
 **Gate**: quick
 **Commit**: `feat(diary): add the load display and variation rules`
-**Status**: Pending
+**Status**: Done
 
 ---
 
