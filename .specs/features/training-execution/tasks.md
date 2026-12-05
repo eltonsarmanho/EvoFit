@@ -707,16 +707,16 @@ T53 → T54 → T55 → T56 → T57 → T58
 
 **Done when**:
 
-- [ ] `network`, `http` 408, 429 e 5xx dão `retry` (429 devolve também `retryAfter`)
-- [ ] `http` 400, 404, 422 e outro 4xx diferente de 401, 408 e 429 dão `attention`
-- [ ] `session_expired` dá `pause`; `invalid_response` e erro desconhecido dão `retry`
-- [ ] Gate: `npx jest tests/training/classify.test.ts && npm run typecheck`
-- [ ] `npm test` stays green with no test deleted or weakened
+- [x] `network`, `http` 408, 429 e 5xx dão `retry` (429 devolve também `retryAfter`)
+- [x] `http` 400, 404, 422 e outro 4xx diferente de 401, 408 e 429 dão `attention`
+- [x] `session_expired` dá `pause`; `invalid_response` e erro desconhecido dão `retry`
+- [x] Gate: `npx jest tests/training/classify.test.ts && npm run typecheck`
+- [x] `npm test` stays green with no test deleted or weakened
 
 **Tests**: unit
 **Gate**: quick
 **Commit**: `feat(training): classify outbox send failures`
-**Status**: Pending
+**Status**: Done
 
 ---
 
