@@ -245,6 +245,20 @@ describe('UNSCH-03..05, UNSCH-08, UNSCH-10, UNSCH-14: remove a schedule', () => 
     expect(screen.getByText('Agendado para 07/12/2026')).toBeTruthy();
   });
 
+  it('UNSCH-12: a 5xx shows the message and keeps the date and its button in the list', async () => {
+    getCycles.mockResolvedValue(both);
+    unschedule.mockRejectedValue(new AppApiError('http', { status: 500 }));
+    await open('/treinos/3/5');
+    await screen.findByText('Agendado para 07/12/2026');
+
+    await confirmRemoval('07/12/2026');
+
+    expect(await screen.findByText('Não foi possível remover o agendamento. Tente de novo.')).toBeTruthy();
+    expect(screen.getByText('Agendado para 07/12/2026')).toBeTruthy();
+    expect(screen.getByText('Agendado para 09/12/2026')).toBeTruthy();
+    expect(removeButton('07/12/2026')).toBeTruthy();
+  });
+
   it('UNSCH-14: a response without scheduled_dates shows neither the list nor the button', async () => {
     await open('/treinos/3/5');
 
