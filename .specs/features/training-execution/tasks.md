@@ -679,15 +679,15 @@ T53 → T54 → T55 → T56 → T57 → T58
 
 **Done when**:
 
-- [ ] `delayFor` devolve 5, 15, 45, 120 e 300 segundos (em ms) para `attempts` 0 a 4 e 300 s dali em diante
-- [ ] Valor negativo ou não inteiro cai em 5 s
-- [ ] Gate: `npx jest tests/training/backoff.test.ts && npm run typecheck`
-- [ ] `npm test` stays green with no test deleted or weakened
+- [x] `delayFor` devolve 5, 15, 45, 120 e 300 segundos (em ms) para `attempts` 0 a 4 e 300 s dali em diante
+- [x] Valor negativo ou não inteiro cai em 5 s
+- [x] Gate: `npx jest tests/training/backoff.test.ts && npm run typecheck`
+- [x] `npm test` stays green with no test deleted or weakened
 
 **Tests**: unit
 **Gate**: quick
 **Commit**: `feat(training): add the retry delay schedule`
-**Status**: Pending
+**Status**: Done
 
 ---
 
