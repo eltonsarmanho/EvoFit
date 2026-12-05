@@ -36,4 +36,20 @@ describe('(tabs) layout (AUTH-18 support, AUTH-55)', () => {
     expect(source).not.toMatch(/rgba?\(/);
     expect(source).toContain('useTheme');
   });
+
+  it('TRAIN-52: shows the "Início" and "Treinos" tabs, in that order', async () => {
+    await renderRoutes('/', { session: studentUser });
+
+    const labels = screen.getAllByText(/^(Início|Treinos)$/).map((node) => node.props.children);
+
+    expect(labels).toEqual(['Início', 'Treinos']);
+  });
+
+  it('TRAIN-52: uses a Lucide icon and token colors for the Treinos tab', () => {
+    const source = fs.readFileSync(path.join(APP_DIR, '(tabs)/_layout.tsx'), 'utf8');
+
+    expect(source).toMatch(/from 'lucide-react-native'/);
+    expect(source).toContain('name="treinos"');
+    expect(source).not.toMatch(/#[0-9a-fA-F]{3,8}/);
+  });
 });

@@ -1499,15 +1499,15 @@ T53 → T54 → T55 → T56 → T57 → T58
 
 **Done when**:
 
-- [ ] Aparecem as abas "Início" e "Treinos" com cores dos tokens
-- [ ] O teste de rota existente da aba Início segue verde
-- [ ] Gate: `npx jest tests/routes && npm run typecheck`
-- [ ] `npm test` stays green with no test deleted or weakened
+- [x] Aparecem as abas "Início" e "Treinos" com cores dos tokens
+- [x] O teste de rota existente da aba Início segue verde
+- [x] Gate: `npx jest tests/routes && npm run typecheck`
+- [x] `npm test` stays green with no test deleted or weakened
 
 **Tests**: integration
 **Gate**: quick
 **Commit**: `feat(training): add the workouts tab`
-**Status**: Pending
+**Status**: Done
 
 ---
 

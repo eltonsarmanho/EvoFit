@@ -1,5 +1,5 @@
 import { Tabs } from 'expo-router';
-import { House } from 'lucide-react-native';
+import { Dumbbell, House } from 'lucide-react-native';
 
 import { useTheme } from '@/theme/use-theme';
 
@@ -17,6 +17,10 @@ export default function TabsLayout() {
       <Tabs.Screen
         name="index"
         options={{ title: 'Início', tabBarIcon: ({ color, size }) => <House color={color} size={size} /> }}
+      />
+      <Tabs.Screen
+        name="treinos"
+        options={{ title: 'Treinos', tabBarIcon: ({ color, size }) => <Dumbbell color={color} size={size} /> }}
       />
     </Tabs>
   );
