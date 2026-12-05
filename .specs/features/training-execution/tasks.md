@@ -736,17 +736,17 @@ T53 → T54 → T55 → T56 → T57 → T58
 
 **Done when**:
 
-- [ ] Envia um item por vez na ordem de `enqueued_at` e nunca dois pedidos da mesma chave ao mesmo tempo
-- [ ] Em 2xx, remove o item e grava `saved_version` com a versão enviada; o estado só vira `saved` depois disso
-- [ ] Se o item foi reenfileirado durante o voo, o exercício não fica salvo e o item volta a `pending` com `attempts = 0`
-- [ ] Sem rede (`isOnline() === false`) nada é enviado; `kick()` ao voltar a rede retoma
-- [ ] Gate: `npx jest tests/training/outbox-engine.test.ts && npm run typecheck`
-- [ ] `npm test` stays green with no test deleted or weakened
+- [x] Envia um item por vez na ordem de `enqueued_at` e nunca dois pedidos da mesma chave ao mesmo tempo
+- [x] Em 2xx, remove o item e grava `saved_version` com a versão enviada; o estado só vira `saved` depois disso
+- [x] Se o item foi reenfileirado durante o voo, o exercício não fica salvo e o item volta a `pending` com `attempts = 0`
+- [x] Sem rede (`isOnline() === false`) nada é enviado; `kick()` ao voltar a rede retoma
+- [x] Gate: `npx jest tests/training/outbox-engine.test.ts && npm run typecheck`
+- [x] `npm test` stays green with no test deleted or weakened
 
 **Tests**: unit
 **Gate**: quick
 **Commit**: `feat(training): add the outbox send loop`
-**Status**: Pending
+**Status**: Done
 
 ---
 
