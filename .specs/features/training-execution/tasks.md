@@ -1124,15 +1124,15 @@ T53 → T54 → T55 → T56 → T57 → T58
 
 **Done when**:
 
-- [ ] Sem pendentes, o teste existente de saída continua passando sem alteração de asserções
-- [ ] Com um item pendente no banco, tocar em "Sair" abre o novo diálogo e não chama `sessionManager.end`
-- [ ] Gate: `npm run typecheck && npm run lint && npm test`
-- [ ] `npm test` stays green with no test deleted or weakened
+- [x] Sem pendentes, o teste existente de saída continua passando sem alteração de asserções
+- [x] Com um item pendente no banco, tocar em "Sair" abre o novo diálogo e não chama `sessionManager.end`
+- [x] Gate: `npm run typecheck && npm run lint && npm test`
+- [x] `npm test` stays green with no test deleted or weakened
 
 **Tests**: component
 **Gate**: full
 **Commit**: `feat(auth): route sign-out through the training gate`
-**Status**: Pending
+**Status**: Done
 
 ---
 

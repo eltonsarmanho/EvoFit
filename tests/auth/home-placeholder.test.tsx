@@ -1,18 +1,28 @@
 import fs from 'fs';
 import path from 'path';
 
-import { act, fireEvent, render, screen } from '@testing-library/react-native';
+import { act, fireEvent, render, screen, waitFor } from '@testing-library/react-native';
 import { Alert, type AlertButton, type AlertOptions } from 'react-native';
 
 import { HomePlaceholder } from '@/features/auth/components/home-placeholder';
 import { sessionManager } from '@/features/auth/session';
 import { apiClient } from '@/services/api/client';
+import { migrate } from '@/services/local-store/migrations';
+import { enqueue } from '@/services/local-store/outbox-repo';
 
 import { installFakeAdapter, type FakeAdapter } from '../support/fake-adapter';
 import { resetFakeSecureStore } from '../support/fake-secure-store';
 import { resetAppForTest } from '../support/reset-app';
+import { createSqliteDb, type TestDb } from '../support/sqlite-db';
 
 jest.mock('expo-secure-store', () => jest.requireActual('../support/fake-secure-store'));
+
+// Only the sign-out gate tests below put a database behind the screen; the rest keep the real opener.
+let mockDb: TestDb | null = null;
+jest.mock('@/services/local-store/expo-sqlite-db', () => {
+  const actual = jest.requireActual('@/services/local-store/expo-sqlite-db');
+  return { ...actual, openLocalDb: () => (mockDb ? Promise.resolve(mockDb) : actual.openLocalDb()) };
+});
 
 type Account = { id: number; name: string | null; email: string; admin: boolean; super_admin: boolean };
 const student: Account = { id: 7, name: 'Maria da Silva', email: 'maria@example.com', admin: false, super_admin: false };
@@ -134,6 +144,50 @@ describe('logout confirmation (AUTH-33, AUTH-34, AUTH-35)', () => {
 
     expect(end).not.toHaveBeenCalled();
     expect(sessionManager.store.getState().status).toBe('authenticated');
+  });
+});
+
+describe('sign-out gate (TRAIN-39, TRAIN-43)', () => {
+  afterEach(() => {
+    mockDb?.close();
+    mockDb = null;
+  });
+
+  it('TRAIN-39: with a pending record in the database, Sair opens the unsent-records dialog and does not end the session', async () => {
+    mockDb = await createSqliteDb();
+    await migrate(mockDb);
+    await enqueue(mockDb, String(student.id), { schedule_id: 10, exercise_id: 1, payload: '{}', now: 1 });
+    signedIn();
+    const end = jest.spyOn(sessionManager, 'end');
+    const dialog = openConfirmation();
+    await render(<HomePlaceholder />);
+
+    await fireEvent.press(screen.getByRole('button', { name: 'Sair' }));
+    await waitFor(() => expect(dialog.alert).toHaveBeenCalledTimes(1));
+
+    const { title, buttons } = dialog.read();
+    expect(title).toBe('1 registro não enviado');
+    expect(buttons.map((button) => button.text)).toEqual(['Cancelar', 'Tentar enviar agora', 'Sair e descartar']);
+    expect(end).not.toHaveBeenCalled();
+    expect(sessionManager.store.getState().status).toBe('authenticated');
+  });
+
+  it('TRAIN-43: with an empty queue in the database it asks "Sair da conta?" and Sair ends the session', async () => {
+    mockDb = await createSqliteDb();
+    await migrate(mockDb);
+    signedIn();
+    const end = jest.spyOn(sessionManager, 'end');
+    const dialog = openConfirmation();
+    await render(<HomePlaceholder />);
+    await fireEvent.press(screen.getByRole('button', { name: 'Sair' }));
+    await waitFor(() => expect(dialog.alert).toHaveBeenCalledTimes(1));
+    expect(dialog.read().title).toBe('Sair da conta?');
+
+    await act(async () => {
+      dialog.read().buttons.find((button) => button.text === 'Sair')?.onPress?.();
+    });
+
+    await waitFor(() => expect(end).toHaveBeenCalledWith('user'));
   });
 });
 
