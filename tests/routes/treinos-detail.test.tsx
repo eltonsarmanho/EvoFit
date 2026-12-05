@@ -2,16 +2,20 @@ import path from 'path';
 
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { Slot } from 'expo-router';
-import { fireEvent, renderRouter, screen } from 'expo-router/testing-library';
+import { act, fireEvent, renderRouter, screen, waitFor } from 'expo-router/testing-library';
+import { Alert, type AlertButton } from 'react-native';
 
 import { sessionManager } from '@/features/auth/session';
+import { AppApiError } from '@/services/api/errors';
 import {
   getAvailableTrainings,
   getCycleTrainings,
   getDayExercises,
   scheduleTraining,
+  unscheduleTraining,
   type CycleTrainings,
 } from '@/services/endpoints/diary';
+import { upsertDraft } from '@/services/local-store/drafts-repo';
 import { migrate } from '@/services/local-store/migrations';
 
 import { createSqliteDb, type TestDb } from '../support/sqlite-db';
@@ -45,12 +49,14 @@ jest.mock('@/services/endpoints/diary', () => ({
   getAvailableTrainings: jest.fn(),
   getDayExercises: jest.fn(),
   scheduleTraining: jest.fn(),
+  unscheduleTraining: jest.fn(),
 }));
 
 const getCycles = jest.mocked(getCycleTrainings);
 const getAvailable = jest.mocked(getAvailableTrainings);
 const getDay = jest.mocked(getDayExercises);
 const schedule = jest.mocked(scheduleTraining);
+const unschedule = jest.mocked(unscheduleTraining);
 
 const cycles: CycleTrainings = [
   {
@@ -148,5 +154,102 @@ describe('TRAIN-62: schedule then "Executar agora"', () => {
     await fireEvent.press(screen.getByRole('button', { name: 'Executar agora' }));
 
     expect(screen).toHavePathname('/training/2026-12-04');
+  });
+});
+
+describe('UNSCH-03..05, UNSCH-08, UNSCH-10, UNSCH-14: remove a schedule', () => {
+  const withDates = (dates: { date: string; has_executions: boolean }[]): CycleTrainings => [
+    { ...cycles[0], trainings: [{ ...cycles[0].trainings[0], scheduled_count: dates.length, scheduled_dates: dates }, cycles[0].trainings[1]] },
+  ];
+  const both = withDates([
+    { date: '2026-12-07', has_executions: false },
+    { date: '2026-12-09', has_executions: true },
+  ]);
+  const removeButton = (date: string) => screen.queryByRole('button', { name: `Remover agendamento de ${date}` });
+  let alertSpy: jest.SpyInstance;
+  beforeEach(() => {
+    alertSpy = jest.spyOn(Alert, 'alert').mockImplementation(() => undefined);
+  });
+  afterEach(() => alertSpy.mockRestore());
+
+  async function confirmRemoval(date: string) {
+    await fireEvent.press(screen.getByRole('button', { name: `Remover agendamento de ${date}` }));
+    const buttons = alertSpy.mock.calls[0][2] as AlertButton[];
+    await act(async () => {
+      buttons.find((button) => button.text === 'Remover')?.onPress?.();
+    });
+  }
+
+  it('UNSCH-03..05: two dates, only the one without loads has the button', async () => {
+    getCycles.mockResolvedValue(both);
+    await open('/treinos/3/5');
+
+    expect(await screen.findByText('Agendado para 07/12/2026')).toBeTruthy();
+    expect(screen.getByText('Agendado para 09/12/2026')).toBeTruthy();
+    expect(removeButton('07/12/2026')).toBeTruthy();
+    expect(removeButton('09/12/2026')).toBeNull();
+    expect(screen.getByText('Treino concluído')).toBeTruthy();
+  });
+
+  it('UNSCH-05: a date concluded on the device has no button although the server says no loads', async () => {
+    await upsertDraft(mockDb, '7', {
+      schedule_id: 40,
+      exercise_id: 1,
+      workout_date: '2026-12-07',
+      loads: '["40"]',
+      checked: '[true]',
+      concluded_version: 1,
+      saved_version: 0,
+      dirty: 0,
+      updated_at: 1,
+    });
+    getCycles.mockResolvedValue(both);
+    await open('/treinos/3/5');
+
+    expect(await screen.findByText('Agendado para 07/12/2026')).toBeTruthy();
+    await waitFor(() => expect(screen.getAllByText('Treino concluído')).toHaveLength(2));
+    expect(removeButton('07/12/2026')).toBeNull();
+  });
+
+  it('UNSCH-08: confirming removes the line after the list is reloaded', async () => {
+    getCycles.mockResolvedValueOnce(both).mockResolvedValue(withDates([{ date: '2026-12-09', has_executions: true }]));
+    unschedule.mockResolvedValue(undefined);
+    await open('/treinos/3/5');
+    await screen.findByText('Agendado para 07/12/2026');
+
+    await confirmRemoval('07/12/2026');
+
+    expect(unschedule).toHaveBeenCalledWith('2026-12-07');
+    expect(await screen.findByText('Agendamento removido.')).toBeTruthy();
+    expect(await screen.findByText('Agendado 1 vez')).toBeTruthy();
+    expect(screen.queryByText('Agendado para 07/12/2026')).toBeNull();
+    expect(screen.getByText('Agendado para 09/12/2026')).toBeTruthy();
+  });
+
+  it('UNSCH-10: a 409 shows the message and the line becomes "Treino concluído"', async () => {
+    getCycles.mockResolvedValueOnce(both).mockResolvedValue(
+      withDates([
+        { date: '2026-12-07', has_executions: true },
+        { date: '2026-12-09', has_executions: true },
+      ]),
+    );
+    unschedule.mockRejectedValue(new AppApiError('http', { status: 409 }));
+    await open('/treinos/3/5');
+    await screen.findByText('Agendado para 07/12/2026');
+
+    await confirmRemoval('07/12/2026');
+
+    expect(await screen.findByText('Este treino já tem cargas registradas e não pode ser desagendado.')).toBeTruthy();
+    await waitFor(() => expect(screen.getAllByText('Treino concluído')).toHaveLength(2));
+    expect(removeButton('07/12/2026')).toBeNull();
+    expect(screen.getByText('Agendado para 07/12/2026')).toBeTruthy();
+  });
+
+  it('UNSCH-14: a response without scheduled_dates shows neither the list nor the button', async () => {
+    await open('/treinos/3/5');
+
+    expect(await screen.findByText('Agendado 2 vezes')).toBeTruthy();
+    expect(screen.queryByText(/Agendado para/)).toBeNull();
+    expect(screen.queryByText('Remover agendamento')).toBeNull();
   });
 });

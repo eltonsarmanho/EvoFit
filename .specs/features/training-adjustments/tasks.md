@@ -369,15 +369,15 @@ T17 → T18 → T19
 
 **Done when**:
 
-- [ ] Treino com duas datas, uma sem cargas e uma com `has_executions`: só a primeira tem botão; confirmar remove a linha depois de recarregar a lista
-- [ ] 409 mostra a mensagem e a linha passa a "Treino concluído"; resposta sem `scheduled_dates` não mostra a lista nem o botão
-- [ ] Gate: `npm run typecheck && npm run lint && npm test`
-- [ ] `npm test` stays green with no test deleted or weakened
+- [x] Treino com duas datas, uma sem cargas e uma com `has_executions`: só a primeira tem botão; confirmar remove a linha depois de recarregar a lista
+- [x] 409 mostra a mensagem e a linha passa a "Treino concluído"; resposta sem `scheduled_dates` não mostra a lista nem o botão
+- [x] Gate: `npm run typecheck && npm run lint && npm test`
+- [x] `npm test` stays green with no test deleted or weakened
 
 **Tests**: integration
 **Gate**: full
 **Commit**: `test(training): cover removing a schedule on the detail route`
-**Status**: Pending
+**Status**: Done
 
 ---
 
