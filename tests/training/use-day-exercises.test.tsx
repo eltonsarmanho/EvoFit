@@ -137,6 +137,30 @@ describe('TRAIN-21: network down with stored response', () => {
   });
 });
 
+describe('TRAIN-21: a client error never serves the stored response', () => {
+  it.each([400, 403, 422])('%i with a stored copy is an error, not the stored copy', async (status) => {
+    await putResponse(mockDb, '7', 'exercises:2026-12-04', day, T0 - 1000);
+    getDay.mockRejectedValue(new AppApiError('http', { status }));
+
+    const { result } = await renderHook(() => useDayExercises('2026-12-04'), { wrapper: wrapper() });
+
+    await waitFor(() => expect(result.current.isError).toBe(true), { timeout: 30_000 });
+    expect(result.current.data).toBeUndefined();
+    expect((result.current.error as AppApiError).status).toBe(status);
+    expect(getDay).toHaveBeenCalledTimes(1);
+  });
+
+  it('404 with a stored copy resolves none (TRAIN-03), never the stored copy', async () => {
+    await putResponse(mockDb, '7', 'exercises:2026-12-04', day, T0 - 1000);
+    getDay.mockRejectedValue(new AppApiError('http', { status: 404 }));
+
+    const { result } = await renderHook(() => useDayExercises('2026-12-04'), { wrapper: wrapper() });
+
+    await waitFor(() => expect(result.current.data).toEqual({ status: 'none' }));
+    expect(getDay).toHaveBeenCalledTimes(1);
+  });
+});
+
 describe('TRAIN-22: network down without stored response', () => {
   it('fails with the network error', async () => {
     getDay.mockRejectedValue(new AppApiError('network'));

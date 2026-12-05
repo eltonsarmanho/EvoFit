@@ -155,6 +155,18 @@ describe('TRAIN-52, TRAIN-55, TRAIN-56: useCycleTrainings', () => {
     expect((result.current.error as AppApiError).kind).toBe('network');
   });
 
+  it.each([400, 403, 404, 422])('TRAIN-55: a %i never serves the stored list; it is an error', async (status) => {
+    await putResponse(mockDb, '7', 'cycle-trainings', cycles, T0 - 1000);
+    getCycles.mockRejectedValue(new AppApiError('http', { status }));
+
+    const { result } = await renderHook(() => useCycleTrainings(), { wrapper: wrapper() });
+
+    await waitFor(() => expect(result.current.isError).toBe(true), { timeout: 30_000 });
+    expect(result.current.data).toBeUndefined();
+    expect((result.current.error as AppApiError).status).toBe(status);
+    expect(getCycles).toHaveBeenCalledTimes(1);
+  });
+
   it('TRAIN-18: a list stored by another user is not used', async () => {
     await putResponse(mockDb, '8', 'cycle-trainings', cycles, T0 - 1000);
     getCycles.mockRejectedValue(new AppApiError('network'));
