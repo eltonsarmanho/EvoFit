@@ -19,7 +19,7 @@ jest.mock('expo-keep-awake', () => ({
   deactivateKeepAwake: jest.fn(() => Promise.resolve()),
 }));
 jest.mock('expo-web-browser', () => ({ openBrowserAsync: jest.fn(() => Promise.resolve()) }));
-jest.mock('@/features/training/connectivity', () => ({ useIsOnline: () => true }));
+jest.mock('@/features/training/connectivity', () => ({ useIsOnline: () => true, isOnline: () => true }));
 
 const exercise: DayExercise = {
   id: 11,
@@ -281,6 +281,81 @@ describe('TRAIN-29 to TRAIN-31: needs attention', () => {
 
     expect(screen.queryByRole('button', { name: 'Tentar de novo' })).toBeNull();
     expect(screen.queryByRole('button', { name: 'Descartar' })).toBeNull();
+  });
+});
+
+describe('VID-02, VID-04, VID-11: the video inside the card', () => {
+  const withVideo: DayExercise = { ...exercise, urls: ['https://youtu.be/dQw4w9WgXcQ'] };
+
+  /** Depth-first position of the first node whose testID or accessibility label matches. */
+  function position(match: (props: Record<string, unknown>) => boolean): number {
+    let found = -1;
+    let counter = 0;
+    const walk = (node: unknown) => {
+      if (!node || typeof node !== 'object' || found >= 0) return;
+      const { props, children } = node as { props?: Record<string, unknown>; children?: unknown[] };
+      if (props && match(props)) found = counter;
+      counter += 1;
+      children?.forEach(walk);
+    };
+    [screen.toJSON()].flat().forEach(walk);
+    return found;
+  }
+
+  it('VID-02: the player comes before the load entries', async () => {
+    await render(<ExerciseCard exercise={withVideo} />);
+    await fireEvent.press(screen.getByRole('button', { name: 'Ver vídeo' }));
+
+    const video = position((props) => props.testID === 'webview');
+    const load = position((props) => props.accessibilityLabel === 'Carga (kg)');
+    expect(video).toBeGreaterThanOrEqual(0);
+    expect(load).toBeGreaterThanOrEqual(0);
+    expect(video).toBeLessThan(load);
+  });
+
+  it('VID-02: the video buttons also come before the load entries', async () => {
+    await render(<ExerciseCard exercise={withVideo} />);
+
+    const button = position((props) => props.accessibilityLabel === 'Ver vídeo');
+    const load = position((props) => props.accessibilityLabel === 'Carga (kg)');
+    expect(button).toBeGreaterThanOrEqual(0);
+    expect(button).toBeLessThan(load);
+  });
+
+  it('VID-11: opening and closing the video keeps the loads and the checked sets as they were', async () => {
+    draft({ loads: ['42,5'], checked: [true, false, false] });
+    await render(<ExerciseCard exercise={withVideo} />);
+    const loadBefore = screen.getByLabelText('Carga (kg)').props.value;
+    const checksBefore = screen.getAllByRole('checkbox').map((box) => box.props.accessibilityState?.checked);
+
+    await fireEvent.press(screen.getByRole('button', { name: 'Ver vídeo' }));
+    await fireEvent.press(screen.getByRole('button', { name: 'Fechar vídeo' }));
+
+    expect(screen.getByLabelText('Carga (kg)').props.value).toBe(loadBefore);
+    expect(loadBefore).toBe('42,5');
+    expect(screen.getAllByRole('checkbox').map((box) => box.props.accessibilityState?.checked)).toEqual(checksBefore);
+    expect(actions.setLoad).not.toHaveBeenCalled();
+    expect(actions.toggleSet).not.toHaveBeenCalled();
+    expect(actions.discard).not.toHaveBeenCalled();
+    expect(actions.conclude).not.toHaveBeenCalled();
+  });
+
+  it('VID-04: active={false} closes the open video', async () => {
+    const view = await render(<ExerciseCard exercise={withVideo} active />);
+    await fireEvent.press(screen.getByRole('button', { name: 'Ver vídeo' }));
+    expect(screen.getByTestId('webview')).toBeTruthy();
+
+    await view.rerender(<ExerciseCard exercise={withVideo} active={false} />);
+
+    expect(screen.queryByTestId('webview')).toBeNull();
+  });
+
+  it('VID-04: active defaults to true', async () => {
+    await render(<ExerciseCard exercise={withVideo} />);
+
+    await fireEvent.press(screen.getByRole('button', { name: 'Ver vídeo' }));
+
+    expect(screen.getByTestId('webview')).toBeTruthy();
   });
 });
 

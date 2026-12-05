@@ -17,6 +17,8 @@ type ExerciseCardProps = {
   exercise: DayExercise;
   /** Called after the exercise was concluded and queued (the screen moves to the next one, TRAIN-12). */
   onConcluded?: () => void;
+  /** False when the card is not the page in view: an open video is closed (VID-04). */
+  active?: boolean;
 };
 
 /** `2026-11-27` becomes `27/11/2026`; anything else is shown as received. */
@@ -26,7 +28,7 @@ function formatDate(value: string): string {
 }
 
 /** One exercise of the workout (TRAIN-04, TRAIN-05, TRAIN-12, TRAIN-15): presentation over the draft hook. */
-export function ExerciseCard({ exercise, onConcluded }: ExerciseCardProps) {
+export function ExerciseCard({ exercise, onConcluded, active = true }: ExerciseCardProps) {
   const { colors, spacing, radius, typography } = useTheme();
   const draft = useExerciseDraft(exercise.id);
   const restSeconds = parseRestSeconds(exercise.details);
@@ -66,6 +68,8 @@ export function ExerciseCard({ exercise, onConcluded }: ExerciseCardProps) {
       <StatusBadge status={draft.status} />
       {draft.dirty ? <Text style={[typography.caption, { color: colors.warning }]}>Alterado: toque em Concluir</Text> : null}
 
+      <VideoLinks urls={exercise.urls} active={active} />
+
       <View style={{ gap: spacing.sm }}>
         {draft.loads.map((load, index) => (
           <LoadEntry
@@ -84,7 +88,6 @@ export function ExerciseCard({ exercise, onConcluded }: ExerciseCardProps) {
       </View>
 
       <RestTimer seconds={restSeconds} timer={timer} />
-      <VideoLinks urls={exercise.urls} />
 
       {draft.saveError ? (
         <Text accessibilityRole="alert" style={[typography.caption, { color: colors.danger }]}>

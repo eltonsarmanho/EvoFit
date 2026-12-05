@@ -542,17 +542,17 @@ T17 → T18 → T19
 
 **Done when**:
 
-- [ ] Com vídeo aberto, o player aparece antes das entradas de carga no cartão (VID-02)
-- [ ] Abrir e fechar o vídeo mantém as cargas digitadas e as séries marcadas (VID-11)
-- [ ] `active={false}` fecha o vídeo aberto (VID-04); `active` ausente vale `true`
-- [ ] Os testes existentes do cartão seguem passando sem edição
-- [ ] Gate: `npx jest tests/training/exercise-card.test.tsx && npm run typecheck && npx eslint src/features/training/components/exercise-card.tsx`
-- [ ] `npm test` stays green with no test deleted or weakened
+- [x] Com vídeo aberto, o player aparece antes das entradas de carga no cartão (VID-02)
+- [x] Abrir e fechar o vídeo mantém as cargas digitadas e as séries marcadas (VID-11)
+- [x] `active={false}` fecha o vídeo aberto (VID-04); `active` ausente vale `true`
+- [x] Os testes existentes do cartão seguem passando sem edição
+- [x] Gate: `npx jest tests/training/exercise-card.test.tsx && npm run typecheck && npx eslint src/features/training/components/exercise-card.tsx`
+- [x] `npm test` stays green with no test deleted or weakened
 
 **Tests**: component
 **Gate**: quick
 **Commit**: `feat(training): place the video above the loads`
-**Status**: Pending
+**Status**: Done
 
 ---
 
