@@ -34,10 +34,18 @@
 - **Date**: 2026-12-04
 - **Status**: active
 
+### AD-005
+- **Decision**: Regra que impede perda de dados do aluno vale no servidor; o app só a reflete. Uma ação destrutiva (por exemplo desagendar um treino que apaga cargas em cascata) só é chamada pelo app depois da checagem local e o servidor continua a recusar com 409 quando a regra é violada.
+- **Reason**: O app não enxerga outro aparelho, a fila de outro dispositivo nem dados guardados velhos; só o servidor tem o estado completo.
+- **Trade-off**: Cada regra assim exige uma mudança no backend e um deploy autorizado antes de o botão aparecer; até lá o app esconde a ação (por exemplo UNSCH-14).
+- **Scope**: Toda ação destrutiva ou irreversível do app (`training-adjustments`, `diary-history` ao apagar execuções).
+- **Date**: 2026-12-05
+- **Status**: active
+
 ## Handoff
 
-- **Feature**: `.specs/features/training-execution`
-- **Phase / Task**: Execute e verificação concluídos: 58 tarefas feitas, Verifier independente com veredito PASS (`validation.md`, `validate_state.py` com 0 erros)
+- **Feature**: `.specs/features/training-adjustments`
+- **Phase / Task**: Design aprovado; próximo passo: tasks.md (fase Tasks)
 - **Completed**: `mobile-auth` implementada e validada (PASS, `validation.md`); `training-execution` implementada (spec com 65 requisitos TRAIN-01..65, design aprovado, T1-T58 concluídas)
 - **In-progress** (file:line): none
 - **Next step**: verificação manual em aparelho de `training-execution` e `mobile-auth` (Expo Go, modo avião, reabrir com pendentes); depois a feature `diary-history`. Deploy do `backend-mobile-auth` na VM segue o roteiro privado `Doc/MOBILE/RUNBOOK_DEPLOY_MOBILE_AUTH.md`, aguardando autorizações
