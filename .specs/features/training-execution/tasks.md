@@ -1093,18 +1093,18 @@ T53 → T54 → T55 → T56 → T57 → T58
 
 **Done when**:
 
-- [ ] Com pendentes e conexão, o diálogo traz a contagem e os botões "Tentar enviar agora", "Sair e descartar" e "Cancelar" e não encerra a sessão
-- [ ] "Tentar enviar agora" chama `flushNow(20000)`; se tudo foi confirmado, sai; se restar item, reabre o diálogo com a contagem nova
-- [ ] Sem conexão, só "Sair e descartar" e "Cancelar" e o texto "Os N registros não enviados serão perdidos."
-- [ ] "Cancelar" mantém a sessão e os dados
-- [ ] Sem pendentes, mantém o diálogo atual "Sair da conta?"
-- [ ] Gate: `npx jest tests/training/use-sign-out.test.tsx && npm run typecheck`
-- [ ] `npm test` stays green with no test deleted or weakened
+- [x] Com pendentes e conexão, o diálogo traz a contagem e os botões "Tentar enviar agora", "Sair e descartar" e "Cancelar" e não encerra a sessão
+- [x] "Tentar enviar agora" chama `flushNow(20000)`; se tudo foi confirmado, sai; se restar item, reabre o diálogo com a contagem nova
+- [x] Sem conexão, só "Sair e descartar" e "Cancelar" e o texto "Os N registros não enviados serão perdidos."
+- [x] "Cancelar" mantém a sessão e os dados
+- [x] Sem pendentes, mantém o diálogo atual "Sair da conta?"
+- [x] Gate: `npx jest tests/training/use-sign-out.test.tsx && npm run typecheck`
+- [x] `npm test` stays green with no test deleted or weakened
 
 **Tests**: component
 **Gate**: quick
 **Commit**: `feat(training): add the sign-out dialog`
-**Status**: Pending
+**Status**: Done
 
 ---
 
