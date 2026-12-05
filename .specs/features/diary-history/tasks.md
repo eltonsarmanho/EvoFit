@@ -136,7 +136,7 @@ T28 → T29 → T30
 
 - [x] As duas paletas têm as seis chaves com hex válido e a mesma lista de chaves (o tipo `ThemeColors` as inclui)
 - [x] Nenhuma cor nova fora de `tokens.ts`
-- [x] Gate: o teste de tema existente continua verde
+- [x] Gate: `tests/ui/theme.test.ts` criado nesta task e verde
 - [x] Gate (quick): `npx jest <arquivos de teste da task> && npm run typecheck && npx eslint <arquivos da task>`
 - [x] Commit atômico feito, sem push
 
@@ -250,16 +250,16 @@ T28 → T29 → T30
 
 **Done when**:
 
-- [ ] Devolve o conjunto das datas com `has_executions` de todos os treinos dos ciclos, unido às do aparelho
-- [ ] Devolve `null` quando nenhum treino traz `scheduled_dates` (backend antigo) ou a lista de ciclos é nula
-- [ ] Com `scheduled_dates` presente e vazio, devolve só as datas do aparelho; `doneCount(training, local)` conta as concluídas de um treino
-- [ ] Gate (quick): `npx jest <arquivos de teste da task> && npm run typecheck && npx eslint <arquivos da task>`
-- [ ] Commit atômico feito, sem push
+- [x] Devolve o conjunto das datas com `has_executions` de todos os treinos dos ciclos, unido às do aparelho
+- [x] Devolve `null` quando nenhum treino traz `scheduled_dates` (backend antigo) ou a lista de ciclos é nula
+- [x] Com `scheduled_dates` presente e vazio, devolve só as datas do aparelho; `doneCount(training, local)` conta as concluídas de um treino
+- [x] Gate (quick): `npx jest <arquivos de teste da task> && npm run typecheck && npx eslint <arquivos da task>`
+- [x] Commit atômico feito, sem push
 
 **Tests**: unit
 **Gate**: quick
 **Commit**: `feat(diary): derive the concluded dates`
-**Status**: Pending
+**Status**: Done
 
 ---
 
