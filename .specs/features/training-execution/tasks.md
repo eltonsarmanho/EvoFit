@@ -1642,15 +1642,15 @@ T53 → T54 → T55 → T56 → T57 → T58
 
 **Done when**:
 
-- [ ] Abre o detalhe do treino certo a partir dos ids; ids inexistentes mostram "Treino não encontrado."
-- [ ] Agendar com sucesso e tocar em "Executar agora" navega a `training/<data>`
-- [ ] Gate: `npx jest tests/routes && npm run typecheck && npm run lint`
-- [ ] `npm test` stays green with no test deleted or weakened
+- [x] Abre o detalhe do treino certo a partir dos ids; ids inexistentes mostram "Treino não encontrado."
+- [x] Agendar com sucesso e tocar em "Executar agora" navega a `training/<data>`
+- [x] Gate: `npx jest tests/routes && npm run typecheck && npm run lint`
+- [x] `npm test` stays green with no test deleted or weakened
 
 **Tests**: integration
 **Gate**: full
 **Commit**: `feat(training): add the training detail route`
-**Status**: Pending
+**Status**: Done
 
 ---
 
