@@ -1,10 +1,12 @@
 import { Tabs } from 'expo-router';
 import { Dumbbell, House } from 'lucide-react-native';
 
+import { useTrainingSync } from '@/features/training/use-training-sync';
 import { useTheme } from '@/theme/use-theme';
 
 export default function TabsLayout() {
   const { colors } = useTheme();
+  useTrainingSync();
 
   return (
     <Tabs

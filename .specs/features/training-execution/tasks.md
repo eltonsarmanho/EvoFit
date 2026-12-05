@@ -1699,15 +1699,15 @@ T53 → T54 → T55 → T56 → T57 → T58
 
 **Done when**:
 
-- [ ] Entrar na área autenticada inicia o outbox; sair da conta o para
-- [ ] Testes das tabs seguem verdes
-- [ ] Gate: `npm run typecheck && npm run lint && npm test`
-- [ ] `npm test` stays green with no test deleted or weakened
+- [x] Entrar na área autenticada inicia o outbox; sair da conta o para
+- [x] Testes das tabs seguem verdes
+- [x] Gate: `npm run typecheck && npm run lint && npm test`
+- [x] `npm test` stays green with no test deleted or weakened
 
 **Tests**: integration
 **Gate**: full
 **Commit**: `feat(training): start the sync inside the authenticated tabs`
-**Status**: Pending
+**Status**: Done
 
 ---
 
