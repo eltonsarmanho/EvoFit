@@ -135,17 +135,17 @@ T17 → T18 → T19
 
 **Done when**:
 
-- [ ] Cada treino traz `scheduled_dates` em ordem crescente de data, com os mesmos agendamentos de `scheduled_count`
-- [ ] `has_executions` é verdadeiro só quando o agendamento tem execuções; agendamento legado sem `cycle_id` dentro do período entra na lista
-- [ ] Os campos existentes e `scheduled_count` não mudam (o tamanho da lista é igual a `scheduled_count`)
-- [ ] Gate: `cd ../DashboardMonitoramentoTreinos && venv/bin/python -m pytest tests/exercise_history -q`
-- [ ] A suíte inteira do backend segue verde: `cd ../DashboardMonitoramentoTreinos && venv/bin/python -m pytest tests -q`
-- [ ] Commit feito no repositório do backend, sem push
+- [x] Cada treino traz `scheduled_dates` em ordem crescente de data, com os mesmos agendamentos de `scheduled_count`
+- [x] `has_executions` é verdadeiro só quando o agendamento tem execuções; agendamento legado sem `cycle_id` dentro do período entra na lista
+- [x] Os campos existentes e `scheduled_count` não mudam (o tamanho da lista é igual a `scheduled_count`)
+- [x] Gate: `cd ../DashboardMonitoramentoTreinos && venv/bin/python -m pytest tests/exercise_history -q`
+- [x] A suíte inteira do backend segue verde: `cd ../DashboardMonitoramentoTreinos && venv/bin/python -m pytest tests -q`
+- [x] Commit feito no repositório do backend, sem push
 
 **Tests**: unit
 **Gate**: quick
 **Commit**: `feat(diary): list the scheduled dates of each cycle training`
-**Status**: Pending
+**Status**: Done
 
 ---
 
