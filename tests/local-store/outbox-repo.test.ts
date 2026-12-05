@@ -8,6 +8,7 @@ import {
   markRetry,
   markSending,
   nextDue,
+  nextWakeAt,
   remove,
   requeue,
   resetSendingToPending,
@@ -283,5 +284,32 @@ describe('getOutboxItem (TRAIN-18)', () => {
     await enqueue(db, 'u1', item());
     expect((await getOutboxItem(db, 'u1', 10, 1))?.payload).toBe('{"actual_weight":"40"}');
     expect(await getOutboxItem(db, 'u2', 10, 1)).toBeNull();
+  });
+});
+
+describe('nextWakeAt (TRAIN-28)', () => {
+  it('is the earliest due time among the pending items of the user only', async () => {
+    await enqueue(db, 'u1', item('{}', 1, 1000));
+    await enqueue(db, 'u1', item('{}', 2, 1000));
+    await enqueue(db, 'u1', item('{}', 3, 1000));
+    await enqueue(db, 'u2', item('{}', 1, 1000));
+    await markSending(db, 'u1', 10, 1);
+    await markRetry(db, 'u1', 10, 1, 1, 9000);
+    await markSending(db, 'u1', 10, 2);
+    await markRetry(db, 'u1', 10, 2, 1, 6000);
+    await markSending(db, 'u1', 10, 3);
+    await markAttention(db, 'u1', 10, 3, 422);
+    await markSending(db, 'u2', 10, 1);
+    await markRetry(db, 'u2', 10, 1, 1, 100);
+    expect(await nextWakeAt(db, 'u1')).toBe(6000);
+  });
+
+  it('is null when nothing is pending (empty, sending or attention only)', async () => {
+    expect(await nextWakeAt(db, 'u1')).toBeNull();
+    await enqueue(db, 'u1', item('{}', 1, 1000));
+    await markSending(db, 'u1', 10, 1);
+    expect(await nextWakeAt(db, 'u1')).toBeNull();
+    await markAttention(db, 'u1', 10, 1, 400);
+    expect(await nextWakeAt(db, 'u1')).toBeNull();
   });
 });

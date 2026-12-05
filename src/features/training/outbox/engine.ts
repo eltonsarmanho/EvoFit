@@ -1,7 +1,19 @@
+import { classify } from '@/features/training/outbox/classify';
+import { delayFor } from '@/features/training/outbox/backoff';
 import type { ExecutionPayload } from '@/features/training/domain/payload';
 import { markDraftSaved } from '@/services/local-store/drafts-repo';
 import type { LocalDb, OutboxRow } from '@/services/local-store/local-db';
-import { getOutboxItem, markRetry, markSending, nextDue, remove } from '@/services/local-store/outbox-repo';
+import {
+  getOutboxItem,
+  markAttention,
+  markRetry,
+  markSending,
+  nextDue,
+  nextWakeAt,
+  remove,
+  requeue,
+  resetSendingToPending,
+} from '@/services/local-store/outbox-repo';
 
 /** Everything the engine touches from outside, injected so tests run on a fake clock and a fake send. */
 export type OutboxDeps = {
@@ -15,7 +27,7 @@ export type OutboxDeps = {
 };
 
 export type Outbox = {
-  /** Takes over the queue of `userId`; sends nothing of anyone else. */
+  /** Takes over the queue of `userId` (or resumes it after a pause); sends nothing of anyone else. */
   start(userId: string): Promise<void>;
   /** Nothing is sent after this; the rows stay in SQLite (TRAIN-37). */
   stop(): void;
@@ -23,20 +35,40 @@ export type Outbox = {
   kick(): void;
 };
 
+/** What happened to the item the loop just handled. */
+type Outcome = 'continue' | 'pause';
+
 /**
  * Sends the queued conclusions one request at a time, oldest first (TRAIN-25). An item leaves
  * the queue and its exercise becomes saved only after a 2xx (TRAIN-26). One loop at a time
  * means two requests of the same key are never in flight together (TRAIN-33).
  */
 export function createOutbox(deps: OutboxDeps): Outbox {
-  const { db, send, now, isOnline } = deps;
+  const { db, send, now, setTimer, clearTimer, isOnline } = deps;
 
   /** Bumped by every `start` and `stop`: a loop of an older generation ends at its next check. */
   let generation = 0;
   let active = false;
+  let paused = false;
   let userId: string | null = null;
-  let looping = false;
+  let loop: Promise<void> | null = null;
   let again = false;
+  let timer: unknown = null;
+
+  function disarm(): void {
+    if (timer === null) return;
+    clearTimer(timer);
+    timer = null;
+  }
+
+  /** One timer at most: wakes the loop when the earliest waiting item is due. */
+  function arm(gen: number, at: number): void {
+    disarm();
+    timer = setTimer(() => {
+      timer = null;
+      if (gen === generation) run();
+    }, Math.max(0, at - now()));
+  }
 
   /** `pending` -> `sending` and the read of the claimed row in one step, so the payload and `sent_version` match. */
   function claim(user: string, due: OutboxRow): Promise<OutboxRow | null> {
@@ -47,68 +79,137 @@ export function createOutbox(deps: OutboxDeps): Outbox {
     });
   }
 
-  async function attempt(user: string, item: OutboxRow): Promise<boolean> {
+  /** The request failed: decide by `classify`, never touching the saved state (TRAIN-26). */
+  function fail(user: string, item: OutboxRow, error: unknown): Promise<Outcome> {
+    const failure = classify(error);
     const sentVersion = item.sent_version ?? item.version;
+    return db.transaction(async (tx) => {
+      const { schedule_id: scheduleId, exercise_id: exerciseId } = item;
+      const current = await getOutboxItem(tx, user, scheduleId, exerciseId);
+      const outcome: Outcome = failure.action === 'pause' ? 'pause' : 'continue';
+      if (!current) return outcome; // discarded while in flight
+      if (current.version !== sentVersion) {
+        // A newer conclusion never failed: it goes next with a fresh counter, whatever happened to the old one.
+        await requeue(tx, user, scheduleId, exerciseId);
+      } else if (failure.action === 'pause') {
+        await markRetry(tx, user, scheduleId, exerciseId, item.attempts, item.next_attempt_at);
+      } else if (failure.action === 'attention') {
+        await markAttention(tx, user, scheduleId, exerciseId, failure.status);
+      } else {
+        const wait = Math.max(delayFor(item.attempts), (failure.retryAfter ?? 0) * 1000);
+        await markRetry(tx, user, scheduleId, exerciseId, item.attempts + 1, now() + wait);
+      }
+      return outcome;
+    });
+  }
+
+  async function attempt(user: string, item: OutboxRow): Promise<Outcome> {
+    const sentVersion = item.sent_version ?? item.version;
+    let payload: unknown;
     try {
-      await send(JSON.parse(item.payload) as ExecutionPayload);
+      payload = JSON.parse(item.payload);
     } catch {
-      await markRetry(db, user, item.schedule_id, item.exercise_id, item.attempts, item.next_attempt_at);
-      return false;
+      payload = null;
+    }
+    if (typeof payload !== 'object' || payload === null) {
+      // Unreadable body: no request can fix it, so it waits for the student instead of blocking the queue.
+      await markAttention(db, user, item.schedule_id, item.exercise_id, 0);
+      return 'continue';
+    }
+    try {
+      await send(payload as ExecutionPayload);
+    } catch (error) {
+      return fail(user, item, error);
     }
     await db.transaction(async (tx) => {
       await markDraftSaved(tx, user, item.schedule_id, item.exercise_id, sentVersion);
       await remove(tx, user, item.schedule_id, item.exercise_id, sentVersion);
     });
-    return true;
+    return 'continue';
   }
 
   async function drain(user: string, gen: number): Promise<void> {
     while (gen === generation && isOnline()) {
       const due = await nextDue(db, user, now());
-      if (!due || gen !== generation) return;
+      if (gen !== generation) return;
+      if (!due) {
+        const at = await nextWakeAt(db, user);
+        if (at !== null && gen === generation) arm(gen, at);
+        return;
+      }
       const claimed = await claim(user, due);
       if (!claimed) continue;
       if (gen !== generation) {
         await markRetry(db, user, claimed.schedule_id, claimed.exercise_id, claimed.attempts, claimed.next_attempt_at);
         return;
       }
-      if (!(await attempt(user, claimed))) return;
+      if ((await attempt(user, claimed)) === 'pause') {
+        if (gen === generation) paused = true;
+        return;
+      }
+    }
+  }
+
+  async function guardedDrain(user: string, gen: number): Promise<void> {
+    try {
+      await drain(user, gen);
+    } catch {
+      // The local database failed: nothing can be in flight here, so a `sending` row is only a leftover.
+      try {
+        await resetSendingToPending(db, user);
+      } catch {
+        // nothing more to do; the timer below tries again
+      }
+      if (gen === generation) arm(gen, now() + delayFor(0));
     }
   }
 
   function run(): void {
-    if (!active || userId === null) return;
-    if (looping) {
+    if (!active || paused || userId === null) return;
+    if (loop) {
       again = true;
       return;
     }
-    looping = true;
     const gen = generation;
     const user = userId;
-    void (async () => {
+    loop = (async () => {
       try {
         do {
           again = false;
-          await drain(user, gen);
-        } while (again && gen === generation);
+          await guardedDrain(user, gen);
+        } while (again && gen === generation && !paused);
       } finally {
-        looping = false;
+        loop = null;
       }
     })();
   }
 
+  function stop(): void {
+    generation += 1;
+    active = false;
+    paused = false;
+    userId = null;
+    disarm();
+  }
+
   return {
     async start(id) {
-      generation += 1;
+      if (active && !paused && userId === id) {
+        run();
+        return;
+      }
+      stop();
+      const gen = generation;
+      // A request of the previous owner may still be on the wire: wait for it so two never overlap.
+      if (loop) await loop;
+      if (gen !== generation) return;
+      await resetSendingToPending(db, id);
+      if (gen !== generation) return;
       active = true;
       userId = id;
       run();
     },
-    stop() {
-      generation += 1;
-      active = false;
-      userId = null;
-    },
+    stop,
     kick: run,
   };
 }

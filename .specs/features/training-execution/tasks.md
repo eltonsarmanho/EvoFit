@@ -766,17 +766,17 @@ T53 → T54 → T55 → T56 → T57 → T58
 
 **Done when**:
 
-- [ ] `retry` grava `attempts + 1` e `next_attempt_at` com `delayFor`; 429 usa o maior entre a espera e `retryAfter`; o relógio injetado prova 5 s, 15 s e 45 s
-- [ ] `attention` marca o item e não o reenvia sozinho
-- [ ] `pause` devolve o item a `pending` sem contar tentativa e para o laço até o próximo `start`
-- [ ] `start(userId)` volta itens `sending` a `pending` e só envia itens desse usuário; `stop()` mantém tudo no banco (TRAIN-37)
-- [ ] Gate: `npx jest tests/training/outbox-engine.test.ts && npm run typecheck`
-- [ ] `npm test` stays green with no test deleted or weakened
+- [x] `retry` grava `attempts + 1` e `next_attempt_at` com `delayFor`; 429 usa o maior entre a espera e `retryAfter`; o relógio injetado prova 5 s, 15 s e 45 s
+- [x] `attention` marca o item e não o reenvia sozinho
+- [x] `pause` devolve o item a `pending` sem contar tentativa e para o laço até o próximo `start`
+- [x] `start(userId)` volta itens `sending` a `pending` e só envia itens desse usuário; `stop()` mantém tudo no banco (TRAIN-37)
+- [x] Gate: `npx jest tests/training/outbox-engine.test.ts && npm run typecheck`
+- [x] `npm test` stays green with no test deleted or weakened
 
 **Tests**: unit
 **Gate**: quick
 **Commit**: `feat(training): handle outbox failures and resume`
-**Status**: Pending
+**Status**: Done
 
 ---
 

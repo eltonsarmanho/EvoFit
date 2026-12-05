@@ -148,3 +148,12 @@ export async function resetSendingToPending(db: LocalDb, userId: string): Promis
     [userId],
   );
 }
+
+/** When the earliest `pending` item of the user becomes due (ms epoch); null with nothing pending. */
+export async function nextWakeAt(db: LocalDb, userId: string): Promise<number | null> {
+  const row = await db.first<{ at: number | null }>(
+    "SELECT MIN(next_attempt_at) AS at FROM outbox WHERE user_id = ? AND status = 'pending'",
+    [userId],
+  );
+  return row?.at ?? null;
+}

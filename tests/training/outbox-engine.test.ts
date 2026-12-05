@@ -1,3 +1,4 @@
+import { AppApiError } from '@/services/api/errors';
 import { createOutbox, type Outbox } from '@/features/training/outbox/engine';
 import { upsertDraft } from '@/services/local-store/drafts-repo';
 import type { DraftRow, OutboxRow } from '@/services/local-store/local-db';
@@ -19,8 +20,8 @@ let online: boolean;
 let sent: Payload[];
 let inFlight: number;
 let maxInFlight: number;
-let responders: Array<(payload: Payload) => Promise<void>>;
-let timers: Array<{ at: number; fn: () => void; cancelled: boolean }>;
+let responders: ((payload: Payload) => Promise<void>)[];
+let timers: { at: number; fn: () => void; cancelled: boolean }[];
 
 /** The next send waits until the test settles it. */
 function holdNext(): Deferred {
@@ -328,5 +329,425 @@ describe('conclusion during a send (TRAIN-33)', () => {
     expect(weights()).toEqual(['1:40', '1:50']);
     expect(await row('u1', 1)).toBeNull();
     expect(await draft('u1', 1)).toMatchObject({ saved_version: 3, concluded_version: 3 });
+  });
+});
+
+const network = () => new AppApiError('network');
+const http = (status: number, retryAfter?: number) =>
+  new AppApiError('http', retryAfter === undefined ? { status } : { status, retryAfter });
+
+describe('retry with growing wait (TRAIN-28)', () => {
+  it('TRAIN-28: waits 5 s, then 15 s, then 45 s between tries, proven on the injected clock', async () => {
+    await conclude('u1', 1, '40');
+    const start = clock;
+    answerNext(network());
+    answerNext(network());
+    answerNext(network());
+    await outbox.start('u1');
+    await idle();
+    expect(sent).toHaveLength(1);
+    expect(await row('u1', 1)).toMatchObject({ status: 'pending', attempts: 1, next_attempt_at: start + 5_000 });
+
+    await advance(4_999);
+    expect(sent).toHaveLength(1);
+    await advance(1);
+    expect(sent).toHaveLength(2);
+    expect(await row('u1', 1)).toMatchObject({ attempts: 2, next_attempt_at: start + 5_000 + 15_000 });
+
+    await advance(14_999);
+    expect(sent).toHaveLength(2);
+    await advance(1);
+    expect(sent).toHaveLength(3);
+    expect(await row('u1', 1)).toMatchObject({ attempts: 3, next_attempt_at: start + 5_000 + 15_000 + 45_000 });
+
+    await advance(44_999);
+    expect(sent).toHaveLength(3);
+    await advance(1);
+    expect(sent).toHaveLength(4);
+    expect(await row('u1', 1)).toBeNull();
+    expect(await draft('u1', 1)).toMatchObject({ saved_version: 1 });
+  });
+
+  it('TRAIN-28: goes on with 2 min and then 5 min forever', async () => {
+    await conclude('u1', 1, '40');
+    await outbox.start('u1');
+    const waits: number[] = [];
+    for (let i = 0; i < 7; i += 1) {
+      answerNext(network());
+      if (i === 0) await idle();
+      else await advance(waits[i - 1]);
+      const stored = await row('u1', 1);
+      waits.push(stored!.next_attempt_at - clock);
+    }
+    expect(waits).toEqual([5_000, 15_000, 45_000, 120_000, 300_000, 300_000, 300_000]);
+  });
+
+  it.each([408, 500, 502, 503])('TRAIN-28: HTTP %i is retried, not flagged', async (status) => {
+    await conclude('u1', 1, '40');
+    answerNext(http(status));
+    await outbox.start('u1');
+    await idle();
+    expect(await row('u1', 1)).toMatchObject({ status: 'pending', attempts: 1 });
+  });
+
+  it('TRAIN-28: an invalid response is retried', async () => {
+    await conclude('u1', 1, '40');
+    answerNext(new AppApiError('invalid_response'));
+    await outbox.start('u1');
+    await idle();
+    expect(await row('u1', 1)).toMatchObject({ status: 'pending', attempts: 1 });
+  });
+
+  it('TRAIN-28: HTTP 429 waits for the larger of the delay and retryAfter', async () => {
+    await conclude('u1', 1, '40');
+    await conclude('u1', 2, '50');
+    answerNext(http(429, 60));
+    answerNext(http(429, 2));
+    await outbox.start('u1');
+    await idle();
+    expect((await row('u1', 1))!.next_attempt_at - clock).toBe(60_000);
+    expect((await row('u1', 2))!.next_attempt_at - clock).toBe(5_000);
+  });
+
+  it('TRAIN-28: a failing item does not hold back a later one that is due', async () => {
+    await conclude('u1', 1, '40');
+    clock += 1;
+    await conclude('u1', 2, '50');
+    answerNext(network());
+    await outbox.start('u1');
+    await idle();
+    expect(weights()).toEqual(['1:40', '2:50']);
+    expect(await row('u1', 2)).toBeNull();
+    expect(await row('u1', 1)).not.toBeNull();
+  });
+
+  it('TRAIN-28: an item still waiting from a previous run is not sent early but is woken by the timer', async () => {
+    await conclude('u1', 1, '40');
+    await db.run('UPDATE outbox SET attempts = 2, next_attempt_at = ?', [clock + 45_000]);
+    await outbox.start('u1');
+    await idle();
+    expect(sent).toEqual([]);
+    await advance(44_999);
+    expect(sent).toEqual([]);
+    await advance(1);
+    expect(weights()).toEqual(['1:40']);
+  });
+
+  it('TRAIN-28: no timer is armed and nothing is sent while offline; a kick resumes', async () => {
+    await conclude('u1', 1, '40');
+    await db.run('UPDATE outbox SET attempts = 1, next_attempt_at = ?', [clock + 5_000]);
+    online = false;
+    await outbox.start('u1');
+    await advance(10_000);
+    expect(sent).toEqual([]);
+    online = true;
+    outbox.kick();
+    await idle();
+    expect(weights()).toEqual(['1:40']);
+  });
+
+  it('TRAIN-26: no failure kind advances saved_version or removes the item', async () => {
+    const failures = [network(), http(500), http(429, 3), http(422), http(404), new AppApiError('session_expired')];
+    for (const [index, error] of failures.entries()) {
+      await conclude('u1', 100 + index, '40');
+      answerNext(error);
+    }
+    await outbox.start('u1');
+    await idle();
+    for (const index of failures.keys()) {
+      expect(await draft('u1', 100 + index)).toMatchObject({ saved_version: 0 });
+      expect(await row('u1', 100 + index)).not.toBeNull();
+    }
+  });
+});
+
+describe('attention (TRAIN-29)', () => {
+  it.each([400, 404, 422, 409])('TRAIN-29: HTTP %i marks the item and it is never repeated alone', async (status) => {
+    await conclude('u1', 1, '40');
+    answerNext(http(status));
+    await outbox.start('u1');
+    await idle();
+    expect(await row('u1', 1)).toMatchObject({ status: 'attention', last_status: status, sent_version: null });
+    await advance(24 * 60 * 60 * 1000);
+    outbox.kick();
+    await idle();
+    expect(sent).toHaveLength(1);
+    expect(await draft('u1', 1)).toMatchObject({ saved_version: 0 });
+  });
+
+  it('TRAIN-29: an item that needs attention does not stop the next ones', async () => {
+    await conclude('u1', 1, '40');
+    clock += 1;
+    await conclude('u1', 2, '50');
+    answerNext(http(422));
+    await outbox.start('u1');
+    await idle();
+    expect(weights()).toEqual(['1:40', '2:50']);
+    expect(await row('u1', 2)).toBeNull();
+    expect((await row('u1', 1))?.status).toBe('attention');
+  });
+
+  it('TRAIN-29: a payload that is not valid JSON needs attention without a request', async () => {
+    await conclude('u1', 1, '40');
+    await db.run("UPDATE outbox SET payload = 'not json'");
+    clock += 1;
+    await conclude('u1', 2, '50');
+    await outbox.start('u1');
+    await idle();
+    expect(weights()).toEqual(['2:50']);
+    expect((await row('u1', 1))?.status).toBe('attention');
+  });
+});
+
+describe('pause when the session ends (TRAIN-32)', () => {
+  it('TRAIN-32: puts the item back to pending without counting an attempt and stops the loop', async () => {
+    await conclude('u1', 1, '40');
+    clock += 1;
+    await conclude('u1', 2, '50');
+    await db.run('UPDATE outbox SET attempts = 2, next_attempt_at = 1234 WHERE exercise_id = 1');
+    answerNext(new AppApiError('session_expired'));
+    await outbox.start('u1');
+    await idle();
+    expect(weights()).toEqual(['1:40']);
+    expect(await row('u1', 1)).toMatchObject({ status: 'pending', attempts: 2, next_attempt_at: 1234, sent_version: null });
+    expect((await row('u1', 2))?.status).toBe('pending');
+    expect(await draft('u1', 1)).toMatchObject({ saved_version: 0 });
+
+    outbox.kick();
+    await advance(60 * 60 * 1000);
+    await idle();
+    expect(weights()).toEqual(['1:40']);
+  });
+
+  it('TRAIN-32: the next start resumes the paused queue', async () => {
+    await conclude('u1', 1, '40');
+    clock += 1;
+    await conclude('u1', 2, '50');
+    answerNext(new AppApiError('session_expired'));
+    await outbox.start('u1');
+    await idle();
+    expect(weights()).toEqual(['1:40']);
+    await outbox.start('u1');
+    await idle();
+    expect(weights()).toEqual(['1:40', '1:40', '2:50']);
+    expect(await row('u1', 1)).toBeNull();
+    expect(await row('u1', 2)).toBeNull();
+  });
+
+  it('TRAIN-32: a fresh item that meets an expired session keeps attempts at 0', async () => {
+    await conclude('u1', 1, '40');
+    answerNext(new AppApiError('session_expired'));
+    await outbox.start('u1');
+    await idle();
+    expect((await row('u1', 1))?.attempts).toBe(0);
+  });
+});
+
+describe('newer conclusion during a failed send (TRAIN-33)', () => {
+  it.each([
+    ['a network failure', network()],
+    ['a 5xx', http(503)],
+    ['a 422', http(422)],
+    ['an expired session', new AppApiError('session_expired')],
+  ])('TRAIN-33: %s of the old version leaves the newer one pending and fresh', async (_name, error) => {
+    await conclude('u1', 1, '40');
+    const first = holdNext();
+    holdNext(); // the follow-up request, if the engine sends it, stays in flight
+    await outbox.start('u1');
+    await idle();
+    await conclude('u1', 1, '45');
+    first.reject(error);
+    await idle();
+    expect(await draft('u1', 1)).toMatchObject({ saved_version: 0, concluded_version: 2 });
+    const stored = await row('u1', 1);
+    expect(stored).toMatchObject({ version: 2, attempts: 0, last_status: null, payload: expect.stringContaining('"45"') });
+    expect(['pending', 'sending']).toContain(stored?.status);
+    if (error instanceof AppApiError && error.kind === 'session_expired') {
+      expect(weights()).toEqual(['1:40']);
+    } else {
+      expect(weights()).toEqual(['1:40', '1:45']);
+    }
+  });
+});
+
+describe('start and stop (TRAIN-34, TRAIN-37, TRAIN-18)', () => {
+  it('TRAIN-34: start turns an item left sending by a closed app into a pending one and sends it', async () => {
+    await conclude('u1', 1, '40');
+    await db.run("UPDATE outbox SET status = 'sending', sent_version = 1");
+    await outbox.start('u1');
+    await idle();
+    expect(weights()).toEqual(['1:40']);
+    expect(await row('u1', 1)).toBeNull();
+  });
+
+  it('TRAIN-34: a second start for the same user does not duplicate the request in flight', async () => {
+    await conclude('u1', 1, '40');
+    const first = holdNext();
+    await outbox.start('u1');
+    await idle();
+    await outbox.start('u1');
+    await outbox.start('u1');
+    await idle();
+    expect(weights()).toEqual(['1:40']);
+    expect(maxInFlight).toBe(1);
+    first.resolve();
+    await idle();
+    expect(weights()).toEqual(['1:40']);
+    expect(await row('u1', 1)).toBeNull();
+  });
+
+  it('TRAIN-34: stop then start of the same user waits for the request in flight, never doubling it', async () => {
+    await conclude('u1', 1, '40');
+    const first = holdNext();
+    await outbox.start('u1');
+    await idle();
+    outbox.stop();
+    const restarted = outbox.start('u1');
+    await idle();
+    expect(maxInFlight).toBe(1);
+    expect(weights()).toEqual(['1:40']);
+    first.resolve();
+    await restarted;
+    await idle();
+    expect(weights()).toEqual(['1:40']);
+    expect(await row('u1', 1)).toBeNull();
+  });
+
+  it('TRAIN-18: never reads, resets or sends the rows of another user', async () => {
+    await conclude('u2', 1, '99');
+    await conclude('u2', 2, '98');
+    await db.run("UPDATE outbox SET status = 'sending', sent_version = 1 WHERE user_id = 'u2' AND exercise_id = 2");
+    await conclude('u1', 1, '40');
+    await outbox.start('u1');
+    await idle();
+    expect(weights()).toEqual(['1:40']);
+    expect((await row('u2', 1))?.status).toBe('pending');
+    expect((await row('u2', 2))?.status).toBe('sending');
+    expect(await draft('u2', 1)).toMatchObject({ saved_version: 0 });
+  });
+
+  it('TRAIN-18: switching users sends the new user only, one request at a time', async () => {
+    await conclude('u1', 1, '40');
+    await conclude('u2', 1, '99');
+    const first = holdNext();
+    await outbox.start('u1');
+    await idle();
+    const switched = outbox.start('u2');
+    await idle();
+    expect(weights()).toEqual(['1:40']);
+    first.resolve();
+    await switched;
+    await idle();
+    expect(weights()).toEqual(['1:40', '1:99']);
+    expect(maxInFlight).toBe(1);
+    expect(await row('u1', 1)).toBeNull();
+    expect(await row('u2', 1)).toBeNull();
+  });
+
+  it('TRAIN-37: after stop nothing more is sent and the rows stay in SQLite', async () => {
+    await conclude('u1', 1, '40');
+    clock += 1;
+    await conclude('u1', 2, '50');
+    const first = holdNext();
+    await outbox.start('u1');
+    await idle();
+    outbox.stop();
+    first.resolve();
+    await idle();
+    expect(weights()).toEqual(['1:40']);
+    // The answer of the request already on the wire is still recorded.
+    expect(await row('u1', 1)).toBeNull();
+    expect(await draft('u1', 1)).toMatchObject({ saved_version: 1 });
+    expect((await row('u1', 2))?.status).toBe('pending');
+    outbox.kick();
+    await advance(60 * 60 * 1000);
+    expect(weights()).toEqual(['1:40']);
+  });
+
+  it('TRAIN-37: stop cancels a pending retry timer and keeps the waiting item', async () => {
+    await conclude('u1', 1, '40');
+    answerNext(network());
+    await outbox.start('u1');
+    await idle();
+    outbox.stop();
+    await advance(10 * 60 * 1000);
+    expect(sent).toHaveLength(1);
+    expect(await row('u1', 1)).toMatchObject({ status: 'pending', attempts: 1 });
+  });
+
+  it('TRAIN-37: a failed request that was in flight at stop leaves its item pending', async () => {
+    await conclude('u1', 1, '40');
+    const first = holdNext();
+    await outbox.start('u1');
+    await idle();
+    outbox.stop();
+    first.reject(network());
+    await idle();
+    expect(await row('u1', 1)).toMatchObject({ status: 'pending', attempts: 1 });
+    expect(sent).toHaveLength(1);
+  });
+
+  it('TRAIN-37: when the same user starts again, the queue is sent', async () => {
+    await conclude('u1', 1, '40');
+    online = false;
+    await outbox.start('u1');
+    outbox.stop();
+    online = true;
+    outbox.kick();
+    await idle();
+    expect(sent).toEqual([]);
+    await outbox.start('u1');
+    await idle();
+    expect(weights()).toEqual(['1:40']);
+  });
+
+  it('TRAIN-37: kick and a start superseded by stop send nothing', async () => {
+    await conclude('u1', 1, '40');
+    const starting = outbox.start('u1');
+    outbox.stop();
+    await starting;
+    outbox.kick();
+    await idle();
+    expect(sent).toEqual([]);
+  });
+});
+
+describe('unexpected failures of the local database', () => {
+  it('recovers: the loop does not throw out, restores the sending item and tries again after 5 s', async () => {
+    await conclude('u1', 1, '40');
+    let failures = 1;
+    const flaky = {
+      ...db,
+      transaction: (task: Parameters<typeof db.transaction>[0]) => {
+        if (failures > 0) {
+          failures -= 1;
+          return Promise.reject(new Error('disk full'));
+        }
+        return db.transaction(task);
+      },
+    } as typeof db;
+    outbox.stop();
+    outbox = createOutbox({
+      db: flaky,
+      now: () => clock,
+      isOnline: () => online,
+      setTimer: (fn, ms) => {
+        const timer = { at: clock + ms, fn, cancelled: false };
+        timers.push(timer);
+        return timer;
+      },
+      clearTimer: (handle) => {
+        (handle as { cancelled: boolean }).cancelled = true;
+      },
+      send: async (payload) => {
+        sent.push(payload as Payload);
+      },
+    });
+    await outbox.start('u1');
+    await idle();
+    expect(sent).toEqual([]);
+    await advance(5_000);
+    expect(weights()).toEqual(['1:40']);
+    expect(await row('u1', 1)).toBeNull();
   });
 });
