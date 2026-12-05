@@ -12,9 +12,9 @@ O backend não muda. O app usa as rotas de `diary` já existentes; o envio é um
 | ------- | ------------------ | -------------------- |
 | `GET /diary/exercises/{YYYY-MM-DD}` | — | 200 `{schedule_id, training_type, training_level, date, exercises:[{id, template_exercise_id, exercise_name, category, details, weight, last_session_weight, last_session_date, planned_sets, planned_reps, urls, order, is_alongamento, is_aquecimento, is_custom}]}`; 404 "Nenhum treino agendado para esta data"; 400 data inválida |
 | `POST /diary/exercise-executions` | `{schedule_id, exercise_id, actual_weight, sets_completed, reps_completed, notes}` | 200 upsert por `(schedule_id, exercise_id)`; 404 agendamento ou exercício inexistente; 400 exercício fora do template do agendamento. `executed_at` é do servidor; no update, campos `null` não alteram |
-| `GET /diary/calendar/cycle-trainings` | — | Ciclos ativos e seus treinos (formato fechado no Design) |
-| `GET /diary/calendar/available-trainings?date=` | — | Treinos que podem ser agendados na data (formato fechado no Design) |
-| `POST /diary/calendar/schedule` | `{training_date, template_id, cycle_id}` | 200 agendado; 409 o dia já tem execuções com outro template ou ciclo; 400 template fora de ciclo ativo ou data fora do ciclo; 404 template inexistente |
+| `GET /diary/calendar/cycle-trainings` | — | 200 lista de `{cycle_id, cycle_name, description, start_date, end_date, trainings:[{cycle_template_id, template_id, name, level, frequency, exercise_count, scheduled_count}]}`; só ciclos ativos que ainda não terminaram |
+| `GET /diary/calendar/available-trainings?date=` | — | 200 `{date, templates:[{template_id, name, level, cycle_id, cycle_name, order, frequency}], scheduled_template_id, scheduled_cycle_id, scheduled_training, scheduled_has_executions}` |
+| `POST /diary/calendar/schedule` | `{training_date, template_id, cycle_id}` | 200 `{message, schedule_id, template_id, template_name, training_date, cycle_id, cycle_name}`; 409 o dia já tem execuções com outro template ou ciclo; 400 template fora de ciclo ativo ou data fora do ciclo; 404 template inexistente |
 
 `weight` já vem resolvido pelo backend (execução da sessão, depois última execução do mesmo template e ciclo, depois `default_weight`); o app nunca o recalcula. Cargas são strings: valor único `"40"`, pirâmide `"10-20-30kg"` (convenção da web, `frontend/app/diary/page.tsx`), vazio `""` é peso corporal. Não há linhas por série no backend: marcação de série e timer de descanso são estado local.
 
@@ -64,7 +64,7 @@ O backend não muda. O app usa as rotas de `diary` já existentes; o envio é um
 | Escopo por usuário | Rascunho, fila e cache guardam o `user.id`; só o usuário da sessão atual os vê e envia; ao entrar um usuário diferente, os de outro usuário são apagados | Aparelho compartilhado não mistura nem vaza dados | n |
 | Sessão encerrada sem o aluno sair (expirada ou conta de treinador) | A fila e os rascunhos do usuário ficam e voltam a valer quando o mesmo usuário entrar de novo | Perder registros por um refresh vencido seria pior que guardá-los | n |
 | Retenção | Rascunho de exercício já confirmado é apagado 7 dias depois da data do treino; itens pendentes e "precisa de atenção" nunca são apagados sozinhos | Limita dados no aparelho sem perder o que não foi enviado | n |
-| Formatos de `cycle-trainings` e `available-trainings` | Fechados no Design lendo as respostas reais; esta spec fixa só os resultados visíveis | Esses formatos não estão no contrato verificado do mapeamento | n |
+| Detalhe de um treino ainda não agendado | Só metadados (`name`, `level`, `frequency`, `exercise_count`, `scheduled_count`, período do ciclo); o backend não tem rota para o aluno ler os exercícios de um template não agendado | Verificado em `diary.py` e `training_cycles.py`; pedir rota nova bloquearia a parte P2 (decisão do responsável no Design) | y |
 | Mudança em `mobile-auth` | O botão Sair passa por um portão da fila: `sessionManager.signOut` não muda; a tela chama o portão antes | Mantém o domínio de sessão sem conhecer a fila | n |
 
 **Open questions:** none - all resolved or logged above.
@@ -197,7 +197,7 @@ O backend não muda. O app usa as rotas de `diary` já existentes; o envio é um
 
 **Acceptance Criteria**:
 
-1. WHEN o aluno abre a aba Treinos com conexão THEN the system SHALL chamar `GET /diary/calendar/cycle-trainings` e listar os ciclos ativos e, em cada um, seus treinos.  <!-- TRAIN-52 -->
+2. WHEN o aluno toca num treino THEN the system SHALL exibir o detalhe com nome, nível, frequência, número de exercícios, quantas vezes já foi agendado e o período do ciclo, vindos de `cycle-trainings`; os exercícios, séries e cargas aparecem na execução, depois de agendar.  <!-- TRAIN-52 -->
 2. WHEN o aluno toca num treino THEN the system SHALL exibir o detalhe com os exercícios, séries, repetições e a carga de cada um, vindos do backend.  <!-- TRAIN-53 -->
 3. IF não há ciclo ativo THEN the system SHALL exibir "Nenhum ciclo ativo. Fale com seu treinador."  <!-- TRAIN-54 -->
 4. IF a carga da lista falha por rede ou erro do servidor e há resposta guardada THEN the system SHALL exibir a lista guardada com o selo "Atualizado há <tempo>" e um botão "Tentar de novo".  <!-- TRAIN-55 -->
