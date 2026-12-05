@@ -482,16 +482,16 @@ T17 → T18 → T19
 
 **Done when**:
 
-- [ ] Carrega `https://www.youtube-nocookie.com/embed/<id>` com `originWhitelist` apenas `https`, JavaScript ligado, `allowsFullscreenVideo`, `mediaPlaybackRequiresUserAction` e `setSupportMultipleWindows` desligado
-- [ ] `onShouldStartLoadWithRequest` devolve verdadeiro só para o embed do ID e `about:blank` (VID-10)
-- [ ] `onError` e `onHttpError` chamam `onFailure` (VID-07); o player tem proporção 16:9 e rótulo de acessibilidade
-- [ ] Gate: `npx jest tests/training/video-player.test.tsx && npm run typecheck && npx eslint src/features/training/components/video-player.tsx`
-- [ ] `npm test` stays green with no test deleted or weakened
+- [x] Carrega `https://www.youtube-nocookie.com/embed/<id>` com `originWhitelist` apenas `https`, JavaScript ligado, `allowsFullscreenVideo`, `mediaPlaybackRequiresUserAction` e `setSupportMultipleWindows` desligado
+- [x] `onShouldStartLoadWithRequest` devolve verdadeiro só para o embed do ID e `about:blank` (VID-10)
+- [x] `onError` e `onHttpError` chamam `onFailure` (VID-07); o player tem proporção 16:9 e rótulo de acessibilidade
+- [x] Gate: `npx jest tests/training/video-player.test.tsx && npm run typecheck && npx eslint src/features/training/components/video-player.tsx`
+- [x] `npm test` stays green with no test deleted or weakened
 
 **Tests**: component
 **Gate**: quick
 **Commit**: `feat(training): add the embedded video player`
-**Status**: Pending
+**Status**: Done
 
 ---
 
