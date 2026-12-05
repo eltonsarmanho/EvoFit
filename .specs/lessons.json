@@ -3,7 +3,7 @@
   "promote_threshold": 2,
   "window_days": 45,
   "quarantine_threshold": 2,
-  "next_id": 8,
+  "next_id": 9,
   "lessons": [
     {
       "id": "L-001",
@@ -130,6 +130,24 @@
       ],
       "created": "2026-12-05T02:22:42Z",
       "last_seen": "2026-12-05T02:22:42Z"
+    },
+    {
+      "id": "L-008",
+      "key": "surviving_mutant::after a spec amendment settles an unspecified case add a test asserting each literal example and boundary value the amendment states",
+      "text": "After a spec amendment settles an unspecified case, add a test asserting each literal example and boundary value the amendment states.",
+      "signal": "surviving_mutant",
+      "scope": "spec",
+      "status": "candidate",
+      "features": [
+        "training-execution"
+      ],
+      "recurrence": 1,
+      "harmful": 0,
+      "evidence": [
+        "Md2 payload.ts:20, Mg use-rest-timer.ts:33 (TRAIN-13, TRAIN-50) (spec)"
+      ],
+      "created": "2026-12-05T13:16:21Z",
+      "last_seen": "2026-12-05T13:16:21Z"
     }
   ]
 }

@@ -56,6 +56,12 @@ Seen once or not yet corroborated. Tracked, not trusted.
 - evidence: TRAIN-28/41/50 (spec)
 - last seen: 2026-12-05T02:22:42Z
 
+### L-008 - After a spec amendment settles an unspecified case, add a test asserting each literal example and boundary value the amendment states.
+- signal: `surviving_mutant` · recurrence: 1 feature(s) · scope: `spec` · harmful: 0
+- features: training-execution
+- evidence: Md2 payload.ts:20, Mg use-rest-timer.ts:33 (TRAIN-13, TRAIN-50) (spec)
+- last seen: 2026-12-05T13:16:21Z
+
 ## Quarantined (failed when applied - ignore)
 
 A confirmed lesson that recurred alongside failure. Kept for the maintainer to review.
