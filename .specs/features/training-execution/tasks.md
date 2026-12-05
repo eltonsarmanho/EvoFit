@@ -563,17 +563,17 @@ T53 → T54 → T55 → T56 → T57 → T58
 
 **Done when**:
 
-- [ ] `GET /diary/exercises/2026-12-04` sem `google_id` na URL; a resposta do contrato é validada e campos extras são ignorados
-- [ ] Campo obrigatório ausente ou de tipo errado vira `AppApiError('invalid_response')`
-- [ ] 404 vira `AppApiError('http', status 404)`
-- [ ] `last_session_weight` e `urls` nulos são aceitos
-- [ ] Gate: `npx jest tests/api/diary-endpoints.test.ts && npm run typecheck`
-- [ ] `npm test` stays green with no test deleted or weakened
+- [x] `GET /diary/exercises/2026-12-04` sem `google_id` na URL; a resposta do contrato é validada e campos extras são ignorados
+- [x] Campo obrigatório ausente ou de tipo errado vira `AppApiError('invalid_response')`
+- [x] 404 vira `AppApiError('http', status 404)`
+- [x] `last_session_weight` e `urls` nulos são aceitos
+- [x] Gate: `npx jest tests/api/diary-endpoints.test.ts && npm run typecheck`
+- [x] `npm test` stays green with no test deleted or weakened
 
 **Tests**: unit
 **Gate**: quick
 **Commit**: `feat(training): add the day exercises endpoint`
-**Status**: Pending
+**Status**: Done
 
 ---
 
