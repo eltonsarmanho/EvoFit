@@ -26,13 +26,21 @@
 - **Date**: 2026-12-04
 - **Status**: active
 
+### AD-004
+- **Decision**: O estado local persistente do app (rascunho de execução, fila de envio e respostas guardadas para leitura offline) vive no SQLite (`expo-sqlite`), com `user_id` em toda linha e toda função de repositório recebendo o usuário. As consultas que leem esse estado usam `networkMode: 'always'` e caem para o SQLite quando a rede falha.
+- **Reason**: Uma tecnologia só, apagar os dados de um usuário numa transação e sobreviver ao `resetQueryCache()` do fim de sessão; a persistência do TanStack Query seria um blob sem dono por usuário.
+- **Trade-off**: A leitura com fallback é código nosso para cada consulta offline, e o banco não é criptografado (nenhum token ou senha entra nele, AD-002).
+- **Scope**: `src/services/local-store`, `src/features/training`, e toda feature futura com leitura ou escrita offline (`diary-history`, `home-dashboard`, `evolution`).
+- **Date**: 2026-12-04
+- **Status**: active
+
 ## Handoff
 
-- **Feature**: `.specs/features/mobile-auth`
-- **Phase / Task**: Execute concluída (T1-T33, todas com commit); falta a validação
-- **Completed**: scaffold Expo SDK 58; feature `mobile-auth` implementada (T1-T33)
+- **Feature**: `.specs/features/training-execution`
+- **Phase / Task**: Specify e Design aprovados e commitados; falta o Tasks
+- **Completed**: `mobile-auth` implementada e validada (PASS, `validation.md`); spec com 65 requisitos (TRAIN-01..65); design aprovado
 - **In-progress** (file:line): none
-- **Next step**: Verifier independente (validation.md), depois a verificação manual M1-M7 (seção "Manual Verification" de `tasks.md`) pelo responsável, no aparelho com Expo Go contra o backend local
-- **Blockers**: deploy do `backend-mobile-auth` em produção depende de autorização (o app testa contra o backend local)
+- **Next step**: quebrar o design em tarefas atômicas (`tasks.md`), validar com `validate_tasks.py` e pedir aprovação; a primeira tarefa move `use-countdown` para `src/hooks`
+- **Blockers**: verificação manual M5 do `mobile-auth` no aparelho (reiniciar offline); backend local fora do ar na porta 8000 durante os testes no Expo Go; deploy do `backend-mobile-auth` em produção depende de autorização
 - **Uncommitted files**: none
 - **Branch**: main (local, sem push)
