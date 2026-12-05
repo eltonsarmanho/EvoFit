@@ -3,6 +3,7 @@ import { createOutbox, type Outbox } from '@/features/training/outbox/engine';
 import { upsertDraft } from '@/services/local-store/drafts-repo';
 import type { DraftRow, OutboxRow } from '@/services/local-store/local-db';
 import { migrate } from '@/services/local-store/migrations';
+import * as outboxRepo from '@/services/local-store/outbox-repo';
 import { enqueue } from '@/services/local-store/outbox-repo';
 
 import { createSqliteDb, type TestDb } from '../support/sqlite-db';
@@ -624,6 +625,23 @@ describe('start and stop (TRAIN-34, TRAIN-37, TRAIN-18)', () => {
     expect((await row('u2', 1))?.status).toBe('pending');
     expect((await row('u2', 2))?.status).toBe('sending');
     expect(await draft('u2', 1)).toMatchObject({ saved_version: 0 });
+  });
+
+  it('TRAIN-18: a row of another user returned by the lookup ends the pass instead of spinning', async () => {
+    await conclude('u2', 1, '99');
+    const foreign = (await row('u2', 1))!;
+    const real = jest.requireActual('@/services/local-store/outbox-repo').nextDue;
+    let lookups = 0;
+    const spy = jest.spyOn(outboxRepo, 'nextDue').mockImplementation(async (...args) => {
+      lookups += 1;
+      return lookups <= 50 ? foreign : real(...args); // bounded, so a regression fails instead of hanging
+    });
+    await outbox.start('u1');
+    await idle();
+    expect(lookups).toBeLessThan(5);
+    expect(weights()).toEqual([]);
+    expect((await row('u2', 1))?.status).toBe('pending');
+    spy.mockRestore();
   });
 
   it('TRAIN-18: switching users sends the new user only, one request at a time', async () => {

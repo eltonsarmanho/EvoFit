@@ -160,6 +160,7 @@ export function createOutbox(deps: OutboxDeps): Outbox {
         if (at !== null && gen === generation) arm(gen, at);
         return;
       }
+      if (due.user_id !== user) return; // never send another user's row; looping on it would never end
       const claimed = await claim(user, due);
       if (!claimed) continue;
       if (gen !== generation) {
