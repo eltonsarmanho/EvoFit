@@ -48,7 +48,7 @@ graph TD
 | `AppApiError` (`kind`, `status`, `retryAfter`) | `src/services/api/errors.ts` | Base da classificação do outbox (retentar, atenção, pausar) |
 | `parse(schema, data)` com `invalid_response` | `src/services/endpoints/auth.ts` (função local) | Mesmo padrão em `diary.ts`; mover para um helper compartilhado `services/endpoints/parse.ts` e reusar nos dois |
 | `sessionManager` (`store`, `getCurrent`, `end`) | `src/features/auth/session.ts` | Dono do `user.id` atual; assinatura da store liga e desliga o outbox; `end('user')` ao sair |
-| `useCountdown(endsAt)` | `src/features/auth/use-countdown.ts` | Contagem do descanso pelo instante final (TRAIN-45, 49). Move para `src/hooks/use-countdown.ts` para não importar de outra feature |
+| `useCountdown(endsAt)` | `src/features/auth/use-countdown.ts` | Contagem do descanso pelo instante final (TRAIN-46, 50). Move para `src/hooks/use-countdown.ts` para não importar de outra feature |
 | `queryClient` | `src/services/query/query-client.ts` | Mesma instância; consultas desta feature usam `networkMode: 'always'` |
 | `Button`, `TextField` | `src/components/ui/` | Botões e campo de carga |
 | Tokens e `useTheme` | `src/theme/` | Toda cor, espaço e fonte; nada fixo (CLAUDE.md) |
@@ -61,7 +61,7 @@ graph TD
 | System | Integration Method |
 | ------ | ------------------ |
 | Backend `diary` | `getDayExercises`, `postExecution`, `getCycleTrainings`, `getAvailableTrainings`, `scheduleTraining` em `services/endpoints/diary.ts`; respostas validadas com Zod; o app nunca envia `google_id` (AD-001) |
-| Sessão (`mobile-auth`) | Assinatura de `sessionManager.store`: ao autenticar, `purgeOtherUsers(userId)` e `outbox.start(userId)`; ao anonimizar, `outbox.stop()` sem apagar (TRAIN-35, 36) |
+| Sessão (`mobile-auth`) | Assinatura de `sessionManager.store`: ao autenticar, `purgeOtherUsers(userId)` e `outbox.start(userId)`; ao anonimizar, `outbox.stop()` sem apagar (TRAIN-36, 37) |
 | Tela inicial provisória | `home-placeholder.tsx` troca o `Alert` de saída por `useSignOut()`; o caso sem pendentes mantém o mesmo diálogo "Sair da conta?" (testes de AUTH continuam valendo) |
 | SQLite local | Um arquivo `evofit.db`, `PRAGMA user_version` para migrações; apagado pelo SO na desinstalação |
 
@@ -102,8 +102,8 @@ graph TD
   - `validateLoad(text: string): { ok: true, value: string } | { ok: false }` - 0 a 999, 1 casa, vírgula vira ponto, vazio é válido (TRAIN-08)
   - `stepLoad(text: string, delta: 2.5 | -2.5): string` - limitado a 0 e 999 (TRAIN-07)
   - `buildPayload(scheduleId, ex, loads, checked): ExecutionPayload` - `actual_weight`, `sets_completed`, `reps_completed`, `notes: null` (TRAIN-13)
-  - `parseRestSeconds(details: string | null): number | null` - trecho `<n>seg` (TRAIN-43)
-  - `exerciseStatus({ outboxRow, draft }): 'not_done' | 'pending' | 'sending' | 'saved' | 'attention'` (TRAIN-26)
+  - `parseRestSeconds(details: string | null): number | null` - trecho `<n>seg` (TRAIN-44)
+  - `exerciseStatus({ outboxRow, draft }): 'not_done' | 'pending' | 'sending' | 'saved' | 'attention'` (TRAIN-27)
 - **Dependencies**: nenhuma
 - **Reuses**: nada; é a parte com testes unitários 1:1 com os critérios
 
@@ -114,8 +114,8 @@ graph TD
 - **Interfaces**:
   - `createOutbox({ repo, send, now, setTimer, isOnline, onChange }): Outbox`
   - `Outbox.start(userId)`, `stop()`, `kick()` (acorda o laço), `flushNow(timeoutMs): Promise<{ remaining: number }>`, `subscribe(listener)`
-  - `classify(error: AppApiError): 'retry' | 'attention' | 'pause'` - `network`, `http` 408/429/5xx retentam (429 usa o maior entre a espera e `retryAfter`); `http` 4xx restante é atenção; `session_expired` pausa sem contar tentativa (TRAIN-31)
-  - `delayFor(attempts: number): number` - 5, 15, 45, 120, 300 s e depois 300 s (TRAIN-27)
+  - `classify(error: AppApiError): 'retry' | 'attention' | 'pause'` - `network`, `http` 408/429/5xx retentam (429 usa o maior entre a espera e `retryAfter`); `http` 4xx restante é atenção; `session_expired` pausa sem contar tentativa (TRAIN-32)
+  - `delayFor(attempts: number): number` - 5, 15, 45, 120, 300 s e depois 300 s (TRAIN-28)
 - **Dependencies**: `outbox-repo`, `drafts-repo`, `postExecution` injetado, relógio e timer injetados
 - **Reuses**: O padrão de efeitos injetados de `createSessionManager` (o engine não importa `services/api`; a composição fica em `features/training/outbox/index.ts`)
 
@@ -144,7 +144,7 @@ graph TD
 
 ### Sign-out gate
 
-- **Purpose**: Decidir entre sair direto ou perguntar quando há registros não enviados (TRAIN-38 a 42).
+- **Purpose**: Decidir entre sair direto ou perguntar quando há registros não enviados (TRAIN-39 a 43).
 - **Location**: `src/features/training/sign-out.ts`, `use-sign-out.ts`
 - **Interfaces**:
   - `inspectBeforeSignOut(userId): Promise<{ unsent: number }>`
@@ -165,7 +165,7 @@ graph TD
 
 - **Purpose**: Contagem local, tela acesa, vibração apenas se o fim ocorreu no prazo.
 - **Location**: `src/features/training/use-rest-timer.ts`, `components/rest-timer.tsx`
-- **Interfaces**: `useRestTimer(seconds | null)`: `{ remaining, running, start, skip, finished }`; vibra ao chegar a 0 só se `Date.now() - endsAt < 2000` (TRAIN-46, 49); `activateKeepAwakeAsync('rest')` enquanto roda e a tela está em foco, `deactivateKeepAwake('rest')` ao fim, ao sair da tela e no desmonte (TRAIN-48)
+- **Interfaces**: `useRestTimer(seconds | null)`: `{ remaining, running, start, skip, finished }`; vibra ao chegar a 0 só se `Date.now() - endsAt < 2000` (TRAIN-47, 50); `activateKeepAwakeAsync('rest')` enquanto roda e a tela está em foco, `deactivateKeepAwake('rest')` ao fim, ao sair da tela e no desmonte (TRAIN-49)
 - **Dependencies**: `useCountdown`, `expo-keep-awake`, `expo-haptics`, `useIsFocused` do `expo-router`
 - **Reuses**: `useCountdown`
 
@@ -225,9 +225,9 @@ CREATE TABLE response_cache (
 );
 ```
 
-**Estado de um exercício (derivado, TRAIN-26):** há linha no `outbox` → seu `status` (`pending`, `sending`, `attention`); senão `saved_version > 0` e `dirty = 0` → "Salvo no servidor"; senão "Não concluído". `dirty = 1` mostra o aviso "Alterado: toque em Concluir" sem tirar um envio já pendente da fila.
+**Estado de um exercício (derivado, TRAIN-27):** há linha no `outbox` → seu `status` (`pending`, `sending`, `attention`); senão `saved_version > 0` e `dirty = 0` → "Salvo no servidor"; senão "Não concluído". `dirty = 1` mostra o aviso "Alterado: toque em Concluir" sem tirar um envio já pendente da fila.
 
-**Coalescência e ordem (TRAIN-24, 32):** `enqueue` faz upsert pela chave e incrementa `version`. Se a resposta de um envio em voo chega com `sent_version < version`, o item volta a `pending` com `attempts = 0` e `drafts.saved_version` recebe só `sent_version`, de modo que o exercício não aparece salvo antes de o estado mais novo ser confirmado. Um único laço envia um item por vez, na ordem de `enqueued_at`, portanto nunca há dois pedidos da mesma chave em voo.
+**Coalescência e ordem (TRAIN-24, 33):** `enqueue` faz upsert pela chave e incrementa `version`. Se a resposta de um envio em voo chega com `sent_version < version`, o item volta a `pending` com `attempts = 0` e `drafts.saved_version` recebe só `sent_version`, de modo que o exercício não aparece salvo antes de o estado mais novo ser confirmado. Um único laço envia um item por vez, na ordem de `enqueued_at`, portanto nunca há dois pedidos da mesma chave em voo.
 
 ### Tipos Zod (`services/endpoints/diary.ts`)
 
@@ -261,10 +261,10 @@ Campos além desses (`training_level`, `template_exercise_id`, `is_*`) são acei
 | SQLite falha ao gravar | `saveError` na store, exercício não entra no outbox | "Não foi possível guardar no aparelho. Não feche o app." (TRAIN-19) |
 | POST: rede, timeout, 408, 429, 5xx | `markRetry` com `delayFor(attempts)`; 429 respeita `retryAfter` | Badge "Pendente de envio" |
 | POST: 400, 404, 422, outro 4xx | `markAttention`; sem nova tentativa automática | "Este exercício não pôde ser salvo. Toque para tentar de novo." |
-| POST: 401 de token | O interceptor renova e repete; se a sessão acabar, `classify` devolve `pause` | Badge "Pendente de envio"; nada se perde (TRAIN-31) |
-| App fechado com item `sending` | `outbox.start` volta `sending` para `pending` | Reenvio idempotente (TRAIN-33) |
-| `POST schedule` 409 / 400 / rede | Mensagens fixas por `status`; rede mostra "Agendar precisa de internet." sem enfileirar | TRAIN-58 a 60 |
-| Falha ao apagar dados locais ao sair | Ignorada; a sessão termina mesmo assim; a purga de outro usuário no próximo login limpa o resto | Sair nunca trava (TRAIN-41) |
+| POST: 401 de token | O interceptor renova e repete; se a sessão acabar, `classify` devolve `pause` | Badge "Pendente de envio"; nada se perde (TRAIN-32) |
+| App fechado com item `sending` | `outbox.start` volta `sending` para `pending` | Reenvio idempotente (TRAIN-34) |
+| `POST schedule` 409 / 400 / rede | Mensagens fixas por `status`; rede mostra "Agendar precisa de internet." sem enfileirar | TRAIN-59 a 61 |
+| Falha ao apagar dados locais ao sair | Ignorada; a sessão termina mesmo assim; a purga de outro usuário no próximo login limpa o resto | Sair nunca trava (TRAIN-42) |
 
 ---
 
@@ -273,7 +273,7 @@ Campos além desses (`training_level`, `template_exercise_id`, `is_*`) são acei
 | Concern | Location (file:line) | Impact | Mitigation |
 | ------- | -------------------- | ------ | ---------- |
 | `networkMode` padrão do TanStack pausa consultas sem rede: o fallback para o cache nunca rodaria | `src/services/query/query-client.ts:4` | Treino não abre offline | Consultas desta feature usam `networkMode: 'always'`; teste de TRAIN-21 com a rede simulada fora do ar |
-| O fim de sessão chama `resetCache` e esvazia o cache de queries | `src/services/session/session-manager.ts:100-104` | Dados offline poderiam sumir com a sessão | `response_cache` fica no SQLite, fora do `queryClient`; é apagado só pela purga de outro usuário ou pelo Sair (TRAIN-35, 41, 42) |
+| O fim de sessão chama `resetCache` e esvazia o cache de queries | `src/services/session/session-manager.ts:100-104` | Dados offline poderiam sumir com a sessão | `response_cache` fica no SQLite, fora do `queryClient`; é apagado só pela purga de outro usuário ou pelo Sair (TRAIN-36, 42, 43) |
 | `home-placeholder` chama `sessionManager.end('user')` direto; testes de AUTH dependem do diálogo atual | `src/features/auth/components/home-placeholder.tsx:16-20` | Quebrar os testes de logout | `useSignOut()` mantém o mesmo diálogo e as mesmas chamadas no caso sem pendentes; `tests/auth/home-placeholder.test.tsx` roda no gate da tarefa |
 | `use-countdown` mora em `features/auth` | `src/features/auth/use-countdown.ts:1` | Dependência cruzada entre features | Tarefa inicial move para `src/hooks/use-countdown.ts` sem mudar comportamento; os testes existentes mudam só o caminho de import |
 | O banco guarda cargas de treino sem criptografia | `evofit.db` (novo) | Dado de saúde de baixa sensibilidade legível com o aparelho desbloqueado ou com acesso root; sem tokens | Nenhum token ou senha entra no SQLite (AD-002); dados apagados ao sair; criptografia em repouso fica para `hardening` |
@@ -291,8 +291,8 @@ Campos além desses (`training_level`, `template_exercise_id`, `is_*`) são acei
 | Armazenamento offline | SQLite para rascunho, fila e respostas guardadas | Decisão do responsável; uma tecnologia, apagar por usuário em transação, sem pacote novo |
 | Estado "salvo" | Derivado de `outbox` + `saved_version`/`dirty`, nunca de um booleano ligado ao toque | Garante "nunca salvo antes da confirmação" por construção |
 | Coalescência | `version` por chave e comparação com `sent_version` | Resolve o envio em voo sem dois pedidos da mesma chave |
-| Escolha da data ao agendar | Faixa de dias do ciclo a partir de hoje, sem biblioteca de calendário; `available-trainings` só para marcar o treino de hoje já agendado (TRAIN-56) | Evita dependência nova; o 400 do backend continua a palavra final (TRAIN-60) |
-| Vibração do fim do descanso | Só se o fim ocorreu a menos de 2 s do instante previsto | Distingue fim no prazo de retorno do segundo plano (TRAIN-46 vs 49) sem estado extra |
+| Escolha da data ao agendar | Faixa de dias do ciclo a partir de hoje, sem biblioteca de calendário; `available-trainings` só para marcar o treino de hoje já agendado (TRAIN-57) | Evita dependência nova; o 400 do backend continua a palavra final (TRAIN-61) |
+| Vibração do fim do descanso | Só se o fim ocorreu a menos de 2 s do instante previsto | Distingue fim no prazo de retorno do segundo plano (TRAIN-47 vs 50) sem estado extra |
 | Diálogo de saída | `Alert.alert` do React Native | Sem componente novo; testável com mock, igual ao diálogo atual |
 | Teste do SQL | `sql.js` (devDependency) atrás da porta `LocalDb` | SQLite real em Jest; o adaptador do `expo-sqlite` fica fino e coberto por um teste de contrato com a mesma suíte |
 
@@ -304,13 +304,13 @@ Campos além desses (`training_level`, `template_exercise_id`, `is_*`) são acei
 
 | Área | IDs |
 | ---- | --- |
-| Domínio puro (`loads`, `rest`, `payload`, `exercise-status`) | TRAIN-05 a 08, 13, 15, 26, 43 |
-| Repos e migração | TRAIN-16 a 18, 23, 24, 35, 36, 41, 42 |
-| Outbox engine | TRAIN-24 a 33 |
-| Leituras com fallback e pré-carga | TRAIN-01 a 04, 20 a 22, 51, 54, 55 |
-| Rascunho e telas de execução | TRAIN-09 a 12, 14, 16, 17, 19, 34 |
-| Sign-out gate | TRAIN-38 a 42 |
-| Timer | TRAIN-43 a 50 |
-| Treinos e agendar | TRAIN-51 a 62 |
-| Vídeos | TRAIN-63, 64 |
-| Sem segredo em log | TRAIN-37 |
+| Domínio puro (`loads`, `rest`, `payload`, `exercise-status`) | TRAIN-05 a 08, 13, 15, 27, 44 |
+| Repos e migração | TRAIN-16 a 18, 23, 24, 33, 34, 36, 42, 43 |
+| Outbox engine | TRAIN-24 a 34, 37 |
+| Leituras com fallback e pré-carga | TRAIN-01 a 04, 20 a 22, 52, 54 a 56 |
+| Rascunho e telas de execução | TRAIN-09 a 12, 14, 16, 17, 19, 35 |
+| Sign-out gate | TRAIN-39 a 43 |
+| Timer | TRAIN-44 a 51 |
+| Treinos e agendar | TRAIN-52 a 63 |
+| Vídeos | TRAIN-64, 65 |
+| Sem segredo em log | TRAIN-38 |

@@ -197,8 +197,8 @@ O backend não muda. O app usa as rotas de `diary` já existentes; o envio é um
 
 **Acceptance Criteria**:
 
-2. WHEN o aluno toca num treino THEN the system SHALL exibir o detalhe com nome, nível, frequência, número de exercícios, quantas vezes já foi agendado e o período do ciclo, vindos de `cycle-trainings`; os exercícios, séries e cargas aparecem na execução, depois de agendar.  <!-- TRAIN-52 -->
-2. WHEN o aluno toca num treino THEN the system SHALL exibir o detalhe com os exercícios, séries, repetições e a carga de cada um, vindos do backend.  <!-- TRAIN-53 -->
+1. WHEN o aluno abre a aba Treinos com conexão THEN the system SHALL chamar `GET /diary/calendar/cycle-trainings` e listar os ciclos ativos e, em cada um, seus treinos.  <!-- TRAIN-52 -->
+2. WHEN o aluno toca num treino THEN the system SHALL exibir o detalhe com nome, nível, frequência, número de exercícios, quantas vezes já foi agendado e o período do ciclo, vindos de `cycle-trainings`; os exercícios, séries e cargas aparecem na execução, depois de agendar.  <!-- TRAIN-53 -->
 3. IF não há ciclo ativo THEN the system SHALL exibir "Nenhum ciclo ativo. Fale com seu treinador."  <!-- TRAIN-54 -->
 4. IF a carga da lista falha por rede ou erro do servidor e há resposta guardada THEN the system SHALL exibir a lista guardada com o selo "Atualizado há <tempo>" e um botão "Tentar de novo".  <!-- TRAIN-55 -->
 5. IF a carga falha e não há resposta guardada THEN the system SHALL exibir "Não foi possível carregar os treinos." e o botão "Tentar de novo".  <!-- TRAIN-56 -->
