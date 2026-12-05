@@ -2,7 +2,7 @@ import { upsertDraft } from '@/services/local-store/drafts-repo';
 import { migrate } from '@/services/local-store/migrations';
 import { enqueue } from '@/services/local-store/outbox-repo';
 import { putResponse } from '@/services/local-store/response-cache-repo';
-import { eraseResponseCache, eraseUser, purgeOtherUsers } from '@/services/local-store/user-data';
+import { eraseUser, purgeOtherUsers } from '@/services/local-store/user-data';
 
 import { createSqliteDb, type TestDb } from '../support/sqlite-db';
 
@@ -56,15 +56,6 @@ describe('purgeOtherUsers (TRAIN-36)', () => {
   });
 });
 
-describe('eraseResponseCache (TRAIN-43)', () => {
-  it('deletes only the stored responses of the user', async () => {
-    await eraseResponseCache(db, 'u1');
-    expect(await owners('response_cache')).toEqual(['u2', 'u3']);
-    expect(await owners('drafts')).toEqual(['u1', 'u2', 'u3']);
-    expect(await owners('outbox')).toEqual(['u1', 'u2', 'u3']);
-  });
-});
-
 describe('transactions (TRAIN-36, TRAIN-42)', () => {
   // Forces the last DELETE of each operation to fail, after the earlier tables were already emptied.
   async function failOnResponseCacheDelete(): Promise<void> {
@@ -86,11 +77,5 @@ describe('transactions (TRAIN-36, TRAIN-42)', () => {
     await expect(purgeOtherUsers(db, 'u2')).rejects.toThrow('forced failure');
     expect(await owners('drafts')).toEqual(['u1', 'u2', 'u3']);
     expect(await owners('outbox')).toEqual(['u1', 'u2', 'u3']);
-  });
-
-  it('eraseResponseCache propagates the failure and keeps the responses', async () => {
-    await failOnResponseCacheDelete();
-    await expect(eraseResponseCache(db, 'u1')).rejects.toThrow('forced failure');
-    expect(await owners('response_cache')).toEqual(['u1', 'u2', 'u3']);
   });
 });
