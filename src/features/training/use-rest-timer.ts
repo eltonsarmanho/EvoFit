@@ -1,0 +1,52 @@
+import { useIsFocused } from 'expo-router';
+import * as Haptics from 'expo-haptics';
+import { activateKeepAwakeAsync, deactivateKeepAwake } from 'expo-keep-awake';
+import { useCallback, useEffect, useRef, useState } from 'react';
+
+import { useCountdown } from '@/hooks/use-countdown';
+
+const KEEP_AWAKE_TAG = 'rest';
+/** A rest that ends later than this after its planned instant (app was away) is shown without a vibration (TRAIN-50). */
+const ON_TIME_MS = 2000;
+
+/**
+ * Rest countdown of an exercise (`seconds` from `parseRestSeconds`, null = no timer). The state is the end
+ * instant only: the seconds left come from the clock (TRAIN-46), and nothing is stored or sent (TRAIN-51).
+ */
+export function useRestTimer(seconds: number | null) {
+  const [endsAt, setEndsAt] = useState<number | null>(null);
+  const focused = useIsFocused();
+  const remaining = useCountdown(endsAt);
+  const running = endsAt !== null && remaining > 0;
+  const finished = endsAt !== null && remaining === 0;
+
+  const start = useCallback(() => {
+    if (seconds !== null) setEndsAt(Date.now() + seconds * 1000);
+  }, [seconds]);
+  const skip = useCallback(() => setEndsAt(null), []);
+
+  // One vibration per rest, and only when the end is noticed on time (TRAIN-47, TRAIN-50).
+  const vibratedFor = useRef<number | null>(null);
+  useEffect(() => {
+    if (!finished || endsAt === null || vibratedFor.current === endsAt) return;
+    vibratedFor.current = endsAt;
+    if (Date.now() - endsAt >= ON_TIME_MS) return;
+    try {
+      void Promise.resolve(Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success)).catch(() => undefined);
+    } catch {
+      // no haptic engine: the end is still shown
+    }
+  }, [finished, endsAt]);
+
+  // Screen awake only while counting on the focused screen (TRAIN-49); the cleanup also covers unmount.
+  const held = running && focused;
+  useEffect(() => {
+    if (!held) return undefined;
+    void Promise.resolve(activateKeepAwakeAsync(KEEP_AWAKE_TAG)).catch(() => undefined);
+    return () => {
+      void Promise.resolve(deactivateKeepAwake(KEEP_AWAKE_TAG)).catch(() => undefined);
+    };
+  }, [held]);
+
+  return { remaining, running, finished, start, skip };
+}

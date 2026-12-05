@@ -1033,18 +1033,18 @@ T53 → T54 → T55 → T56 → T57 → T58
 
 **Done when**:
 
-- [ ] `start()` define o instante final; os segundos restantes saem do relógio, não de ticks
-- [ ] Ao chegar a 0 com atraso menor que 2 s, vibra uma vez e marca `finished`; se o app voltou ao primeiro plano depois do fim, marca `finished` sem vibrar
-- [ ] `skip()` encerra sem vibrar
-- [ ] `activateKeepAwakeAsync` roda enquanto há descanso e a tela está em foco, e `deactivateKeepAwake` roda ao terminar, pular, sair da tela e desmontar
-- [ ] Nada do timer é gravado no SQLite nem enviado (nenhum acesso aos repositórios)
-- [ ] Gate: `npx jest tests/training/use-rest-timer.test.tsx && npm run typecheck`
-- [ ] `npm test` stays green with no test deleted or weakened
+- [x] `start()` define o instante final; os segundos restantes saem do relógio, não de ticks
+- [x] Ao chegar a 0 com atraso menor que 2 s, vibra uma vez e marca `finished`; se o app voltou ao primeiro plano depois do fim, marca `finished` sem vibrar
+- [x] `skip()` encerra sem vibrar
+- [x] `activateKeepAwakeAsync` roda enquanto há descanso e a tela está em foco, e `deactivateKeepAwake` roda ao terminar, pular, sair da tela e desmontar
+- [x] Nada do timer é gravado no SQLite nem enviado (nenhum acesso aos repositórios)
+- [x] Gate: `npx jest tests/training/use-rest-timer.test.tsx && npm run typecheck`
+- [x] `npm test` stays green with no test deleted or weakened
 
 **Tests**: unit
 **Gate**: full
 **Commit**: `feat(training): add the rest timer`
-**Status**: Pending
+**Status**: Done
 
 ---
 
