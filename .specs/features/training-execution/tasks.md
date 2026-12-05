@@ -1786,14 +1786,14 @@ T53 → T54 → T55 → T56 → T57 → T58
 
 **Done when**:
 
-- [ ] `CLAUDE.md` descreve: SQLite com `user_id` (AD-004), outbox por chave, estado "salvo" derivado, `networkMode: 'always'` nas consultas com fallback e o portão de saída
-- [ ] A linha de status do projeto cita `training-execution` implementado
-- [ ] Gate: `npm run typecheck && npm run lint && npm test && npx expo-doctor`
-- [ ] `npm test` stays green with no test deleted or weakened
+- [x] `CLAUDE.md` descreve: SQLite com `user_id` (AD-004), outbox por chave, estado "salvo" derivado, `networkMode: 'always'` nas consultas com fallback e o portão de saída
+- [x] A linha de status do projeto cita `training-execution` implementado
+- [x] Gate: `npm run typecheck && npm run lint && npm test && npx expo-doctor`
+- [x] `npm test` stays green with no test deleted or weakened
 
 **Tests**: none
 **Gate**: build
 **Commit**: `docs(training): record the training conventions and status`
-**Status**: Pending
+**Status**: Done
 
 ---

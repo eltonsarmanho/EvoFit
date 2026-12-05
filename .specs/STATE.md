@@ -37,10 +37,10 @@
 ## Handoff
 
 - **Feature**: `.specs/features/training-execution`
-- **Phase / Task**: Specify, Design e Tasks aprovados (58 tarefas, T1-T58); Execute ainda não começou
-- **Completed**: `mobile-auth` implementada e validada (PASS, `validation.md`); spec com 65 requisitos (TRAIN-01..65); design aprovado
+- **Phase / Task**: Execute concluído: as 58 tarefas (T1-T58) estão feitas e commitadas
+- **Completed**: `mobile-auth` implementada e validada (PASS, `validation.md`); `training-execution` implementada (spec com 65 requisitos TRAIN-01..65, design aprovado, T1-T58 concluídas)
 - **In-progress** (file:line): none
-- **Next step**: oferecer sub-agentes por lote (mais de 8 tarefas), depois executar T1 (mover `use-countdown` para `src/hooks`); deploy do `backend-mobile-auth` na VM segue o roteiro privado `Doc/MOBILE/RUNBOOK_DEPLOY_MOBILE_AUTH.md`, aguardando autorizações
+- **Next step**: executar o Verifier independente (`validation.md` de `training-execution`); deploy do `backend-mobile-auth` na VM segue o roteiro privado `Doc/MOBILE/RUNBOOK_DEPLOY_MOBILE_AUTH.md`, aguardando autorizações
 - **Blockers**: verificação manual M5 do `mobile-auth` no aparelho (reiniciar offline); backend local fora do ar na porta 8000 durante os testes no Expo Go; deploy do `backend-mobile-auth` em produção depende de autorização
 - **Uncommitted files**: none
 - **Branch**: main (local, sem push)

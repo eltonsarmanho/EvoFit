@@ -8,7 +8,7 @@ EvoFit is the **mobile app** (React Native + Expo + TypeScript) of the EvoFit tr
 
 The app has **no backend of its own**. It consumes the FastAPI backend of the sibling repository `../DashboardMonitoramentoTreinos` (private), which also serves the Next.js web app and owns the single PostgreSQL database. Never create another backend, database, or business-rule copy here.
 
-**Status:** Expo SDK 58 project with `mobile-auth` implemented (login, session restore, token refresh, logout, route guards; the home is a provisional placeholder). Feature work follows the roadmap below.
+**Status:** Expo SDK 58 project with `mobile-auth` implemented (login, session restore, token refresh, logout, route guards; the home is a provisional placeholder) and `training-execution` implemented (offline outbox, workout execution at `training/[date]`, Treinos tab). Feature work follows the roadmap below.
 
 ## Commands
 
@@ -58,5 +58,9 @@ npx expo-doctor           # dependency/config diagnosis
 - **Errors:** every HTTP error leaves `src/services/api` as an `AppApiError` (`kind`, `status`, `retryAfter`); screens, hooks and caches never see an `AxiosError` (AD-003). Only `src/services/api` and `src/services/endpoints` import `axios`.
 - **Secrets:** the password and the tokens never go through `useMutation` or `useQuery`; secret flows are plain async functions with local state (AD-002). Nothing secret reaches logs, caches, route params or URLs.
 - **Session:** the domain lives in `src/services/session` (manager, secure storage, schemas; it never imports `services/api`, effects are injected) and is composed in `src/features/auth/session.ts` (the single `sessionManager`, `useSession`, interceptor installation). Routes are guarded by session state in `src/app/_layout.tsx`.
+- **Local persistent state (AD-004):** drafts, the send queue and stored responses live in SQLite (`src/services/local-store`), every row scoped by `user_id` and every repository function taking the user. Queries that fall back to a stored copy use `networkMode: 'always'` (otherwise TanStack pauses them offline) and mark data read from the copy as stale. Another user signing in erases the previous user's rows; a session that merely ends keeps them.
+- **Outbox:** one queue item per `(schedule_id, exercise_id)`, sent oldest first through the idempotent upsert. `src/features/training/outbox` is the only place that confirms a send; "Salvo no servidor" is derived from a 2xx confirmation, never set by a screen. `useTrainingSync` (mounted in the authenticated tabs layout) takes the reference-counted outbox session and warms today's workout.
+- **Sign-out gate:** the "Sair" button goes through `useSignOut`: with unsent records it offers "Tentar enviar agora" (online) or "Sair e descartar"; confirmed sign-out erases that user's local data.
+- **Treinos tab:** the cycle list and training detail live in `src/app/(tabs)/treinos`; scheduling needs connectivity, executing opens `training/<date>`. Nothing in route params, query keys, logs or SQLite carries a token, the password or a load payload (TRAIN-38).
 - **Brand: EvoFit.** All colors, typography and spacing come from tokens in `src/theme`. A visual-identity refresh is planned, so components must not hard-code colors.
 - UI copy is in Brazilian Portuguese.
