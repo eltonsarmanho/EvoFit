@@ -243,16 +243,16 @@ T53 → T54 → T55 → T56 → T57 → T58
 
 **Done when**:
 
-- [ ] Com `expo-sqlite` simulado por `sql.js`, `run`, `all`, `first` e `transaction` devolvem o mesmo resultado da suíte do adaptador de teste
-- [ ] `openLocalDb()` abre `evofit.db`, ativa WAL, roda `migrate` e devolve a mesma instância em chamadas seguintes
-- [ ] Uma falha de escrita dentro de `transaction` desfaz tudo e propaga o erro
-- [ ] Gate: `npx jest tests/local-store && npm run typecheck && npx eslint src/services/local-store`
-- [ ] `npm test` stays green with no test deleted or weakened
+- [x] Com `expo-sqlite` simulado por `sql.js`, `run`, `all`, `first` e `transaction` devolvem o mesmo resultado da suíte do adaptador de teste
+- [x] `openLocalDb()` abre `evofit.db`, ativa WAL, roda `migrate` e devolve a mesma instância em chamadas seguintes
+- [x] Uma falha de escrita dentro de `transaction` desfaz tudo e propaga o erro
+- [x] Gate: `npx jest tests/local-store && npm run typecheck && npx eslint src/services/local-store`
+- [x] `npm test` stays green with no test deleted or weakened
 
 **Tests**: unit
 **Gate**: quick
 **Commit**: `feat(training): add the expo-sqlite adapter`
-**Status**: Pending
+**Status**: Done
 
 ---
 
