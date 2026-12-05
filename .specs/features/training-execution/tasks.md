@@ -1557,15 +1557,15 @@ T53 → T54 → T55 → T56 → T57 → T58
 
 **Done when**:
 
-- [ ] Abre a lista com a API simulada e navega ao detalhe com `cycleId` e `templateId` como únicos parâmetros
-- [ ] "Executar" do dia leva a `training/<hoje>`
-- [ ] Gate: `npx jest tests/routes/treinos-index.test.tsx && npm run typecheck`
-- [ ] `npm test` stays green with no test deleted or weakened
+- [x] Abre a lista com a API simulada e navega ao detalhe com `cycleId` e `templateId` como únicos parâmetros
+- [x] "Executar" do dia leva a `training/<hoje>`
+- [x] Gate: `npx jest tests/routes/treinos-index.test.tsx && npm run typecheck`
+- [x] `npm test` stays green with no test deleted or weakened
 
 **Tests**: integration
 **Gate**: quick
 **Commit**: `feat(training): add the workouts list route`
-**Status**: Pending
+**Status**: Done
 
 ---
 
