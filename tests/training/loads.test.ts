@@ -1,4 +1,4 @@
-import { isPyramid, prefillLoads, setCount } from '@/features/training/domain/loads';
+import { isPyramid, prefillLoads, setCount, stepLoad, validateLoad } from '@/features/training/domain/loads';
 
 const ex = (planned_reps: string | null, planned_sets: number | null = null) => ({ planned_reps, planned_sets });
 
@@ -55,5 +55,44 @@ describe('prefillLoads (TRAIN-06)', () => {
     expect(prefillLoads('40kg', ex('12', 4))).toEqual(['40']);
     expect(prefillLoads(null, ex('12', 4))).toEqual(['']);
     expect(prefillLoads('10-20-30kg', ex('12', 4))).toEqual(['']);
+  });
+});
+
+describe('validateLoad (TRAIN-08)', () => {
+  it.each([
+    ['', ''],
+    ['0', '0'],
+    ['999', '999'],
+    ['42.5', '42.5'],
+    ['42,5', '42.5'],
+  ])('accepts %p as %p', (text, value) => {
+    expect(validateLoad(text)).toEqual({ ok: true, value });
+  });
+
+  it.each(['-1', '1000', '42.55', 'abc', '1e3'])('rejects %p', (text) => {
+    expect(validateLoad(text)).toEqual({ ok: false });
+  });
+});
+
+describe('stepLoad (TRAIN-07)', () => {
+  it('adds and subtracts 2.5', () => {
+    expect(stepLoad('40', 2.5)).toBe('42.5');
+    expect(stepLoad('42.5', -2.5)).toBe('40');
+    expect(stepLoad('42,5', 2.5)).toBe('45');
+  });
+
+  it('never goes below 0', () => {
+    expect(stepLoad('0', -2.5)).toBe('0');
+    expect(stepLoad('1', -2.5)).toBe('0');
+  });
+
+  it('never goes above 999', () => {
+    expect(stepLoad('998', 2.5)).toBe('999');
+    expect(stepLoad('999', 2.5)).toBe('999');
+  });
+
+  it('starts from 0 when the entry is empty', () => {
+    expect(stepLoad('', 2.5)).toBe('2.5');
+    expect(stepLoad('', -2.5)).toBe('0');
   });
 });

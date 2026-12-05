@@ -301,15 +301,15 @@ T53 → T54 → T55 → T56 → T57 → T58
 
 **Done when**:
 
-- [ ] `validateLoad` aceita `''`, `'0'`, `'999'`, `'42.5'`, `'42,5'` (devolve `'42.5'`) e rejeita `'-1'`, `'1000'`, `'42.55'`, `'abc'`, `'1e3'`
-- [ ] `stepLoad('40', 2.5)` dá `'42.5'`; `stepLoad('0', -2.5)` dá `'0'`; `stepLoad('998', 2.5)` dá `'999'`; `stepLoad('', 2.5)` dá `'2.5'`
-- [ ] Gate: `npx jest tests/training/loads.test.ts && npm run typecheck`
-- [ ] `npm test` stays green with no test deleted or weakened
+- [x] `validateLoad` aceita `''`, `'0'`, `'999'`, `'42.5'`, `'42,5'` (devolve `'42.5'`) e rejeita `'-1'`, `'1000'`, `'42.55'`, `'abc'`, `'1e3'`
+- [x] `stepLoad('40', 2.5)` dá `'42.5'`; `stepLoad('0', -2.5)` dá `'0'`; `stepLoad('998', 2.5)` dá `'999'`; `stepLoad('', 2.5)` dá `'2.5'`
+- [x] Gate: `npx jest tests/training/loads.test.ts && npm run typecheck`
+- [x] `npm test` stays green with no test deleted or weakened
 
 **Tests**: unit
 **Gate**: quick
 **Commit**: `feat(training): validate and step loads`
-**Status**: Pending
+**Status**: Done
 
 ---
 

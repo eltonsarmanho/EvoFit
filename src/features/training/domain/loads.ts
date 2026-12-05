@@ -42,3 +42,24 @@ export function prefillLoads(weight: string | null, exercise: PlannedVolume): st
   if (parts.length === 1) return Array<string>(count).fill(parts[0]);
   return empty;
 }
+
+export const MAX_LOAD = 999;
+
+const LOAD_PATTERN = /^\d{1,3}(?:[.,]\d)?$/;
+
+/** 0 to 999 kg, at most 1 decimal, comma accepted and turned into a dot, empty is bodyweight (TRAIN-08). */
+export function validateLoad(text: string): { ok: true; value: string } | { ok: false } {
+  const trimmed = text.trim();
+  if (trimmed === '') return { ok: true, value: '' };
+  if (!LOAD_PATTERN.test(trimmed)) return { ok: false };
+  const value = trimmed.replace(',', '.');
+  return Number(value) > MAX_LOAD ? { ok: false } : { ok: true, value };
+}
+
+/** Adds or subtracts 2.5 kg, clamped to 0..999; an empty entry starts from 0 (TRAIN-07). */
+export function stepLoad(text: string, delta: 2.5 | -2.5): string {
+  const checked = validateLoad(text);
+  if (!checked.ok) return text;
+  const next = Math.min(MAX_LOAD, Math.max(0, Number(checked.value || '0') + delta));
+  return String(Number(next.toFixed(1)));
+}
