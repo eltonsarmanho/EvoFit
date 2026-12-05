@@ -182,3 +182,20 @@ export async function getCalendarMonth(year: number, month: number): Promise<Cal
   const { data } = await apiClient.get('/diary/calendar/month', { params: { year, month } });
   return parse(calendarMonthSchema, data);
 }
+
+/** One recorded execution; `actual_weight` is the only proof of a registered load (DIARY-15). */
+export const executionSchema = z.object({
+  exercise_id: z.number().int(),
+  actual_weight: z.string().nullable().optional(),
+  sets_completed: z.number().int().nullable().optional(),
+});
+
+export const executionsSchema = z.array(executionSchema);
+
+export type Execution = z.infer<typeof executionSchema>;
+
+/** Executions of one schedule; an empty list is valid. */
+export async function getExecutions(scheduleId: number): Promise<Execution[]> {
+  const { data } = await apiClient.get('/diary/exercise-executions', { params: { schedule_id: scheduleId } });
+  return parse(executionsSchema, data);
+}

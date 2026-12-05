@@ -308,16 +308,16 @@ T28 → T29 → T30
 
 **Done when**:
 
-- [ ] GET `/diary/exercise-executions` com `params.schedule_id`
-- [ ] O esquema aceita `actual_weight` e `sets_completed` nulos e ignora campos extras
-- [ ] Lista vazia é válida; item sem `exercise_id` é recusado
-- [ ] Gate (quick): `npx jest <arquivos de teste da task> && npm run typecheck && npx eslint <arquivos da task>`
-- [ ] Commit atômico feito, sem push
+- [x] GET `/diary/exercise-executions` com `params.schedule_id`
+- [x] O esquema aceita `actual_weight` e `sets_completed` nulos e ignora campos extras
+- [x] Lista vazia é válida; item sem `exercise_id` é recusado
+- [x] Gate (quick): `npx jest <arquivos de teste da task> && npm run typecheck && npx eslint <arquivos da task>`
+- [x] Commit atômico feito, sem push
 
 **Tests**: unit
 **Gate**: quick
 **Commit**: `feat(diary): add the exercise executions endpoint`
-**Status**: Pending
+**Status**: Done
 
 ---
 
