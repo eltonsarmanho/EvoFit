@@ -1152,17 +1152,17 @@ T53 → T54 → T55 → T56 → T57 → T58
 
 **Done when**:
 
-- [ ] Sem conexão devolve "Agendar precisa de internet." sem chamar a API e sem enfileirar
-- [ ] 409 dá "Este dia já tem exercícios registrados de outro treino." e 400 dá "Este treino não está disponível nesta data."; nenhum dado local muda
-- [ ] Em 2xx invalida `cycle-trainings` e `available` e devolve a data para "Executar agora"
-- [ ] Enquanto o pedido está em andamento, um segundo toque não envia outro pedido (TRAIN-63)
-- [ ] Gate: `npx jest tests/training/use-schedule.test.tsx && npm run typecheck`
-- [ ] `npm test` stays green with no test deleted or weakened
+- [x] Sem conexão devolve "Agendar precisa de internet." sem chamar a API e sem enfileirar
+- [x] 409 dá "Este dia já tem exercícios registrados de outro treino." e 400 dá "Este treino não está disponível nesta data."; nenhum dado local muda
+- [x] Em 2xx invalida `cycle-trainings` e `available` e devolve a data para "Executar agora"
+- [x] Enquanto o pedido está em andamento, um segundo toque não envia outro pedido (TRAIN-63)
+- [x] Gate: `npx jest tests/training/use-schedule.test.tsx && npm run typecheck`
+- [x] `npm test` stays green with no test deleted or weakened
 
 **Tests**: unit
 **Gate**: full
 **Commit**: `feat(training): add the schedule hook`
-**Status**: Pending
+**Status**: Done
 
 ---
 
