@@ -329,16 +329,16 @@ T53 → T54 → T55 → T56 → T57 → T58
 
 **Done when**:
 
-- [ ] Pirâmide com `['40','42.5','45']` gera `actual_weight: '40-42.5-45kg'`; valor único gera `'40'`; sem carga gera `''`
-- [ ] `sets_completed` é o número de séries marcadas; `reps_completed` é `planned_reps` (ou `null`); `notes` é sempre `null`; `schedule_id` e `exercise_id` vão no corpo
-- [ ] Pirâmide com entradas vazias gera `''` e não `'--kg'`
-- [ ] Gate: `npx jest tests/training/payload.test.ts && npm run typecheck`
-- [ ] `npm test` stays green with no test deleted or weakened
+- [x] Pirâmide com `['40','42.5','45']` gera `actual_weight: '40-42.5-45kg'`; valor único gera `'40'`; sem carga gera `''`
+- [x] `sets_completed` é o número de séries marcadas; `reps_completed` é `planned_reps` (ou `null`); `notes` é sempre `null`; `schedule_id` e `exercise_id` vão no corpo
+- [x] Pirâmide com entradas vazias gera `''` e não `'--kg'`
+- [x] Gate: `npx jest tests/training/payload.test.ts && npm run typecheck`
+- [x] `npm test` stays green with no test deleted or weakened
 
 **Tests**: unit
 **Gate**: quick
 **Commit**: `feat(training): build the execution payload`
-**Status**: Pending
+**Status**: Done
 
 ---
 
