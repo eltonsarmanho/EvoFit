@@ -943,17 +943,17 @@ T53 → T54 → T55 → T56 → T57 → T58
 
 **Done when**:
 
-- [ ] Cada alteração chama o repositório antes de o estado em memória mudar (ordem verificada)
-- [ ] Ao abrir o mesmo `schedule_id`, cargas, séries marcadas e conclusões do banco sobrepõem os dados do servidor
-- [ ] `toggleSet` aciona uma vibração curta e uma falha da vibração não impede a marcação
-- [ ] Falha de escrita define `saveError = 'Não foi possível guardar no aparelho. Não feche o app.'` e não marca pendente de envio (TRAIN-19)
-- [ ] Gate: `npx jest tests/training/draft-store.test.ts && npm run typecheck`
-- [ ] `npm test` stays green with no test deleted or weakened
+- [x] Cada alteração chama o repositório antes de o estado em memória mudar (ordem verificada)
+- [x] Ao abrir o mesmo `schedule_id`, cargas, séries marcadas e conclusões do banco sobrepõem os dados do servidor
+- [x] `toggleSet` aciona uma vibração curta e uma falha da vibração não impede a marcação
+- [x] Falha de escrita define `saveError = 'Não foi possível guardar no aparelho. Não feche o app.'` e não marca pendente de envio (TRAIN-19)
+- [x] Gate: `npx jest tests/training/draft-store.test.ts && npm run typecheck`
+- [x] `npm test` stays green with no test deleted or weakened
 
 **Tests**: unit
 **Gate**: quick
 **Commit**: `feat(training): persist the workout draft`
-**Status**: Pending
+**Status**: Done
 
 ---
 

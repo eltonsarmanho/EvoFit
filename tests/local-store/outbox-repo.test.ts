@@ -4,6 +4,7 @@ import {
   countUnsent,
   enqueue,
   getOutboxItem,
+  listBySchedule,
   markAttention,
   markRetry,
   markSending,
@@ -336,5 +337,27 @@ describe('wakePending (TRAIN-28, TRAIN-40)', () => {
     expect(await byExercise('u1', 3)).toMatchObject({ status: 'sending' });
     expect(await byExercise('u1', 4)).toMatchObject({ status: 'pending', next_attempt_at: 1000 });
     expect(await byExercise('u2', 1)).toMatchObject({ next_attempt_at: 90_000 });
+  });
+});
+
+describe('listBySchedule (TRAIN-18, TRAIN-27)', () => {
+  it('returns the items of one training of the user, ordered by exercise', async () => {
+    await enqueue(db, 'u1', item('{}', 3, 1000));
+    await enqueue(db, 'u1', item('{}', 1, 1000));
+    await markSending(db, 'u1', 10, 1);
+    await enqueue(db, 'u1', item('{}', 2, 1000, 11));
+
+    const list = await listBySchedule(db, 'u1', 10);
+
+    expect(list.map((row) => [row.schedule_id, row.exercise_id, row.status])).toEqual([
+      [10, 1, 'sending'],
+      [10, 3, 'pending'],
+    ]);
+  });
+
+  it('never returns the items of another user', async () => {
+    await enqueue(db, 'u2', item('{}', 1, 1000));
+
+    expect(await listBySchedule(db, 'u1', 10)).toEqual([]);
   });
 });

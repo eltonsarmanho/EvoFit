@@ -49,6 +49,14 @@ export function getOutboxItem(
   ]);
 }
 
+/** Every queue item of one training for `userId`, to derive the state of each exercise (TRAIN-27). */
+export function listBySchedule(db: LocalDb, userId: string, scheduleId: number): Promise<OutboxRow[]> {
+  return db.all<OutboxRow>('SELECT * FROM outbox WHERE user_id = ? AND schedule_id = ? ORDER BY exercise_id', [
+    userId,
+    scheduleId,
+  ]);
+}
+
 /** The oldest `pending` item already due; never `sending` or `attention` (TRAIN-28, TRAIN-29). */
 export function nextDue(db: LocalDb, userId: string, now: number): Promise<OutboxRow | null> {
   return db.first<OutboxRow>(
