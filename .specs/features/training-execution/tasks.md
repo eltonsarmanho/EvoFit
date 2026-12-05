@@ -1297,16 +1297,16 @@ T53 → T54 → T55 → T56 → T57 → T58
 
 **Done when**:
 
-- [ ] Mostra a contagem enquanto roda e some quando o exercício não tem descanso
-- [ ] "Pular descanso" chama `skip`
-- [ ] Ao terminar mostra "Descanso concluído"
-- [ ] Gate: `npx jest tests/training/rest-timer.test.tsx && npm run typecheck`
-- [ ] `npm test` stays green with no test deleted or weakened
+- [x] Mostra a contagem enquanto roda e some quando o exercício não tem descanso
+- [x] "Pular descanso" chama `skip`
+- [x] Ao terminar mostra "Descanso concluído"
+- [x] Gate: `npx jest tests/training/rest-timer.test.tsx && npm run typecheck`
+- [x] `npm test` stays green with no test deleted or weakened
 
 **Tests**: component
 **Gate**: quick
 **Commit**: `feat(training): add the rest timer component`
-**Status**: Pending
+**Status**: Done
 
 ---
 
