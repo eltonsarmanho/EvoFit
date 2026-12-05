@@ -163,16 +163,16 @@ T28 → T29 → T30
 
 **Done when**:
 
-- [ ] "Zona 0".."Zona 5" viram `Z0`..`Z5` com o token `zoneN` correspondente; "Sem FC" vira `S/FC` com token neutro
-- [ ] Qualquer outro valor, `null` e texto vazio devolvem `null`
-- [ ] Nenhum valor hex aparece no módulo
-- [ ] Gate (quick): `npx jest <arquivos de teste da task> && npm run typecheck && npx eslint <arquivos da task>`
-- [ ] Commit atômico feito, sem push
+- [x] "Zona 0".."Zona 5" viram `Z0`..`Z5` com o token `zoneN` correspondente; "Sem FC" vira `S/FC` com token neutro
+- [x] Qualquer outro valor, `null` e texto vazio devolvem `null`
+- [x] Nenhum valor hex aparece no módulo
+- [x] Gate (quick): `npx jest <arquivos de teste da task> && npm run typecheck && npx eslint <arquivos da task>`
+- [x] Commit atômico feito, sem push
 
 **Tests**: unit
 **Gate**: quick
 **Commit**: `feat(diary): map the heart-rate zone to a chip`
-**Status**: Pending
+**Status**: Done
 
 ---
 
