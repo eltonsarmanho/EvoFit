@@ -221,16 +221,16 @@ T28 → T29 → T30
 
 **Done when**:
 
-- [ ] Com limite 3 e 8 itens, nunca há mais de 3 em andamento (medido por contador)
-- [ ] Uma tarefa que falha não impede as outras; o resultado traz sucesso e falha por item, na ordem de entrada
-- [ ] `onProgress` é chamado uma vez por item concluído; lista vazia resolve `[]`
-- [ ] Gate (quick): `npx jest <arquivos de teste da task> && npm run typecheck && npx eslint <arquivos da task>`
-- [ ] Commit atômico feito, sem push
+- [x] Com limite 3 e 8 itens, nunca há mais de 3 em andamento (medido por contador)
+- [x] Uma tarefa que falha não impede as outras; o resultado traz sucesso e falha por item, na ordem de entrada
+- [x] `onProgress` é chamado uma vez por item concluído; lista vazia resolve `[]`
+- [x] Gate (quick): `npx jest <arquivos de teste da task> && npm run typecheck && npx eslint <arquivos da task>`
+- [x] Commit atômico feito, sem push
 
 **Tests**: unit
 **Gate**: quick
 **Commit**: `feat(diary): add a bounded-concurrency runner`
-**Status**: Pending
+**Status**: Done
 
 ---
 
