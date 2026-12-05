@@ -1727,17 +1727,17 @@ T53 → T54 → T55 → T56 → T57 → T58
 
 **Done when**:
 
-- [ ] Sem rede, concluir dois exercícios mostra "Pendente de envio"; ao religar a rede os envios acontecem em ordem e passam a "Salvo no servidor" só depois do 2xx
-- [ ] Fechar e reabrir o app com itens pendentes reenvia sem duplicar (upsert por chave)
-- [ ] Sair com pendentes e conexão: "Tentar enviar agora" esvazia e sai; sem conexão, "Sair e descartar" apaga os dados locais
-- [ ] Usuário B entrando no aparelho de A não vê nem envia dados de A
-- [ ] Gate: `npm run typecheck && npm run lint && npm test`
-- [ ] `npm test` stays green with no test deleted or weakened
+- [x] Sem rede, concluir dois exercícios mostra "Pendente de envio"; ao religar a rede os envios acontecem em ordem e passam a "Salvo no servidor" só depois do 2xx
+- [x] Fechar e reabrir o app com itens pendentes reenvia sem duplicar (upsert por chave)
+- [x] Sair com pendentes e conexão: "Tentar enviar agora" esvazia e sai; sem conexão, "Sair e descartar" apaga os dados locais
+- [x] Usuário B entrando no aparelho de A não vê nem envia dados de A
+- [x] Gate: `npm run typecheck && npm run lint && npm test`
+- [x] `npm test` stays green with no test deleted or weakened
 
 **Tests**: integration
 **Gate**: full
 **Commit**: `test(training): cover the workout journeys`
-**Status**: Pending
+**Status**: Done
 
 ---
 
