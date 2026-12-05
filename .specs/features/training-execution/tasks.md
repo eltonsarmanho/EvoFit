@@ -1670,16 +1670,16 @@ T53 → T54 → T55 → T56 → T57 → T58
 
 **Done when**:
 
-- [ ] Ao montar com sessão autenticada, inicia o outbox, a conectividade e a pré-carga uma vez
-- [ ] Ao desmontar, cancela as assinaturas
-- [ ] Pré-carga com 404 não gera erro visível
-- [ ] Gate: `npx jest tests/training/use-training-sync.test.tsx && npm run typecheck`
-- [ ] `npm test` stays green with no test deleted or weakened
+- [x] Ao montar com sessão autenticada, inicia o outbox, a conectividade e a pré-carga uma vez
+- [x] Ao desmontar, cancela as assinaturas
+- [x] Pré-carga com 404 não gera erro visível
+- [x] Gate: `npx jest tests/training/use-training-sync.test.tsx && npm run typecheck`
+- [x] `npm test` stays green with no test deleted or weakened
 
 **Tests**: unit
 **Gate**: quick
 **Commit**: `feat(training): add the background sync hook`
-**Status**: Pending
+**Status**: Done
 
 ---
 
