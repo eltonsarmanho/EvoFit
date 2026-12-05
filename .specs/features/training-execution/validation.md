@@ -1,5 +1,55 @@
 # training-execution Validation
 
+## Re-verification 2 of 3: training-execution - PASS
+
+**Date**: 2026-12-05
+**Diff range**: `329bda8..6c28da4` (d792559 test, 6c28da4 fix + tests). HEAD = 6c28da4.
+**Verifier**: independent sub-agent (author != verifier); sensor in a scratch `git worktree` (removed, `git worktree prune` run), real-tree `git status --porcelain` empty before and after.
+
+### A. The two commits against the amended spec
+
+- d792559 adds only `tests/training/payload.test.ts:24-27`: `buildPayload(5, pyramid, ['40','','45'], [true,false,true]).actual_weight` is `'40-45kg'` and `['40','',''] -> '40kg'`. These are the literal examples of TRAIN-13 (`spec.md:96`). Production `src/features/training/domain/payload.ts:20-23` (`filter(Boolean)`, then `join('-')` + `kg`) is unchanged and produces them.
+- 6c28da4 changes `src/features/training/use-rest-timer.ts:33` from `>= ON_TIME_MS` to `> ON_TIME_MS` (`ON_TIME_MS = 2000`, line 10), so a rest noticed exactly 2000 ms late vibrates, as TRAIN-50 "até 2 s depois do instante previsto" (`spec.md:185`) says. Tests `tests/training/use-rest-timer.test.tsx:144-168`: at `T0 + 45_000 + 2000` `notify` is called once; at `+ 2001` it is not called; both assert `finished` true. They sit on both sides of the boundary.
+
+### B. Discrimination Sensor (iteration 2)
+
+Method: scratch worktree at 6c28da4 with `node_modules` symlinked, full suite (`npx jest`, 76 suites) per mutant, `git checkout -- src` after each.
+
+| # | File:line | Mutation | Result |
+| - | --------- | -------- | ------ |
+| Md2 | `domain/payload.ts:20` | keep blank pyramid positions unless all are blank (`"40--45kg"`) | KILLED (1 test, `payload.test.ts:24`) |
+| Mg | `use-rest-timer.ts:33` | `>` back to `>=` (2000 ms stops vibrating) | KILLED (1 test, the 2000 ms case) |
+| Mh | `use-rest-timer.ts:33` | `> ON_TIME_MS` -> `> ON_TIME_MS + 1` (2001 ms still vibrates) | KILLED (1 test, the 2001 ms case) |
+| Mi | `domain/payload.ts:23` | non-pyramid joins all filled loads instead of `filled[0]` | SURVIVED, judged equivalent: `loadEntryCount` (`domain/loads.ts:28-30`) gives exactly one load entry for a non-pyramid exercise and `buildPayload` has a single caller (`draft-store.ts:249`), so `filled` has at most one element on every reachable path; the outputs differ only for an input the app never builds |
+| M13 | `queries.ts:56` | cache fallback on `>= 400` | KILLED (8 tests) |
+| M37 | `draft-store.ts:260` | `dirty: item.dirty` in the concluded row | KILLED (1 test) |
+| M57 | `draft-store.ts:126` | `??=` -> `=` on reopen | KILLED (1 test) |
+| Mc | `drafts-repo.ts:91` | purge ignores the 7-day cutoff | KILLED (2 tests) |
+
+**Sensor depth**: P0 manual fault injection, 8 mutants (4 targeted, 3 earlier-round regressions at random plus Mc, 1 new boundary-equivalent), 7 killed, 1 survived (Mi, equivalent on the reachable domain). Both iteration-1 survivors (Md2, Mg) are now killed, and no regression among the re-run earlier mutants.
+**Result**: PASS (no surviving non-equivalent mutant).
+
+### C. Gates (real tree at 6c28da4)
+
+typecheck exit 0; lint exit 0; `npm test` 76 suites, 1139/1139 passed (1136 + 3 new tests); `npx expo-doctor` 20/20.
+
+### D. Spec-anchored check and gaps
+
+TRAIN-13 and TRAIN-50 now PASS with exact assertions: 65/65 requirements pinned. G10 and G11 closed (d792559, 6c28da4).
+
+Remaining gaps, judged non-blocking against the spec:
+- G12 (no test that the failure after a reconnect kick uses the next delay, 15 s): TRAIN-28 requires the counter to be kept, which is pinned (`outbox-repo.test.ts`, Me killed); the delay is a pure function of `attempts`, covered by the growing-wait tests in `outbox-engine.test.ts`. Combination untested, no spec outcome unpinned.
+- G13 (past-date workout): the spec edge case says it "registers the same way"; with no guard it does. Nothing to assert beyond absence of a block.
+- `outbox/index.ts:54-58`: no `mine !== token` re-check between `outbox.start` and `purgeConfirmedDraftsOlderThan`. Worst case, a stale session deletes confirmed drafts older than 7 days of its own user (the SQL is keyed by `userId`, never touches unconfirmed or queued rows); no data loss and no cross-user effect.
+- Mi: `buildPayload` itself would join several loads for a non-pyramid input; unreachable today (see B).
+- Manual device checks (list below) remain pending; they need hardware and a real backend.
+
+**Overall**: PASS. **Next steps**: run the manual device checks; no further verification iteration is required.
+
+**validate_state.py**: `python3 <skill-dir>/scripts/validate_state.py training-execution` -> "0 error(s) across [training-execution]", exit 0.
+
+---
+
 ## Re-verification 1 of 3: training-execution - PASS-WITH-GAPS (65/65 behaviors implemented; 2 non-equivalent surviving mutants on spec-amended values)
 
 **Date**: 2026-12-05 (first verification 2026-12-04, FAIL at 88bb389)
@@ -149,7 +199,7 @@ Paths are under `tests/` (production under `src/`). "Prod" = production `file:li
 | Mg | `use-rest-timer.ts:33` | tolerance boundary `>=` -> `>` (exactly 2000 ms vibrates) | **SURVIVED** (1136/1136 pass). Not equivalent: at exactly 2000 ms the spec ("até 2 s depois") says vibrate, the code does not. Gap G11 |
 
 **Sensor depth**: P0 full manual fault injection. New run: 13 mutants (M13, M37, M41, M57, M05, Ma-Mg incl. Md2), **11 killed, 2 survived** (Md2, Mg). Combined with the first run: 57 + 8 valid distinct mutants, the 4 first-run survivors now killed; the two survivors are new and both are boundary/example pins on the spec amendments.
-**Result**: FAIL for the strict rule "no surviving non-equivalent mutant"; both survivors are test-only gaps (production already matches the amended text, except the 1 ms boundary of Mg).
+Iteration-1 outcome (superseded by iteration 2 above): the strict no-survivor rule was not met; both survivors were test-only gaps (production already matched the amended text, except the 1 ms boundary of Mg).
 
 ---
 
@@ -223,7 +273,7 @@ Not run here (no device, no real backend):
 
 ## Summary
 
-**Overall**: PASS-WITH-GAPS (ready to merge locally once F8 and F9 land; not PASS under the strict sensor rule)
+**Overall** (iteration 1, superseded): PASS-WITH-GAPS, waiting on F8 and F9, which iteration 2 confirms landed
 
 **Spec-anchored check**: 63/65 requirements matched the spec outcome with exact assertions; 2 partial (TRAIN-13, TRAIN-50); 0 requirements without behavior
 **Sensor**: 13/13 re-run mutants valid, 11 killed, 2 survived (Md2 `payload.ts:20`, Mg `use-rest-timer.ts:33`); all four first-run survivors and M05 killed
@@ -235,4 +285,4 @@ Not run here (no device, no real backend):
 
 **Next steps**: F8 and F9 (two small test additions), then re-verify (iteration 2 of 3).
 
-**validate_state.py**: `python3 <skill-dir>/scripts/validate_state.py training-execution` exits 1 ("verdict is FAIL"): the script reads the `**Result**` line of the sensor section, which is FAIL under the strict no-survivor rule. This is the expected closing gate: the feature is not done until F8 and F9 kill Md2 and Mg and the Sensor Result reads PASS.
+**validate_state.py** (iteration 1): exited 1 (verdict is FAIL) while Md2 and Mg survived; see iteration 2 for the closing run.
