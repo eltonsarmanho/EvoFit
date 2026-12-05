@@ -397,15 +397,15 @@ T17 → T18 → T19
 
 **Done when**:
 
-- [ ] `npx expo install react-native-webview` instalou a versão listada em `bundledNativeModules.json` do SDK 58 (14.0.1)
-- [ ] `package.json` e `package-lock.json` mudam só por essa dependência
-- [ ] Gate: `npm run typecheck && npm run lint && npm test && npx expo-doctor`
-- [ ] `npm test` stays green with no test deleted or weakened
+- [x] `npx expo install react-native-webview` instalou a versão listada em `bundledNativeModules.json` do SDK 58 (14.0.1)
+- [x] `package.json` e `package-lock.json` mudam só por essa dependência
+- [x] Gate: `npm run typecheck && npm run lint && npm test && npx expo-doctor`
+- [x] `npm test` stays green with no test deleted or weakened
 
 **Tests**: none
 **Gate**: build
 **Commit**: `chore(training): add react-native-webview`
-**Status**: Pending
+**Status**: Done
 
 ---
 
