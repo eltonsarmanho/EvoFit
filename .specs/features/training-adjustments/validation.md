@@ -199,3 +199,15 @@ All UNSCH-01..14 and VID-01..11 are verified except UNSCH-12 (verified with gap 
 **validate_state.py**: `python3 /home/nees/.claude/skills/tlc-spec-driven/scripts/validate_state.py training-adjustments` -> "0 error(s) across [training-adjustments]", exit 0.
 
 **Lessons**: L-009 (`ac_gap`, UNSCH-12) and L-010 (`spec_precision_gap`, VID-10) recorded as candidates; L-001..L-008 untouched.
+
+## Gap closure (after the report)
+
+| Gap | Closure |
+| --- | ------- |
+| G1 | `tests/routes/treinos-detail.test.tsx`: a 5xx on the DELETE keeps both dates and the "Remover agendamento" button on screen next to the message (UNSCH-12). |
+| G2 | `spec.md` VID-10 now says the embed address includes the player's own query parameters and `about:blank`. |
+| G3 | `design.md` records that backend T1 (guard) and T2 (`scheduled_dates`) are deployed together; the private deploy runbook carries the same rule. |
+| G4 | `spec.md` traceability: all 25 requirements are `Verified`; coverage line updated. |
+| G5 | `spec.md` now states the dialog button order (UNSCH-06: "Cancelar", "Remover"), the backend 409 text (UNSCH-01), the post-failure label (VID-07) and that the connection check precedes the local check (UNSCH-09). |
+
+Closed by the orchestrator, not the Verifier: the spec text now matches what the tests already pinned, so SP1 to SP5 no longer describe implementation choices. Gates after the closure: 1371 tests passing, typecheck and lint clean.

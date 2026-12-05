@@ -67,18 +67,18 @@ Os vídeos vêm em `urls` de cada exercício (`GET /diary/exercises/{date}`) e s
 
 **Acceptance Criteria**:
 
-1. WHEN o `DELETE /diary/calendar/schedule/{date}` recebe uma data cujo agendamento tem execuções registradas THEN the backend SHALL responder 409 e SHALL NOT apagar o agendamento nem as execuções.  <!-- UNSCH-01 -->
+1. WHEN o `DELETE /diary/calendar/schedule/{date}` recebe uma data cujo agendamento tem execuções registradas THEN the backend SHALL responder 409 e SHALL NOT apagar o agendamento nem as execuções, com a mensagem "Já existem cargas registradas para o treino desta data. Remova os registros antes de desagendar.".  <!-- UNSCH-01 -->
 2. The backend SHALL incluir em cada treino de `GET /diary/calendar/cycle-trainings` o campo `scheduled_dates`, uma lista de `{date, has_executions}` em ordem crescente de data, com os mesmos agendamentos contados em `scheduled_count`.  <!-- UNSCH-02 -->
 3. WHERE a resposta de `cycle-trainings` traz `scheduled_dates` para o treino aberto THEN the system SHALL listar no detalhe uma linha "Agendado para dd/mm/aaaa" por data.  <!-- UNSCH-03 -->
 4. WHERE uma data tem `has_executions` falso e não há exercício concluído daquela data no aparelho THEN the system SHALL exibir o botão "Remover agendamento" na linha da data.  <!-- UNSCH-04 -->
 5. WHERE uma data tem `has_executions` verdadeiro, ou há exercício concluído daquela data no aparelho THEN the system SHALL exibir "Treino concluído" na linha da data e SHALL NOT exibir o botão de remover.  <!-- UNSCH-05 -->
-6. WHEN o aluno toca em "Remover agendamento" THEN the system SHALL exibir a confirmação "Remover agendamento?" com o texto "O treino de dd/mm/aaaa deixa de estar agendado." e os botões "Remover" e "Cancelar".  <!-- UNSCH-06 -->
+6. WHEN o aluno toca em "Remover agendamento" THEN the system SHALL exibir a confirmação "Remover agendamento?" com o texto "O treino de dd/mm/aaaa deixa de estar agendado." e os botões "Cancelar" e "Remover", nessa ordem.  <!-- UNSCH-06 -->
 7. WHEN o aluno confirma com conexão THEN the system SHALL chamar `DELETE /diary/calendar/schedule/{YYYY-MM-DD}` uma única vez.  <!-- UNSCH-07 -->
 8. WHEN o servidor responde 2xx THEN the system SHALL exibir "Agendamento removido.", SHALL recarregar `cycle-trainings` e `available-trainings`, e SHALL apagar do aparelho a cópia guardada do treino daquela data e os rascunhos não concluídos dela.  <!-- UNSCH-08 -->
-9. IF não há conexão ao confirmar THEN the system SHALL exibir "Remover precisa de internet." e SHALL NOT enviar a chamada.  <!-- UNSCH-09 -->
+9. IF não há conexão ao confirmar THEN the system SHALL exibir "Remover precisa de internet." e SHALL NOT enviar a chamada; a checagem de conexão vem antes da checagem local de exercícios concluídos.  <!-- UNSCH-09 -->
 10. IF o servidor responde 409 THEN the system SHALL exibir "Este treino já tem cargas registradas e não pode ser desagendado." e SHALL recarregar `cycle-trainings`.  <!-- UNSCH-10 -->
 11. IF o servidor responde 404 THEN the system SHALL exibir "Este dia já não tem treino agendado." e SHALL recarregar `cycle-trainings`.  <!-- UNSCH-11 -->
-12. IF a chamada falha por rede, tempo esgotado ou erro 5xx THEN the system SHALL exibir "Não foi possível remover o agendamento. Tente de novo." e SHALL manter a data na lista.  <!-- UNSCH-12 -->
+12. IF a chamada falha por rede, tempo esgotado ou erro 5xx THEN the system SHALL exibir "Não foi possível remover o agendamento. Tente de novo." e SHALL manter a data e o botão "Remover agendamento" na lista.  <!-- UNSCH-12 -->
 13. WHILE a remoção de uma data está em andamento the system SHALL desabilitar o botão daquela data e SHALL ignorar toques repetidos.  <!-- UNSCH-13 -->
 14. IF a resposta de `cycle-trainings` não traz `scheduled_dates` THEN the system SHALL ocultar a lista de datas e o botão de remover, e SHALL manter o restante do detalhe.  <!-- UNSCH-14 -->
 
@@ -100,10 +100,10 @@ Os vídeos vêm em `urls` de cada exercício (`GET /diary/exercises/{date}`) e s
 4. WHEN o aluno troca de exercício ou sai da tela de execução THEN the system SHALL remover o player, interrompendo o áudio.  <!-- VID-04 -->
 5. WHILE um player está aberto, WHEN o aluno toca em "Ver vídeo" de outro endereço do mesmo exercício THEN the system SHALL substituir o player pelo do novo endereço.  <!-- VID-05 -->
 6. IF não há conexão ao tocar em "Ver vídeo" THEN the system SHALL exibir "Vídeo precisa de internet." e SHALL NOT carregar o player.  <!-- VID-06 -->
-7. IF o player falha ao carregar THEN the system SHALL exibir "Não foi possível carregar o vídeo." e um botão "Abrir vídeo" que abre o endereço no navegador do sistema.  <!-- VID-07 -->
+7. IF o player falha ao carregar THEN the system SHALL exibir "Não foi possível carregar o vídeo." e um botão "Abrir vídeo" que abre o endereço no navegador do sistema; o botão do exercício volta a "Ver vídeo" e, ao ser tocado, tenta carregar o player de novo.  <!-- VID-07 -->
 8. WHERE o endereço é `https` mas não é de YouTube THEN the system SHALL exibir o botão "Abrir vídeo", que o abre no navegador do sistema.  <!-- VID-08 -->
 9. IF um endereço de `urls` não usa `https` THEN the system SHALL ignorá-lo e SHALL NOT exibir botão para ele.  <!-- VID-09 -->
-10. WHILE o player está aberto the system SHALL bloquear no player qualquer navegação para fora do endereço de embed.  <!-- VID-10 -->
+10. WHILE o player está aberto the system SHALL bloquear no player qualquer navegação para fora do endereço de embed. O endereço de embed inclui os parâmetros de consulta do próprio player e a página em branco `about:blank`; qualquer outro destino é bloqueado.  <!-- VID-10 -->
 11. WHEN o aluno abre e fecha o vídeo THEN the system SHALL manter as cargas digitadas e as séries marcadas do exercício como estavam.  <!-- VID-11 -->
 
 **Independent Test**: Abrir um exercício com vídeo, tocar em "Ver vídeo", ver o player no cartão, mudar uma carga, fechar o vídeo e ver a carga mantida.
@@ -139,33 +139,33 @@ Os vídeos vêm em `urls` de cada exercício (`GET /diary/exercises/{date}`) e s
 
 | Requirement ID | Story | Phase | Status |
 | -------------- | ----- | ----- | ------ |
-| UNSCH-01 | P1: Remover o agendamento | Specify | Pending |
-| UNSCH-02 | P1: Remover o agendamento | Specify | Pending |
-| UNSCH-03 | P1: Remover o agendamento | Specify | Pending |
-| UNSCH-04 | P1: Remover o agendamento | Specify | Pending |
-| UNSCH-05 | P1: Remover o agendamento | Specify | Pending |
-| UNSCH-06 | P1: Remover o agendamento | Specify | Pending |
-| UNSCH-07 | P1: Remover o agendamento | Specify | Pending |
-| UNSCH-08 | P1: Remover o agendamento | Specify | Pending |
-| UNSCH-09 | P1: Remover o agendamento | Specify | Pending |
-| UNSCH-10 | P1: Remover o agendamento | Specify | Pending |
-| UNSCH-11 | P1: Remover o agendamento | Specify | Pending |
-| UNSCH-12 | P1: Remover o agendamento | Specify | Pending |
-| UNSCH-13 | P1: Remover o agendamento | Specify | Pending |
-| UNSCH-14 | P1: Remover o agendamento | Specify | Pending |
-| VID-01 | P1: Vídeo no exercício | Specify | Pending |
-| VID-02 | P1: Vídeo no exercício | Specify | Pending |
-| VID-03 | P1: Vídeo no exercício | Specify | Pending |
-| VID-04 | P1: Vídeo no exercício | Specify | Pending |
-| VID-05 | P1: Vídeo no exercício | Specify | Pending |
-| VID-06 | P1: Vídeo no exercício | Specify | Pending |
-| VID-07 | P1: Vídeo no exercício | Specify | Pending |
-| VID-08 | P1: Vídeo no exercício | Specify | Pending |
-| VID-09 | P1: Vídeo no exercício | Specify | Pending |
-| VID-10 | P1: Vídeo no exercício | Specify | Pending |
-| VID-11 | P1: Vídeo no exercício | Specify | Pending |
+| UNSCH-01 | P1: Remover o agendamento | Specify | Verified |
+| UNSCH-02 | P1: Remover o agendamento | Specify | Verified |
+| UNSCH-03 | P1: Remover o agendamento | Specify | Verified |
+| UNSCH-04 | P1: Remover o agendamento | Specify | Verified |
+| UNSCH-05 | P1: Remover o agendamento | Specify | Verified |
+| UNSCH-06 | P1: Remover o agendamento | Specify | Verified |
+| UNSCH-07 | P1: Remover o agendamento | Specify | Verified |
+| UNSCH-08 | P1: Remover o agendamento | Specify | Verified |
+| UNSCH-09 | P1: Remover o agendamento | Specify | Verified |
+| UNSCH-10 | P1: Remover o agendamento | Specify | Verified |
+| UNSCH-11 | P1: Remover o agendamento | Specify | Verified |
+| UNSCH-12 | P1: Remover o agendamento | Specify | Verified |
+| UNSCH-13 | P1: Remover o agendamento | Specify | Verified |
+| UNSCH-14 | P1: Remover o agendamento | Specify | Verified |
+| VID-01 | P1: Vídeo no exercício | Specify | Verified |
+| VID-02 | P1: Vídeo no exercício | Specify | Verified |
+| VID-03 | P1: Vídeo no exercício | Specify | Verified |
+| VID-04 | P1: Vídeo no exercício | Specify | Verified |
+| VID-05 | P1: Vídeo no exercício | Specify | Verified |
+| VID-06 | P1: Vídeo no exercício | Specify | Verified |
+| VID-07 | P1: Vídeo no exercício | Specify | Verified |
+| VID-08 | P1: Vídeo no exercício | Specify | Verified |
+| VID-09 | P1: Vídeo no exercício | Specify | Verified |
+| VID-10 | P1: Vídeo no exercício | Specify | Verified |
+| VID-11 | P1: Vídeo no exercício | Specify | Verified |
 
-**Coverage:** 25 total, 0 mapped to tasks, 25 unmapped (tasks ainda não escritas).
+**Coverage:** 25 total, 25 mapped to tasks, 25 verified (`validation.md`).
 
 **Substitui:** TRAIN-64 e TRAIN-65 de `training-execution`. VID-08 mantém o comportamento de TRAIN-64 para links que não são do YouTube, e VID-09 repete TRAIN-65. Os requisitos UNSCH-01 e UNSCH-02 são implementados e testados no repositório privado do backend.
 

@@ -237,3 +237,7 @@ Nada novo no SQLite: a consulta de "concluído no aparelho" usa `drafts.workout_
 | Remover sem `scheduled_dates` | Esconder tudo | Antes do deploy do backend não existe guarda; o app nunca chama o `DELETE` às cegas |
 
 > **Project-level decision:** AD-005 (regras que impedem perda de dados valem no servidor; o app só as reflete) será acrescentada a `.specs/STATE.md` quando o design for aprovado.
+
+## Ordem de implantação do backend
+
+O app não consegue detectar um backend que já devolve `scheduled_dates` (T2) mas ainda não recusa o `DELETE` com cargas (T1). Por isso os dois commits do backend são implantados juntos, nunca um sem o outro. Antes dessa implantação o app esconde a lista de datas e o botão (UNSCH-14).
