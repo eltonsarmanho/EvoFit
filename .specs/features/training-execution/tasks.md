@@ -1003,17 +1003,17 @@ T53 → T54 → T55 → T56 → T57 → T58
 
 **Done when**:
 
-- [ ] Estados `loading`, `ready`, `none`, `invalid`, `offline-empty` e `error` conforme a consulta
-- [ ] `progress` informa concluídos sobre total e o texto "N de M exercícios"; exercícios na ordem de `order`
-- [ ] Treino vazio resolve `empty` com "Este treino não tem exercícios."
-- [ ] Resposta fora do schema resolve `error` sem dados parciais
-- [ ] Gate: `npx jest tests/training/use-workout.test.tsx && npm run typecheck`
-- [ ] `npm test` stays green with no test deleted or weakened
+- [x] Estados `loading`, `ready`, `none`, `invalid`, `offline-empty` e `error` conforme a consulta
+- [x] `progress` informa concluídos sobre total e o texto "N de M exercícios"; exercícios na ordem de `order`
+- [x] Treino vazio resolve `empty` com "Este treino não tem exercícios."
+- [x] Resposta fora do schema resolve `error` sem dados parciais
+- [x] Gate: `npx jest tests/training/use-workout.test.tsx && npm run typecheck`
+- [x] `npm test` stays green with no test deleted or weakened
 
 **Tests**: unit
 **Gate**: quick
 **Commit**: `feat(training): add the workout hook`
-**Status**: Pending
+**Status**: Done
 
 ---
 
