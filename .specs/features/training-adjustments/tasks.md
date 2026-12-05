@@ -600,18 +600,18 @@ T17 → T18 → T19
 
 **Done when**:
 
-- [ ] Agendar, remover e ver a data sumir da lista e o treino do dia sumir da lista de treinos (botão "Executar")
-- [ ] Concluir um exercício do dia esconde o botão "Remover agendamento" dessa data mesmo antes do envio
-- [ ] Remover descarta rascunhos não concluídos da data e mantém os concluídos de outra data
-- [ ] Abrir o vídeo, mudar uma carga e fechar o vídeo mantém a carga
-- [ ] Nenhuma saída de console contém token, senha nem o endereço do vídeo durante essas jornadas
-- [ ] Gate: `npm run typecheck && npm run lint && npm test`
-- [ ] `npm test` stays green with no test deleted or weakened
+- [x] Agendar, remover e ver a data sumir da lista e o treino do dia sumir da lista de treinos (botão "Executar")
+- [x] Concluir um exercício do dia esconde o botão "Remover agendamento" dessa data mesmo antes do envio
+- [x] Remover descarta rascunhos não concluídos da data e mantém os concluídos de outra data
+- [x] Abrir o vídeo, mudar uma carga e fechar o vídeo mantém a carga
+- [x] Nenhuma saída de console contém token, senha nem o endereço do vídeo durante essas jornadas
+- [x] Gate: `npm run typecheck && npm run lint && npm test`
+- [x] `npm test` stays green with no test deleted or weakened
 
 **Tests**: integration
 **Gate**: full
 **Commit**: `test(training): cover the schedule removal and video journeys`
-**Status**: Pending
+**Status**: Done
 
 ---
 
