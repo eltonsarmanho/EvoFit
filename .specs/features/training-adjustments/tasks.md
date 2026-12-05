@@ -165,16 +165,16 @@ T17 → T18 → T19
 
 **Done when**:
 
-- [ ] `unscheduleTraining('2026-12-07')` envia `DELETE /diary/calendar/schedule/2026-12-07` uma vez; data fora de `YYYY-MM-DD` falha sem chamar a API
-- [ ] 409 e 404 chegam como `AppApiError('http')` com o status (AD-003)
-- [ ] O esquema aceita a resposta com e sem `scheduled_dates` e rejeita `scheduled_dates` malformado
-- [ ] Gate: `npx jest tests/api/diary-endpoints.test.ts && npm run typecheck`
-- [ ] `npm test` stays green with no test deleted or weakened
+- [x] `unscheduleTraining('2026-12-07')` envia `DELETE /diary/calendar/schedule/2026-12-07` uma vez; data fora de `YYYY-MM-DD` falha sem chamar a API
+- [x] 409 e 404 chegam como `AppApiError('http')` com o status (AD-003)
+- [x] O esquema aceita a resposta com e sem `scheduled_dates` e rejeita `scheduled_dates` malformado
+- [x] Gate: `npx jest tests/api/diary-endpoints.test.ts && npm run typecheck`
+- [x] `npm test` stays green with no test deleted or weakened
 
 **Tests**: unit
 **Gate**: quick
 **Commit**: `feat(training): add the unschedule endpoint`
-**Status**: Pending
+**Status**: Done
 
 ---
 

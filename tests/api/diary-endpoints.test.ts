@@ -7,6 +7,7 @@ import {
   getDayExercises,
   postExecution,
   scheduleTraining,
+  unscheduleTraining,
 } from '@/services/endpoints/diary';
 
 import { installFakeAdapter, type FakeAdapter } from '../support/fake-adapter';
@@ -279,6 +280,37 @@ describe('getCycleTrainings (TRAIN-52)', () => {
   });
 });
 
+describe('cycle trainings scheduled_dates (UNSCH-02, UNSCH-14)', () => {
+  const dates = [
+    { date: '2026-12-07', has_executions: true },
+    { date: '2026-12-09', has_executions: false },
+  ];
+
+  it('UNSCH-02: keeps scheduled_dates when present', async () => {
+    fake.on('GET', '/diary/calendar/cycle-trainings', {
+      data: [{ ...cycle, trainings: [{ ...training, scheduled_dates: dates }] }],
+    });
+    expect((await getCycleTrainings())[0].trainings[0].scheduled_dates).toEqual(dates);
+  });
+
+  it('UNSCH-14: accepts a response without scheduled_dates (old backend)', async () => {
+    fake.on('GET', '/diary/calendar/cycle-trainings', { data: [cycle] });
+    expect((await getCycleTrainings())[0].trainings[0].scheduled_dates).toBeUndefined();
+  });
+
+  it.each([
+    ['not a list', 'x'],
+    ['an item without has_executions', [{ date: '2026-12-07' }]],
+    ['an item with a string has_executions', [{ date: '2026-12-07', has_executions: 'no' }]],
+    ['an item without date', [{ has_executions: false }]],
+  ])('UNSCH-02: rejects scheduled_dates that is %s as invalid_response', async (_label, bad) => {
+    fake.on('GET', '/diary/calendar/cycle-trainings', {
+      data: [{ ...cycle, trainings: [{ ...training, scheduled_dates: bad }] }],
+    });
+    await expect(getCycleTrainings()).rejects.toMatchObject({ kind: 'invalid_response' });
+  });
+});
+
 describe('getAvailableTrainings (TRAIN-57)', () => {
   const availableBody = {
     date: '2026-12-04',
@@ -371,5 +403,42 @@ describe('scheduleTraining (TRAIN-58, TRAIN-60, TRAIN-61)', () => {
     const error = await rejection(scheduleTraining(request));
     expect(error).toBeInstanceOf(AppApiError);
     expect(error).toMatchObject({ kind: 'http', status });
+  });
+});
+
+describe('unscheduleTraining (UNSCH-07, UNSCH-10, UNSCH-11)', () => {
+  it('UNSCH-07: sends DELETE /diary/calendar/schedule/<date> once, without google_id', async () => {
+    fake.on('DELETE', '/diary/calendar/schedule/2026-12-07', { data: { message: 'Treino removido com sucesso' } });
+    await unscheduleTraining('2026-12-07');
+
+    expect(fake.calls).toHaveLength(1);
+    expect(fake.calls[0].method).toBe('DELETE');
+    expect(fake.calls[0].url).toBe('http://api.test/api/diary/calendar/schedule/2026-12-07');
+    expect(fake.calls[0].url).not.toContain('google_id');
+  });
+
+  it('UNSCH-07: accepts any 2xx body', async () => {
+    fake.on('DELETE', '/diary/calendar/schedule/2026-12-07', { status: 204, data: undefined });
+    await expect(unscheduleTraining('2026-12-07')).resolves.toBeUndefined();
+  });
+
+  it.each(['2026-12-7', '07/12/2026', '2026-12-07/../x', '', '2026-12-07?a=1'])(
+    'UNSCH-07: rejects %p without calling the API',
+    async (date) => {
+      await expect(unscheduleTraining(date)).rejects.toBeInstanceOf(AppApiError);
+      expect(fake.calls).toHaveLength(0);
+    },
+  );
+
+  it.each([409, 404, 500])('UNSCH-10/11: a %i arrives as AppApiError http with that status', async (status) => {
+    fake.on('DELETE', '/diary/calendar/schedule/2026-12-07', { status, data: { detail: 'x' } });
+    const error = await rejection(unscheduleTraining('2026-12-07'));
+    expect(error).toBeInstanceOf(AppApiError);
+    expect(error).toMatchObject({ kind: 'http', status });
+  });
+
+  it('rejects a timeout as network', async () => {
+    fake.on('DELETE', '/diary/calendar/schedule/2026-12-07', { timeout: true });
+    await expect(unscheduleTraining('2026-12-07')).rejects.toMatchObject({ kind: 'network' });
   });
 });

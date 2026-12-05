@@ -1,6 +1,7 @@
 import { z } from 'zod';
 
 import { apiClient } from '@/services/api/client';
+import { AppApiError } from '@/services/api/errors';
 import { parse } from '@/services/endpoints/parse';
 
 const exerciseSchema = z.object({
@@ -66,6 +67,8 @@ const cycleTrainingSchema = z.object({
   frequency: z.string().nullable(),
   exercise_count: z.number().int(),
   scheduled_count: z.number().int(),
+  /** Absent on a backend without UNSCH-02; the UI then hides the dates (UNSCH-14). */
+  scheduled_dates: z.array(z.object({ date: z.string(), has_executions: z.boolean() })).optional(),
 });
 
 const cycleSchema = z.object({
@@ -137,4 +140,10 @@ export async function scheduleTraining(request: ScheduleRequest): Promise<Schedu
     cycle_id: request.cycle_id,
   });
   return parse(scheduleResponseSchema, data);
+}
+
+/** Removes the schedule of `date` (YYYY-MM-DD); needs connectivity, 409 and 404 arrive as `AppApiError('http')` (UNSCH-07). */
+export async function unscheduleTraining(date: string): Promise<void> {
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(date)) throw new AppApiError('invalid_response');
+  await apiClient.delete(`/diary/calendar/schedule/${date}`);
 }
