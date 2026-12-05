@@ -37,10 +37,10 @@
 ## Handoff
 
 - **Feature**: `.specs/features/training-execution`
-- **Phase / Task**: Execute concluído: as 58 tarefas (T1-T58) estão feitas e commitadas
+- **Phase / Task**: Execute e verificação concluídos: 58 tarefas feitas, Verifier independente com veredito PASS (`validation.md`, `validate_state.py` com 0 erros)
 - **Completed**: `mobile-auth` implementada e validada (PASS, `validation.md`); `training-execution` implementada (spec com 65 requisitos TRAIN-01..65, design aprovado, T1-T58 concluídas)
 - **In-progress** (file:line): none
-- **Next step**: executar o Verifier independente (`validation.md` de `training-execution`); deploy do `backend-mobile-auth` na VM segue o roteiro privado `Doc/MOBILE/RUNBOOK_DEPLOY_MOBILE_AUTH.md`, aguardando autorizações
+- **Next step**: verificação manual em aparelho de `training-execution` e `mobile-auth` (Expo Go, modo avião, reabrir com pendentes); depois a feature `diary-history`. Deploy do `backend-mobile-auth` na VM segue o roteiro privado `Doc/MOBILE/RUNBOOK_DEPLOY_MOBILE_AUTH.md`, aguardando autorizações
 - **Blockers**: verificação manual M5 do `mobile-auth` no aparelho (reiniciar offline); backend local fora do ar na porta 8000 durante os testes no Expo Go; deploy do `backend-mobile-auth` em produção depende de autorização
 - **Uncommitted files**: none
 - **Branch**: main (local, sem push)
