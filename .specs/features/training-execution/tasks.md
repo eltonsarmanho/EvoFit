@@ -854,17 +854,17 @@ T53 → T54 → T55 → T56 → T57 → T58
 
 **Done when**:
 
-- [ ] Ao autenticar o usuário B com dados do usuário A no banco, os dados de A são apagados antes de o outbox iniciar para B (TRAIN-36)
-- [ ] Ao terminar a sessão por `expired` ou `trainer`, o outbox para e as linhas continuam no banco (TRAIN-37)
-- [ ] Quando o mesmo usuário entra de novo, a fila dele volta a ser enviada
-- [ ] Nenhuma linha de outro `user_id` é lida ou enviada (TRAIN-18)
-- [ ] Gate: `npx jest tests/training && npm run typecheck && npm run lint`
-- [ ] `npm test` stays green with no test deleted or weakened
+- [x] Ao autenticar o usuário B com dados do usuário A no banco, os dados de A são apagados antes de o outbox iniciar para B (TRAIN-36)
+- [x] Ao terminar a sessão por `expired` ou `trainer`, o outbox para e as linhas continuam no banco (TRAIN-37)
+- [x] Quando o mesmo usuário entra de novo, a fila dele volta a ser enviada
+- [x] Nenhuma linha de outro `user_id` é lida ou enviada (TRAIN-18)
+- [x] Gate: `npx jest tests/training && npm run typecheck && npm run lint`
+- [x] `npm test` stays green with no test deleted or weakened
 
 **Tests**: unit
 **Gate**: full
 **Commit**: `feat(training): wire the outbox to the session`
-**Status**: Pending
+**Status**: Done
 
 ---
 

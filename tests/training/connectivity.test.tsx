@@ -4,7 +4,9 @@ import { AppState } from 'react-native';
 
 import { isOnline, isOnlineState, startConnectivity, useIsOnline } from '@/features/training/connectivity';
 
-jest.mock('@react-native-community/netinfo', () => require('@react-native-community/netinfo/jest/netinfo-mock.js'));
+jest.mock('@react-native-community/netinfo', () =>
+  jest.requireActual('@react-native-community/netinfo/jest/netinfo-mock.js'),
+);
 
 const netInfoAdd = NetInfo.addEventListener as unknown as jest.Mock;
 const appStateAdd = AppState.addEventListener as unknown as jest.Mock;
