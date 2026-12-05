@@ -366,16 +366,16 @@ T28 → T29 → T30
 
 **Done when**:
 
-- [ ] Chave por mês (`['calendar', y, m]`): trocar de mês e uma resposta atrasada do mês anterior não sobrescreve o mês atual
-- [ ] Sucesso grava `calendar:YYYY-MM` e `executions:<id>` para o usuário atual; falha de rede e 5xx servem a cópia com `source: 'cache'`; 4xx e cópia inválida não
-- [ ] `useExecutions(undefined)` não consulta; nenhuma chave de consulta contém token ou carga
-- [ ] Gate (quick): `npx jest <arquivos de teste da task> && npm run typecheck && npx eslint <arquivos da task>`
-- [ ] Commit atômico feito, sem push
+- [x] Chave por mês (`['calendar', y, m]`): trocar de mês e uma resposta atrasada do mês anterior não sobrescreve o mês atual
+- [x] Sucesso grava `calendar:YYYY-MM` e `executions:<id>` para o usuário atual; falha de rede e 5xx servem a cópia com `source: 'cache'`; 4xx e cópia inválida não
+- [x] `useExecutions(undefined)` não consulta; nenhuma chave de consulta contém token ou carga
+- [x] Gate (quick): `npx jest <arquivos de teste da task> && npm run typecheck && npx eslint <arquivos da task>`
+- [x] Commit atômico feito, sem push
 
 **Tests**: unit
 **Gate**: quick
 **Commit**: `feat(diary): read the month and the executions with a stored copy`
-**Status**: Pending
+**Status**: Done
 
 ---
 
