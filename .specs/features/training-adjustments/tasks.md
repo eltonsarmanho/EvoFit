@@ -106,16 +106,16 @@ T17 → T18 → T19
 
 **Done when**:
 
-- [ ] Com execuções registradas: 409, mensagem "Já existem cargas registradas para o treino desta data. Remova os registros antes de desagendar.", agendamento e execuções continuam no banco
-- [ ] Sem execuções: 200 e o agendamento é apagado; sem agendamento: 404 como antes
-- [ ] Gate: `cd ../DashboardMonitoramentoTreinos && venv/bin/python -m pytest tests/exercise_history -q`
-- [ ] A suíte inteira do backend segue verde: `cd ../DashboardMonitoramentoTreinos && venv/bin/python -m pytest tests -q`
-- [ ] Commit feito no repositório do backend, sem push
+- [x] Com execuções registradas: 409, mensagem "Já existem cargas registradas para o treino desta data. Remova os registros antes de desagendar.", agendamento e execuções continuam no banco
+- [x] Sem execuções: 200 e o agendamento é apagado; sem agendamento: 404 como antes
+- [x] Gate: `cd ../DashboardMonitoramentoTreinos && venv/bin/python -m pytest tests/exercise_history -q`
+- [x] A suíte inteira do backend segue verde: `cd ../DashboardMonitoramentoTreinos && venv/bin/python -m pytest tests -q`
+- [x] Commit feito no repositório do backend, sem push
 
 **Tests**: unit
 **Gate**: quick
 **Commit**: `fix(diary): refuse to unschedule a day with registered loads`
-**Status**: Pending
+**Status**: Done
 
 ---
 
