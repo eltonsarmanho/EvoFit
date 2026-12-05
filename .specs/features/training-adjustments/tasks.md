@@ -425,15 +425,15 @@ T17 → T18 → T19
 
 **Done when**:
 
-- [ ] O mock renderiza um `View` com `testID` e expõe as props recebidas (`source`, `onShouldStartLoadWithRequest`, `onError`, `onHttpError`) para os testes
-- [ ] `jest.config.js` registra o arquivo e nenhum teste existente quebra
-- [ ] Gate: `npx jest tests/training/webview-mock.test.tsx && npm run typecheck`
-- [ ] `npm test` stays green with no test deleted or weakened
+- [x] O mock renderiza um `View` com `testID` e expõe as props recebidas (`source`, `onShouldStartLoadWithRequest`, `onError`, `onHttpError`) para os testes
+- [x] `jest.config.js` registra o arquivo e nenhum teste existente quebra
+- [x] Gate: `npx jest tests/training/webview-mock.test.tsx && npm run typecheck`
+- [x] `npm test` stays green with no test deleted or weakened
 
 **Tests**: unit
 **Gate**: quick
 **Commit**: `test(training): mock the webview in jest`
-**Status**: Pending
+**Status**: Done
 
 ---
 
