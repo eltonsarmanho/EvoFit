@@ -1,0 +1,363 @@
+import path from 'path';
+
+import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
+import { Slot } from 'expo-router';
+import { act, fireEvent, renderRouter, screen, waitFor } from 'expo-router/testing-library';
+import { Dimensions } from 'react-native';
+
+import { sessionManager } from '@/features/auth/session';
+import { closeWorkout } from '@/features/training/draft-store';
+import * as useWorkoutModule from '@/features/training/use-workout';
+import { getDayExercises, type DayExercise, type DayExercises } from '@/services/endpoints/diary';
+import { upsertDraft } from '@/services/local-store/drafts-repo';
+import { migrate } from '@/services/local-store/migrations';
+import { getOutboxItem } from '@/services/local-store/outbox-repo';
+
+import { createSqliteDb, type TestDb } from '../support/sqlite-db';
+
+const APP_DIR = path.resolve(__dirname, '../../src/app');
+const DATE = '2026-12-04';
+
+let mockDb: TestDb;
+let mockOnline = true;
+const mockKick = jest.fn();
+
+jest.mock('@/features/training/outbox', () => ({
+  getLocalDb: () => mockDb,
+  getOutbox: () => ({ kick: mockKick, subscribe: () => () => undefined }),
+}));
+jest.mock('@/features/training/connectivity', () => ({ useIsOnline: () => mockOnline }));
+jest.mock('expo-haptics', () => ({
+  impactAsync: jest.fn(() => Promise.resolve()),
+  ImpactFeedbackStyle: { Light: 'light' },
+  notificationAsync: jest.fn(() => Promise.resolve()),
+  NotificationFeedbackType: { Success: 'success' },
+}));
+jest.mock('expo-keep-awake', () => ({
+  activateKeepAwakeAsync: jest.fn(() => Promise.resolve()),
+  deactivateKeepAwake: jest.fn(() => Promise.resolve()),
+}));
+jest.mock('expo-web-browser', () => ({ openBrowserAsync: jest.fn(() => Promise.resolve()) }));
+jest.mock('@/services/endpoints/diary', () => ({
+  ...jest.requireActual('@/services/endpoints/diary'),
+  getDayExercises: jest.fn(),
+}));
+// The real hook by default; individual tests replace it to pin one status (and `mockRestore` is not needed).
+jest.mock('@/features/training/use-workout', () => {
+  const actual = jest.requireActual('@/features/training/use-workout');
+  return { ...actual, useWorkout: jest.fn(actual.useWorkout) };
+});
+
+const getDay = jest.mocked(getDayExercises);
+const useWorkout = jest.mocked(useWorkoutModule.useWorkout);
+const realUseWorkout = jest.requireActual('@/features/training/use-workout').useWorkout as typeof useWorkoutModule.useWorkout;
+
+function exercise(id: number, order: number): DayExercise {
+  return {
+    id,
+    exercise_name: `Exercício ${id}`,
+    category: null,
+    details: null,
+    weight: '40',
+    last_session_weight: null,
+    last_session_date: null,
+    planned_sets: 3,
+    planned_reps: '10',
+    urls: null,
+    order,
+  };
+}
+const day: DayExercises = { schedule_id: 10, training_type: 'Treino A', date: DATE, exercises: [exercise(1, 1), exercise(2, 2), exercise(3, 3)] };
+
+type WorkoutView = ReturnType<typeof useWorkoutModule.useWorkout>;
+function pinned(overrides: Partial<WorkoutView>): WorkoutView {
+  return {
+    status: 'loading',
+    message: null,
+    training: null,
+    exercises: [],
+    source: null,
+    fetchedAt: null,
+    progress: { done: 0, total: 0, text: '0 de 0 exercícios' },
+    allSaved: false,
+    refetch: jest.fn(),
+    ...overrides,
+  } as WorkoutView;
+}
+
+let client: QueryClient;
+function Layout() {
+  return (
+    <QueryClientProvider client={client}>
+      <Slot />
+    </QueryClientProvider>
+  );
+}
+
+async function open(url = `/training/${DATE}`) {
+  sessionManager.store.setState(
+    {
+      status: 'authenticated',
+      generation: 1,
+      session: { accessToken: 'a.b.c', refreshToken: 'r', user: { id: 7, name: 'Maria', email: 'm@example.com', admin: false, super_admin: false } },
+      endReason: null,
+    },
+    true,
+  );
+  return renderRouter({ appDir: APP_DIR, overrides: { _layout: Layout } }, { initialUrl: url });
+}
+
+async function settle() {
+  await act(async () => {
+    for (let i = 0; i < 30; i += 1) await Promise.resolve();
+  });
+}
+
+beforeEach(async () => {
+  mockDb = await createSqliteDb();
+  await migrate(mockDb);
+  mockOnline = true;
+  mockKick.mockReset();
+  getDay.mockReset();
+  useWorkout.mockReset();
+  useWorkout.mockImplementation(realUseWorkout);
+  closeWorkout();
+  client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
+});
+afterEach(async () => {
+  await settle();
+  closeWorkout();
+  mockDb.close();
+});
+
+describe('TRAIN-01, TRAIN-02, TRAIN-03, TRAIN-22: screen states', () => {
+  it('loading shows an indicator', async () => {
+    useWorkout.mockReturnValue(pinned({ status: 'loading' }));
+    await open();
+
+    expect(screen.getByLabelText('Carregando treino')).toBeTruthy();
+  });
+
+  it.each([
+    ['none', 'Nenhum treino agendado para este dia.'],
+    ['invalid', 'Data inválida.'],
+    ['offline-empty', 'Sem conexão e este treino ainda não foi baixado.'],
+    ['error', 'Não foi possível carregar o treino.'],
+  ] as const)('%s shows "%s"', async (status, message) => {
+    useWorkout.mockReturnValue(pinned({ status, message }));
+    await open();
+
+    expect(screen.getByText(message)).toBeTruthy();
+    expect(screen.queryByRole('button', { name: 'Concluir exercício' })).toBeNull();
+  });
+
+  it.each(['error', 'offline-empty'] as const)('%s offers "Tentar de novo", which refetches', async (status) => {
+    const refetch = jest.fn();
+    useWorkout.mockReturnValue(pinned({ status, message: 'Não foi possível carregar o treino.', refetch }));
+    await open();
+
+    await fireEvent.press(screen.getByRole('button', { name: 'Tentar de novo' }));
+
+    expect(refetch).toHaveBeenCalledTimes(1);
+  });
+
+  it('a day with nothing to execute has no retry button', async () => {
+    useWorkout.mockReturnValue(pinned({ status: 'none', message: 'Nenhum treino agendado para este dia.' }));
+    await open();
+
+    expect(screen.queryByRole('button', { name: 'Tentar de novo' })).toBeNull();
+  });
+
+  it('the screen gets the date from the route and the route carries only the date', async () => {
+    useWorkout.mockReturnValue(pinned({ status: 'loading' }));
+    await open();
+
+    expect(useWorkout).toHaveBeenCalledWith(DATE);
+    expect(screen).toHavePathname(`/training/${DATE}`);
+    expect(screen).toHaveSearchParams({ date: DATE });
+  });
+
+  it('the real hook with an invalid date shows "Data inválida."', async () => {
+    await open('/training/2026-13-45');
+
+    expect(await screen.findByText('Data inválida.')).toBeTruthy();
+    expect(getDay).not.toHaveBeenCalled();
+  });
+
+  it('the real hook with nothing scheduled (404) shows the empty-day message', async () => {
+    const { AppApiError } = jest.requireActual('@/services/api/errors');
+    getDay.mockRejectedValue(new AppApiError('http', { status: 404 }));
+    await open();
+
+    expect(await screen.findByText('Nenhum treino agendado para este dia.')).toBeTruthy();
+  });
+});
+
+describe('TRAIN-21: data from the device', () => {
+  const ready = (overrides: Partial<WorkoutView>) =>
+    pinned({
+      status: 'ready',
+      exercises: day.exercises,
+      training: { scheduleId: 10, type: 'Treino A', date: DATE },
+      progress: { done: 0, total: 3, text: '0 de 3 exercícios' },
+      ...overrides,
+    });
+
+  it('stored data shows "Dados de <data e hora>"', async () => {
+    const fetchedAt = new Date(2026, 11, 3, 9, 5).getTime();
+    useWorkout.mockReturnValue(ready({ source: 'cache', fetchedAt }));
+    await open();
+
+    expect(screen.getByText('Dados de 03/12/2026 09:05')).toBeTruthy();
+  });
+
+  it('data from the network shows no seal', async () => {
+    useWorkout.mockReturnValue(ready({ source: 'network', fetchedAt: Date.now() }));
+    await open();
+
+    expect(screen.queryByText(/^Dados de /)).toBeNull();
+  });
+
+  it('TRAIN-35: shows the offline banner only without a connection', async () => {
+    useWorkout.mockReturnValue(ready({ source: 'network', fetchedAt: 1 }));
+    mockOnline = false;
+    await open();
+
+    expect(screen.getByText(/^Sem conexão\. Seus registros/)).toBeTruthy();
+  });
+});
+
+describe('TRAIN-10, TRAIN-11, TRAIN-12: one exercise at a time', () => {
+  async function openReady() {
+    getDay.mockResolvedValue(day);
+    await open();
+    await screen.findByText('Exercício 1 de 3');
+  }
+  const pager = () => screen.getByTestId('exercise-pager');
+  const swipeTo = async (index: number) =>
+    fireEvent(pager(), 'momentumScrollEnd', { nativeEvent: { contentOffset: { x: index * Dimensions.get('window').width, y: 0 } } });
+
+  it('shows the progress bar and the first exercise, with "Anterior" disabled', async () => {
+    await openReady();
+
+    expect(screen.getByText('0 de 3 exercícios')).toBeTruthy();
+    expect(screen.getByRole('button', { name: 'Anterior' }).props.accessibilityState).toMatchObject({ disabled: true });
+    expect(screen.getByRole('button', { name: 'Próximo' }).props.accessibilityState).toMatchObject({ disabled: false });
+  });
+
+  it('"Próximo" and "Anterior" change the exercise', async () => {
+    await openReady();
+
+    await fireEvent.press(screen.getByRole('button', { name: 'Próximo' }));
+    expect(screen.getByText('Exercício 2 de 3')).toBeTruthy();
+    await fireEvent.press(screen.getByRole('button', { name: 'Próximo' }));
+    expect(screen.getByText('Exercício 3 de 3')).toBeTruthy();
+    expect(screen.getByRole('button', { name: 'Próximo' }).props.accessibilityState).toMatchObject({ disabled: true });
+
+    await fireEvent.press(screen.getByRole('button', { name: 'Anterior' }));
+    expect(screen.getByText('Exercício 2 de 3')).toBeTruthy();
+  });
+
+  it('swiping changes the exercise', async () => {
+    await openReady();
+
+    await swipeTo(2);
+    expect(screen.getByText('Exercício 3 de 3')).toBeTruthy();
+    await swipeTo(1);
+    expect(screen.getByText('Exercício 2 de 3')).toBeTruthy();
+  });
+
+  it('a typed load survives going to another exercise and back', async () => {
+    await openReady();
+
+    await fireEvent.changeText(screen.getAllByLabelText('Carga (kg)')[0], '55');
+    await fireEvent.press(screen.getByRole('button', { name: 'Próximo' }));
+    await fireEvent.press(screen.getByRole('button', { name: 'Anterior' }));
+    await settle();
+
+    expect(screen.getAllByLabelText('Carga (kg)')[0].props.value).toBe('55');
+  });
+
+  it('concluding an exercise queues it and moves to the next one', async () => {
+    await openReady();
+    await settle();
+
+    await fireEvent.press(screen.getAllByRole('button', { name: 'Concluir exercício' })[0]);
+    await settle();
+
+    await waitFor(() => expect(screen.getByText('Exercício 2 de 3')).toBeTruthy());
+    expect(await getOutboxItem(mockDb, '7', 10, 1)).toMatchObject({ status: 'pending' });
+    expect(mockKick).toHaveBeenCalled();
+  });
+
+  it('concluding the last exercise stays on it', async () => {
+    await openReady();
+    await settle();
+    await swipeTo(2);
+
+    await fireEvent.press(screen.getAllByRole('button', { name: 'Concluir exercício' })[2]);
+    await settle();
+
+    expect(await getOutboxItem(mockDb, '7', 10, 3)).toMatchObject({ status: 'pending' });
+    expect(screen.getByText('Exercício 3 de 3')).toBeTruthy();
+  });
+
+  it('leaving the screen closes the workout', async () => {
+    await openReady();
+    const { draftStore } = jest.requireActual('@/features/training/draft-store');
+    await waitFor(() => expect(draftStore.getState().scheduleId).toBe(10));
+
+    await act(async () => screen.unmount());
+
+    expect(draftStore.getState().scheduleId).toBeNull();
+  });
+});
+
+describe('TRAIN-14: "Treino concluído"', () => {
+  async function seedSaved() {
+    for (const id of [1, 2, 3]) {
+      await upsertDraft(mockDb, '7', {
+        schedule_id: 10,
+        exercise_id: id,
+        workout_date: DATE,
+        loads: '["40"]',
+        checked: '[true,true,true]',
+        concluded_version: 1,
+        saved_version: 1,
+        dirty: 0,
+        updated_at: 1,
+      });
+    }
+  }
+
+  it('shows "Treino concluído" when every exercise is confirmed by the server', async () => {
+    await seedSaved();
+    getDay.mockResolvedValue(day);
+    await open();
+
+    expect(await screen.findByText('Treino concluído')).toBeTruthy();
+    expect(screen.queryByRole('button', { name: 'Próximo' })).toBeNull();
+  });
+
+  it('does not show it while one exercise is not saved', async () => {
+    await seedSaved();
+    await mockDb.run('DELETE FROM drafts WHERE exercise_id = 2');
+    getDay.mockResolvedValue(day);
+    await open();
+
+    await screen.findByText('Exercício 1 de 3');
+    expect(screen.queryByText('Treino concluído')).toBeNull();
+  });
+
+  it('"Revisar exercícios" goes back to the cards', async () => {
+    await seedSaved();
+    getDay.mockResolvedValue(day);
+    await open();
+    await screen.findByText('Treino concluído');
+
+    await fireEvent.press(screen.getByRole('button', { name: 'Revisar exercícios' }));
+
+    expect(screen.getByText('Exercício 1 de 3')).toBeTruthy();
+    expect(screen.queryByText('Treino concluído')).toBeNull();
+  });
+});

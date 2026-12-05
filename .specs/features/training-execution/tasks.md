@@ -1413,18 +1413,18 @@ T53 → T54 → T55 → T56 → T57 → T58
 
 **Done when**:
 
-- [ ] Estados da tela: carregando, "Nenhum treino agendado para este dia.", "Data inválida.", "Sem conexão e este treino ainda não foi baixado." e "Não foi possível carregar o treino."
-- [ ] Dado do cache mostra o selo "Dados de <data e hora>"
-- [ ] "Próximo", "Anterior" e o deslizar trocam de exercício sem perder o digitado; ao concluir um exercício avança
-- [ ] Quando todos estão salvos mostra "Treino concluído"
-- [ ] Parâmetro de rota contém só a data
-- [ ] Gate: `npx jest tests/routes/training-route.test.tsx && npm run typecheck`
-- [ ] `npm test` stays green with no test deleted or weakened
+- [x] Estados da tela: carregando, "Nenhum treino agendado para este dia.", "Data inválida.", "Sem conexão e este treino ainda não foi baixado." e "Não foi possível carregar o treino."
+- [x] Dado do cache mostra o selo "Dados de <data e hora>"
+- [x] "Próximo", "Anterior" e o deslizar trocam de exercício sem perder o digitado; ao concluir um exercício avança
+- [x] Quando todos estão salvos mostra "Treino concluído"
+- [x] Parâmetro de rota contém só a data
+- [x] Gate: `npx jest tests/routes/training-route.test.tsx && npm run typecheck`
+- [x] `npm test` stays green with no test deleted or weakened
 
 **Tests**: integration
 **Gate**: quick
 **Commit**: `feat(training): add the workout execution route`
-**Status**: Pending
+**Status**: Done
 
 ---
 
