@@ -1355,15 +1355,15 @@ T53 → T54 → T55 → T56 → T57 → T58
 
 **Done when**:
 
-- [ ] Sem conexão mostra "Sem conexão. Seus registros ficam no aparelho e são enviados quando a conexão voltar."
-- [ ] Com conexão não renderiza nada
-- [ ] Gate: `npx jest tests/training/offline-banner.test.tsx && npm run typecheck`
-- [ ] `npm test` stays green with no test deleted or weakened
+- [x] Sem conexão mostra "Sem conexão. Seus registros ficam no aparelho e são enviados quando a conexão voltar."
+- [x] Com conexão não renderiza nada
+- [x] Gate: `npx jest tests/training/offline-banner.test.tsx && npm run typecheck`
+- [x] `npm test` stays green with no test deleted or weakened
 
 **Tests**: component
 **Gate**: quick
 **Commit**: `feat(training): add the offline banner`
-**Status**: Pending
+**Status**: Done
 
 ---
 
