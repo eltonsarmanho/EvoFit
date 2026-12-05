@@ -1211,16 +1211,16 @@ T53 → T54 → T55 → T56 → T57 → T58
 
 **Done when**:
 
-- [ ] `accessibilityRole="checkbox"` com `accessibilityState.checked` e rótulo "Série N"
-- [ ] Toque chama `onToggle` uma vez
-- [ ] Área de toque de pelo menos 44 pontos
-- [ ] Gate: `npx jest tests/training/set-check.test.tsx && npm run typecheck`
-- [ ] `npm test` stays green with no test deleted or weakened
+- [x] `accessibilityRole="checkbox"` com `accessibilityState.checked` e rótulo "Série N"
+- [x] Toque chama `onToggle` uma vez
+- [x] Área de toque de pelo menos 44 pontos
+- [x] Gate: `npx jest tests/training/set-check.test.tsx && npm run typecheck`
+- [x] `npm test` stays green with no test deleted or weakened
 
 **Tests**: component
 **Gate**: quick
 **Commit**: `feat(training): add the set check`
-**Status**: Pending
+**Status**: Done
 
 ---
 
