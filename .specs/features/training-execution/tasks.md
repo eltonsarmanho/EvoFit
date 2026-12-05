@@ -185,15 +185,15 @@ T53 → T54 → T55 → T56 → T57 → T58
 
 **Done when**:
 
-- [ ] Exporta `LocalDb` (`run`, `all`, `first`, `transaction`) e os tipos `DraftRow`, `OutboxRow`, `CachedResponseRow`
-- [ ] Sem dependência de `expo-sqlite` neste arquivo
-- [ ] `npm run typecheck && npm run lint` verdes
-- [ ] `npm test` stays green with no test deleted or weakened
+- [x] Exporta `LocalDb` (`run`, `all`, `first`, `transaction`) e os tipos `DraftRow`, `OutboxRow`, `CachedResponseRow`
+- [x] Sem dependência de `expo-sqlite` neste arquivo
+- [x] `npm run typecheck && npm run lint` verdes
+- [x] `npm test` stays green with no test deleted or weakened
 
 **Tests**: none
 **Gate**: build
 **Commit**: `feat(training): add the local database port`
-**Status**: Pending
+**Status**: Done
 
 ---
 
