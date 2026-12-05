@@ -1444,15 +1444,15 @@ T53 → T54 → T55 → T56 → T57 → T58
 
 **Done when**:
 
-- [ ] Anônimo que abre `/training/2026-12-04` vai para `/login`; autenticado chega à tela
-- [ ] Os testes existentes de `root-layout.test.tsx` seguem verdes sem alterar asserções
-- [ ] Gate: `npm run typecheck && npm run lint && npm test`
-- [ ] `npm test` stays green with no test deleted or weakened
+- [x] Anônimo que abre `/training/2026-12-04` vai para `/login`; autenticado chega à tela
+- [x] Os testes existentes de `root-layout.test.tsx` seguem verdes sem alterar asserções
+- [x] Gate: `npm run typecheck && npm run lint && npm test`
+- [x] `npm test` stays green with no test deleted or weakened
 
 **Tests**: integration
 **Gate**: full
 **Commit**: `feat(training): guard the workout route by session`
-**Status**: Pending
+**Status**: Done
 
 ---
 

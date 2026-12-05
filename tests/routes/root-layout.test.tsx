@@ -242,3 +242,29 @@ describe('guard flips (AUTH-06, AUTH-36; design risk: Stack.Protected false to t
     expect(screen.getByText('Sua sessão expirou. Entre novamente.')).toBeTruthy();
   });
 });
+
+describe('the workout route is behind the session guard (TRAIN-01)', () => {
+  const WORKOUT = '/training/2026-12-04';
+  const DAY = '/diary/exercises/2026-12-04';
+
+  it('an anonymous deep link to the workout ends at the login and never asks for the workout', async () => {
+    await renderApp(WORKOUT);
+    await waitFor(() => expect(loginFormVisible()).toBe(true));
+
+    expect(screen).toHavePathname('/login');
+    expect(fake.callsTo('GET', DAY)).toHaveLength(0);
+  });
+
+  it('a signed-in user reaches the workout screen with only the date as parameter', async () => {
+    await seedStoredSession();
+    fake.on('GET', ME, { data: user });
+    fake.on('GET', DAY, { status: 404, data: { detail: 'not found' } });
+
+    await renderApp(WORKOUT);
+
+    expect(await screen.findByText('Nenhum treino agendado para este dia.')).toBeTruthy();
+    expect(screen).toHavePathname(WORKOUT);
+    expect(screen).toHaveSearchParams({ date: '2026-12-04' });
+    expect(loginFormVisible()).toBe(false);
+  });
+});
