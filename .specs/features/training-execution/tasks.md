@@ -272,16 +272,16 @@ T53 → T54 → T55 → T56 → T57 → T58
 
 **Done when**:
 
-- [ ] `isPyramid('15-12-10')` é verdadeiro; `'12'`, `'10-12'` com 2 valores é pirâmide e `null` é falso (regra: 2 ou mais valores separados por `-`)
-- [ ] `setCount` devolve o número de valores da pirâmide, senão `planned_sets`, senão 1; `planned_sets` 0 ou nulo dá 1
-- [ ] `prefillLoads('10-20-30kg', ex)` dá `['10','20','30']`; `'40'` repete em todas as séries; contagem diferente dá vazios; `''` ou `null` dá vazios
-- [ ] Gate: `npx jest tests/training/loads.test.ts && npm run typecheck`
-- [ ] `npm test` stays green with no test deleted or weakened
+- [x] `isPyramid('15-12-10')` é verdadeiro; `'12'`, `'10-12'` com 2 valores é pirâmide e `null` é falso (regra: 2 ou mais valores separados por `-`)
+- [x] `setCount` devolve o número de valores da pirâmide, senão `planned_sets`, senão 1; `planned_sets` 0 ou nulo dá 1
+- [x] `prefillLoads('10-20-30kg', ex)` dá `['10','20','30']`; `'40'` repete em todas as séries; contagem diferente dá vazios; `''` ou `null` dá vazios
+- [x] Gate: `npx jest tests/training/loads.test.ts && npm run typecheck`
+- [x] `npm test` stays green with no test deleted or weakened
 
 **Tests**: unit
 **Gate**: quick
 **Commit**: `feat(training): derive sets and prefill loads`
-**Status**: Pending
+**Status**: Done
 
 ---
 

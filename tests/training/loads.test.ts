@@ -1,0 +1,59 @@
+import { isPyramid, prefillLoads, setCount } from '@/features/training/domain/loads';
+
+const ex = (planned_reps: string | null, planned_sets: number | null = null) => ({ planned_reps, planned_sets });
+
+describe('isPyramid (TRAIN-05)', () => {
+  it.each([
+    ['15-12-10', true],
+    ['10-12', true],
+    ['12', false],
+    ['', false],
+    [null, false],
+  ])('isPyramid(%p) is %p', (reps, expected) => {
+    expect(isPyramid(reps)).toBe(expected);
+  });
+});
+
+describe('setCount (TRAIN-05)', () => {
+  it('is the number of pyramid values', () => {
+    expect(setCount(ex('15-12-10', 4))).toBe(3);
+    expect(setCount(ex('10-12', 5))).toBe(2);
+  });
+
+  it('is planned_sets when not a pyramid', () => {
+    expect(setCount(ex('12', 4))).toBe(4);
+    expect(setCount(ex(null, 3))).toBe(3);
+  });
+
+  it('is 1 when planned_sets is 0 or null', () => {
+    expect(setCount(ex('12', 0))).toBe(1);
+    expect(setCount(ex('12', null))).toBe(1);
+    expect(setCount(ex(null, null))).toBe(1);
+  });
+});
+
+describe('prefillLoads (TRAIN-06)', () => {
+  it('uses one value per step when the count matches the pyramid', () => {
+    expect(prefillLoads('10-20-30kg', ex('15-12-10', 3))).toEqual(['10', '20', '30']);
+  });
+
+  it('repeats a single value on every step of a pyramid', () => {
+    expect(prefillLoads('40', ex('15-12-10', 3))).toEqual(['40', '40', '40']);
+    expect(prefillLoads('40kg', ex('15-12-10', 3))).toEqual(['40', '40', '40']);
+  });
+
+  it('gives empty entries when the value count differs from the steps', () => {
+    expect(prefillLoads('10-20kg', ex('15-12-10', 3))).toEqual(['', '', '']);
+  });
+
+  it('gives empty entries for an empty or null weight', () => {
+    expect(prefillLoads('', ex('15-12-10', 3))).toEqual(['', '', '']);
+    expect(prefillLoads(null, ex('15-12-10', 3))).toEqual(['', '', '']);
+  });
+
+  it('gives a single entry for a non-pyramid exercise (TRAIN-05)', () => {
+    expect(prefillLoads('40kg', ex('12', 4))).toEqual(['40']);
+    expect(prefillLoads(null, ex('12', 4))).toEqual(['']);
+    expect(prefillLoads('10-20-30kg', ex('12', 4))).toEqual(['']);
+  });
+});
