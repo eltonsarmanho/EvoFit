@@ -301,7 +301,6 @@ export function refreshWorkout(): Promise<void> {
     const after = get();
     if (!sameWorkout(before, after)) return;
     const items = { ...after.items };
-    const heal: number[] = [];
     for (const id of Object.keys(items).map(Number)) {
       const row = rows.find((candidate) => candidate.exercise_id === id);
       const item = items[id];
@@ -310,18 +309,8 @@ export function refreshWorkout(): Promise<void> {
         savedVersion: Math.max(item.savedVersion, row?.saved_version ?? 0),
         outbox: queued.find((candidate) => candidate.exercise_id === id)?.status ?? null,
       };
-      // The engine clears `dirty` when it confirms the concluded version, but an edit made after that
-      // conclusion is still unsent: memory is the truth, so the stored flag is put back.
-      if (item.dirty && row && row.dirty === 0) heal.push(id);
     }
     set({ items });
-    for (const id of heal) {
-      try {
-        await upsertDraft(getLocalDb(), userId, toRow(after, id, items[id]));
-      } catch {
-        // the edit is still in memory; the next write retries
-      }
-    }
   });
 }
 

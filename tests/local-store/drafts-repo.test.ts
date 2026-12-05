@@ -82,10 +82,22 @@ describe('getDrafts / upsertDraft (TRAIN-16, TRAIN-17, TRAIN-18)', () => {
 });
 
 describe('markDraftSaved (TRAIN-15, TRAIN-33)', () => {
-  it('sets saved_version and clears dirty when the version is the concluded one', async () => {
+  it('TRAIN-15: keeps dirty when the confirmed version is the concluded one (an edit made after the conclusion is still unsent)', async () => {
     await upsertDraft(db, 'u1', draft({ concluded_version: 2, dirty: 1 }));
     await markDraftSaved(db, 'u1', 10, 1, 2);
+    expect((await getDrafts(db, 'u1', 10))[0]).toMatchObject({ saved_version: 2, dirty: 1 });
+  });
+
+  it('sets saved_version and leaves a clean draft clean', async () => {
+    await upsertDraft(db, 'u1', draft({ concluded_version: 2, dirty: 0 }));
+    await markDraftSaved(db, 'u1', 10, 1, 2);
     expect((await getDrafts(db, 'u1', 10))[0]).toMatchObject({ saved_version: 2, dirty: 0 });
+  });
+
+  it('TRAIN-15: a new conclusion clears dirty', async () => {
+    await upsertDraft(db, 'u1', draft({ concluded_version: 2, saved_version: 2, dirty: 1 }));
+    await upsertDraft(db, 'u1', draft({ concluded_version: 3, saved_version: 2, dirty: 0 }));
+    expect((await getDrafts(db, 'u1', 10))[0]).toMatchObject({ concluded_version: 3, saved_version: 2, dirty: 0 });
   });
 
   it('keeps dirty when the confirmed version is older than the concluded one', async () => {

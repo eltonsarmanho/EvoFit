@@ -55,9 +55,9 @@ export async function deleteDraft(db: LocalDb, userId: string, scheduleId: numbe
 }
 
 /**
- * Records a server confirmation of `version`. `saved_version` only moves forward, and
- * `dirty` is cleared only when `version` is the concluded one: a newer conclusion made
- * during the send keeps the draft marked as changed (TRAIN-15, TRAIN-33).
+ * Records a server confirmation of `version`. `saved_version` only moves forward. `dirty` is never
+ * touched: only a new conclusion (`upsertDraft`) clears it, so an edit made after the conclusion
+ * stays marked as unsent when the server confirms the older state (TRAIN-15, TRAIN-33).
  */
 export async function markDraftSaved(
   db: LocalDb,
@@ -68,10 +68,9 @@ export async function markDraftSaved(
 ): Promise<void> {
   await db.run(
     `UPDATE drafts
-     SET saved_version = MAX(saved_version, ?),
-         dirty = CASE WHEN concluded_version = ? THEN 0 ELSE dirty END
+     SET saved_version = MAX(saved_version, ?)
      WHERE user_id = ? AND schedule_id = ? AND exercise_id = ?`,
-    [version, version, userId, scheduleId, exerciseId],
+    [version, userId, scheduleId, exerciseId],
   );
 }
 
