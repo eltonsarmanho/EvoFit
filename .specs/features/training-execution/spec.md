@@ -31,7 +31,7 @@ O backend não muda. O app usa as rotas de `diary` já existentes; o envio é um
 | Feature | Reason |
 | ------- | ------ |
 | Editar ou apagar uma execução de dia anterior (`PUT`/`DELETE /diary/exercise-executions`) | Pertence a `diary-history`; aqui só o upsert do treino em andamento. |
-| Desagendar um treino (`DELETE /diary/calendar/schedule/{date}`) | Fora do MVP; o treinador e a web cobrem. |
+| Desagendar um treino (`DELETE /diary/calendar/schedule/{date}`) | Passou para a feature `training-adjustments` (UNSCH-01 a 14), com guarda no servidor. |
 | Calendário mensal, PDF do dia, notas por exercício | `diary-history`. O campo `notes` é sempre enviado como `null`. |
 | Registro por série no backend | Decisão D5: o backend guarda só a string agregada; mudar isso é outra feature no backend. |
 | Aviso do fim do descanso com o app em segundo plano (notificação local) | Decisão do responsável: o timer vale só com o app aberto, sem `expo-notifications`. |
@@ -235,7 +235,7 @@ O backend não muda. O app usa as rotas de `diary` já existentes; o envio é um
 
 **Acceptance Criteria**:
 
-1. WHERE o exercício tem `urls` com endereços `https` THEN the system SHALL exibir um botão "Ver vídeo" por endereço, que o abre no navegador ou no aplicativo do sistema.  <!-- TRAIN-64 -->
+1. WHERE o exercício tem `urls` com endereços `https` THEN the system SHALL exibir um botão "Ver vídeo" por endereço, que o abre no navegador ou no aplicativo do sistema. (Substituído por VID-01 a VID-08 de `training-adjustments`: o vídeo de YouTube passa a tocar dentro do cartão.)  <!-- TRAIN-64 -->
 2. IF um endereço de `urls` não usa `https` THEN the system SHALL ignorá-lo e SHALL NOT exibir botão para ele.  <!-- TRAIN-65 -->
 
 **Independent Test**: Abrir um exercício com `urls` e tocar em "Ver vídeo".
