@@ -1064,16 +1064,16 @@ T53 → T54 → T55 → T56 → T57 → T58
 
 **Done when**:
 
-- [ ] `inspectBeforeSignOut` devolve a contagem de itens `pending`, `sending` e `attention` do usuário atual
-- [ ] `signOutDiscarding` apaga os dados do usuário e depois chama `sessionManager.end('user')`; se o apagamento falha, a sessão termina mesmo assim
-- [ ] Sem pendentes, apaga rascunhos e respostas guardadas e termina a sessão (TRAIN-43)
-- [ ] Gate: `npx jest tests/training/sign-out.test.ts && npm run typecheck`
-- [ ] `npm test` stays green with no test deleted or weakened
+- [x] `inspectBeforeSignOut` devolve a contagem de itens `pending`, `sending` e `attention` do usuário atual
+- [x] `signOutDiscarding` apaga os dados do usuário e depois chama `sessionManager.end('user')`; se o apagamento falha, a sessão termina mesmo assim
+- [x] Sem pendentes, apaga rascunhos e respostas guardadas e termina a sessão (TRAIN-43)
+- [x] Gate: `npx jest tests/training/sign-out.test.ts && npm run typecheck`
+- [x] `npm test` stays green with no test deleted or weakened
 
 **Tests**: unit
 **Gate**: quick
 **Commit**: `feat(training): add the sign-out gate logic`
-**Status**: Pending
+**Status**: Done
 
 ---
 
