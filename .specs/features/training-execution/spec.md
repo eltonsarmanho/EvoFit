@@ -93,7 +93,7 @@ O backend não muda. O app usa as rotas de `diary` já existentes; o envio é um
 10. The system SHALL exibir uma barra de progresso com o número de exercícios concluídos sobre o total e o texto "N de M exercícios".  <!-- TRAIN-10 -->
 11. WHEN o aluno desliza para o lado ou toca em "Anterior" ou "Próximo" THEN the system SHALL trocar para o exercício vizinho, sem perder as cargas e marcações digitadas.  <!-- TRAIN-11 -->
 12. WHEN o aluno toca em "Concluir exercício" com todas as cargas válidas THEN the system SHALL gravar o estado no rascunho (TRAIN-16), enfileirar o envio (TRAIN-24) e avançar para o próximo exercício.  <!-- TRAIN-12 -->
-13. WHEN o exercício é concluído THEN the system SHALL montar `actual_weight` no formato de Assumptions (`"40-42.5-45kg"` para pirâmide, `"40"` para valor único, `""` sem carga), `sets_completed` com o número de séries marcadas e `reps_completed` com `planned_reps`.  <!-- TRAIN-13 -->
+13. WHEN o exercício é concluído THEN the system SHALL montar `actual_weight` no formato de Assumptions (`"40-42.5-45kg"` para pirâmide, `"40"` para valor único, `""` sem carga; em pirâmide com séries em branco, SHALL omitir as séries vazias, de modo que `["40","","45"]` vira `"40-45kg"` e `["40","",""]` vira `"40kg"`), `sets_completed` com o número de séries marcadas e `reps_completed` com `planned_reps`.  <!-- TRAIN-13 -->
 14. WHEN todos os exercícios do treino estão com envio confirmado pelo servidor THEN the system SHALL exibir "Treino concluído".  <!-- TRAIN-14 -->
 15. WHEN o aluno altera carga ou séries de um exercício já concluído THEN the system SHALL tirá-lo do estado "salvo no servidor", e SHALL exigir tocar de novo em "Concluir exercício" para reenviar.  <!-- TRAIN-15 -->
 
@@ -134,7 +134,7 @@ O backend não muda. O app usa as rotas de `diary` já existentes; o envio é um
 2. WHILE há conexão e existem itens pendentes the system SHALL enviar `POST /diary/exercise-executions`, um item por vez, na ordem em que foram enfileirados.  <!-- TRAIN-25 -->
 3. WHEN o servidor responde 2xx THEN the system SHALL marcar o item como "Salvo no servidor" e SHALL NOT exibir esse estado antes dessa resposta.  <!-- TRAIN-26 -->
 4. The system SHALL exibir em cada exercício um destes estados: "Não concluído", "Pendente de envio", "Enviando…", "Salvo no servidor" ou "Precisa de atenção".  <!-- TRAIN-27 -->
-5. IF o envio falha por erro de rede, tempo esgotado, 408, 429 ou 5xx THEN the system SHALL manter o item pendente e tentar de novo após 5 s, 15 s, 45 s, 2 min e depois a cada 5 min, reiniciando a espera ao voltar a conexão e ao voltar ao primeiro plano.  <!-- TRAIN-28 -->
+5. IF o envio falha por erro de rede, tempo esgotado, 408, 429 ou 5xx THEN the system SHALL manter o item pendente e tentar de novo após 5 s, 15 s, 45 s, 2 min e depois a cada 5 min, enviando na hora os itens em espera ao voltar a conexão e ao voltar ao primeiro plano, sem zerar o contador de tentativas (a próxima falha usa o atraso seguinte).  <!-- TRAIN-28 -->
 6. IF o servidor responde 400, 404, 422 ou outro 4xx que não seja 401, 408 ou 429 THEN the system SHALL marcar o item como "Precisa de atenção", não repeti-lo sozinho e exibir "Este exercício não pôde ser salvo. Toque para tentar de novo."  <!-- TRAIN-29 -->
 7. WHEN o aluno toca em "Tentar de novo" num item "Precisa de atenção" THEN the system SHALL voltá-lo a pendente e enviar.  <!-- TRAIN-30 -->
 8. WHEN o aluno toca em "Descartar" num item "Precisa de atenção" THEN the system SHALL apagar o item da fila e o rascunho do exercício e exibi-lo como "Não concluído".  <!-- TRAIN-31 -->
@@ -160,7 +160,7 @@ O backend não muda. O app usa as rotas de `diary` já existentes; o envio é um
 
 1. WHEN o aluno toca em "Sair" e há itens pendentes ou "precisa de atenção" do usuário atual THEN the system SHALL exibir um diálogo com a contagem e as ações "Tentar enviar agora", "Sair e descartar" e "Cancelar", sem encerrar a sessão.  <!-- TRAIN-39 -->
 2. WHEN o aluno toca em "Tentar enviar agora" com conexão THEN the system SHALL enviar os pendentes e, se todos forem confirmados, SHALL encerrar a sessão; se restar algum, SHALL voltar ao diálogo com a contagem restante.  <!-- TRAIN-40 -->
-3. IF não há conexão THEN the system SHALL exibir no diálogo apenas "Sair e descartar" e "Cancelar", com o texto "Os N registros não enviados serão perdidos."  <!-- TRAIN-41 -->
+3. IF não há conexão THEN the system SHALL exibir no diálogo apenas "Sair e descartar" e "Cancelar", com o texto "Os N registros não enviados serão perdidos." (com N = 1: "O 1 registro não enviado será perdido.")  <!-- TRAIN-41 -->
 4. WHEN o aluno toca em "Sair e descartar" THEN the system SHALL apagar rascunhos, fila e respostas guardadas do usuário e depois encerrar a sessão pelo fluxo de `mobile-auth`.  <!-- TRAIN-42 -->
 5. WHEN o aluno toca em "Sair" e não há itens pendentes THEN the system SHALL apagar rascunhos e respostas guardadas do usuário e encerrar a sessão sem diálogo.  <!-- TRAIN-43 -->
 
@@ -182,7 +182,7 @@ O backend não muda. O app usa as rotas de `diary` já existentes; o envio é um
 4. WHEN a contagem chega a 0 THEN the system SHALL vibrar uma vez e exibir "Descanso concluído".  <!-- TRAIN-47 -->
 5. WHEN o aluno toca em "Pular descanso" THEN the system SHALL encerrar a contagem sem vibrar.  <!-- TRAIN-48 -->
 6. WHILE a tela de execução está em foco e há descanso em andamento the system SHALL manter a tela acesa, e SHALL liberá-la ao sair da tela ou ao terminar o descanso.  <!-- TRAIN-49 -->
-7. WHEN o app volta ao primeiro plano THEN the system SHALL recalcular o tempo restante pelo instante final; se já passou, SHALL exibir "Descanso concluído" sem vibrar.  <!-- TRAIN-50 -->
+7. WHEN o app volta ao primeiro plano THEN the system SHALL recalcular o tempo restante pelo instante final; se já passou, SHALL exibir "Descanso concluído" sem vibrar. A vibração do TRAIN-47 só ocorre se o fim acontece até 2 s depois do instante previsto.  <!-- TRAIN-50 -->
 8. The system SHALL NOT gravar o timer no SQLite nem enviá-lo ao backend.  <!-- TRAIN-51 -->
 
 **Independent Test**: Marcar a primeira série de um exercício com "45seg de Descanso" e ver a contagem de 45 s terminar com vibração.
