@@ -825,16 +825,16 @@ T53 → T54 → T55 → T56 → T57 → T58
 
 **Done when**:
 
-- [ ] Online é `isConnected === true` e `isInternetReachable !== false`
-- [ ] Ao voltar a conexão e ao voltar ao primeiro plano, `outbox.kick()` é chamado uma vez
-- [ ] `startConnectivity` devolve a função que cancela as duas assinaturas
-- [ ] Gate: `npx jest tests/training/connectivity.test.tsx && npm run typecheck`
-- [ ] `npm test` stays green with no test deleted or weakened
+- [x] Online é `isConnected === true` e `isInternetReachable !== false`
+- [x] Ao voltar a conexão e ao voltar ao primeiro plano, `outbox.kick()` é chamado uma vez
+- [x] `startConnectivity` devolve a função que cancela as duas assinaturas
+- [x] Gate: `npx jest tests/training/connectivity.test.tsx && npm run typecheck`
+- [x] `npm test` stays green with no test deleted or weakened
 
 **Tests**: component
 **Gate**: quick
 **Commit**: `feat(training): track connectivity for the outbox`
-**Status**: Pending
+**Status**: Done
 
 ---
 
