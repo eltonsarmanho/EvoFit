@@ -1585,15 +1585,15 @@ T53 → T54 → T55 → T56 → T57 → T58
 
 **Done when**:
 
-- [ ] Lista os dias de hoje até o fim do ciclo (no máximo 14), sem dias antes do início do ciclo
-- [ ] Seleciona um dia e informa `onSelect('YYYY-MM-DD')`; hoje vem marcado como "Hoje"
-- [ ] Gate: `npx jest tests/training/day-picker.test.tsx && npm run typecheck`
-- [ ] `npm test` stays green with no test deleted or weakened
+- [x] Lista os dias de hoje até o fim do ciclo (no máximo 14), sem dias antes do início do ciclo
+- [x] Seleciona um dia e informa `onSelect('YYYY-MM-DD')`; hoje vem marcado como "Hoje"
+- [x] Gate: `npx jest tests/training/day-picker.test.tsx && npm run typecheck`
+- [x] `npm test` stays green with no test deleted or weakened
 
 **Tests**: component
 **Gate**: quick
 **Commit**: `feat(training): add the day picker`
-**Status**: Pending
+**Status**: Done
 
 ---
 
