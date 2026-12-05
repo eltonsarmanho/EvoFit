@@ -44,11 +44,11 @@
 
 ## Handoff
 
-- **Feature**: `.specs/features/training-adjustments`
-- **Phase / Task**: Execute concluído (T1-T19 feitas e commitadas, Gate build verde); próximo passo: Verifier independente (gera `validation.md`)
-- **Completed**: `mobile-auth` implementada e validada (PASS, `validation.md`); `training-execution` implementada (TRAIN-01..65, T1-T58); `training-adjustments` implementada (UNSCH-01..14, VID-01..11, T1-T19); sem veredito de verificação ainda
+- **Feature**: `.specs/features/diary-history`
+- **Phase / Task**: Tasks aprovado (T1-T30, 6 fases, nenhuma executada); próximo passo: Execute da Fase 1 em lotes
+- **Completed**: `mobile-auth` (PASS); `training-execution` (PASS, TRAIN-01..65); `training-adjustments` (PASS-WITH-GAPS com as lacunas fechadas, UNSCH-01..14, VID-01..11); `diary-history` spec e design aprovados (DIARY-01..39)
 - **In-progress** (file:line): none
-- **Next step**: despachar o Verifier independente para `training-adjustments` (spec.md como fonte de verdade, sensor de discriminação) e só então tratar a feature como validada. Depois: verificação manual em aparelho (Expo Go, modo avião, vídeo embutido, remover agendamento) e a feature `diary-history`. UNSCH-01 e UNSCH-02 só valem após o deploy do backend, que exige autorização do responsável; até lá o app não mostra a remoção (UNSCH-14)
-- **Blockers**: deploy do backend (`training-adjustments` e `backend-mobile-auth`) depende de autorização; verificação manual M5 do `mobile-auth` no aparelho
+- **Next step**: executar T1-T30 de `diary-history` (commit atômico por task) e despachar o Verifier independente. Fora do código, com o responsável: verificação manual em aparelho, deploy do backend (`backend-mobile-auth` e os dois commits de `training-adjustments`, juntos), `git push`
+- **Blockers**: deploy do backend depende de autorização; a marca de "concluído" e a progressão do Diário dependem de `scheduled_dates` (deploy de `training-adjustments`); M5 do `mobile-auth` no aparelho
 - **Uncommitted files**: none
 - **Branch**: main (local, sem push)

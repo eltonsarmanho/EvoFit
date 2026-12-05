@@ -168,47 +168,47 @@ Explicitamente excluído para evitar crescimento de escopo.
 
 | Requirement ID | Story | Phase | Status |
 | -------------- | ----- | ----- | ------ |
-| DIARY-01 | P1: Calendário do mês | Specify | Pending |
-| DIARY-02 | P1: Calendário do mês | Specify | Pending |
-| DIARY-03 | P1: Calendário do mês | Specify | Pending |
-| DIARY-04 | P1: Calendário do mês | Specify | Pending |
-| DIARY-05 | P1: Calendário do mês | Specify | Pending |
-| DIARY-06 | P1: Calendário do mês | Specify | Pending |
-| DIARY-07 | P1: Calendário do mês | Specify | Pending |
-| DIARY-08 | P1: Calendário do mês | Specify | Pending |
-| DIARY-09 | P1: Calendário do mês | Specify | Pending |
-| DIARY-10 | P1: Calendário do mês | Specify | Pending |
-| DIARY-11 | P1: Calendário do mês | Specify | Pending |
-| DIARY-12 | P1: Calendário do mês | Specify | Pending |
-| DIARY-13 | P1: Calendário do mês | Specify | Pending |
-| DIARY-14 | P1: Detalhe do dia | Specify | Pending |
-| DIARY-15 | P1: Detalhe do dia | Specify | Pending |
-| DIARY-16 | P1: Detalhe do dia | Specify | Pending |
-| DIARY-17 | P1: Detalhe do dia | Specify | Pending |
-| DIARY-18 | P1: Detalhe do dia | Specify | Pending |
-| DIARY-19 | P1: Detalhe do dia | Specify | Pending |
-| DIARY-20 | P1: Detalhe do dia | Specify | Pending |
-| DIARY-21 | P1: Detalhe do dia | Specify | Pending |
-| DIARY-22 | P1: Detalhe do dia | Specify | Pending |
-| DIARY-23 | P1: Detalhe do dia | Specify | Pending |
-| DIARY-24 | P1: Detalhe do dia | Specify | Pending |
-| DIARY-25 | P1: Detalhe do dia | Specify | Pending |
-| DIARY-26 | P1: Detalhe do dia | Specify | Pending |
-| DIARY-27 | P2: Progressão por ciclo | Specify | Pending |
-| DIARY-28 | P2: Progressão por ciclo | Specify | Pending |
-| DIARY-29 | P2: Progressão por ciclo | Specify | Pending |
-| DIARY-30 | P2: Progressão por ciclo | Specify | Pending |
-| DIARY-31 | P2: Progressão por ciclo | Specify | Pending |
-| DIARY-32 | P2: Progressão por ciclo | Specify | Pending |
-| DIARY-33 | P2: Progressão por ciclo | Specify | Pending |
-| DIARY-34 | P2: Progressão por ciclo | Specify | Pending |
-| DIARY-35 | P2: Leitura offline do diário | Specify | Pending |
-| DIARY-36 | P2: Leitura offline do diário | Specify | Pending |
-| DIARY-37 | P2: Leitura offline do diário | Specify | Pending |
-| DIARY-38 | P2: Leitura offline do diário | Specify | Pending |
-| DIARY-39 | P2: Leitura offline do diário | Specify | Pending |
+| DIARY-01 | P1: Calendário do mês | Tasks | Pending |
+| DIARY-02 | P1: Calendário do mês | Tasks | Pending |
+| DIARY-03 | P1: Calendário do mês | Tasks | Pending |
+| DIARY-04 | P1: Calendário do mês | Tasks | Pending |
+| DIARY-05 | P1: Calendário do mês | Tasks | Pending |
+| DIARY-06 | P1: Calendário do mês | Tasks | Pending |
+| DIARY-07 | P1: Calendário do mês | Tasks | Pending |
+| DIARY-08 | P1: Calendário do mês | Tasks | Pending |
+| DIARY-09 | P1: Calendário do mês | Tasks | Pending |
+| DIARY-10 | P1: Calendário do mês | Tasks | Pending |
+| DIARY-11 | P1: Calendário do mês | Tasks | Pending |
+| DIARY-12 | P1: Calendário do mês | Tasks | Pending |
+| DIARY-13 | P1: Calendário do mês | Tasks | Pending |
+| DIARY-14 | P1: Detalhe do dia | Tasks | Pending |
+| DIARY-15 | P1: Detalhe do dia | Tasks | Pending |
+| DIARY-16 | P1: Detalhe do dia | Tasks | Pending |
+| DIARY-17 | P1: Detalhe do dia | Tasks | Pending |
+| DIARY-18 | P1: Detalhe do dia | Tasks | Pending |
+| DIARY-19 | P1: Detalhe do dia | Tasks | Pending |
+| DIARY-20 | P1: Detalhe do dia | Tasks | Pending |
+| DIARY-21 | P1: Detalhe do dia | Tasks | Pending |
+| DIARY-22 | P1: Detalhe do dia | Tasks | Pending |
+| DIARY-23 | P1: Detalhe do dia | Tasks | Pending |
+| DIARY-24 | P1: Detalhe do dia | Tasks | Pending |
+| DIARY-25 | P1: Detalhe do dia | Tasks | Pending |
+| DIARY-26 | P1: Detalhe do dia | Tasks | Pending |
+| DIARY-27 | P2: Progressão por ciclo | Tasks | Pending |
+| DIARY-28 | P2: Progressão por ciclo | Tasks | Pending |
+| DIARY-29 | P2: Progressão por ciclo | Tasks | Pending |
+| DIARY-30 | P2: Progressão por ciclo | Tasks | Pending |
+| DIARY-31 | P2: Progressão por ciclo | Tasks | Pending |
+| DIARY-32 | P2: Progressão por ciclo | Tasks | Pending |
+| DIARY-33 | P2: Progressão por ciclo | Tasks | Pending |
+| DIARY-34 | P2: Progressão por ciclo | Tasks | Pending |
+| DIARY-35 | P2: Leitura offline do diário | Tasks | Pending |
+| DIARY-36 | P2: Leitura offline do diário | Tasks | Pending |
+| DIARY-37 | P2: Leitura offline do diário | Tasks | Pending |
+| DIARY-38 | P2: Leitura offline do diário | Tasks | Pending |
+| DIARY-39 | P2: Leitura offline do diário | Tasks | Pending |
 
-**Coverage:** 39 total, 0 mapped to tasks, 39 unmapped ⚠️ (tasks ainda não escritas)
+**Coverage:** 39 total, 39 mapped to tasks, 0 unmapped
 
 ### Implicit-requirement dimensions
 
