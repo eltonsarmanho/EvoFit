@@ -385,17 +385,17 @@ T53 → T54 → T55 → T56 → T57 → T58
 
 **Done when**:
 
-- [ ] Linha no outbox decide: `pending`, `sending` ou `attention`
-- [ ] Sem outbox: `saved_version > 0` e `dirty = 0` dá `saved`; senão `not_done`
-- [ ] `dirty = 1` sobre um exercício salvo dá `not_done` (TRAIN-15) e nunca `saved`
-- [ ] Rascunho concluído sem confirmação do servidor nunca dá `saved`
-- [ ] Gate: `npx jest tests/training/exercise-status.test.ts && npm run typecheck`
-- [ ] `npm test` stays green with no test deleted or weakened
+- [x] Linha no outbox decide: `pending`, `sending` ou `attention`
+- [x] Sem outbox: `saved_version > 0` e `dirty = 0` dá `saved`; senão `not_done`
+- [x] `dirty = 1` sobre um exercício salvo dá `not_done` (TRAIN-15) e nunca `saved`
+- [x] Rascunho concluído sem confirmação do servidor nunca dá `saved`
+- [x] Gate: `npx jest tests/training/exercise-status.test.ts && npm run typecheck`
+- [x] `npm test` stays green with no test deleted or weakened
 
 **Tests**: unit
 **Gate**: quick
 **Commit**: `feat(training): derive the exercise status`
-**Status**: Pending
+**Status**: Done
 
 ---
 
