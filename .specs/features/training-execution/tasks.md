@@ -1269,15 +1269,15 @@ T53 → T54 → T55 → T56 → T57 → T58
 
 **Done when**:
 
-- [ ] Mostra "2 de 5 exercícios" e `accessibilityValue` com mínimo, máximo e atual
-- [ ] Largura proporcional; 0 de 0 não quebra
-- [ ] Gate: `npx jest tests/training/progress-bar.test.tsx && npm run typecheck`
-- [ ] `npm test` stays green with no test deleted or weakened
+- [x] Mostra "2 de 5 exercícios" e `accessibilityValue` com mínimo, máximo e atual
+- [x] Largura proporcional; 0 de 0 não quebra
+- [x] Gate: `npx jest tests/training/progress-bar.test.tsx && npm run typecheck`
+- [x] `npm test` stays green with no test deleted or weakened
 
 **Tests**: component
 **Gate**: quick
 **Commit**: `feat(training): add the progress bar`
-**Status**: Pending
+**Status**: Done
 
 ---
 
