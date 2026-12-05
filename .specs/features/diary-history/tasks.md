@@ -134,16 +134,16 @@ T28 → T29 → T30
 
 **Done when**:
 
-- [ ] As duas paletas têm as seis chaves com hex válido e a mesma lista de chaves (o tipo `ThemeColors` as inclui)
-- [ ] Nenhuma cor nova fora de `tokens.ts`
-- [ ] Gate: o teste de tema existente continua verde
-- [ ] Gate (quick): `npx jest <arquivos de teste da task> && npm run typecheck && npx eslint <arquivos da task>`
-- [ ] Commit atômico feito, sem push
+- [x] As duas paletas têm as seis chaves com hex válido e a mesma lista de chaves (o tipo `ThemeColors` as inclui)
+- [x] Nenhuma cor nova fora de `tokens.ts`
+- [x] Gate: o teste de tema existente continua verde
+- [x] Gate (quick): `npx jest <arquivos de teste da task> && npm run typecheck && npx eslint <arquivos da task>`
+- [x] Commit atômico feito, sem push
 
 **Tests**: unit
 **Gate**: quick
 **Commit**: `feat(theme): add the heart-rate zone tokens`
-**Status**: Pending
+**Status**: Done
 
 ---
 

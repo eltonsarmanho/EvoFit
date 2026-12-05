@@ -14,6 +14,12 @@ export const palette = {
     success: '#16A34A',
     warning: '#D97706',
     danger: '#DC2626',
+    zone0: '#94A3B8',
+    zone1: '#0EA5E9',
+    zone2: '#16A34A',
+    zone3: '#CA8A04',
+    zone4: '#EA580C',
+    zone5: '#DC2626',
   },
   dark: {
     background: '#0B1220',
@@ -28,6 +34,12 @@ export const palette = {
     success: '#22C55E',
     warning: '#F59E0B',
     danger: '#EF4444',
+    zone0: '#64748B',
+    zone1: '#38BDF8',
+    zone2: '#4ADE80',
+    zone3: '#FACC15',
+    zone4: '#FB923C',
+    zone5: '#F87171',
   },
 } as const;
 
