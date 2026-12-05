@@ -533,17 +533,17 @@ T53 → T54 → T55 → T56 → T57 → T58
 
 **Done when**:
 
-- [ ] `eraseUser(u)` apaga rascunhos, fila e respostas de `u` e mantém as de outros
-- [ ] `purgeOtherUsers(u)` apaga tudo que não é de `u` nas três tabelas
-- [ ] `eraseResponseCache(u)` apaga só `response_cache` de `u`
-- [ ] Uma falha no meio desfaz a operação inteira (transação)
-- [ ] Gate: `npx jest tests/local-store && npm run typecheck`
-- [ ] `npm test` stays green with no test deleted or weakened
+- [x] `eraseUser(u)` apaga rascunhos, fila e respostas de `u` e mantém as de outros
+- [x] `purgeOtherUsers(u)` apaga tudo que não é de `u` nas três tabelas
+- [x] `eraseResponseCache(u)` apaga só `response_cache` de `u`
+- [x] Uma falha no meio desfaz a operação inteira (transação)
+- [x] Gate: `npx jest tests/local-store && npm run typecheck`
+- [x] `npm test` stays green with no test deleted or weakened
 
 **Tests**: unit
 **Gate**: full
 **Commit**: `feat(training): erase local data per user`
-**Status**: Pending
+**Status**: Done
 
 ---
 
