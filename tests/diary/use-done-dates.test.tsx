@@ -53,10 +53,10 @@ function wrapper({ children }: { children: ReactNode }) {
   return <QueryClientProvider client={client}>{children}</QueryClientProvider>;
 }
 
-function draft(workoutDate: string, concluded: number) {
+function draft(workoutDate: string, concluded: number, exerciseId = 1) {
   return {
     schedule_id: 10,
-    exercise_id: 1,
+    exercise_id: exerciseId,
     workout_date: workoutDate,
     loads: '["40"]',
     checked: '[true]',
@@ -87,7 +87,7 @@ describe('DIARY-06: server and device dates', () => {
       ]),
     );
     await upsertDraft(mockDb, '7', draft('2026-12-05', 1));
-    await upsertDraft(mockDb, '7', draft('2026-12-06', 0));
+    await upsertDraft(mockDb, '7', draft('2026-12-06', 0, 2));
 
     const { result } = await renderHook(() => useDoneDates(), { wrapper });
 
