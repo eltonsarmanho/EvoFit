@@ -1,0 +1,178 @@
+# Ajustes de Treino (training-adjustments) — Specification
+
+## Problem Statement
+
+Dois pontos apareceram ao usar `training-execution` no aparelho. Primeiro, o aluno agenda um treino para uma data e não consegue desfazer: se escolher a data errada, fica preso a ela. Segundo, "Ver vídeo" abre o aplicativo do YouTube, o aluno sai do exercício e perde o foco do treino. Esta feature entrega "Remover agendamento" no detalhe do treino, só enquanto o treino do dia não foi concluído, e passa a mostrar o vídeo dentro do cartão do exercício.
+
+O backend precisa mudar em dois pontos pequenos, no repositório privado: hoje `DELETE /diary/calendar/schedule/{date}` apaga o agendamento e, em cascata, todas as cargas registradas do dia, sem nenhuma verificação. A regra "treino concluído não pode ser desagendado" precisa valer no servidor, e o app precisa saber quais datas estão agendadas e quais já têm cargas.
+
+## Contrato do backend usado (verificado no repositório privado)
+
+| Chamada | Antes | Depois desta feature |
+| ------- | ----- | -------------------- |
+| `DELETE /diary/calendar/schedule/{YYYY-MM-DD}` | Apaga o agendamento do aluno na data e, em cascata, as execuções. 404 se não há agendamento. | Igual, mas devolve **409** e não apaga nada quando há execuções registradas na data. |
+| `GET /diary/calendar/cycle-trainings` | Cada treino traz `scheduled_count`. | Cada treino traz também `scheduled_dates: [{date, has_executions}]`, em ordem crescente de data, para os mesmos agendamentos contados em `scheduled_count`. Campo aditivo: clientes antigos não quebram. |
+
+O app autentica por token e nunca envia `google_id`. As duas mudanças do backend só valem depois do deploy, que exige autorização separada do responsável; até lá o app não mostra a remoção (UNSCH-14).
+
+Os vídeos vêm em `urls` de cada exercício (`GET /diary/exercises/{date}`) e são, na prática, links do YouTube; a web extrai o ID do vídeo e usa o embed.
+
+## Goals
+
+- [ ] O aluno remove o agendamento de um treino ainda não concluído, com confirmação, e a lista reflete a mudança.
+- [ ] Um treino com qualquer carga registrada nunca é desagendado, nem pelo app nem pela rota do servidor.
+- [ ] O aluno assiste ao vídeo do exercício dentro do cartão, sem sair da tela e sem perder as cargas digitadas.
+
+## Out of Scope
+
+| Feature | Reason |
+| ------- | ------ |
+| Trocar a data de um agendamento em um só passo | O aluno remove e agenda de novo; mover cargas entre datas é outra regra do backend. |
+| Apagar execuções já registradas (`DELETE /diary/exercise-executions/{id}`) | Pertence a `diary-history`. |
+| Desagendar offline e sincronizar depois | Desagendar exige conexão, como agendar (TRAIN-59); a fila offline cobre só cargas. |
+| Guardar vídeos para ver offline, picture-in-picture, reprodução em segundo plano | Sem ganho para o treino na academia; aumenta tamanho e permissões. |
+| Player para links que não são do YouTube | Esses links continuam abrindo no navegador do sistema. |
+| Comentários, legendas e escolha de qualidade do vídeo | Controles do próprio player do YouTube. |
+| Deploy do backend na VM | Exige autorização do responsável, item a item; segue o roteiro privado. |
+
+---
+
+## Assumptions & Open Questions
+
+| Assumption / decision | Chosen default | Rationale | Confirmed? |
+| --------------------- | -------------- | --------- | ---------- |
+| Onde a regra "concluído não desagenda" é garantida | No servidor (409 no `DELETE`) e também no app (botão só aparece se pode) | O `DELETE` atual apaga as cargas em cascata; o botão sozinho não resiste a outro aparelho nem a itens ainda na fila | y |
+| Onde fica "Remover agendamento" | No detalhe do treino, uma linha por data agendada | Decisão do responsável; a lista de treinos não ganha atalho | y |
+| O que é "treino concluído" para esta regra | A data tem `has_executions = true` no servidor, ou há exercício concluído do dia no aparelho (fila ou rascunho concluído) | O aparelho pode ter cargas concluídas que o servidor ainda não recebeu; apagar o agendamento as deixaria órfãs | n |
+| De onde vêm as datas agendadas de um treino | Do novo campo `scheduled_dates` em `cycle-trainings` | `calendar/month` só traz a letra do treino e `has_workout_log` vem de atividades de frequência cardíaca, não de cargas | n |
+| Datas passadas sem cargas | Também podem ser removidas | A regra do responsável é só "concluído não remove"; o servidor decide se aceita | n |
+| App com backend ainda sem as mudanças | Sem `scheduled_dates` na resposta, o app esconde a lista de datas e a remoção; o resto do detalhe segue igual | Evita chamar um `DELETE` sem guarda no servidor | n |
+| Limpeza local depois de remover | Apaga a cópia guardada do treino do dia e os rascunhos não concluídos daquela data | Sem isso o app offline continuaria mostrando um treino que não existe mais | n |
+| Formato do vídeo embutido | Player do YouTube no cartão, via `react-native-webview` e o endereço `https://www.youtube-nocookie.com/embed/<id>` | Decisão do responsável (player embutido); `react-native-webview` funciona no Expo Go | y |
+| Quais links viram player | Endereços `https` de YouTube (`youtu.be`, `youtube.com`, `m.youtube.com`, `youtube-nocookie.com`; formas watch, shorts, embed, live) com ID de 11 caracteres `[A-Za-z0-9_-]` | Mesmas formas que a web reconhece | n |
+| Links que não são do YouTube e falta de internet | `https` que não é YouTube continua "Abrir vídeo" no navegador; sem conexão o botão mostra "Vídeo precisa de internet." | Decisão do responsável | y |
+| Reprodução no aparelho | A reprodução com o embed do YouTube só se confirma no aparelho | O WebView do Expo Go e as regras de origem do YouTube não são exercitáveis no jest; entra como verificação manual | n |
+
+**Open questions:** none - all resolved or logged above.
+
+---
+
+## User Stories
+
+### P1: Remover o agendamento de um treino não concluído ⭐ MVP
+
+**User Story**: Como aluno, quero remover um agendamento feito por engano, para escolher a data certa, sem poder apagar um treino que já fiz.
+
+**Why P1**: Hoje um erro de data não tem volta; e o `DELETE` do servidor, sem guarda, pode apagar cargas.
+
+**Acceptance Criteria**:
+
+1. WHEN o `DELETE /diary/calendar/schedule/{date}` recebe uma data cujo agendamento tem execuções registradas THEN the backend SHALL responder 409 e SHALL NOT apagar o agendamento nem as execuções.  <!-- UNSCH-01 -->
+2. The backend SHALL incluir em cada treino de `GET /diary/calendar/cycle-trainings` o campo `scheduled_dates`, uma lista de `{date, has_executions}` em ordem crescente de data, com os mesmos agendamentos contados em `scheduled_count`.  <!-- UNSCH-02 -->
+3. WHERE a resposta de `cycle-trainings` traz `scheduled_dates` para o treino aberto THEN the system SHALL listar no detalhe uma linha "Agendado para dd/mm/aaaa" por data.  <!-- UNSCH-03 -->
+4. WHERE uma data tem `has_executions` falso e não há exercício concluído daquela data no aparelho THEN the system SHALL exibir o botão "Remover agendamento" na linha da data.  <!-- UNSCH-04 -->
+5. WHERE uma data tem `has_executions` verdadeiro, ou há exercício concluído daquela data no aparelho THEN the system SHALL exibir "Treino concluído" na linha da data e SHALL NOT exibir o botão de remover.  <!-- UNSCH-05 -->
+6. WHEN o aluno toca em "Remover agendamento" THEN the system SHALL exibir a confirmação "Remover agendamento?" com o texto "O treino de dd/mm/aaaa deixa de estar agendado." e os botões "Remover" e "Cancelar".  <!-- UNSCH-06 -->
+7. WHEN o aluno confirma com conexão THEN the system SHALL chamar `DELETE /diary/calendar/schedule/{YYYY-MM-DD}` uma única vez.  <!-- UNSCH-07 -->
+8. WHEN o servidor responde 2xx THEN the system SHALL exibir "Agendamento removido.", SHALL recarregar `cycle-trainings` e `available-trainings`, e SHALL apagar do aparelho a cópia guardada do treino daquela data e os rascunhos não concluídos dela.  <!-- UNSCH-08 -->
+9. IF não há conexão ao confirmar THEN the system SHALL exibir "Remover precisa de internet." e SHALL NOT enviar a chamada.  <!-- UNSCH-09 -->
+10. IF o servidor responde 409 THEN the system SHALL exibir "Este treino já tem cargas registradas e não pode ser desagendado." e SHALL recarregar `cycle-trainings`.  <!-- UNSCH-10 -->
+11. IF o servidor responde 404 THEN the system SHALL exibir "Este dia já não tem treino agendado." e SHALL recarregar `cycle-trainings`.  <!-- UNSCH-11 -->
+12. IF a chamada falha por rede, tempo esgotado ou erro 5xx THEN the system SHALL exibir "Não foi possível remover o agendamento. Tente de novo." e SHALL manter a data na lista.  <!-- UNSCH-12 -->
+13. WHILE a remoção de uma data está em andamento the system SHALL desabilitar o botão daquela data e SHALL ignorar toques repetidos.  <!-- UNSCH-13 -->
+14. IF a resposta de `cycle-trainings` não traz `scheduled_dates` THEN the system SHALL ocultar a lista de datas e o botão de remover, e SHALL manter o restante do detalhe.  <!-- UNSCH-14 -->
+
+**Independent Test**: Agendar um treino para um dia sem cargas, tocar em "Remover agendamento", confirmar e ver a linha sumir; em outro dia com carga concluída ver "Treino concluído" sem botão.
+
+---
+
+### P1: Assistir ao vídeo dentro do exercício ⭐ MVP
+
+**User Story**: Como aluno, quero ver o vídeo de demonstração dentro da tela do exercício, para não perder o foco nem as cargas que digitei.
+
+**Why P1**: Hoje o app do YouTube abre e o aluno sai do treino.
+
+**Acceptance Criteria**:
+
+1. WHERE o exercício tem endereços `https` de YouTube com ID válido THEN the system SHALL exibir um botão "Ver vídeo" por endereço.  <!-- VID-01 -->
+2. WHEN o aluno toca em "Ver vídeo" com conexão THEN the system SHALL exibir no cartão do exercício, acima das cargas, um player que carrega `https://www.youtube-nocookie.com/embed/<id>`, e SHALL trocar o rótulo do botão para "Fechar vídeo".  <!-- VID-02 -->
+3. WHEN o aluno toca em "Fechar vídeo" THEN the system SHALL remover o player e SHALL voltar o rótulo para "Ver vídeo".  <!-- VID-03 -->
+4. WHEN o aluno troca de exercício ou sai da tela de execução THEN the system SHALL remover o player, interrompendo o áudio.  <!-- VID-04 -->
+5. WHILE um player está aberto, WHEN o aluno toca em "Ver vídeo" de outro endereço do mesmo exercício THEN the system SHALL substituir o player pelo do novo endereço.  <!-- VID-05 -->
+6. IF não há conexão ao tocar em "Ver vídeo" THEN the system SHALL exibir "Vídeo precisa de internet." e SHALL NOT carregar o player.  <!-- VID-06 -->
+7. IF o player falha ao carregar THEN the system SHALL exibir "Não foi possível carregar o vídeo." e um botão "Abrir vídeo" que abre o endereço no navegador do sistema.  <!-- VID-07 -->
+8. WHERE o endereço é `https` mas não é de YouTube THEN the system SHALL exibir o botão "Abrir vídeo", que o abre no navegador do sistema.  <!-- VID-08 -->
+9. IF um endereço de `urls` não usa `https` THEN the system SHALL ignorá-lo e SHALL NOT exibir botão para ele.  <!-- VID-09 -->
+10. WHILE o player está aberto the system SHALL bloquear no player qualquer navegação para fora do endereço de embed.  <!-- VID-10 -->
+11. WHEN o aluno abre e fecha o vídeo THEN the system SHALL manter as cargas digitadas e as séries marcadas do exercício como estavam.  <!-- VID-11 -->
+
+**Independent Test**: Abrir um exercício com vídeo, tocar em "Ver vídeo", ver o player no cartão, mudar uma carga, fechar o vídeo e ver a carga mantida.
+
+---
+
+## Edge Cases
+
+- WHEN o treino tem datas agendadas e todas já têm cargas THEN the system SHALL exibir só "Treino concluído" em cada linha, sem botões (UNSCH-05).
+- WHEN `scheduled_dates` vem vazia (`scheduled_count` 0) THEN the system SHALL NOT exibir a lista de datas (UNSCH-03).
+- IF o aluno remove o agendamento de hoje THEN the system SHALL tirar o botão "Executar" da lista de treinos depois de recarregar `available-trainings` (UNSCH-08).
+- IF o exercício tem `urls` vazio ou nulo THEN the system SHALL NOT exibir botão de vídeo.
+- IF o mesmo endereço aparece duas vezes em `urls` THEN the system SHALL exibir um botão por ocorrência, como o backend os entrega (VID-01).
+- IF o endereço de YouTube não tem ID de 11 caracteres válidos THEN the system SHALL tratá-lo como endereço `https` comum (VID-08).
+
+## Implicit-requirement dimensions (closure sweep)
+
+| Dimension | Coverage |
+| --------- | -------- |
+| Input validation & bounds | UNSCH-07 (data `YYYY-MM-DD` vinda da lista, nunca digitada); VID-01 e VID-09 (ID de 11 caracteres, só `https`); VID-10 (origem do player) |
+| Failure / partial-failure states | UNSCH-09 a UNSCH-12; VID-06 e VID-07 |
+| Idempotency / retry / duplicate handling | UNSCH-13 (toque duplo); remover de novo uma data já removida cai em UNSCH-11 |
+| Auth boundaries & rate limits | N/A because o app só chama rotas que o token do aluno já autoriza; o backend deriva o aluno do token e a remoção atua só nos agendamentos dele |
+| Concurrency / ordering | UNSCH-01 e UNSCH-05 (outro aparelho ou item ainda na fila); UNSCH-10 recarrega a lista |
+| Data lifecycle / expiry | UNSCH-08 (cópia guardada e rascunhos não concluídos da data) |
+| Observability | N/A because o app não tem telemetria; nada de token ou carga em logs (TRAIN-38 segue valendo) |
+| External-dependency failure | VID-06 e VID-07 (YouTube e rede) |
+| State-transition integrity | UNSCH-01 e UNSCH-05 (agendado sem cargas para removido; com cargas nunca removido) |
+
+---
+
+## Requirement Traceability
+
+| Requirement ID | Story | Phase | Status |
+| -------------- | ----- | ----- | ------ |
+| UNSCH-01 | P1: Remover o agendamento | Specify | Pending |
+| UNSCH-02 | P1: Remover o agendamento | Specify | Pending |
+| UNSCH-03 | P1: Remover o agendamento | Specify | Pending |
+| UNSCH-04 | P1: Remover o agendamento | Specify | Pending |
+| UNSCH-05 | P1: Remover o agendamento | Specify | Pending |
+| UNSCH-06 | P1: Remover o agendamento | Specify | Pending |
+| UNSCH-07 | P1: Remover o agendamento | Specify | Pending |
+| UNSCH-08 | P1: Remover o agendamento | Specify | Pending |
+| UNSCH-09 | P1: Remover o agendamento | Specify | Pending |
+| UNSCH-10 | P1: Remover o agendamento | Specify | Pending |
+| UNSCH-11 | P1: Remover o agendamento | Specify | Pending |
+| UNSCH-12 | P1: Remover o agendamento | Specify | Pending |
+| UNSCH-13 | P1: Remover o agendamento | Specify | Pending |
+| UNSCH-14 | P1: Remover o agendamento | Specify | Pending |
+| VID-01 | P1: Vídeo no exercício | Specify | Pending |
+| VID-02 | P1: Vídeo no exercício | Specify | Pending |
+| VID-03 | P1: Vídeo no exercício | Specify | Pending |
+| VID-04 | P1: Vídeo no exercício | Specify | Pending |
+| VID-05 | P1: Vídeo no exercício | Specify | Pending |
+| VID-06 | P1: Vídeo no exercício | Specify | Pending |
+| VID-07 | P1: Vídeo no exercício | Specify | Pending |
+| VID-08 | P1: Vídeo no exercício | Specify | Pending |
+| VID-09 | P1: Vídeo no exercício | Specify | Pending |
+| VID-10 | P1: Vídeo no exercício | Specify | Pending |
+| VID-11 | P1: Vídeo no exercício | Specify | Pending |
+
+**Coverage:** 25 total, 0 mapped to tasks, 25 unmapped (tasks ainda não escritas).
+
+**Substitui:** TRAIN-64 e TRAIN-65 de `training-execution`. VID-08 mantém o comportamento de TRAIN-64 para links que não são do YouTube, e VID-09 repete TRAIN-65. Os requisitos UNSCH-01 e UNSCH-02 são implementados e testados no repositório privado do backend.
+
+---
+
+## Success Criteria
+
+- [ ] O aluno remove um agendamento sem cargas em até 3 toques (Remover, Remover na confirmação, ler a mensagem).
+- [ ] Nenhum teste e nenhuma rota permite apagar um agendamento com cargas.
+- [ ] O vídeo toca dentro do cartão do exercício no aparelho, sem abrir outro aplicativo, e as cargas digitadas continuam lá depois de fechar o vídeo.
