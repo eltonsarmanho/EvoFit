@@ -1,0 +1,113 @@
+import { StyleSheet, Text, View } from 'react-native';
+
+import { Button } from '@/components/ui/button';
+import { LoadEntry } from '@/features/training/components/load-entry';
+import { RestTimer } from '@/features/training/components/rest-timer';
+import { SetCheck } from '@/features/training/components/set-check';
+import { StatusBadge } from '@/features/training/components/status-badge';
+import { VideoLinks } from '@/features/training/components/video-links';
+import { useExerciseDraft } from '@/features/training/draft-store';
+import { isPyramid, setCount, validateLoad } from '@/features/training/domain/loads';
+import { parseRestSeconds } from '@/features/training/domain/rest';
+import { useRestTimer } from '@/features/training/use-rest-timer';
+import type { DayExercise } from '@/services/endpoints/diary';
+import { useTheme } from '@/theme/use-theme';
+
+type ExerciseCardProps = {
+  exercise: DayExercise;
+  /** Called after the exercise was concluded and queued (the screen moves to the next one, TRAIN-12). */
+  onConcluded?: () => void;
+};
+
+/** `2026-11-27` becomes `27/11/2026`; anything else is shown as received. */
+function formatDate(value: string): string {
+  const match = /^(\d{4})-(\d{2})-(\d{2})$/.exec(value);
+  return match ? `${match[3]}/${match[2]}/${match[1]}` : value;
+}
+
+/** One exercise of the workout (TRAIN-04, TRAIN-05, TRAIN-12, TRAIN-15): presentation over the draft hook. */
+export function ExerciseCard({ exercise, onConcluded }: ExerciseCardProps) {
+  const { colors, spacing, radius, typography } = useTheme();
+  const draft = useExerciseDraft(exercise.id);
+  const restSeconds = parseRestSeconds(exercise.details);
+  const timer = useRestTimer(restSeconds);
+
+  const pyramid = isPyramid(exercise.planned_reps);
+  const sets = setCount(exercise);
+  const hasInvalidLoad = draft.loads.some((load) => !validateLoad(load).ok);
+
+  const toggle = (index: number) => {
+    // A rest starts after ticking a set that is not the last one (TRAIN-45).
+    if (!draft.checked[index] && index < sets - 1) timer.start();
+    void draft.toggleSet(index);
+  };
+
+  const conclude = async () => {
+    const result = await draft.conclude();
+    if (result.ok) onConcluded?.();
+  };
+
+  const last = exercise.last_session_weight
+    ? `Última sessão: ${exercise.last_session_weight}${exercise.last_session_date ? ` em ${formatDate(exercise.last_session_date)}` : ''}`
+    : null;
+
+  return (
+    <View style={[styles.card, { backgroundColor: colors.surface, borderColor: colors.border, borderRadius: radius.lg, padding: spacing.lg, gap: spacing.md }]}>
+      <View style={{ gap: spacing.xs }}>
+        <Text accessibilityRole="header" style={[typography.heading, { color: colors.text }]}>
+          {exercise.exercise_name}
+        </Text>
+        {exercise.category ? <Text style={[typography.caption, { color: colors.textMuted }]}>{exercise.category}</Text> : null}
+        {exercise.details ? <Text style={[typography.body, { color: colors.text }]}>{exercise.details}</Text> : null}
+        {exercise.weight ? <Text style={[typography.body, { color: colors.text }]}>{`Sugerido: ${exercise.weight}`}</Text> : null}
+        {last ? <Text style={[typography.caption, { color: colors.textMuted }]}>{last}</Text> : null}
+      </View>
+
+      <StatusBadge status={draft.status} />
+      {draft.dirty ? <Text style={[typography.caption, { color: colors.warning }]}>Alterado: toque em Concluir</Text> : null}
+
+      <View style={{ gap: spacing.sm }}>
+        {draft.loads.map((load, index) => (
+          <LoadEntry
+            key={index}
+            label={pyramid ? `Carga da série ${index + 1} (kg)` : 'Carga (kg)'}
+            value={load}
+            onChange={(text) => void draft.setLoad(index, text)}
+          />
+        ))}
+      </View>
+
+      <View style={[styles.checks, { gap: spacing.xs }]}>
+        {Array.from({ length: sets }, (_, index) => (
+          <SetCheck key={index} index={index} checked={draft.checked[index] ?? false} onToggle={() => toggle(index)} />
+        ))}
+      </View>
+
+      <RestTimer seconds={restSeconds} timer={timer} />
+      <VideoLinks urls={exercise.urls} />
+
+      {draft.saveError ? (
+        <Text accessibilityRole="alert" style={[typography.caption, { color: colors.danger }]}>
+          {draft.saveError}
+        </Text>
+      ) : null}
+
+      {draft.status === 'attention' ? (
+        <View style={{ gap: spacing.sm }}>
+          <Text accessibilityRole="alert" style={[typography.caption, { color: colors.danger }]}>
+            Este exercício não pôde ser salvo. Toque para tentar de novo.
+          </Text>
+          <Button label="Tentar de novo" onPress={() => void draft.retry()} />
+          <Button label="Descartar" onPress={() => void draft.discard()} />
+        </View>
+      ) : null}
+
+      <Button label="Concluir exercício" onPress={() => void conclude()} disabled={hasInvalidLoad} />
+    </View>
+  );
+}
+
+const styles = StyleSheet.create({
+  card: { borderWidth: 1 },
+  checks: { flexDirection: 'row', flexWrap: 'wrap' },
+});

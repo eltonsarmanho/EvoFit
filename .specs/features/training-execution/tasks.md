@@ -1383,17 +1383,17 @@ T53 → T54 → T55 → T56 → T57 → T58
 
 **Done when**:
 
-- [ ] Mostra nome, categoria, `details`, a carga sugerida exatamente como `weight` e, se houver, `last_session_weight` com a data
-- [ ] Pirâmide mostra uma entrada de carga por série; sem pirâmide, uma só; o número de checks segue `setCount`
-- [ ] "Concluir exercício" fica desabilitado com carga inválida e chama `conclude` com cargas válidas
-- [ ] Exercício alterado depois de salvo mostra "Alterado: toque em Concluir"
-- [ ] Gate: `npx jest tests/training/exercise-card.test.tsx && npm run typecheck`
-- [ ] `npm test` stays green with no test deleted or weakened
+- [x] Mostra nome, categoria, `details`, a carga sugerida exatamente como `weight` e, se houver, `last_session_weight` com a data
+- [x] Pirâmide mostra uma entrada de carga por série; sem pirâmide, uma só; o número de checks segue `setCount`
+- [x] "Concluir exercício" fica desabilitado com carga inválida e chama `conclude` com cargas válidas
+- [x] Exercício alterado depois de salvo mostra "Alterado: toque em Concluir"
+- [x] Gate: `npx jest tests/training/exercise-card.test.tsx && npm run typecheck`
+- [x] `npm test` stays green with no test deleted or weakened
 
 **Tests**: component
 **Gate**: quick
 **Commit**: `feat(training): add the exercise card`
-**Status**: Pending
+**Status**: Done
 
 ---
 

@@ -1,0 +1,293 @@
+import fs from 'fs';
+import path from 'path';
+
+import { fireEvent, render, screen } from '@testing-library/react-native';
+
+import { ExerciseCard } from '@/features/training/components/exercise-card';
+import { useExerciseDraft } from '@/features/training/draft-store';
+import type { ExerciseStatus } from '@/features/training/domain/exercise-status';
+import type { DayExercise } from '@/services/endpoints/diary';
+
+jest.mock('@/features/training/draft-store', () => ({ useExerciseDraft: jest.fn() }));
+jest.mock('expo-router', () => ({ useIsFocused: () => true }));
+jest.mock('expo-haptics', () => ({
+  notificationAsync: jest.fn(() => Promise.resolve()),
+  NotificationFeedbackType: { Success: 'success' },
+}));
+jest.mock('expo-keep-awake', () => ({
+  activateKeepAwakeAsync: jest.fn(() => Promise.resolve()),
+  deactivateKeepAwake: jest.fn(() => Promise.resolve()),
+}));
+jest.mock('expo-web-browser', () => ({ openBrowserAsync: jest.fn(() => Promise.resolve()) }));
+jest.mock('@/features/training/connectivity', () => ({ useIsOnline: () => true }));
+
+const exercise: DayExercise = {
+  id: 11,
+  exercise_name: 'Supino reto',
+  category: 'Peito',
+  details: '3x12 60seg',
+  weight: '40kg',
+  last_session_weight: '37.5kg',
+  last_session_date: '2026-11-27',
+  planned_sets: 3,
+  planned_reps: '12',
+  urls: ['https://example.com/v', 'http://example.com/insecure'],
+  order: 1,
+};
+const pyramid: DayExercise = { ...exercise, id: 12, weight: '10-20-30kg', planned_reps: '15-12-10', planned_sets: 3 };
+
+type Draft = {
+  loads: string[];
+  checked: boolean[];
+  dirty: boolean;
+  status: ExerciseStatus;
+  saveError: string | null;
+};
+const actions = {
+  setLoad: jest.fn(),
+  stepLoad: jest.fn(),
+  toggleSet: jest.fn(),
+  conclude: jest.fn(),
+  retry: jest.fn(),
+  discard: jest.fn(),
+};
+function draft(overrides: Partial<Draft> = {}) {
+  jest.mocked(useExerciseDraft).mockReturnValue({
+    loads: ['40'],
+    checked: [false, false, false],
+    dirty: false,
+    status: 'not_done',
+    saveError: null,
+    ...overrides,
+    ...actions,
+  });
+}
+
+beforeEach(() => {
+  jest.useFakeTimers();
+  Object.values(actions).forEach((fn) => fn.mockReset());
+  actions.conclude.mockResolvedValue({ ok: true });
+  actions.toggleSet.mockResolvedValue(undefined);
+  draft();
+});
+afterEach(() => jest.useRealTimers());
+
+describe('TRAIN-04: what the card shows', () => {
+  it('shows name, category, details, the suggested load exactly as weight, and the last session with its date', async () => {
+    await render(<ExerciseCard exercise={exercise} />);
+
+    expect(screen.getByText('Supino reto')).toBeTruthy();
+    expect(screen.getByText('Peito')).toBeTruthy();
+    expect(screen.getByText('3x12 60seg')).toBeTruthy();
+    expect(screen.getByText('Sugerido: 40kg')).toBeTruthy();
+    expect(screen.getByText('Última sessão: 37.5kg em 27/11/2026')).toBeTruthy();
+  });
+
+  it('shows a pyramid suggestion untouched', async () => {
+    draft({ loads: ['10', '20', '30'] });
+    await render(<ExerciseCard exercise={pyramid} />);
+
+    expect(screen.getByText('Sugerido: 10-20-30kg')).toBeTruthy();
+  });
+
+  it('omits the suggestion and the last session when the server sent none', async () => {
+    await render(<ExerciseCard exercise={{ ...exercise, weight: null, last_session_weight: null, last_session_date: null, category: null, details: null }} />);
+
+    expect(screen.queryByText(/Sugerido/)).toBeNull();
+    expect(screen.queryByText(/Última sessão/)).toBeNull();
+  });
+
+  it('shows the last session weight without a date when there is none', async () => {
+    await render(<ExerciseCard exercise={{ ...exercise, last_session_date: null }} />);
+
+    expect(screen.getByText('Última sessão: 37.5kg')).toBeTruthy();
+  });
+
+  it('shows the status badge of the exercise and the video links', async () => {
+    draft({ status: 'pending' });
+    await render(<ExerciseCard exercise={exercise} />);
+
+    expect(screen.getByText('Pendente de envio')).toBeTruthy();
+    expect(screen.getAllByRole('button', { name: 'Ver vídeo' })).toHaveLength(1);
+  });
+});
+
+describe('TRAIN-05: entries and checks', () => {
+  it('without a pyramid: one load entry and as many checks as planned sets', async () => {
+    await render(<ExerciseCard exercise={exercise} />);
+
+    expect(screen.getAllByLabelText(/^Carga/, { exact: false }).filter((node) => node.props.value !== undefined)).toHaveLength(1);
+    expect(screen.getAllByRole('checkbox')).toHaveLength(3);
+  });
+
+  it('with a pyramid: one load entry per set and one check per value', async () => {
+    draft({ loads: ['10', '20', '30'], checked: [false, false, false] });
+    await render(<ExerciseCard exercise={pyramid} />);
+
+    expect(screen.getByLabelText('Carga da série 1 (kg)')).toBeTruthy();
+    expect(screen.getByLabelText('Carga da série 2 (kg)')).toBeTruthy();
+    expect(screen.getByLabelText('Carga da série 3 (kg)')).toBeTruthy();
+    expect(screen.getAllByRole('checkbox')).toHaveLength(3);
+  });
+
+  it('typing and the + and - buttons reach setLoad with the entry index', async () => {
+    draft({ loads: ['10', '20', '30'] });
+    await render(<ExerciseCard exercise={pyramid} />);
+
+    await fireEvent.changeText(screen.getByLabelText('Carga da série 2 (kg)'), '22');
+    await fireEvent.press(screen.getByRole('button', { name: 'Carga da série 3 (kg): aumentar 2,5 kg' }));
+    await fireEvent.press(screen.getByRole('button', { name: 'Carga da série 1 (kg): diminuir 2,5 kg' }));
+
+    expect(actions.setLoad).toHaveBeenCalledWith(1, '22');
+    expect(actions.setLoad).toHaveBeenCalledWith(2, '32.5');
+    expect(actions.setLoad).toHaveBeenCalledWith(0, '7.5');
+  });
+
+  it('TRAIN-09: tapping a check toggles that set', async () => {
+    await render(<ExerciseCard exercise={exercise} />);
+
+    await fireEvent.press(screen.getByRole('checkbox', { name: 'Série 2' }));
+
+    expect(actions.toggleSet).toHaveBeenCalledWith(1);
+  });
+
+  it('reflects the checked sets of the draft', async () => {
+    draft({ checked: [true, false, false] });
+    await render(<ExerciseCard exercise={exercise} />);
+
+    expect(screen.getByRole('checkbox', { name: 'Série 1' }).props.accessibilityState).toMatchObject({ checked: true });
+    expect(screen.getByRole('checkbox', { name: 'Série 2' }).props.accessibilityState).toMatchObject({ checked: false });
+  });
+});
+
+describe('TRAIN-45, TRAIN-48: rest after a set', () => {
+  it('ticking a set that is not the last starts the rest from details', async () => {
+    await render(<ExerciseCard exercise={exercise} />);
+
+    await fireEvent.press(screen.getByRole('checkbox', { name: 'Série 1' }));
+
+    expect(screen.getByText('Descanso: 60 s')).toBeTruthy();
+    await fireEvent.press(screen.getByRole('button', { name: 'Pular descanso' }));
+    expect(screen.queryByText(/Descanso: /)).toBeNull();
+  });
+
+  it('ticking the last set starts no rest', async () => {
+    await render(<ExerciseCard exercise={exercise} />);
+
+    await fireEvent.press(screen.getByRole('checkbox', { name: 'Série 3' }));
+
+    expect(screen.queryByText(/Descanso: /)).toBeNull();
+  });
+
+  it('unticking a set starts no rest', async () => {
+    draft({ checked: [true, false, false] });
+    await render(<ExerciseCard exercise={exercise} />);
+
+    await fireEvent.press(screen.getByRole('checkbox', { name: 'Série 1' }));
+
+    expect(screen.queryByText(/Descanso: /)).toBeNull();
+  });
+
+  it('an exercise without rest in details starts no rest', async () => {
+    await render(<ExerciseCard exercise={{ ...exercise, details: '3x12' }} />);
+
+    await fireEvent.press(screen.getByRole('checkbox', { name: 'Série 1' }));
+
+    expect(screen.queryByText(/Descanso: /)).toBeNull();
+  });
+});
+
+describe('TRAIN-08, TRAIN-12: concluding', () => {
+  it('"Concluir exercício" is disabled while a load is invalid and does not conclude', async () => {
+    draft({ loads: ['abc'] });
+    await render(<ExerciseCard exercise={exercise} />);
+
+    const button = screen.getByRole('button', { name: 'Concluir exercício' });
+    expect(button.props.accessibilityState).toMatchObject({ disabled: true });
+    expect(screen.getByText('Informe uma carga válida (0 a 999 kg).')).toBeTruthy();
+    await fireEvent.press(button);
+
+    expect(actions.conclude).not.toHaveBeenCalled();
+  });
+
+  it('is disabled when only one of the pyramid loads is invalid', async () => {
+    draft({ loads: ['10', '1000', '30'] });
+    await render(<ExerciseCard exercise={pyramid} />);
+
+    expect(screen.getByRole('button', { name: 'Concluir exercício' }).props.accessibilityState).toMatchObject({ disabled: true });
+  });
+
+  it('with valid loads (empty is bodyweight) it calls conclude and then onConcluded', async () => {
+    draft({ loads: [''] });
+    const onConcluded = jest.fn();
+    await render(<ExerciseCard exercise={exercise} onConcluded={onConcluded} />);
+
+    await fireEvent.press(screen.getByRole('button', { name: 'Concluir exercício' }));
+
+    expect(actions.conclude).toHaveBeenCalledTimes(1);
+    expect(onConcluded).toHaveBeenCalledTimes(1);
+  });
+
+  it('does not call onConcluded when concluding fails', async () => {
+    actions.conclude.mockResolvedValue({ ok: false, reason: 'save' });
+    const onConcluded = jest.fn();
+    await render(<ExerciseCard exercise={exercise} onConcluded={onConcluded} />);
+
+    await fireEvent.press(screen.getByRole('button', { name: 'Concluir exercício' }));
+
+    expect(actions.conclude).toHaveBeenCalledTimes(1);
+    expect(onConcluded).not.toHaveBeenCalled();
+  });
+
+  it('TRAIN-19: shows the local save error', async () => {
+    draft({ saveError: 'Não foi possível guardar no aparelho. Não feche o app.' });
+    await render(<ExerciseCard exercise={exercise} />);
+
+    expect(screen.getByText('Não foi possível guardar no aparelho. Não feche o app.')).toBeTruthy();
+  });
+});
+
+describe('TRAIN-15: changed after saving', () => {
+  it('a changed exercise shows "Alterado: toque em Concluir"', async () => {
+    draft({ dirty: true, status: 'saved' });
+    await render(<ExerciseCard exercise={exercise} />);
+
+    expect(screen.getByText('Alterado: toque em Concluir')).toBeTruthy();
+  });
+
+  it('an unchanged exercise does not', async () => {
+    await render(<ExerciseCard exercise={exercise} />);
+
+    expect(screen.queryByText('Alterado: toque em Concluir')).toBeNull();
+  });
+});
+
+describe('TRAIN-29 to TRAIN-31: needs attention', () => {
+  it('shows the message with "Tentar de novo" and "Descartar" wired to the draft actions', async () => {
+    draft({ status: 'attention' });
+    await render(<ExerciseCard exercise={exercise} />);
+
+    expect(screen.getByText('Este exercício não pôde ser salvo. Toque para tentar de novo.')).toBeTruthy();
+    await fireEvent.press(screen.getByRole('button', { name: 'Tentar de novo' }));
+    await fireEvent.press(screen.getByRole('button', { name: 'Descartar' }));
+
+    expect(actions.retry).toHaveBeenCalledTimes(1);
+    expect(actions.discard).toHaveBeenCalledTimes(1);
+  });
+
+  it.each<ExerciseStatus>(['not_done', 'pending', 'sending', 'saved'])('%s shows neither', async (status) => {
+    draft({ status });
+    await render(<ExerciseCard exercise={exercise} />);
+
+    expect(screen.queryByRole('button', { name: 'Tentar de novo' })).toBeNull();
+    expect(screen.queryByRole('button', { name: 'Descartar' })).toBeNull();
+  });
+});
+
+it('colors come only from the theme (no hexadecimal in the file)', () => {
+  const source = fs.readFileSync(path.join(__dirname, '../../src/features/training/components/exercise-card.tsx'), 'utf8');
+
+  expect(source).not.toMatch(/#[0-9a-fA-F]{3,8}/);
+  expect(source).toContain('useTheme');
+});
+
