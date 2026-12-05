@@ -1,0 +1,135 @@
+{
+  "schema": 1,
+  "promote_threshold": 2,
+  "window_days": 45,
+  "quarantine_threshold": 2,
+  "next_id": 8,
+  "lessons": [
+    {
+      "id": "L-001",
+      "key": "ac_gap::wire every retention or cleanup repository function to a production trigger and test the trigger not only the repository function",
+      "text": "Wire every retention or cleanup repository function to a production trigger and test the trigger, not only the repository function.",
+      "signal": "ac_gap",
+      "scope": "local-store",
+      "status": "candidate",
+      "features": [
+        "training-execution"
+      ],
+      "recurrence": 1,
+      "harmful": 0,
+      "evidence": [
+        "TRAIN-23 drafts-repo.ts:82 (local-store)"
+      ],
+      "created": "2026-12-05T02:22:42Z",
+      "last_seen": "2026-12-05T02:22:42Z"
+    },
+    {
+      "id": "L-002",
+      "key": "surviving_mutant::pair every fallback on error rule with a negative test that an error outside the rule never serves the stored copy",
+      "text": "Pair every fallback-on-error rule with a negative test that an error outside the rule never serves the stored copy.",
+      "signal": "surviving_mutant",
+      "scope": "offline-cache",
+      "status": "candidate",
+      "features": [
+        "training-execution"
+      ],
+      "recurrence": 1,
+      "harmful": 0,
+      "evidence": [
+        "M13 queries.ts:56 (offline-cache)"
+      ],
+      "created": "2026-12-05T02:22:42Z",
+      "last_seen": "2026-12-05T02:22:42Z"
+    },
+    {
+      "id": "L-003",
+      "key": "surviving_mutant::after a user action assert the value persisted in sqlite not only the in memory mirror",
+      "text": "After a user action assert the value persisted in SQLite, not only the in-memory mirror.",
+      "signal": "surviving_mutant",
+      "scope": "local-store",
+      "status": "candidate",
+      "features": [
+        "training-execution"
+      ],
+      "recurrence": 1,
+      "harmful": 0,
+      "evidence": [
+        "M37 draft-store.ts:260 (local-store)"
+      ],
+      "created": "2026-12-05T02:22:42Z",
+      "last_seen": "2026-12-05T02:22:42Z"
+    },
+    {
+      "id": "L-004",
+      "key": "surviving_mutant::assert that a screen calls no other endpoint with not tohavebeencalled on the endpoint mock not only by mocking it",
+      "text": "Assert that a screen calls no other endpoint with not.toHaveBeenCalled on the endpoint mock, not only by mocking it.",
+      "signal": "surviving_mutant",
+      "scope": "routes",
+      "status": "candidate",
+      "features": [
+        "training-execution"
+      ],
+      "recurrence": 1,
+      "harmful": 0,
+      "evidence": [
+        "M41 treinos/[cycleId]/[templateId].tsx:23 (routes)"
+      ],
+      "created": "2026-12-05T02:22:42Z",
+      "last_seen": "2026-12-05T02:22:42Z"
+    },
+    {
+      "id": "L-005",
+      "key": "surviving_mutant::test the state where memory and storage differ such as a failed write when asserting that memory wins on reopen",
+      "text": "Test the state where memory and storage differ, such as a failed write, when asserting that memory wins on reopen.",
+      "signal": "surviving_mutant",
+      "scope": "draft-store",
+      "status": "candidate",
+      "features": [
+        "training-execution"
+      ],
+      "recurrence": 1,
+      "harmful": 0,
+      "evidence": [
+        "M57 draft-store.ts:126 (draft-store)"
+      ],
+      "created": "2026-12-05T02:22:42Z",
+      "last_seen": "2026-12-05T02:22:42Z"
+    },
+    {
+      "id": "L-006",
+      "key": "spec_precision_gap::define the payload for partially filled composite inputs in the spec before implementing the encoder",
+      "text": "Define the payload for partially filled composite inputs in the spec before implementing the encoder.",
+      "signal": "spec_precision_gap",
+      "scope": "spec",
+      "status": "candidate",
+      "features": [
+        "training-execution"
+      ],
+      "recurrence": 1,
+      "harmful": 0,
+      "evidence": [
+        "TRAIN-13 payload.ts:20 (spec)"
+      ],
+      "created": "2026-12-05T02:22:42Z",
+      "last_seen": "2026-12-05T02:22:42Z"
+    },
+    {
+      "id": "L-007",
+      "key": "spec_precision_gap::state in the spec what restart a wait means the singular wording of counted texts and any time tolerance",
+      "text": "State in the spec what restart a wait means, the singular wording of counted texts, and any time tolerance.",
+      "signal": "spec_precision_gap",
+      "scope": "spec",
+      "status": "candidate",
+      "features": [
+        "training-execution"
+      ],
+      "recurrence": 1,
+      "harmful": 0,
+      "evidence": [
+        "TRAIN-28/41/50 (spec)"
+      ],
+      "created": "2026-12-05T02:22:42Z",
+      "last_seen": "2026-12-05T02:22:42Z"
+    }
+  ]
+}
