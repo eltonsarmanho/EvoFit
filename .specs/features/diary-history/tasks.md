@@ -104,17 +104,17 @@ T28 → T29 → T30
 
 **Done when**:
 
-- [ ] `buildMonthGrid` devolve semanas dom–sáb com `null` antes do dia 1 e depois do último dia; meses de 28, 29, 30 e 31 dias (inclui fevereiro bissexto) têm exatamente esses dias
-- [ ] `monthLabel(2026, 12)` = "Dezembro de 2026"; todos os 12 nomes em português
-- [ ] `shiftMonth` vira o ano em dezembro→janeiro e janeiro→dezembro
-- [ ] `canGo` bloqueia o 25º mês antes e o 13º depois do mês atual e libera o 24º e o 12º
-- [ ] Gate (quick): `npx jest <arquivos de teste da task> && npm run typecheck && npx eslint <arquivos da task>`
-- [ ] Commit atômico feito, sem push
+- [x] `buildMonthGrid` devolve semanas dom–sáb com `null` antes do dia 1 e depois do último dia; meses de 28, 29, 30 e 31 dias (inclui fevereiro bissexto) têm exatamente esses dias
+- [x] `monthLabel(2026, 12)` = "Dezembro de 2026"; todos os 12 nomes em português
+- [x] `shiftMonth` vira o ano em dezembro→janeiro e janeiro→dezembro
+- [x] `canGo` bloqueia o 25º mês antes e o 13º depois do mês atual e libera o 24º e o 12º
+- [x] Gate (quick): `npx jest <arquivos de teste da task> && npm run typecheck && npx eslint <arquivos da task>`
+- [x] Commit atômico feito, sem push
 
 **Tests**: unit
 **Gate**: quick
 **Commit**: `feat(diary): add the month grid and navigation rules`
-**Status**: Pending
+**Status**: Done
 
 ---
 
