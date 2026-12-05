@@ -309,17 +309,17 @@ T17 → T18 → T19
 
 **Done when**:
 
-- [ ] Cada data aparece como "Agendado para dd/mm/aaaa"; sem `dates`, ou lista vazia, não renderiza nada (UNSCH-03, UNSCH-14)
-- [ ] Data sem cargas no servidor nem no aparelho mostra o botão "Remover agendamento"; com `has_executions` ou concluída no aparelho mostra "Treino concluído" e nenhum botão (UNSCH-04, UNSCH-05)
-- [ ] A data em remoção tem o botão desabilitado; o botão tem papel e rótulo acessíveis e alvo de toque de pelo menos 44 pontos
-- [ ] Nenhuma cor fixa no componente
-- [ ] Gate: `npx jest tests/training/scheduled-dates.test.tsx && npm run typecheck && npx eslint src/features/training/components/scheduled-dates.tsx`
-- [ ] `npm test` stays green with no test deleted or weakened
+- [x] Cada data aparece como "Agendado para dd/mm/aaaa"; sem `dates`, ou lista vazia, não renderiza nada (UNSCH-03, UNSCH-14)
+- [x] Data sem cargas no servidor nem no aparelho mostra o botão "Remover agendamento"; com `has_executions` ou concluída no aparelho mostra "Treino concluído" e nenhum botão (UNSCH-04, UNSCH-05)
+- [x] A data em remoção tem o botão desabilitado; o botão tem papel e rótulo acessíveis e alvo de toque de pelo menos 44 pontos
+- [x] Nenhuma cor fixa no componente
+- [x] Gate: `npx jest tests/training/scheduled-dates.test.tsx && npm run typecheck && npx eslint src/features/training/components/scheduled-dates.tsx`
+- [x] `npm test` stays green with no test deleted or weakened
 
 **Tests**: component
 **Gate**: quick
 **Commit**: `feat(training): add the scheduled dates list`
-**Status**: Pending
+**Status**: Done
 
 ---
 
