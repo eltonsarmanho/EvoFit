@@ -474,17 +474,17 @@ T53 → T54 → T55 → T56 → T57 → T58
 
 **Done when**:
 
-- [ ] `nextDue(userId, now)` devolve o item `pending` mais antigo com `next_attempt_at <= now`, nunca `sending` nem `attention`
-- [ ] `markRetry` grava `attempts` e `next_attempt_at`; `markAttention` grava `last_status` e tira o item da fila automática; `requeue` volta a `pending` com `attempts = 0`
-- [ ] `remove(key, version)` só apaga se a versão atual é a informada; versão mais nova mantém o item como `pending` com `attempts = 0` (TRAIN-33)
-- [ ] `resetSendingToPending(userId)` converte `sending` em `pending` (TRAIN-34); `countUnsent` conta `pending`, `sending` e `attention` do usuário
-- [ ] Gate: `npx jest tests/local-store/outbox-repo.test.ts && npm run typecheck`
-- [ ] `npm test` stays green with no test deleted or weakened
+- [x] `nextDue(userId, now)` devolve o item `pending` mais antigo com `next_attempt_at <= now`, nunca `sending` nem `attention`
+- [x] `markRetry` grava `attempts` e `next_attempt_at`; `markAttention` grava `last_status` e tira o item da fila automática; `requeue` volta a `pending` com `attempts = 0`
+- [x] `remove(key, version)` só apaga se a versão atual é a informada; versão mais nova mantém o item como `pending` com `attempts = 0` (TRAIN-33)
+- [x] `resetSendingToPending(userId)` converte `sending` em `pending` (TRAIN-34); `countUnsent` conta `pending`, `sending` e `attention` do usuário
+- [x] Gate: `npx jest tests/local-store/outbox-repo.test.ts && npm run typecheck`
+- [x] `npm test` stays green with no test deleted or weakened
 
 **Tests**: unit
 **Gate**: quick
 **Commit**: `feat(training): add outbox state transitions`
-**Status**: Pending
+**Status**: Done
 
 ---
 
