@@ -884,17 +884,17 @@ T53 → T54 → T55 → T56 → T57 → T58
 
 **Done when**:
 
-- [ ] Data fora de `YYYY-MM-DD` resolve `invalid` sem chamar a API (TRAIN-02)
-- [ ] Com rede, devolve `source: 'network'` e grava a resposta no cache do usuário atual
-- [ ] Rede fora do ar com cache devolve `source: 'cache'` e `fetchedAt`; sem cache devolve o erro `network` (TRAIN-22)
-- [ ] 404 resolve `none` e não grava cache; `networkMode: 'always'` está configurado
-- [ ] Gate: `npx jest tests/training/use-day-exercises.test.tsx && npm run typecheck`
-- [ ] `npm test` stays green with no test deleted or weakened
+- [x] Data fora de `YYYY-MM-DD` resolve `invalid` sem chamar a API (TRAIN-02)
+- [x] Com rede, devolve `source: 'network'` e grava a resposta no cache do usuário atual
+- [x] Rede fora do ar com cache devolve `source: 'cache'` e `fetchedAt`; sem cache devolve o erro `network` (TRAIN-22)
+- [x] 404 resolve `none` e não grava cache; `networkMode: 'always'` está configurado
+- [x] Gate: `npx jest tests/training/use-day-exercises.test.tsx && npm run typecheck`
+- [x] `npm test` stays green with no test deleted or weakened
 
 **Tests**: unit
 **Gate**: quick
 **Commit**: `feat(training): read the day workout with offline fallback`
-**Status**: Pending
+**Status**: Done
 
 ---
 

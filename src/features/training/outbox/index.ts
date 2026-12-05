@@ -70,6 +70,11 @@ const lazyDb: LocalDb = {
   transaction: (task) => openLocalDb().then((db) => db.transaction(task)),
 };
 
+/** The app's single database handle (lazy), shared by the outbox, drafts and stored responses. */
+export function getLocalDb(): LocalDb {
+  return lazyDb;
+}
+
 let outbox: Outbox | null = null;
 
 /** The app's single outbox: real SQLite, the real endpoint, the device clock and the connectivity state. */
