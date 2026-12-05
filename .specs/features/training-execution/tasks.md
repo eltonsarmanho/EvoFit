@@ -1613,16 +1613,16 @@ T53 → T54 → T55 → T56 → T57 → T58
 
 **Done when**:
 
-- [ ] Mostra nome, nível, frequência, número de exercícios, vezes agendado e o período do ciclo
-- [ ] "Agendar" fica desabilitado enquanto o pedido está em andamento
-- [ ] Mostra as mensagens de TRAIN-59, 60 e 61 e, em sucesso, oferece "Executar agora" para `training/<data>`
-- [ ] Gate: `npx jest tests/training/training-detail.test.tsx && npm run typecheck`
-- [ ] `npm test` stays green with no test deleted or weakened
+- [x] Mostra nome, nível, frequência, número de exercícios, vezes agendado e o período do ciclo
+- [x] "Agendar" fica desabilitado enquanto o pedido está em andamento
+- [x] Mostra as mensagens de TRAIN-59, 60 e 61 e, em sucesso, oferece "Executar agora" para `training/<data>`
+- [x] Gate: `npx jest tests/training/training-detail.test.tsx && npm run typecheck`
+- [x] `npm test` stays green with no test deleted or weakened
 
 **Tests**: component
 **Gate**: quick
 **Commit**: `feat(training): add the training detail`
-**Status**: Pending
+**Status**: Done
 
 ---
 
