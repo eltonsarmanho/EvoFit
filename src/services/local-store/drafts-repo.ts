@@ -95,3 +95,17 @@ export async function purgeConfirmedDraftsOlderThan(db: LocalDb, userId: string,
     [userId, todayIso],
   );
 }
+
+/** Distinct workout dates of `userId` with at least one concluded exercise (UNSCH-05). */
+export async function concludedDraftDates(db: LocalDb, userId: string): Promise<string[]> {
+  const rows = await db.all<{ workout_date: string }>(
+    'SELECT DISTINCT workout_date FROM drafts WHERE user_id = ? AND concluded_version > 0',
+    [userId],
+  );
+  return rows.map((row) => row.workout_date);
+}
+
+/** Deletes the never concluded drafts of `userId` on `date`; concluded ones stay (UNSCH-08). */
+export async function deleteUnconcludedDraftsOnDate(db: LocalDb, userId: string, date: string): Promise<void> {
+  await db.run('DELETE FROM drafts WHERE user_id = ? AND workout_date = ? AND concluded_version = 0', [userId, date]);
+}

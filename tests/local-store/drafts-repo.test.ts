@@ -1,5 +1,7 @@
 import {
+  concludedDraftDates,
   deleteDraft,
+  deleteUnconcludedDraftsOnDate,
   getDrafts,
   markDraftSaved,
   purgeConfirmedDraftsOlderThan,
@@ -166,6 +168,35 @@ describe('deleteDraft (TRAIN-31)', () => {
     await upsertDraft(db, 'u2', draft({ exercise_id: 1 }));
 
     await deleteDraft(db, 'u1', 10, 1);
+
+    expect((await all('u1')).map((row) => [row.schedule_id, row.exercise_id])).toEqual([
+      [10, 2],
+      [11, 1],
+    ]);
+    expect(await all('u2')).toHaveLength(1);
+  });
+});
+
+describe('concludedDraftDates (UNSCH-05)', () => {
+  it('returns the distinct dates of concluded drafts only, of that user only', async () => {
+    await upsertDraft(db, 'u1', draft({ exercise_id: 1, workout_date: '2026-12-07', concluded_version: 1 }));
+    await upsertDraft(db, 'u1', draft({ exercise_id: 2, workout_date: '2026-12-07', concluded_version: 2 }));
+    await upsertDraft(db, 'u1', draft({ schedule_id: 11, exercise_id: 1, workout_date: '2026-12-08', concluded_version: 0 }));
+    await upsertDraft(db, 'u1', draft({ schedule_id: 12, exercise_id: 1, workout_date: '2026-12-09', concluded_version: 1 }));
+    await upsertDraft(db, 'u2', draft({ workout_date: '2026-12-10', concluded_version: 1 }));
+    expect((await concludedDraftDates(db, 'u1')).sort()).toEqual(['2026-12-07', '2026-12-09']);
+    expect(await concludedDraftDates(db, 'u3')).toEqual([]);
+  });
+});
+
+describe('deleteUnconcludedDraftsOnDate (UNSCH-08)', () => {
+  it('deletes only unconcluded drafts of that date and user, keeping concluded, other dates and other users', async () => {
+    await upsertDraft(db, 'u1', draft({ exercise_id: 1, concluded_version: 0 }));
+    await upsertDraft(db, 'u1', draft({ exercise_id: 2, concluded_version: 1 }));
+    await upsertDraft(db, 'u1', draft({ schedule_id: 11, exercise_id: 1, workout_date: '2026-12-05', concluded_version: 0 }));
+    await upsertDraft(db, 'u2', draft({ exercise_id: 1, concluded_version: 0 }));
+
+    await deleteUnconcludedDraftsOnDate(db, 'u1', '2026-12-04');
 
     expect((await all('u1')).map((row) => [row.schedule_id, row.exercise_id])).toEqual([
       [10, 2],

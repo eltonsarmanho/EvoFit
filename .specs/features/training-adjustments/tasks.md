@@ -194,15 +194,15 @@ T17 → T18 → T19
 
 **Done when**:
 
-- [ ] `concludedDraftDates(db, userId)` devolve as datas distintas com `concluded_version > 0`, só do usuário informado
-- [ ] `deleteUnconcludedDraftsOnDate(db, userId, date)` apaga só os rascunhos da data com `concluded_version = 0` e nunca os concluídos nem os de outra data ou usuário
-- [ ] Gate: `npx jest tests/local-store/drafts-repo.test.ts && npm run typecheck`
-- [ ] `npm test` stays green with no test deleted or weakened
+- [x] `concludedDraftDates(db, userId)` devolve as datas distintas com `concluded_version > 0`, só do usuário informado
+- [x] `deleteUnconcludedDraftsOnDate(db, userId, date)` apaga só os rascunhos da data com `concluded_version = 0` e nunca os concluídos nem os de outra data ou usuário
+- [x] Gate: `npx jest tests/local-store/drafts-repo.test.ts && npm run typecheck`
+- [x] `npm test` stays green with no test deleted or weakened
 
 **Tests**: unit
 **Gate**: quick
 **Commit**: `feat(training): query and clear drafts by date`
-**Status**: Pending
+**Status**: Done
 
 ---
 
