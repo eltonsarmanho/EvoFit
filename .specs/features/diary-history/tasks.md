@@ -395,15 +395,15 @@ T28 → T29 → T30
 
 **Done when**:
 
-- [ ] Com `scheduled_dates`, devolve servidor ∪ aparelho; sem `scheduled_dates` ou com `cycle-trainings` falho, devolve `null` sem lançar
-- [ ] Um exercício concluído no aparelho aparece sem esperar o servidor
-- [ ] Gate (quick): `npx jest <arquivos de teste da task> && npm run typecheck && npx eslint <arquivos da task>`
-- [ ] Commit atômico feito, sem push
+- [x] Com `scheduled_dates`, devolve servidor ∪ aparelho; sem `scheduled_dates` ou com `cycle-trainings` falho, devolve `null` sem lançar
+- [x] Um exercício concluído no aparelho aparece sem esperar o servidor
+- [x] Gate (quick): `npx jest <arquivos de teste da task> && npm run typecheck && npx eslint <arquivos da task>`
+- [x] Commit atômico feito, sem push
 
 **Tests**: unit
 **Gate**: quick
 **Commit**: `feat(diary): expose the concluded dates as a hook`
-**Status**: Pending
+**Status**: Done
 
 ---
 
