@@ -12,6 +12,7 @@ import {
   remove,
   requeue,
   resetSendingToPending,
+  wakePending,
 } from '@/services/local-store/outbox-repo';
 
 import { createSqliteDb, type TestDb } from '../support/sqlite-db';
@@ -311,5 +312,29 @@ describe('nextWakeAt (TRAIN-28)', () => {
     expect(await nextWakeAt(db, 'u1')).toBeNull();
     await markAttention(db, 'u1', 10, 1, 400);
     expect(await nextWakeAt(db, 'u1')).toBeNull();
+  });
+});
+
+describe('wakePending (TRAIN-28, TRAIN-40)', () => {
+  it('makes only the waiting pending items of the user due now, keeping attempts', async () => {
+    await enqueue(db, 'u1', item('{}', 1, 1000));
+    await enqueue(db, 'u1', item('{}', 2, 1000));
+    await enqueue(db, 'u1', item('{}', 3, 1000));
+    await enqueue(db, 'u1', item('{}', 4, 1000));
+    await enqueue(db, 'u2', item('{}', 1, 1000));
+    await markSending(db, 'u1', 10, 1);
+    await markRetry(db, 'u1', 10, 1, 3, 90_000);
+    await markSending(db, 'u1', 10, 2);
+    await markAttention(db, 'u1', 10, 2, 422);
+    await markSending(db, 'u1', 10, 3);
+    await markSending(db, 'u2', 10, 1);
+    await markRetry(db, 'u2', 10, 1, 1, 90_000);
+    await wakePending(db, 'u1', 5000);
+    const byExercise = async (userId: string, exerciseId: number) => (await getOutboxItem(db, userId, 10, exerciseId))!;
+    expect(await byExercise('u1', 1)).toMatchObject({ status: 'pending', attempts: 3, next_attempt_at: 5000 });
+    expect(await byExercise('u1', 2)).toMatchObject({ status: 'attention' });
+    expect(await byExercise('u1', 3)).toMatchObject({ status: 'sending' });
+    expect(await byExercise('u1', 4)).toMatchObject({ status: 'pending', next_attempt_at: 1000 });
+    expect(await byExercise('u2', 1)).toMatchObject({ next_attempt_at: 90_000 });
   });
 });

@@ -796,16 +796,16 @@ T53 → T54 → T55 → T56 → T57 → T58
 
 **Done when**:
 
-- [ ] `flushNow` envia os itens devidos ignorando a espera e resolve com `{ remaining }` quando a fila esvazia ou o prazo termina
-- [ ] Sem rede, `flushNow` resolve de imediato com a contagem atual
-- [ ] `subscribe` avisa cada mudança de estado e devolve a função que cancela
-- [ ] Gate: `npx jest tests/training/outbox-engine.test.ts && npm run typecheck`
-- [ ] `npm test` stays green with no test deleted or weakened
+- [x] `flushNow` envia os itens devidos ignorando a espera e resolve com `{ remaining }` quando a fila esvazia ou o prazo termina
+- [x] Sem rede, `flushNow` resolve de imediato com a contagem atual
+- [x] `subscribe` avisa cada mudança de estado e devolve a função que cancela
+- [x] Gate: `npx jest tests/training/outbox-engine.test.ts && npm run typecheck`
+- [x] `npm test` stays green with no test deleted or weakened
 
 **Tests**: unit
 **Gate**: quick
 **Commit**: `feat(training): add flush and subscription to the outbox`
-**Status**: Pending
+**Status**: Done
 
 ---
 

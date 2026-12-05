@@ -157,3 +157,11 @@ export async function nextWakeAt(db: LocalDb, userId: string): Promise<number | 
   );
   return row?.at ?? null;
 }
+
+/** Makes every waiting `pending` item due at `now` (connection back, "send now"); attempts are kept. */
+export async function wakePending(db: LocalDb, userId: string, now: number): Promise<void> {
+  await db.run(
+    "UPDATE outbox SET next_attempt_at = ? WHERE user_id = ? AND status = 'pending' AND next_attempt_at > ?",
+    [now, userId, now],
+  );
+}

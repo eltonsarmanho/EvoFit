@@ -751,3 +751,221 @@ describe('unexpected failures of the local database', () => {
     expect(await row('u1', 1)).toBeNull();
   });
 });
+
+describe('flushNow (TRAIN-40)', () => {
+  it('TRAIN-40: sends the waiting items ignoring their wait and resolves with nothing remaining', async () => {
+    await conclude('u1', 1, '40');
+    clock += 1;
+    await conclude('u1', 2, '50');
+    await db.run('UPDATE outbox SET attempts = 2, next_attempt_at = ?', [clock + 45_000]);
+    await outbox.start('u1');
+    await idle();
+    expect(sent).toEqual([]);
+    expect(await outbox.flushNow(20_000)).toEqual({ remaining: 0 });
+    expect(weights()).toEqual(['1:40', '2:50']);
+    expect(timers.filter((timer) => !timer.cancelled)).toEqual([]);
+  });
+
+  it('TRAIN-40: resolves with the count still unsent when a send fails again', async () => {
+    await conclude('u1', 1, '40');
+    clock += 1;
+    await conclude('u1', 2, '50');
+    clock += 1;
+    await conclude('u1', 3, '60');
+    answerNext();
+    answerNext(network());
+    answerNext(http(422));
+    await outbox.start('u1');
+    await idle();
+    answerNext(network()); // the second item fails again when "send now" retries it
+    expect(await outbox.flushNow(20_000)).toEqual({ remaining: 2 });
+    expect(await row('u1', 1)).toBeNull();
+    expect((await row('u1', 2))?.status).toBe('pending');
+    expect((await row('u1', 3))?.status).toBe('attention');
+  });
+
+  it('TRAIN-40: never sends an item that needs attention, but counts it', async () => {
+    await conclude('u1', 1, '40');
+    answerNext(http(422));
+    await outbox.start('u1');
+    await idle();
+    expect(await outbox.flushNow(20_000)).toEqual({ remaining: 1 });
+    expect(sent).toHaveLength(1);
+  });
+
+  it('TRAIN-40: without connection it resolves at once with the current count and sends nothing', async () => {
+    await conclude('u1', 1, '40');
+    await conclude('u1', 2, '50');
+    online = false;
+    await outbox.start('u1');
+    expect(await outbox.flushNow(20_000)).toEqual({ remaining: 2 });
+    expect(sent).toEqual([]);
+    expect(timers.filter((timer) => !timer.cancelled)).toEqual([]);
+  });
+
+  it('TRAIN-40: counts only the items of the current user', async () => {
+    await conclude('u1', 1, '40');
+    await conclude('u2', 1, '99');
+    await conclude('u2', 2, '98');
+    online = false;
+    await outbox.start('u1');
+    expect(await outbox.flushNow(20_000)).toEqual({ remaining: 1 });
+    online = true;
+    expect(await outbox.flushNow(20_000)).toEqual({ remaining: 0 });
+    expect(weights()).toEqual(['1:40']);
+    expect(await row('u2', 1)).not.toBeNull();
+  });
+
+  it('TRAIN-40: resolves with the remaining count when the deadline passes', async () => {
+    await conclude('u1', 1, '40');
+    await conclude('u1', 2, '50');
+    holdNext(); // never answered
+    await outbox.start('u1');
+    await idle();
+    let result: { remaining: number } | null = null;
+    void outbox.flushNow(20_000).then((value) => {
+      result = value;
+    });
+    await idle();
+    await advance(19_999);
+    expect(result).toBeNull();
+    await advance(1);
+    expect(result).toEqual({ remaining: 2 });
+  });
+
+  it('TRAIN-40: waits for the request already in flight and for the rest of the queue', async () => {
+    await conclude('u1', 1, '40');
+    clock += 1;
+    await conclude('u1', 2, '50');
+    const first = holdNext();
+    await outbox.start('u1');
+    await idle();
+    let result: { remaining: number } | null = null;
+    void outbox.flushNow(20_000).then((value) => {
+      result = value;
+    });
+    await idle();
+    expect(result).toBeNull();
+    first.resolve();
+    await idle();
+    expect(result).toEqual({ remaining: 0 });
+    expect(weights()).toEqual(['1:40', '2:50']);
+    expect(maxInFlight).toBe(1);
+  });
+
+  it('TRAIN-40: with the session paused it sends nothing and reports the count', async () => {
+    await conclude('u1', 1, '40');
+    answerNext(new AppApiError('session_expired'));
+    await outbox.start('u1');
+    await idle();
+    expect(await outbox.flushNow(20_000)).toEqual({ remaining: 1 });
+    expect(sent).toHaveLength(1);
+  });
+
+  it('TRAIN-40: before start and after stop it resolves with nothing remaining and sends nothing', async () => {
+    await conclude('u1', 1, '40');
+    expect(await outbox.flushNow(20_000)).toEqual({ remaining: 0 });
+    await outbox.start('u1');
+    outbox.stop();
+    expect(await outbox.flushNow(20_000)).toEqual({ remaining: 0 });
+    expect(sent).toEqual([]);
+  });
+});
+
+describe('kick after the connection or the foreground returns (TRAIN-28)', () => {
+  it('TRAIN-28: a plain kick respects the wait of a retrying item', async () => {
+    await conclude('u1', 1, '40');
+    answerNext(network());
+    await outbox.start('u1');
+    await idle();
+    outbox.kick();
+    await idle();
+    expect(sent).toHaveLength(1);
+  });
+
+  it('TRAIN-28: a kick that restarts the wait retries the waiting items now', async () => {
+    await conclude('u1', 1, '40');
+    answerNext(network());
+    await outbox.start('u1');
+    await idle();
+    outbox.kick({ resetWait: true });
+    await idle();
+    expect(sent).toHaveLength(2);
+    expect(await row('u1', 1)).toBeNull();
+  });
+
+  it('TRAIN-28: a restarted wait does not wake an item that needs attention', async () => {
+    await conclude('u1', 1, '40');
+    answerNext(http(422));
+    await outbox.start('u1');
+    await idle();
+    outbox.kick({ resetWait: true });
+    await idle();
+    expect(sent).toHaveLength(1);
+  });
+});
+
+describe('subscribe (TRAIN-40)', () => {
+  it('notifies every state change: sending, saved, retry, attention, pause, stop', async () => {
+    const listener = jest.fn();
+    outbox.subscribe(listener);
+    await conclude('u1', 1, '40');
+    const held = holdNext();
+    await outbox.start('u1');
+    await idle();
+    const whileSending = listener.mock.calls.length;
+    expect(whileSending).toBeGreaterThan(0);
+    held.resolve();
+    await idle();
+    const afterSaved = listener.mock.calls.length;
+    expect(afterSaved).toBeGreaterThan(whileSending);
+
+    await conclude('u1', 2, '50');
+    answerNext(network());
+    outbox.kick();
+    await idle();
+    const afterRetry = listener.mock.calls.length;
+    expect(afterRetry).toBeGreaterThan(afterSaved);
+
+    await conclude('u1', 3, '60');
+    answerNext(http(422));
+    outbox.kick();
+    await idle();
+    const afterAttention = listener.mock.calls.length;
+    expect(afterAttention).toBeGreaterThan(afterRetry);
+
+    await conclude('u1', 4, '70');
+    answerNext(new AppApiError('session_expired'));
+    outbox.kick();
+    await idle();
+    const afterPause = listener.mock.calls.length;
+    expect(afterPause).toBeGreaterThan(afterAttention);
+
+    outbox.stop();
+    expect(listener.mock.calls.length).toBeGreaterThan(afterPause);
+  });
+
+  it('TRAIN-40: the returned function cancels the subscription', async () => {
+    const listener = jest.fn();
+    const unsubscribe = outbox.subscribe(listener);
+    unsubscribe();
+    await conclude('u1', 1, '40');
+    await outbox.start('u1');
+    await idle();
+    outbox.stop();
+    expect(listener).not.toHaveBeenCalled();
+  });
+
+  it('TRAIN-40: a listener that throws does not break the others nor the loop', async () => {
+    const good = jest.fn();
+    outbox.subscribe(() => {
+      throw new Error('listener bug');
+    });
+    outbox.subscribe(good);
+    await conclude('u1', 1, '40');
+    await outbox.start('u1');
+    await idle();
+    expect(good).toHaveBeenCalled();
+    expect(await row('u1', 1)).toBeNull();
+  });
+});

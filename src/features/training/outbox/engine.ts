@@ -4,6 +4,7 @@ import type { ExecutionPayload } from '@/features/training/domain/payload';
 import { markDraftSaved } from '@/services/local-store/drafts-repo';
 import type { LocalDb, OutboxRow } from '@/services/local-store/local-db';
 import {
+  countUnsent,
   getOutboxItem,
   markAttention,
   markRetry,
@@ -13,6 +14,7 @@ import {
   remove,
   requeue,
   resetSendingToPending,
+  wakePending,
 } from '@/services/local-store/outbox-repo';
 
 /** Everything the engine touches from outside, injected so tests run on a fake clock and a fake send. */
@@ -31,8 +33,18 @@ export type Outbox = {
   start(userId: string): Promise<void>;
   /** Nothing is sent after this; the rows stay in SQLite (TRAIN-37). */
   stop(): void;
-  /** Wakes the loop (new item, connection back, app in the foreground). */
-  kick(): void;
+  /**
+   * Wakes the loop (new item, connection back, app in the foreground). `resetWait` also makes the
+   * items that are waiting between tries due now (TRAIN-28: the wait restarts when the connection returns).
+   */
+  kick(options?: { resetWait?: boolean }): void;
+  /**
+   * "Send now" (TRAIN-40): sends what is queued ignoring the waits and resolves with the count
+   * still unsent when the queue ends its pass or `timeoutMs` passes. Offline it answers at once.
+   */
+  flushNow(timeoutMs: number): Promise<{ remaining: number }>;
+  /** `listener` runs after every change of an item's state made by the engine; returns the cancel function. */
+  subscribe(listener: () => void): () => void;
 };
 
 /** What happened to the item the loop just handled. */
@@ -54,6 +66,17 @@ export function createOutbox(deps: OutboxDeps): Outbox {
   let loop: Promise<void> | null = null;
   let again = false;
   let timer: unknown = null;
+  const listeners = new Set<() => void>();
+
+  function notify(): void {
+    for (const listener of [...listeners]) {
+      try {
+        listener();
+      } catch {
+        // a faulty observer must not stop the queue
+      }
+    }
+  }
 
   function disarm(): void {
     if (timer === null) return;
@@ -143,7 +166,10 @@ export function createOutbox(deps: OutboxDeps): Outbox {
         await markRetry(db, user, claimed.schedule_id, claimed.exercise_id, claimed.attempts, claimed.next_attempt_at);
         return;
       }
-      if ((await attempt(user, claimed)) === 'pause') {
+      notify();
+      const outcome = await attempt(user, claimed);
+      notify();
+      if (outcome === 'pause') {
         if (gen === generation) paused = true;
         return;
       }
@@ -151,6 +177,7 @@ export function createOutbox(deps: OutboxDeps): Outbox {
   }
 
   async function guardedDrain(user: string, gen: number): Promise<void> {
+    disarm(); // the pass re-arms the timer for whatever still waits
     try {
       await drain(user, gen);
     } catch {
@@ -190,6 +217,12 @@ export function createOutbox(deps: OutboxDeps): Outbox {
     paused = false;
     userId = null;
     disarm();
+    notify();
+  }
+
+  /** Resolves when the running pass is over; a pass woken meanwhile is part of the same promise. */
+  async function settled(): Promise<void> {
+    while (loop) await loop;
   }
 
   return {
@@ -207,9 +240,46 @@ export function createOutbox(deps: OutboxDeps): Outbox {
       if (gen !== generation) return;
       active = true;
       userId = id;
+      notify();
       run();
     },
     stop,
-    kick: run,
+    kick(options) {
+      if (!options?.resetWait) {
+        run();
+        return;
+      }
+      const gen = generation;
+      const user = userId;
+      if (!active || paused || user === null) return;
+      void wakePending(db, user, now()).then(
+        () => {
+          if (gen === generation) run();
+        },
+        () => undefined,
+      );
+    },
+    async flushNow(timeoutMs) {
+      const gen = generation;
+      const user = userId;
+      if (!active || user === null) return { remaining: 0 };
+      if (paused || !isOnline()) return { remaining: await countUnsent(db, user) };
+      await wakePending(db, user, now());
+      if (gen !== generation) return { remaining: 0 };
+      run();
+      let deadline: unknown;
+      const expired = new Promise<void>((resolve) => {
+        deadline = setTimer(resolve, timeoutMs);
+      });
+      await Promise.race([settled(), expired]);
+      clearTimer(deadline);
+      return { remaining: await countUnsent(db, user) };
+    },
+    subscribe(listener) {
+      listeners.add(listener);
+      return () => {
+        listeners.delete(listener);
+      };
+    },
   };
 }
