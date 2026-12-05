@@ -45,10 +45,10 @@
 ## Handoff
 
 - **Feature**: `.specs/features/training-adjustments`
-- **Phase / Task**: Design aprovado; próximo passo: tasks.md (fase Tasks)
-- **Completed**: `mobile-auth` implementada e validada (PASS, `validation.md`); `training-execution` implementada (spec com 65 requisitos TRAIN-01..65, design aprovado, T1-T58 concluídas)
+- **Phase / Task**: Execute concluído (T1-T19 feitas e commitadas, Gate build verde); próximo passo: Verifier independente (gera `validation.md`)
+- **Completed**: `mobile-auth` implementada e validada (PASS, `validation.md`); `training-execution` implementada (TRAIN-01..65, T1-T58); `training-adjustments` implementada (UNSCH-01..14, VID-01..11, T1-T19); sem veredito de verificação ainda
 - **In-progress** (file:line): none
-- **Next step**: verificação manual em aparelho de `training-execution` e `mobile-auth` (Expo Go, modo avião, reabrir com pendentes); depois a feature `diary-history`. Deploy do `backend-mobile-auth` na VM segue o roteiro privado `Doc/MOBILE/RUNBOOK_DEPLOY_MOBILE_AUTH.md`, aguardando autorizações
-- **Blockers**: verificação manual M5 do `mobile-auth` no aparelho (reiniciar offline); backend local fora do ar na porta 8000 durante os testes no Expo Go; deploy do `backend-mobile-auth` em produção depende de autorização
+- **Next step**: despachar o Verifier independente para `training-adjustments` (spec.md como fonte de verdade, sensor de discriminação) e só então tratar a feature como validada. Depois: verificação manual em aparelho (Expo Go, modo avião, vídeo embutido, remover agendamento) e a feature `diary-history`. UNSCH-01 e UNSCH-02 só valem após o deploy do backend, que exige autorização do responsável; até lá o app não mostra a remoção (UNSCH-14)
+- **Blockers**: deploy do backend (`training-adjustments` e `backend-mobile-auth`) depende de autorização; verificação manual M5 do `mobile-auth` no aparelho
 - **Uncommitted files**: none
 - **Branch**: main (local, sem push)

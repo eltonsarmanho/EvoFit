@@ -631,15 +631,15 @@ T17 → T18 → T19
 
 **Done when**:
 
-- [ ] `CLAUDE.md` cita que desagendar tem guarda no servidor (409) e que o app só mostra a ação com `scheduled_dates`, e que o vídeo de YouTube toca embutido no cartão, sem endereços de infraestrutura
-- [ ] `.specs/STATE.md` registra tarefas concluídas e o próximo passo (Verifier independente)
-- [ ] Gate: `npm run typecheck && npm run lint && npm test && npx expo-doctor`
-- [ ] `npm test` stays green with no test deleted or weakened
+- [x] `CLAUDE.md` cita que desagendar tem guarda no servidor (409) e que o app só mostra a ação com `scheduled_dates`, e que o vídeo de YouTube toca embutido no cartão, sem endereços de infraestrutura
+- [x] `.specs/STATE.md` registra tarefas concluídas e o próximo passo (Verifier independente)
+- [x] Gate: `npm run typecheck && npm run lint && npm test && npx expo-doctor`
+- [x] `npm test` stays green with no test deleted or weakened
 
 **Tests**: none
 **Gate**: build
 **Commit**: `docs(training): record the schedule removal and video conventions`
-**Status**: Pending
+**Status**: Done
 
 ---
 
