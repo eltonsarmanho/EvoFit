@@ -445,16 +445,16 @@ T53 → T54 → T55 → T56 → T57 → T58
 
 **Done when**:
 
-- [ ] Dois `enqueue` da mesma chave deixam uma linha só, com o payload mais novo e `version` incrementada (TRAIN-24)
-- [ ] Se a linha está `sending`, o `enqueue` mantém `sending` e `sent_version`, e só muda payload e `version`
-- [ ] Chaves de usuários diferentes não se misturam
-- [ ] Gate: `npx jest tests/local-store/outbox-repo.test.ts && npm run typecheck`
-- [ ] `npm test` stays green with no test deleted or weakened
+- [x] Dois `enqueue` da mesma chave deixam uma linha só, com o payload mais novo e `version` incrementada (TRAIN-24)
+- [x] Se a linha está `sending`, o `enqueue` mantém `sending` e `sent_version`, e só muda payload e `version`
+- [x] Chaves de usuários diferentes não se misturam
+- [x] Gate: `npx jest tests/local-store/outbox-repo.test.ts && npm run typecheck`
+- [x] `npm test` stays green with no test deleted or weakened
 
 **Tests**: unit
 **Gate**: quick
 **Commit**: `feat(training): enqueue outbox items with coalescing`
-**Status**: Pending
+**Status**: Done
 
 ---
 
