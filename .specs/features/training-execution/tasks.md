@@ -914,16 +914,16 @@ T53 → T54 → T55 → T56 → T57 → T58
 
 **Done when**:
 
-- [ ] `prefetchToday(userId)` busca o treino de hoje, grava no cache e ignora o 404 sem erro
-- [ ] `useCycleTrainings` com rede devolve a lista nova; sem rede e com cache devolve a lista guardada com `fetchedAt`; sem rede e sem cache devolve erro
-- [ ] Lista vazia resolve `empty` (TRAIN-54)
-- [ ] Gate: `npx jest tests/training && npm run typecheck`
-- [ ] `npm test` stays green with no test deleted or weakened
+- [x] `prefetchToday(userId)` busca o treino de hoje, grava no cache e ignora o 404 sem erro
+- [x] `useCycleTrainings` com rede devolve a lista nova; sem rede e com cache devolve a lista guardada com `fetchedAt`; sem rede e sem cache devolve erro
+- [x] Lista vazia resolve `empty` (TRAIN-54)
+- [x] Gate: `npx jest tests/training && npm run typecheck`
+- [x] `npm test` stays green with no test deleted or weakened
 
 **Tests**: unit
 **Gate**: quick
 **Commit**: `feat(training): read cycles and prefetch today`
-**Status**: Pending
+**Status**: Done
 
 ---
 
