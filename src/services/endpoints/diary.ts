@@ -113,3 +113,28 @@ export async function getAvailableTrainings(date: string): Promise<AvailableTrai
   const { data } = await apiClient.get('/diary/calendar/available-trainings', { params: { date } });
   return parse(availableTrainingsSchema, data);
 }
+
+export type ScheduleRequest = {
+  /** YYYY-MM-DD */
+  training_date: string;
+  template_id: number;
+  cycle_id: number;
+};
+
+/** `POST /diary/calendar/schedule`: only the fields the app uses are validated (TRAIN-58, TRAIN-62). */
+export const scheduleResponseSchema = z.object({
+  schedule_id: z.number().int(),
+  training_date: z.string(),
+});
+
+export type ScheduleResponse = z.infer<typeof scheduleResponseSchema>;
+
+/** Schedules a training; needs connectivity, 409 and 400 arrive as `AppApiError('http')` (TRAIN-60, TRAIN-61). */
+export async function scheduleTraining(request: ScheduleRequest): Promise<ScheduleResponse> {
+  const { data } = await apiClient.post('/diary/calendar/schedule', {
+    training_date: request.training_date,
+    template_id: request.template_id,
+    cycle_id: request.cycle_id,
+  });
+  return parse(scheduleResponseSchema, data);
+}

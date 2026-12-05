@@ -651,15 +651,15 @@ T53 → T54 → T55 → T56 → T57 → T58
 
 **Done when**:
 
-- [ ] Envia `POST /diary/calendar/schedule` com o corpo exato do contrato e valida `schedule_id` e `training_date` na resposta
-- [ ] 409 e 400 chegam como `AppApiError('http')` com o `status` correspondente
-- [ ] Gate: `npx jest tests/api && npm run typecheck && npx eslint src/services/endpoints`
-- [ ] `npm test` stays green with no test deleted or weakened
+- [x] Envia `POST /diary/calendar/schedule` com o corpo exato do contrato e valida `schedule_id` e `training_date` na resposta
+- [x] 409 e 400 chegam como `AppApiError('http')` com o `status` correspondente
+- [x] Gate: `npx jest tests/api && npm run typecheck && npx eslint src/services/endpoints`
+- [x] `npm test` stays green with no test deleted or weakened
 
 **Tests**: unit
 **Gate**: full
 **Commit**: `feat(training): add the schedule endpoint`
-**Status**: Pending
+**Status**: Done
 
 ---
 

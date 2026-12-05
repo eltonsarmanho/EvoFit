@@ -1,7 +1,13 @@
 import { installAuthInterceptors } from '@/services/api/auth-interceptors';
 import { apiClient } from '@/services/api/client';
 import { AppApiError } from '@/services/api/errors';
-import { getAvailableTrainings, getCycleTrainings, getDayExercises, postExecution } from '@/services/endpoints/diary';
+import {
+  getAvailableTrainings,
+  getCycleTrainings,
+  getDayExercises,
+  postExecution,
+  scheduleTraining,
+} from '@/services/endpoints/diary';
 
 import { installFakeAdapter, type FakeAdapter } from '../support/fake-adapter';
 
@@ -319,5 +325,51 @@ describe('getAvailableTrainings (TRAIN-57)', () => {
     const error = await rejection(getAvailableTrainings('2026-12-04'));
     expect(error).toBeInstanceOf(AppApiError);
     expect(error).toMatchObject({ kind: 'invalid_response' });
+  });
+});
+
+describe('scheduleTraining (TRAIN-58, TRAIN-60, TRAIN-61)', () => {
+  const request = { training_date: '2026-12-04', template_id: 21, cycle_id: 7 };
+  const scheduled = {
+    message: 'Treino cadastrado com sucesso',
+    schedule_id: 33,
+    template_id: 21,
+    template_name: 'Inferior A',
+    training_date: '2026-12-04',
+    cycle_id: 7,
+    cycle_name: 'Ciclo Dezembro',
+  };
+
+  it('POSTs /diary/calendar/schedule with exactly {training_date, template_id, cycle_id} and returns schedule_id and training_date', async () => {
+    fake.on('POST', '/diary/calendar/schedule', { data: scheduled });
+    const result = await scheduleTraining({ ...request, extra: 1 } as typeof request);
+
+    expect(fake.calls).toHaveLength(1);
+    const call = fake.calls[0];
+    expect(call.method).toBe('POST');
+    expect(call.url).toBe('http://api.test/api/diary/calendar/schedule');
+    expect(call.url).not.toContain('google_id');
+    expect(call.params).toBeUndefined();
+    expect(call.json).toEqual({ training_date: '2026-12-04', template_id: 21, cycle_id: 7 });
+    expect(result).toEqual({ schedule_id: 33, training_date: '2026-12-04' });
+  });
+
+  it.each([
+    ['a missing schedule_id', { ...scheduled, schedule_id: undefined }],
+    ['a string schedule_id', { ...scheduled, schedule_id: '33' }],
+    ['a missing training_date', { ...scheduled, training_date: undefined }],
+    ['an empty body', null],
+  ])('rejects a 200 with %s as invalid_response', async (_label, body) => {
+    fake.on('POST', '/diary/calendar/schedule', { data: body });
+    const error = await rejection(scheduleTraining(request));
+    expect(error).toBeInstanceOf(AppApiError);
+    expect(error).toMatchObject({ kind: 'invalid_response' });
+  });
+
+  it.each([409, 400])('rejects a %i as AppApiError http with that status', async (status) => {
+    fake.on('POST', '/diary/calendar/schedule', { status, data: { detail: 'x' } });
+    const error = await rejection(scheduleTraining(request));
+    expect(error).toBeInstanceOf(AppApiError);
+    expect(error).toMatchObject({ kind: 'http', status });
   });
 });
