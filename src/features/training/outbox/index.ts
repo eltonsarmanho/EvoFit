@@ -1,9 +1,11 @@
 import { sessionManager } from '@/features/auth/session';
+import { localIsoDate } from '@/features/training/domain/dates';
 import { isOnline, startConnectivity } from '@/features/training/connectivity';
 import { createOutbox, type Outbox } from '@/features/training/outbox/engine';
 import { postExecution } from '@/services/endpoints/diary';
 import { openLocalDb } from '@/services/local-store/expo-sqlite-db';
 import type { LocalDb } from '@/services/local-store/local-db';
+import { purgeConfirmedDraftsOlderThan } from '@/services/local-store/drafts-repo';
 import { purgeOtherUsers } from '@/services/local-store/user-data';
 import type { SessionState } from '@/services/session/session-manager';
 
@@ -17,10 +19,11 @@ type SessionStore = {
  * Starts the outbox for whoever is authenticated and stops it when nobody is (TRAIN-18, TRAIN-36,
  * TRAIN-37). A newly authenticated user first erases the data of any other user (TRAIN-36); the end
  * of a session stops the outbox and leaves every row where it is (TRAIN-37). Repeated state changes
- * of the same user (token refresh, profile update) do nothing. Returns the function that unbinds
+ * of the same user (token refresh, profile update) do nothing. Once per session start the user's
+ * old confirmed drafts are purged (TRAIN-23); a failure there never holds back the outbox. Returns the function that unbinds
  * and stops the outbox.
  */
-export function bindOutboxToSession(store: SessionStore, outbox: Outbox, db: LocalDb): () => void {
+export function bindOutboxToSession(store: SessionStore, outbox: Outbox, db: LocalDb, today: () => Date = () => new Date()): () => void {
   /** The user the outbox is started (or being started) for; null when stopped. */
   let current: string | null = null;
   /** Invalidates a start that is still waiting for the purge when the session changes meanwhile. */
@@ -47,6 +50,11 @@ export function bindOutboxToSession(store: SessionStore, outbox: Outbox, db: Loc
         await outbox.start(user);
       } catch {
         // the local database is unavailable: nothing can be sent, nothing is lost
+      }
+      try {
+        await purgeConfirmedDraftsOlderThan(db, user, localIsoDate(today()));
+      } catch {
+        // retention is housekeeping: the next session start tries again
       }
     })();
   }

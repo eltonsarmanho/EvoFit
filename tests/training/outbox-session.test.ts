@@ -1,7 +1,9 @@
 import NetInfo from '@react-native-community/netinfo';
 
+import { addDaysIso, localIsoDate } from '@/features/training/domain/dates';
 import { getOutbox, startOutboxSession } from '@/features/training/outbox';
 import { postExecution } from '@/services/endpoints/diary';
+import * as draftsRepo from '@/services/local-store/drafts-repo';
 import { upsertDraft } from '@/services/local-store/drafts-repo';
 import { migrate } from '@/services/local-store/migrations';
 import { enqueue } from '@/services/local-store/outbox-repo';
@@ -166,6 +168,48 @@ describe('authenticating (TRAIN-36, TRAIN-18)', () => {
     await settle();
     expect(startSpy).toHaveBeenCalledTimes(1);
     expect(stopSpy.mock.calls.length).toBe(stopsAfterLogin);
+  });
+});
+
+describe('purging old confirmed drafts when the session starts (TRAIN-23)', () => {
+  const old = () => addDaysIso(localIsoDate(new Date()), -10);
+  const draftRow = (userId: string, exerciseId: number, concluded: number, saved: number, date = old()) =>
+    upsertDraft(mockDb, userId, {
+      schedule_id: 10,
+      exercise_id: exerciseId,
+      workout_date: date,
+      loads: '["40"]',
+      checked: '[true]',
+      concluded_version: concluded,
+      saved_version: saved,
+      dirty: 0,
+      updated_at: Date.now(),
+    });
+  const exercises = async (userId: string) =>
+    (await mockDb.all<{ exercise_id: number }>('SELECT exercise_id FROM drafts WHERE user_id = ? ORDER BY exercise_id', [userId])).map(
+      (row) => row.exercise_id,
+    );
+
+  it('deletes the old confirmed draft of the user and keeps unconfirmed, newer-conclusion and recent ones', async () => {
+    await draftRow('2', 1, 1, 1); // old and confirmed: purged
+    await draftRow('2', 2, 0, 0); // old, never concluded: kept
+    await draftRow('2', 3, 2, 1); // old, newer conclusion than the confirmed one: kept
+    await draftRow('2', 4, 1, 1, localIsoDate(new Date())); // confirmed but recent: kept
+    await conclude('2', 5, '70'); // queued, not confirmed: kept
+    await draftRow('1', 1, 1, 1); // another user: purged by TRAIN-36, not by this rule
+    start();
+    await mockManager.signIn(userB, tokens);
+    await settle();
+    expect(await exercises('2')).toEqual([2, 3, 4, 5]);
+  });
+
+  it('a failing purge never blocks the outbox', async () => {
+    await conclude('2', 7, '70');
+    jest.spyOn(draftsRepo, 'purgeConfirmedDraftsOlderThan').mockRejectedValue(new Error('disk'));
+    start();
+    await mockManager.signIn(userB, tokens);
+    await settle();
+    expect(sentExercises()).toEqual([7]);
   });
 });
 
