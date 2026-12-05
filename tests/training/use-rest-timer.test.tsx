@@ -141,6 +141,32 @@ describe('TRAIN-50: back to the foreground after the end', () => {
     expect(notify).not.toHaveBeenCalled();
   });
 
+  it('TRAIN-50: still vibrates when the end is noticed exactly 2 s late ("até 2 s")', async () => {
+    const hook = await setup(45);
+    await start(hook);
+
+    await act(async () => {
+      jest.setSystemTime(T0 + 45_000 + 2000);
+      appStateHandler()('active');
+    });
+
+    expect(hook.result.current.finished).toBe(true);
+    expect(notify).toHaveBeenCalledTimes(1);
+  });
+
+  it('TRAIN-50: does not vibrate when the end is noticed 2.001 s late', async () => {
+    const hook = await setup(45);
+    await start(hook);
+
+    await act(async () => {
+      jest.setSystemTime(T0 + 45_000 + 2001);
+      appStateHandler()('active');
+    });
+
+    expect(hook.result.current.finished).toBe(true);
+    expect(notify).not.toHaveBeenCalled();
+  });
+
   it('still vibrates when the end is noticed less than 2 s late', async () => {
     const hook = await setup(45);
     await start(hook);

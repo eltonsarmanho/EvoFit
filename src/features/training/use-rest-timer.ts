@@ -30,7 +30,7 @@ export function useRestTimer(seconds: number | null) {
   useEffect(() => {
     if (!finished || endsAt === null || vibratedFor.current === endsAt) return;
     vibratedFor.current = endsAt;
-    if (Date.now() - endsAt >= ON_TIME_MS) return;
+    if (Date.now() - endsAt > ON_TIME_MS) return;
     try {
       void Promise.resolve(Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success)).catch(() => undefined);
     } catch {
