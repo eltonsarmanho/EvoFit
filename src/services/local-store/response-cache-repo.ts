@@ -20,3 +20,8 @@ export async function getResponse(db: LocalDb, userId: string, key: string): Pro
   const row = await db.first<CachedResponseRow>('SELECT * FROM response_cache WHERE user_id = ? AND key = ?', [userId, key]);
   return row ? { body: JSON.parse(row.body) as unknown, fetchedAt: row.fetched_at } : null;
 }
+
+/** Deletes the stored response of `userId` for `key`; a missing key is a no-op (UNSCH-08). */
+export async function deleteResponse(db: LocalDb, userId: string, key: string): Promise<void> {
+  await db.run('DELETE FROM response_cache WHERE user_id = ? AND key = ?', [userId, key]);
+}

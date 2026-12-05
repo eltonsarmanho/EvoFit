@@ -222,15 +222,15 @@ T17 → T18 → T19
 
 **Done when**:
 
-- [ ] Apaga só a chave do usuário informado; a mesma chave de outro usuário e outras chaves continuam
-- [ ] Apagar uma chave inexistente não falha
-- [ ] Gate: `npx jest tests/local-store/response-cache-repo.test.ts && npm run typecheck`
-- [ ] `npm test` stays green with no test deleted or weakened
+- [x] Apaga só a chave do usuário informado; a mesma chave de outro usuário e outras chaves continuam
+- [x] Apagar uma chave inexistente não falha
+- [x] Gate: `npx jest tests/local-store/response-cache-repo.test.ts && npm run typecheck`
+- [x] `npm test` stays green with no test deleted or weakened
 
 **Tests**: unit
 **Gate**: quick
 **Commit**: `feat(training): delete a stored response`
-**Status**: Pending
+**Status**: Done
 
 ---
 

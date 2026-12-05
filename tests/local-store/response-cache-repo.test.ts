@@ -1,5 +1,5 @@
 import { migrate } from '@/services/local-store/migrations';
-import { getResponse, putResponse } from '@/services/local-store/response-cache-repo';
+import { deleteResponse, getResponse, putResponse } from '@/services/local-store/response-cache-repo';
 
 import { createSqliteDb, type TestDb } from '../support/sqlite-db';
 
@@ -60,5 +60,21 @@ describe('putResponse / getResponse (TRAIN-21, TRAIN-22)', () => {
     await putResponse(db, 'u2', 'cycle-trainings', { owner: 'u2' }, 2);
     await putResponse(db, 'u2', 'cycle-trainings', { owner: 'u2b' }, 3);
     expect((await getResponse(db, 'u1', 'cycle-trainings'))?.body).toEqual({ owner: 'u1' });
+  });
+});
+
+describe('deleteResponse (UNSCH-08)', () => {
+  it('deletes only that key of that user', async () => {
+    await putResponse(db, 'u1', 'exercises:2026-12-07', { a: 1 }, 1);
+    await putResponse(db, 'u2', 'exercises:2026-12-07', { a: 2 }, 2);
+    await putResponse(db, 'u1', 'exercises:2026-12-08', { a: 3 }, 3);
+    await deleteResponse(db, 'u1', 'exercises:2026-12-07');
+    expect(await getResponse(db, 'u1', 'exercises:2026-12-07')).toBeNull();
+    expect((await getResponse(db, 'u2', 'exercises:2026-12-07'))?.body).toEqual({ a: 2 });
+    expect((await getResponse(db, 'u1', 'exercises:2026-12-08'))?.body).toEqual({ a: 3 });
+  });
+
+  it('does not fail for a missing key', async () => {
+    await expect(deleteResponse(db, 'u1', 'nothing')).resolves.toBeUndefined();
   });
 });
