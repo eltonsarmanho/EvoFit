@@ -1472,14 +1472,14 @@ T53 → T54 → T55 → T56 → T57 → T58
 
 **Done when**:
 
-- [ ] Renderiza `Stack` sem cabeçalho nativo e com as telas `index` e `[cycleId]/[templateId]`
-- [ ] Gate: `npx jest tests/routes/treinos-layout.test.tsx && npm run typecheck`
-- [ ] `npm test` stays green with no test deleted or weakened
+- [x] Renderiza `Stack` sem cabeçalho nativo e com as telas `index` e `[cycleId]/[templateId]`
+- [x] Gate: `npx jest tests/routes/treinos-layout.test.tsx && npm run typecheck`
+- [x] `npm test` stays green with no test deleted or weakened
 
 **Tests**: integration
 **Gate**: quick
 **Commit**: `feat(training): add the workouts tab stack`
-**Status**: Pending
+**Status**: Done
 
 ---
 
