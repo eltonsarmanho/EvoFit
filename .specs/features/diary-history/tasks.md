@@ -279,16 +279,16 @@ T28 → T29 → T30
 
 **Done when**:
 
-- [ ] GET `/diary/calendar/month` com `params` `year` e `month`, sem `google_id`
-- [ ] O esquema aceita `days[]` com os campos usados, ignora `zone_color` (não aparece no resultado) e `has_workout_log`, aceita `summary` parcial
-- [ ] Resposta inválida (sem `days`, data malformada) vira erro de validação do `parse`; 4xx/5xx viram `AppApiError`
-- [ ] Gate (quick): `npx jest <arquivos de teste da task> && npm run typecheck && npx eslint <arquivos da task>`
-- [ ] Commit atômico feito, sem push
+- [x] GET `/diary/calendar/month` com `params` `year` e `month`, sem `google_id`
+- [x] O esquema aceita `days[]` com os campos usados, ignora `zone_color` (não aparece no resultado) e `has_workout_log`, aceita `summary` parcial
+- [x] Resposta inválida (sem `days`, data malformada) vira erro de validação do `parse`; 4xx/5xx viram `AppApiError`
+- [x] Gate (quick): `npx jest <arquivos de teste da task> && npm run typecheck && npx eslint <arquivos da task>`
+- [x] Commit atômico feito, sem push
 
 **Tests**: unit
 **Gate**: quick
 **Commit**: `feat(diary): add the calendar month endpoint`
-**Status**: Pending
+**Status**: Done
 
 ---
 

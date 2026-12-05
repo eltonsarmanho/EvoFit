@@ -147,3 +147,38 @@ export async function unscheduleTraining(date: string): Promise<void> {
   if (!/^\d{4}-\d{2}-\d{2}$/.test(date)) throw new AppApiError('invalid_response');
   await apiClient.delete(`/diary/calendar/schedule/${date}`);
 }
+
+const isoDate = z.string().regex(/^\d{4}-\d{2}-\d{2}$/);
+
+const calendarDaySchema = z.object({
+  date: isoDate,
+  scheduled_training: z.string().nullable().optional(),
+  has_heart_rate_data: z.boolean().optional(),
+  avg_hr: z.number().nullable().optional(),
+  max_hr: z.number().nullable().optional(),
+  intensity_zone: z.string().nullable().optional(),
+  calories: z.number().nullable().optional(),
+});
+
+/**
+ * `GET /diary/calendar/month`. Only the fields the app uses are kept: `zone_color` and `has_workout_log`
+ * are dropped, as are `summary.total_workouts_logged` and `completion_rate` (DIARY-08, DIARY-10).
+ */
+export const calendarMonthSchema = z.object({
+  days: z.array(calendarDaySchema),
+  summary: z
+    .object({
+      total_days_scheduled: z.number().optional(),
+      total_activities: z.number().optional(),
+    })
+    .optional(),
+});
+
+export type CalendarMonth = z.infer<typeof calendarMonthSchema>;
+export type CalendarDay = CalendarMonth['days'][number];
+
+/** The month (`month` 1-12) of the diary calendar. Identity comes from the Bearer token (DIARY-01). */
+export async function getCalendarMonth(year: number, month: number): Promise<CalendarMonth> {
+  const { data } = await apiClient.get('/diary/calendar/month', { params: { year, month } });
+  return parse(calendarMonthSchema, data);
+}
