@@ -622,16 +622,16 @@ T53 → T54 → T55 → T56 → T57 → T58
 
 **Done when**:
 
-- [ ] `getCycleTrainings` valida a lista `{cycle_id, cycle_name, start_date, end_date, trainings:[{template_id, name, level, frequency, exercise_count, scheduled_count}]}` e aceita lista vazia
-- [ ] `getAvailableTrainings('2026-12-04')` envia `date` como parâmetro e valida `scheduled_template_id` e `scheduled_cycle_id` nulos ou numéricos
-- [ ] Corpo fora do schema vira `invalid_response`
-- [ ] Gate: `npx jest tests/api/diary-endpoints.test.ts && npm run typecheck`
-- [ ] `npm test` stays green with no test deleted or weakened
+- [x] `getCycleTrainings` valida a lista `{cycle_id, cycle_name, start_date, end_date, trainings:[{template_id, name, level, frequency, exercise_count, scheduled_count}]}` e aceita lista vazia
+- [x] `getAvailableTrainings('2026-12-04')` envia `date` como parâmetro e valida `scheduled_template_id` e `scheduled_cycle_id` nulos ou numéricos
+- [x] Corpo fora do schema vira `invalid_response`
+- [x] Gate: `npx jest tests/api/diary-endpoints.test.ts && npm run typecheck`
+- [x] `npm test` stays green with no test deleted or weakened
 
 **Tests**: unit
 **Gate**: quick
 **Commit**: `feat(training): add cycle and availability endpoints`
-**Status**: Pending
+**Status**: Done
 
 ---
 

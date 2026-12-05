@@ -58,3 +58,58 @@ export async function postExecution(payload: ExecutionRequest): Promise<void> {
     notes: payload.notes,
   });
 }
+
+const cycleTrainingSchema = z.object({
+  template_id: z.number().int(),
+  name: z.string(),
+  level: z.number().int(),
+  frequency: z.string().nullable(),
+  exercise_count: z.number().int(),
+  scheduled_count: z.number().int(),
+});
+
+const cycleSchema = z.object({
+  cycle_id: z.number().int(),
+  cycle_name: z.string(),
+  start_date: z.string(),
+  end_date: z.string(),
+  trainings: z.array(cycleTrainingSchema),
+});
+
+/** `GET /diary/calendar/cycle-trainings`: active cycles with their trainings; an empty list is valid (TRAIN-52, TRAIN-54). */
+export const cycleTrainingsSchema = z.array(cycleSchema);
+
+export type CycleTrainings = z.infer<typeof cycleTrainingsSchema>;
+export type Cycle = CycleTrainings[number];
+export type CycleTraining = Cycle['trainings'][number];
+
+const availableTemplateSchema = z.object({
+  template_id: z.number().int(),
+  name: z.string(),
+  level: z.number().int(),
+  cycle_id: z.number().int(),
+  cycle_name: z.string(),
+  order: z.number().int(),
+  frequency: z.string().nullable(),
+});
+
+/** `GET /diary/calendar/available-trainings?date=` (TRAIN-57). */
+export const availableTrainingsSchema = z.object({
+  date: z.string(),
+  templates: z.array(availableTemplateSchema),
+  scheduled_template_id: z.number().int().nullable(),
+  scheduled_cycle_id: z.number().int().nullable(),
+});
+
+export type AvailableTrainings = z.infer<typeof availableTrainingsSchema>;
+
+export async function getCycleTrainings(): Promise<CycleTrainings> {
+  const { data } = await apiClient.get('/diary/calendar/cycle-trainings');
+  return parse(cycleTrainingsSchema, data);
+}
+
+/** Trainings the student can schedule on `date` (YYYY-MM-DD), and the one already scheduled. */
+export async function getAvailableTrainings(date: string): Promise<AvailableTrainings> {
+  const { data } = await apiClient.get('/diary/calendar/available-trainings', { params: { date } });
+  return parse(availableTrainingsSchema, data);
+}
