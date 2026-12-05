@@ -973,17 +973,17 @@ T53 → T54 → T55 → T56 → T57 → T58
 
 **Done when**:
 
-- [ ] `conclude` com carga inválida não grava nem enfileira; com cargas válidas grava o rascunho e o item do outbox na mesma transação e chama `kick()`
-- [ ] Editar um exercício já salvo marca `dirty` e o tira de `saved`; concluir de novo enfileira a versão nova
-- [ ] `retry` volta `attention` a `pending`; `discard` apaga o item e o rascunho do exercício e o deixa `not_done`
-- [ ] Quando todos os exercícios estão `saved`, `allSaved` é verdadeiro (TRAIN-14)
-- [ ] Gate: `npx jest tests/training/draft-store.test.ts && npm run typecheck`
-- [ ] `npm test` stays green with no test deleted or weakened
+- [x] `conclude` com carga inválida não grava nem enfileira; com cargas válidas grava o rascunho e o item do outbox na mesma transação e chama `kick()`
+- [x] Editar um exercício já salvo marca `dirty` e o tira de `saved`; concluir de novo enfileira a versão nova
+- [x] `retry` volta `attention` a `pending`; `discard` apaga o item e o rascunho do exercício e o deixa `not_done`
+- [x] Quando todos os exercícios estão `saved`, `allSaved` é verdadeiro (TRAIN-14)
+- [x] Gate: `npx jest tests/training/draft-store.test.ts && npm run typecheck`
+- [x] `npm test` stays green with no test deleted or weakened
 
 **Tests**: unit
 **Gate**: quick
 **Commit**: `feat(training): conclude exercises into the outbox`
-**Status**: Pending
+**Status**: Done
 
 ---
 

@@ -1,13 +1,16 @@
 import * as Haptics from 'expo-haptics';
+import { useMemo } from 'react';
+import { useStore } from 'zustand';
 import { createStore, type StoreApi } from 'zustand/vanilla';
 
 import { exerciseStatus, type ExerciseStatus } from '@/features/training/domain/exercise-status';
-import { loadEntryCount, prefillLoads, setCount, stepLoad as stepLoadText } from '@/features/training/domain/loads';
-import { getLocalDb } from '@/features/training/outbox';
+import { loadEntryCount, prefillLoads, setCount, stepLoad as stepLoadText, validateLoad } from '@/features/training/domain/loads';
+import { buildPayload } from '@/features/training/domain/payload';
+import { getLocalDb, getOutbox } from '@/features/training/outbox';
 import type { DayExercise } from '@/services/endpoints/diary';
-import { getDrafts, upsertDraft } from '@/services/local-store/drafts-repo';
+import { deleteDraft, getDrafts, upsertDraft } from '@/services/local-store/drafts-repo';
 import type { DraftRow, OutboxStatus } from '@/services/local-store/local-db';
-import { listBySchedule } from '@/services/local-store/outbox-repo';
+import { enqueue, getOutboxItem, listBySchedule, remove, requeue } from '@/services/local-store/outbox-repo';
 
 export const SAVE_ERROR = 'Não foi possível guardar no aparelho. Não feche o app.';
 
@@ -216,4 +219,186 @@ export function selectStatus(state: DraftState, exerciseId: number): ExerciseSta
     outboxRow: item.outbox ? { status: item.outbox } : null,
     draft: { saved_version: item.savedVersion, dirty: item.dirty ? 1 : 0 },
   });
+}
+
+/** True when every exercise of the open workout is confirmed by the server (TRAIN-14). */
+export function selectAllSaved(state: DraftState): boolean {
+  const ids = Object.keys(state.plan).map(Number);
+  return ids.length > 0 && ids.every((id) => selectStatus(state, id) === 'saved');
+}
+
+export type ConcludeResult = { ok: true } | { ok: false; reason: 'invalid'; invalid: number[] } | { ok: false; reason: 'save' };
+
+/**
+ * "Concluir exercício": validates the loads (TRAIN-08), then writes the draft and the queue item in one
+ * transaction (TRAIN-12, TRAIN-24) and wakes the outbox. A failed write leaves nothing queued and raises
+ * `saveError` (TRAIN-19).
+ */
+export function concludeExercise(exerciseId: number): Promise<ConcludeResult> {
+  return serial(async () => {
+    const before = get();
+    const item = before.items[exerciseId];
+    const exercise = before.plan[exerciseId];
+    if (!item || !exercise || before.userId === null || before.scheduleId === null) return { ok: false, reason: 'save' };
+    const { userId, scheduleId } = before;
+
+    const checks = item.loads.map(validateLoad);
+    const invalid = checks.flatMap((check, index) => (check.ok ? [] : [index]));
+    if (invalid.length > 0) return { ok: false, reason: 'invalid', invalid };
+    const loads = checks.map((check) => (check.ok ? check.value : ''));
+    const payload = buildPayload(scheduleId, exercise, loads, item.checked);
+
+    let saved: { version: number; status: OutboxStatus };
+    try {
+      saved = await getLocalDb().transaction(async (tx) => {
+        const version = await enqueue(tx, userId, {
+          schedule_id: scheduleId,
+          exercise_id: exerciseId,
+          payload: JSON.stringify(payload),
+          now: Date.now(),
+        });
+        const concluded: ExerciseDraft = { ...item, loads, concludedVersion: version, dirty: false };
+        await upsertDraft(tx, userId, toRow(before, exerciseId, concluded));
+        const queued = await getOutboxItem(tx, userId, scheduleId, exerciseId);
+        return { version, status: queued?.status ?? 'pending' };
+      });
+    } catch {
+      if (sameWorkout(before, get())) set({ saveError: SAVE_ERROR });
+      return { ok: false, reason: 'save' };
+    }
+
+    const after = get();
+    if (sameWorkout(before, after)) {
+      const current = after.items[exerciseId] ?? item;
+      set({
+        items: {
+          ...after.items,
+          [exerciseId]: { ...current, loads, concludedVersion: saved.version, dirty: false, outbox: saved.status },
+        },
+        saveError: null,
+      });
+    }
+    getOutbox().kick();
+    return { ok: true };
+  });
+}
+
+/** Reads the stored queue and drafts again after the engine changed them (a send, a failure, a confirmation). */
+export function refreshWorkout(): Promise<void> {
+  return serial(async () => {
+    const before = get();
+    if (before.userId === null || before.scheduleId === null) return;
+    const { userId, scheduleId } = before;
+    let rows: DraftRow[];
+    let queued: Awaited<ReturnType<typeof listBySchedule>>;
+    try {
+      const db = getLocalDb();
+      rows = await getDrafts(db, userId, scheduleId);
+      queued = await listBySchedule(db, userId, scheduleId);
+    } catch {
+      return;
+    }
+    const after = get();
+    if (!sameWorkout(before, after)) return;
+    const items = { ...after.items };
+    const heal: number[] = [];
+    for (const id of Object.keys(items).map(Number)) {
+      const row = rows.find((candidate) => candidate.exercise_id === id);
+      const item = items[id];
+      items[id] = {
+        ...item,
+        savedVersion: Math.max(item.savedVersion, row?.saved_version ?? 0),
+        outbox: queued.find((candidate) => candidate.exercise_id === id)?.status ?? null,
+      };
+      // The engine clears `dirty` when it confirms the concluded version, but an edit made after that
+      // conclusion is still unsent: memory is the truth, so the stored flag is put back.
+      if (item.dirty && row && row.dirty === 0) heal.push(id);
+    }
+    set({ items });
+    for (const id of heal) {
+      try {
+        await upsertDraft(getLocalDb(), userId, toRow(after, id, items[id]));
+      } catch {
+        // the edit is still in memory; the next write retries
+      }
+    }
+  });
+}
+
+/** "Tentar de novo": an item that needs attention goes back to pending and is sent (TRAIN-30). */
+export function retryExercise(exerciseId: number): Promise<boolean> {
+  return serial(async () => {
+    const before = get();
+    if (before.userId === null || before.scheduleId === null) return false;
+    const { userId, scheduleId } = before;
+    try {
+      const row = await getOutboxItem(getLocalDb(), userId, scheduleId, exerciseId);
+      if (row?.status !== 'attention') return false;
+      await requeue(getLocalDb(), userId, scheduleId, exerciseId);
+    } catch {
+      if (sameWorkout(before, get())) set({ saveError: SAVE_ERROR });
+      return false;
+    }
+    const after = get();
+    if (sameWorkout(before, after) && after.items[exerciseId]) {
+      set({ items: { ...after.items, [exerciseId]: { ...after.items[exerciseId], outbox: 'pending' } } });
+    }
+    getOutbox().kick();
+    return true;
+  });
+}
+
+/** "Descartar": deletes the queue item and the draft of an exercise that needs attention (TRAIN-31). */
+export function discardExercise(exerciseId: number): Promise<boolean> {
+  return serial(async () => {
+    const before = get();
+    const exercise = before.plan[exerciseId];
+    if (!exercise || before.userId === null || before.scheduleId === null) return false;
+    const { userId, scheduleId } = before;
+    try {
+      const done = await getLocalDb().transaction(async (tx) => {
+        const row = await getOutboxItem(tx, userId, scheduleId, exerciseId);
+        if (row?.status !== 'attention') return false;
+        await remove(tx, userId, scheduleId, exerciseId, row.version);
+        await deleteDraft(tx, userId, scheduleId, exerciseId);
+        return true;
+      });
+      if (!done) return false;
+    } catch {
+      if (sameWorkout(before, get())) set({ saveError: SAVE_ERROR });
+      return false;
+    }
+    const after = get();
+    if (sameWorkout(before, after)) set({ items: { ...after.items, [exerciseId]: initialItem(exercise) } });
+    return true;
+  });
+}
+
+const NO_LOADS: string[] = [];
+const NO_CHECKS: boolean[] = [];
+
+/** The state of one exercise and the actions on it, for the card (design: useExerciseDraft). */
+export function useExerciseDraft(exerciseId: number) {
+  const item = useStore(draftStore, (state) => state.items[exerciseId]);
+  const status = useStore(draftStore, (state) => selectStatus(state, exerciseId));
+  const saveError = useStore(draftStore, (state) => state.saveError);
+  const actions = useMemo(
+    () => ({
+      setLoad: (index: number, text: string) => setLoad(exerciseId, index, text),
+      stepLoad: (index: number, delta: 2.5 | -2.5) => stepLoad(exerciseId, index, delta),
+      toggleSet: (index: number) => toggleSet(exerciseId, index),
+      conclude: () => concludeExercise(exerciseId),
+      retry: () => retryExercise(exerciseId),
+      discard: () => discardExercise(exerciseId),
+    }),
+    [exerciseId],
+  );
+  return {
+    loads: item?.loads ?? NO_LOADS,
+    checked: item?.checked ?? NO_CHECKS,
+    dirty: item?.dirty ?? false,
+    status,
+    saveError,
+    ...actions,
+  };
 }

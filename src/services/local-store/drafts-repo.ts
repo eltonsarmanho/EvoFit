@@ -45,6 +45,15 @@ export async function upsertDraft(db: LocalDb, userId: string, row: DraftInput):
   );
 }
 
+/** Deletes the draft of one exercise of `userId` ("Descartar", TRAIN-31). */
+export async function deleteDraft(db: LocalDb, userId: string, scheduleId: number, exerciseId: number): Promise<void> {
+  await db.run('DELETE FROM drafts WHERE user_id = ? AND schedule_id = ? AND exercise_id = ?', [
+    userId,
+    scheduleId,
+    exerciseId,
+  ]);
+}
+
 /**
  * Records a server confirmation of `version`. `saved_version` only moves forward, and
  * `dirty` is cleared only when `version` is the concluded one: a newer conclusion made

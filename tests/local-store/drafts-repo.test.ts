@@ -1,4 +1,5 @@
 import {
+  deleteDraft,
   getDrafts,
   markDraftSaved,
   purgeConfirmedDraftsOlderThan,
@@ -141,6 +142,23 @@ describe('purgeConfirmedDraftsOlderThan (TRAIN-23)', () => {
     await upsertDraft(db, 'u2', draft({ workout_date: '2026-11-01', ...confirmed }));
     await purgeConfirmedDraftsOlderThan(db, 'u1', '2026-12-04');
     expect(await all('u1')).toHaveLength(0);
+    expect(await all('u2')).toHaveLength(1);
+  });
+});
+
+describe('deleteDraft (TRAIN-31)', () => {
+  it('deletes only the draft of that exercise, schedule and user', async () => {
+    await upsertDraft(db, 'u1', draft({ exercise_id: 1 }));
+    await upsertDraft(db, 'u1', draft({ exercise_id: 2 }));
+    await upsertDraft(db, 'u1', draft({ schedule_id: 11, exercise_id: 1 }));
+    await upsertDraft(db, 'u2', draft({ exercise_id: 1 }));
+
+    await deleteDraft(db, 'u1', 10, 1);
+
+    expect((await all('u1')).map((row) => [row.schedule_id, row.exercise_id])).toEqual([
+      [10, 2],
+      [11, 1],
+    ]);
     expect(await all('u2')).toHaveLength(1);
   });
 });

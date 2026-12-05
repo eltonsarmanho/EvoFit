@@ -1,19 +1,37 @@
+import { act, renderHook } from '@testing-library/react-native';
 import * as Haptics from 'expo-haptics';
 
-import { draftStore, SAVE_ERROR, openWorkout, selectStatus, setLoad, stepLoad, toggleSet, closeWorkout } from '@/features/training/draft-store';
+import {
+  closeWorkout,
+  concludeExercise,
+  discardExercise,
+  draftStore,
+  openWorkout,
+  refreshWorkout,
+  retryExercise,
+  SAVE_ERROR,
+  selectAllSaved,
+  selectStatus,
+  setLoad,
+  stepLoad,
+  toggleSet,
+  useExerciseDraft,
+} from '@/features/training/draft-store';
 import type { DayExercise } from '@/services/endpoints/diary';
 import * as draftsRepo from '@/services/local-store/drafts-repo';
-import { getDrafts, upsertDraft } from '@/services/local-store/drafts-repo';
+import { getDrafts, markDraftSaved, upsertDraft } from '@/services/local-store/drafts-repo';
 import { migrate } from '@/services/local-store/migrations';
-import { enqueue } from '@/services/local-store/outbox-repo';
+import type { OutboxRow } from '@/services/local-store/local-db';
+import { enqueue, getOutboxItem, markAttention, markSending, remove } from '@/services/local-store/outbox-repo';
 
 import { createSqliteDb, type TestDb } from '../support/sqlite-db';
 
 let mockDb: TestDb;
+const mockKick = jest.fn();
 
 jest.mock('@/features/training/outbox', () => ({
   getLocalDb: () => mockDb,
-  getOutbox: () => ({ kick: jest.fn() }),
+  getOutbox: () => ({ kick: mockKick }),
 }));
 jest.mock('expo-haptics', () => ({
   impactAsync: jest.fn(() => Promise.resolve()),
@@ -60,6 +78,7 @@ beforeEach(async () => {
   await migrate(mockDb);
   closeWorkout();
   upsertSpy.mockClear();
+  mockKick.mockReset();
   upsertSpy.mockImplementation(actualUpsert);
   impact.mockReset();
   impact.mockResolvedValue(undefined);
@@ -265,5 +284,225 @@ describe('TRAIN-19: write failure', () => {
     await toggleSet(1, 1);
 
     expect(draftStore.getState().saveError).toBeNull();
+  });
+});
+
+
+const outboxRows = () => mockDb.all<OutboxRow>('SELECT * FROM outbox ORDER BY exercise_id');
+const statusOf = (id: number) => selectStatus(draftStore.getState(), id);
+
+/** What the engine does on a 2xx: confirm the version in the draft and drop the queue item. */
+async function serverConfirms(exerciseId: number) {
+  const row = (await getOutboxItem(mockDb, '7', 10, exerciseId))!;
+  await markDraftSaved(mockDb, '7', 10, exerciseId, row.version);
+  await remove(mockDb, '7', 10, exerciseId, row.version);
+}
+
+describe('TRAIN-12, TRAIN-13, TRAIN-24: conclude', () => {
+  it('with an invalid load writes nothing, queues nothing and reports which entry is wrong (TRAIN-08)', async () => {
+    await openWorkout(workout());
+    await setLoad(1, 1, '1000');
+    upsertSpy.mockClear();
+
+    const result = await concludeExercise(1);
+
+    expect(result).toEqual({ ok: false, reason: 'invalid', invalid: [1] });
+    expect(upsertSpy).not.toHaveBeenCalled();
+    expect(await outboxRows()).toEqual([]);
+    expect(mockKick).not.toHaveBeenCalled();
+    expect(item(1).concludedVersion).toBe(0);
+  });
+
+  it('with valid loads writes the draft and the queue item together and kicks the outbox', async () => {
+    await openWorkout(workout());
+    await setLoad(1, 1, '42,5');
+    await toggleSet(1, 0);
+    await toggleSet(1, 1);
+
+    const result = await concludeExercise(1);
+
+    expect(result).toEqual({ ok: true });
+    const rows = await outboxRows();
+    expect(rows).toHaveLength(1);
+    expect(rows[0]).toMatchObject({ user_id: '7', schedule_id: 10, exercise_id: 1, version: 1, status: 'pending' });
+    expect(JSON.parse(rows[0].payload)).toEqual({
+      schedule_id: 10,
+      exercise_id: 1,
+      actual_weight: '40-42.5-45kg',
+      sets_completed: 2,
+      reps_completed: '12-10-8',
+      notes: null,
+    });
+    const [draft] = await getDrafts(mockDb, '7', 10);
+    expect(draft).toMatchObject({ concluded_version: 1, saved_version: 0, dirty: 0 });
+    expect(JSON.parse(draft.loads)).toEqual(['40', '42.5', '45']);
+    expect(item(1)).toMatchObject({ concludedVersion: 1, outbox: 'pending', dirty: false });
+    expect(statusOf(1)).toBe('pending');
+    expect(mockKick).toHaveBeenCalledTimes(1);
+  });
+
+  it('is atomic: when the draft write fails the queue item is rolled back and nothing is marked pending (TRAIN-19)', async () => {
+    await openWorkout(workout());
+    upsertSpy.mockRejectedValue(new Error('disk full'));
+
+    const result = await concludeExercise(1);
+
+    expect(result).toEqual({ ok: false, reason: 'save' });
+    expect(await outboxRows()).toEqual([]);
+    expect(draftStore.getState().saveError).toBe(SAVE_ERROR);
+    expect(statusOf(1)).toBe('not_done');
+    expect(mockKick).not.toHaveBeenCalled();
+  });
+
+  it('concluding twice without a change keeps a single queue item for the key, with a newer version (TRAIN-24)', async () => {
+    await openWorkout(workout());
+
+    await concludeExercise(1);
+    await concludeExercise(1);
+
+    const rows = await outboxRows();
+    expect(rows).toHaveLength(1);
+    expect(rows[0].version).toBe(2);
+    expect(item(1).concludedVersion).toBe(2);
+  });
+});
+
+describe('TRAIN-15: editing a saved exercise', () => {
+  it('takes it out of saved, and concluding again queues the new version', async () => {
+    await openWorkout(workout());
+    await concludeExercise(1);
+    await serverConfirms(1);
+    await refreshWorkout();
+    expect(statusOf(1)).toBe('saved');
+
+    await setLoad(1, 0, '60');
+
+    expect(item(1).dirty).toBe(true);
+    expect(statusOf(1)).toBe('not_done');
+    expect((await getDrafts(mockDb, '7', 10))[0].dirty).toBe(1);
+
+    await concludeExercise(1);
+
+    expect(item(1).dirty).toBe(false);
+    expect(statusOf(1)).toBe('pending');
+    const rows = await outboxRows();
+    expect(rows).toHaveLength(1);
+    expect(rows[0].status).toBe('pending');
+    expect(JSON.parse(rows[0].payload).actual_weight).toBe('60-42.5-45kg');
+  });
+
+  it('an edit made while the conclusion is still queued survives the server confirmation of that conclusion', async () => {
+    await openWorkout(workout());
+    await concludeExercise(1);
+    await toggleSet(1, 2);
+    expect(statusOf(1)).toBe('pending');
+
+    await serverConfirms(1);
+    await refreshWorkout();
+
+    expect(item(1)).toMatchObject({ savedVersion: 1, dirty: true, outbox: null });
+    expect(statusOf(1)).not.toBe('saved');
+    expect((await getDrafts(mockDb, '7', 10))[0].dirty).toBe(1);
+  });
+});
+
+describe('TRAIN-30: retry', () => {
+  async function attention() {
+    await openWorkout(workout());
+    await concludeExercise(1);
+    await markSending(mockDb, '7', 10, 1);
+    await markAttention(mockDb, '7', 10, 1, 422);
+    await refreshWorkout();
+    mockKick.mockClear();
+  }
+
+  it('sends an attention item back to pending and wakes the outbox', async () => {
+    await attention();
+    expect(statusOf(1)).toBe('attention');
+
+    expect(await retryExercise(1)).toBe(true);
+
+    expect(statusOf(1)).toBe('pending');
+    expect((await outboxRows())[0]).toMatchObject({ status: 'pending', attempts: 0 });
+    expect(mockKick).toHaveBeenCalledTimes(1);
+  });
+
+  it('does nothing for an exercise that is not in attention', async () => {
+    await openWorkout(workout());
+    await concludeExercise(1);
+    mockKick.mockClear();
+
+    expect(await retryExercise(1)).toBe(false);
+
+    expect(mockKick).not.toHaveBeenCalled();
+  });
+});
+
+describe('TRAIN-31: discard', () => {
+  it('deletes the queue item and the draft of that exercise only, leaving it not done', async () => {
+    await openWorkout(workout());
+    await setLoad(1, 0, '70');
+    await concludeExercise(1);
+    await toggleSet(2, 0);
+    await markSending(mockDb, '7', 10, 1);
+    await markAttention(mockDb, '7', 10, 1, 400);
+    await refreshWorkout();
+
+    expect(await discardExercise(1)).toBe(true);
+
+    expect(await outboxRows()).toEqual([]);
+    expect((await getDrafts(mockDb, '7', 10)).map((row) => row.exercise_id)).toEqual([2]);
+    expect(statusOf(1)).toBe('not_done');
+    expect(item(1)).toMatchObject({ loads: ['40', '42.5', '45'], concludedVersion: 0, outbox: null });
+    expect(item(2).checked[0]).toBe(true);
+  });
+
+  it('refuses to discard an item that is not in attention', async () => {
+    await openWorkout(workout());
+    await concludeExercise(1);
+
+    expect(await discardExercise(1)).toBe(false);
+
+    expect(await outboxRows()).toHaveLength(1);
+  });
+});
+
+describe('TRAIN-14: allSaved', () => {
+  it('is true only when every exercise is saved on the server', async () => {
+    await openWorkout(workout());
+    expect(selectAllSaved(draftStore.getState())).toBe(false);
+    await concludeExercise(1);
+    await concludeExercise(2);
+    await serverConfirms(1);
+    await refreshWorkout();
+    expect(selectAllSaved(draftStore.getState())).toBe(false);
+    await serverConfirms(2);
+    await refreshWorkout();
+    expect(statusOf(1)).toBe('saved');
+    expect(selectAllSaved(draftStore.getState())).toBe(true);
+  });
+
+  it('is false when no workout is open', () => {
+    expect(selectAllSaved(draftStore.getState())).toBe(false);
+  });
+});
+
+describe('useExerciseDraft', () => {
+  it('exposes the exercise state and actions bound to its id', async () => {
+    await openWorkout(workout());
+    const { result } = await renderHook(() => useExerciseDraft(2));
+    expect(result.current).toMatchObject({ loads: ['60'], checked: [false, false], status: 'not_done', saveError: null });
+
+    await act(async () => {
+      await result.current.toggleSet(1);
+    });
+    expect(result.current.checked).toEqual([false, true]);
+
+    let concluded: unknown;
+    await act(async () => {
+      concluded = await result.current.conclude();
+    });
+    expect(concluded).toEqual({ ok: true });
+    expect(result.current.status).toBe('pending');
   });
 });
