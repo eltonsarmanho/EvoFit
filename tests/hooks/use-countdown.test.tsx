@@ -1,7 +1,7 @@
 import { act, renderHook } from '@testing-library/react-native';
 import { AppState } from 'react-native';
 
-import { useCountdown } from '@/features/auth/use-countdown';
+import { useCountdown } from '@/hooks/use-countdown';
 
 const T0 = new Date('2026-12-04T12:00:00.000Z').getTime();
 

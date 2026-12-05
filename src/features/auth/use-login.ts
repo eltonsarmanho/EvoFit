@@ -4,7 +4,7 @@ import { performLogin } from '@/features/auth/login-flow';
 import { loginFormSchema } from '@/features/auth/login-schema';
 import { formatRateLimit, messageForOutcome, messages, type LoginFailureReason } from '@/features/auth/messages';
 import { sessionManager } from '@/features/auth/session';
-import { useCountdown } from '@/features/auth/use-countdown';
+import { useCountdown } from '@/hooks/use-countdown';
 
 const DEFAULT_RETRY_AFTER_SECONDS = 60;
 

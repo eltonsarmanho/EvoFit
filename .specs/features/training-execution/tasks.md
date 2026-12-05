@@ -129,15 +129,15 @@ T53 → T54 → T55 → T56 → T57 → T58
 
 **Done when**:
 
-- [ ] `src/features/auth/use-countdown.ts` deixa de existir (`git mv`) e nenhum import aponta para o caminho antigo
-- [ ] O teste existente roda no caminho novo com as mesmas asserções (inclui o caso `toBe(59)` de relógio, não de ticks)
-- [ ] `npm run typecheck && npm test` verdes
-- [ ] `npm test` stays green with no test deleted or weakened
+- [x] `src/features/auth/use-countdown.ts` deixa de existir (`git mv`) e nenhum import aponta para o caminho antigo
+- [x] O teste existente roda no caminho novo com as mesmas asserções (inclui o caso `toBe(59)` de relógio, não de ticks)
+- [x] `npm run typecheck && npm test` verdes
+- [x] `npm test` stays green with no test deleted or weakened
 
 **Tests**: unit
 **Gate**: full
 **Commit**: `refactor(auth): move useCountdown to shared hooks`
-**Status**: Pending
+**Status**: Done
 
 ---
 
