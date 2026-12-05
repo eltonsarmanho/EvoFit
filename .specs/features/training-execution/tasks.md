@@ -1240,16 +1240,16 @@ T53 → T54 → T55 → T56 → T57 → T58
 
 **Done when**:
 
-- [ ] + e − chamam `onChange` com o valor de `stepLoad`
-- [ ] Texto inválido mostra "Informe uma carga válida (0 a 999 kg)." abaixo do campo
-- [ ] Campo vazio mostra o rótulo "Peso corporal"
-- [ ] Gate: `npx jest tests/training/load-entry.test.tsx && npm run typecheck`
-- [ ] `npm test` stays green with no test deleted or weakened
+- [x] + e − chamam `onChange` com o valor de `stepLoad`
+- [x] Texto inválido mostra "Informe uma carga válida (0 a 999 kg)." abaixo do campo
+- [x] Campo vazio mostra o rótulo "Peso corporal"
+- [x] Gate: `npx jest tests/training/load-entry.test.tsx && npm run typecheck`
+- [x] `npm test` stays green with no test deleted or weakened
 
 **Tests**: component
 **Gate**: quick
 **Commit**: `feat(training): add the load entry`
-**Status**: Pending
+**Status**: Done
 
 ---
 
