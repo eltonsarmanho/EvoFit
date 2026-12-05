@@ -213,17 +213,17 @@ T53 → T54 → T55 → T56 → T57 → T58
 
 **Done when**:
 
-- [ ] `migrate(db)` cria as três tabelas com as chaves primárias `(user_id, schedule_id, exercise_id)` e `(user_id, key)` e define `PRAGMA user_version = 1`
-- [ ] Executar `migrate` duas vezes não altera nada nem falha
-- [ ] `outbox.status` rejeita valores fora de `pending`, `sending`, `attention` (CHECK)
-- [ ] O adaptador de `tests/support/sqlite-db.ts` executa SQL real e implementa `transaction` com commit e rollback; um teste prova o rollback
-- [ ] Gate: `npx jest tests/local-store && npm run typecheck`
-- [ ] `npm test` stays green with no test deleted or weakened
+- [x] `migrate(db)` cria as três tabelas com as chaves primárias `(user_id, schedule_id, exercise_id)` e `(user_id, key)` e define `PRAGMA user_version = 1`
+- [x] Executar `migrate` duas vezes não altera nada nem falha
+- [x] `outbox.status` rejeita valores fora de `pending`, `sending`, `attention` (CHECK)
+- [x] O adaptador de `tests/support/sqlite-db.ts` executa SQL real e implementa `transaction` com commit e rollback; um teste prova o rollback
+- [x] Gate: `npx jest tests/local-store && npm run typecheck`
+- [x] `npm test` stays green with no test deleted or weakened
 
 **Tests**: unit
 **Gate**: quick
 **Commit**: `feat(training): add the local database schema`
-**Status**: Pending
+**Status**: Done
 
 ---
 
