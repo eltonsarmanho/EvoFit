@@ -423,18 +423,18 @@ T28 → T29 → T30
 
 **Done when**:
 
-- [ ] Cada exercício vira `registered` (execução, com "Peso corporal" para vazio), `pending` (rascunho concluído e `saved_version < concluded_version`, carga via `buildPayload`) ou `none`
-- [ ] O `weight` de `exercises/{date}` nunca vira carga registrada (teste com `weight` preenchido e sem execução)
-- [ ] 404, lista vazia e resposta inválida resolvem `none`; execuções falhando com exercícios ok sinalizam `loadsFailed` e nenhuma linha vira `none`
-- [ ] O bloco de FC vem do dia do mês e é opcional: mês indisponível não gera erro
-- [ ] Usa só os rascunhos do usuário atual
-- [ ] Gate (quick): `npx jest <arquivos de teste da task> && npm run typecheck && npx eslint <arquivos da task>`
-- [ ] Commit atômico feito, sem push
+- [x] Cada exercício vira `registered` (execução, com "Peso corporal" para vazio), `pending` (rascunho concluído e `saved_version < concluded_version`, carga via `buildPayload`) ou `none`
+- [x] O `weight` de `exercises/{date}` nunca vira carga registrada (teste com `weight` preenchido e sem execução)
+- [x] 404, lista vazia e resposta inválida resolvem `none`; execuções falhando com exercícios ok sinalizam `loadsFailed` e nenhuma linha vira `none`
+- [x] O bloco de FC vem do dia do mês e é opcional: mês indisponível não gera erro
+- [x] Usa só os rascunhos do usuário atual
+- [x] Gate (quick): `npx jest <arquivos de teste da task> && npm run typecheck && npx eslint <arquivos da task>`
+- [x] Commit atômico feito, sem push
 
 **Tests**: unit
 **Gate**: quick
 **Commit**: `feat(diary): compose the day detail`
-**Status**: Pending
+**Status**: Done
 
 ---
 

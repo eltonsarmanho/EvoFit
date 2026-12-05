@@ -29,10 +29,11 @@ export function executionsCacheKey(scheduleId: number): string {
  * own entry and never replaces the one on screen (DIARY-04). `networkMode: 'always'` keeps the query
  * running offline so the stored copy can be read (DIARY-36).
  */
-export function useCalendarMonth(year: number, month: number) {
+export function useCalendarMonth(year: number, month: number, enabled = true) {
   return useQuery({
     queryKey: diaryKeys.calendar(year, month),
     queryFn: () => readThrough(calendarCacheKey(year, month), calendarMonthSchema, () => getCalendarMonth(year, month)),
+    enabled,
     networkMode: 'always',
     retry: shouldRetry,
   });
