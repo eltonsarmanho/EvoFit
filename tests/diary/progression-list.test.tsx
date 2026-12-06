@@ -214,4 +214,14 @@ describe('DIARY-36: stored copy', () => {
 
     expect(screen.getByText('Atualizado há 3 min')).toBeTruthy();
   });
+
+  it('hides "Atualizado há" while the sessions are still loading', async () => {
+    mockProgression = progressionOf({ loading: true, total: 2, done: 1, source: 'cache', fetchedAt: Date.now() - 3 * 60_000 });
+    await render(<ProgressionList cycles={cycles} />);
+    await fireEvent.press(screen.getByRole('button', { name: 'Treino A — 2 de 3 concluídos' }));
+
+    expect(screen.getByTestId('progression-loading')).toBeTruthy();
+    expect(screen.queryByText(/Atualizado há/)).toBeNull();
+    expect(screen.queryByRole('button', { name: 'Tentar de novo' })).toBeNull();
+  });
 });

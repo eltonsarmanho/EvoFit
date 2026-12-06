@@ -45,6 +45,12 @@ T5 → T6 → T7 → T8 → T9
 T9 → T10 → T11 → T12
 ```
 
+### Fase 4: Correções menores
+
+```
+T12 → T13 → T14 → T15 → T16 → T17 → T18
+```
+
 ---
 
 ## Task Breakdown
@@ -297,3 +303,133 @@ Revisão deliberada do DUNS-01..04 (decisão do responsável): o botão sumia em
 **Gate**: full
 **Commit**: `docs(diary): record the revised removal visibility rule`
 **Status**: Done
+
+---
+
+## Correções menores
+
+Lacunas Minor da validação, com decisões do responsável. Onde o spec era omisso: o selo "Atualizado há" some enquanto carrega; `topLoad` segue o formato conhecido de `diary-history` (pirâmide `n-n[-n]` ou valor único, com ou sem `kg`), logo `"1-2"` vale 2 e `"10x"` e `"40kg 3x"` não são carga.
+
+---
+
+### T13: Selo "Atualizado há" oculto enquanto carrega
+
+**What**: Teste que prova que `StaleLabel` não aparece com `loading` verdadeiro, mesmo com a cópia guardada.
+**Where**: `tests/diary/progression-list.test.tsx`
+**Depends on**: T12
+**Requirement**: DIARY-36
+**Test file**: tests/diary/progression-list.test.tsx
+
+**Done when**:
+
+- [x] Teste falha se a condição `&& !loading` for removida de `progression-list.tsx` (mutação)
+- [x] Gate (full) e commit atômico, sem push
+
+**Tests**: component
+**Gate**: full
+**Commit**: `test(diary): cover hiding the stale label while loading`
+**Status**: Done
+
+---
+
+### T14: Tabela de testes de `topLoad`
+
+**What**: Acrescentar `"10x"` e `"40kg 3x"` (sem carga) e `"1-2"` (pirâmide de dois valores, vale 2) à tabela.
+**Where**: `tests/diary/loads.test.ts`
+**Depends on**: T13
+**Requirement**: DIARY-32
+**Test file**: tests/diary/loads.test.ts
+
+**Done when**:
+
+- [ ] `"1-2"` -> 2; `"10x"` e `"40kg 3x"` -> `null`
+- [ ] Gate (full) e commit atômico, sem push
+
+**Tests**: unit
+**Gate**: full
+**Commit**: `test(diary): extend the topLoad format table`
+**Status**: Pending
+
+---
+
+### T15: Remover só com dados vindos da rede (risco R2)
+
+**What**: `removalState` ganha o estado `unconfirmed` (função pura): `removable` só quando `cycle-trainings` e as execuções do dia vieram da rede; se algum veio da cópia guardada, o dia diz "Não foi possível confirmar agora. Tente de novo mais tarde." em `textMuted`, sem botão. `concluded` continua valendo com cópia (fato estável). DUNS-02, DUNS-19 e a tabela de testes revistos.
+**Where**: `src/features/diary/domain/removal.ts`, `src/features/diary/use-day-removal.ts`, `src/features/diary/components/day-detail.tsx`, spec
+**Depends on**: T14
+**Requirement**: DUNS-02, DUNS-03, DUNS-20
+**Test file**: tests/diary/removal.test.ts, tests/diary/day-detail.test.tsx, tests/routes/diario-date.test.tsx
+
+**Done when**:
+
+- [ ] Tabela vermelha antes: cópia de `cycle-trainings` -> `unconfirmed`; cópia das execuções -> `unconfirmed`; os dois da rede -> `removable`; `concluded` com cópia continua `concluded`
+- [ ] Texto na tela do dia, sem botão (componente e rota)
+- [ ] Mutação: tratar cópia como rede faz o teste cair
+- [ ] Gate (full) e commit atômico, sem push
+
+**Tests**: unit, component, integration
+**Gate**: full
+**Commit**: `fix(diary): remove a schedule only on data confirmed by the network`
+**Status**: Pending
+
+---
+
+### T16: Mensagem do resultado visível no estado `error`
+
+**What**: `DayDetail` renderiza `message` também quando a recarga do dia falha e a tela passa a `error`.
+**Where**: `src/features/diary/components/day-detail.tsx`
+**Depends on**: T15
+**Requirement**: DUNS-11
+**Test file**: tests/routes/diario-date.test.tsx
+
+**Done when**:
+
+- [ ] Teste de rota: remoção com sucesso e recarga do dia falhando mantém "Agendamento removido." visível
+- [ ] Mutação: sem renderizar `message` no `error` o teste cai
+- [ ] Gate (full) e commit atômico, sem push
+
+**Tests**: integration
+**Gate**: full
+**Commit**: `fix(diary): keep the removal result visible when the day reload fails`
+**Status**: Pending
+
+---
+
+### T17: Contraste do token `colors.success` no tema claro
+
+**What**: Escurecer `success` do tema claro para razão WCAG >= 4,5:1 sobre `background` (e `surface`); tema escuro como está se já passa; teste calcula a razão.
+**Where**: `src/theme/tokens.ts`, `tests/ui/theme.test.ts`
+**Depends on**: T16
+**Requirement**: DUNS-11
+**Test file**: tests/ui/theme.test.ts
+
+**Done when**:
+
+- [ ] Teste calcula a razão de contraste de `success` sobre `background` e `surface` nos dois temas e afirma >= 4,5
+- [ ] Nenhuma cor fixa em componentes
+- [ ] Gate (full) e commit atômico, sem push
+
+**Tests**: unit
+**Gate**: full
+**Commit**: `fix(theme): darken the light success color for contrast`
+**Status**: Pending
+
+---
+
+### T18: Registrar as correções menores
+
+**What**: Spec (DUNS-02, DUNS-19, novo DUNS-20, bordas e tabela de testes), linha de remoção do `CLAUDE.md` e nota do AD-005 se couber.
+**Where**: `CLAUDE.md`, `.specs/features/diary-unschedule/spec.md`
+**Depends on**: T17
+**Requirement**: DUNS-02, DUNS-20
+**Test file**: none (documentação)
+
+**Done when**:
+
+- [ ] `CLAUDE.md` descreve em uma linha a regra revista, sem infraestrutura
+- [ ] Gate (full) e commit atômico, sem push
+
+**Tests**: none (documentação)
+**Gate**: full
+**Commit**: `docs(diary): record the minor corrections`
+**Status**: Pending
