@@ -1,4 +1,4 @@
-import { buildMonthGrid, canGo, monthLabel, shiftMonth } from '@/features/diary/domain/calendar';
+import { buildMonthGrid, canGo, longDate, monthLabel, shiftMonth } from '@/features/diary/domain/calendar';
 
 const days = (weeks: (number | null)[][]) => weeks.flat().filter((cell) => cell !== null);
 
@@ -89,5 +89,12 @@ describe('DIARY-03: canGo', () => {
   it('allows both directions from the current month', () => {
     expect(canGo(today, -1, today)).toBe(true);
     expect(canGo(today, 1, today)).toBe(true);
+  });
+});
+
+describe('DIARY-09, DIARY-15: longDate', () => {
+  it('writes the weekday, day, month and year in Portuguese', () => {
+    expect(longDate('2026-12-04')).toBe('sexta-feira, 4 de dezembro de 2026');
+    expect(longDate('2026-03-01')).toBe('domingo, 1 de março de 2026');
   });
 });

@@ -57,3 +57,12 @@ export function canGo(view: MonthRef, delta: number, today: MonthRef): boolean {
   const target = monthIndex(view) + delta;
   return target >= monthIndex(min) && target <= monthIndex(max);
 }
+
+const WEEKDAY_NAMES = ['domingo', 'segunda-feira', 'terça-feira', 'quarta-feira', 'quinta-feira', 'sexta-feira', 'sábado'] as const;
+
+/** "sexta-feira, 4 de dezembro de 2026" from a `YYYY-MM-DD` date (DIARY-09, DIARY-15). */
+export function longDate(iso: string): string {
+  const [year, month, day] = iso.split('-').map(Number);
+  const weekday = WEEKDAY_NAMES[new Date(year, month - 1, day).getDay()];
+  return `${weekday}, ${day} de ${MONTH_NAMES[month - 1].toLowerCase()} de ${year}`;
+}

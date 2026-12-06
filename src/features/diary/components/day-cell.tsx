@@ -1,0 +1,58 @@
+import { Check } from 'lucide-react-native';
+import { Pressable, StyleSheet, Text, View } from 'react-native';
+
+import { ZoneChip } from '@/features/diary/components/zone-chip';
+import { longDate } from '@/features/diary/domain/calendar';
+import { zoneChip } from '@/features/diary/domain/zones';
+import type { CalendarDay } from '@/services/endpoints/diary';
+import { useTheme } from '@/theme/use-theme';
+
+type DayCellProps = {
+  /** `YYYY-MM-DD` of the cell. */
+  date: string;
+  /** The server's data for the day; absent renders no marks. */
+  data?: CalendarDay;
+  /** The training of the day was concluded (DIARY-06). */
+  done?: boolean;
+  today?: boolean;
+  onPress: (date: string) => void;
+};
+
+/** One day of the month: number, dot for a scheduled training, check when concluded and zone chip (DIARY-05..09, DIARY-11). */
+export function DayCell({ date, data, done = false, today = false, onPress }: DayCellProps) {
+  const { colors, spacing, radius, typography } = useTheme();
+  const training = data?.scheduled_training || null;
+  const zone = zoneChip(data?.intensity_zone) ? data?.intensity_zone : null;
+  const label = [longDate(date), training, done ? 'Treino concluído' : null, zone].filter(Boolean).join(', ');
+
+  return (
+    <Pressable
+      accessibilityRole="button"
+      accessibilityLabel={label}
+      accessibilityState={{ selected: today }}
+      onPress={() => onPress(date)}
+      style={[
+        styles.cell,
+        {
+          backgroundColor: today ? colors.surfaceMuted : colors.surface,
+          borderColor: today ? colors.primary : colors.border,
+          borderRadius: radius.sm,
+          padding: spacing.xs,
+          gap: spacing.xs,
+        },
+      ]}>
+      <Text style={[typography.caption, { color: colors.text, fontWeight: today ? '700' : '400' }]}>{Number(date.slice(8, 10))}</Text>
+      <View style={[styles.marks, { gap: spacing.xs }]}>
+        {training ? <View testID="day-dot" style={[styles.dot, { backgroundColor: colors.primary }]} /> : null}
+        {done ? <Check testID="day-check" size={14} color={colors.success} /> : null}
+      </View>
+      <ZoneChip zone={zone} />
+    </Pressable>
+  );
+}
+
+const styles = StyleSheet.create({
+  cell: { flex: 1, minHeight: 64, borderWidth: 1, alignItems: 'center' },
+  marks: { flexDirection: 'row', alignItems: 'center', minHeight: 14 },
+  dot: { width: 8, height: 8, borderRadius: 4 },
+});

@@ -540,16 +540,16 @@ T28 → T29 → T30
 
 **Done when**:
 
-- [ ] Ponto só com treino agendado; check só quando concluído; chip só com zona válida
-- [ ] O rótulo de acessibilidade traz data por extenso, nome do treino, "Treino concluído" e a zona quando existirem; hoje é destacado
-- [ ] Tocar chama `onPress(date)`; dia sem dados não mostra marcas
-- [ ] Gate (quick): `npx jest <arquivos de teste da task> && npm run typecheck && npx eslint <arquivos da task>`
-- [ ] Commit atômico feito, sem push
+- [x] Ponto só com treino agendado; check só quando concluído; chip só com zona válida
+- [x] O rótulo de acessibilidade traz data por extenso, nome do treino, "Treino concluído" e a zona quando existirem; hoje é destacado
+- [x] Tocar chama `onPress(date)`; dia sem dados não mostra marcas
+- [x] Gate (quick): `npx jest <arquivos de teste da task> && npm run typecheck && npx eslint <arquivos da task>`
+- [x] Commit atômico feito, sem push
 
 **Tests**: component
 **Gate**: quick
 **Commit**: `feat(diary): add the calendar day cell`
-**Status**: Pending
+**Status**: Done
 
 ---
 
