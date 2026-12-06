@@ -98,6 +98,12 @@ Seen once or not yet corroborated. Tracked, not trusted.
 - evidence: DUNS-20 src/features/diary/use-day-removal.ts:58 (src/features/*/use-*.ts)
 - last seen: 2026-12-06T19:31:59Z
 
+### L-015 - When one handler is shared by several buttons, press each button in a test and assert every side effect; counting the buttons does not prove which handler they call.
+- signal: `surviving_mutant` · recurrence: 1 feature(s) · scope: `components` · harmful: 0
+- features: diary-unschedule
+- evidence: V07 V08 src/features/diary/components/day-detail.tsx:89,96 (components)
+- last seen: 2026-12-06T19:47:33Z
+
 ## Quarantined (failed when applied - ignore)
 
 A confirmed lesson that recurred alongside failure. Kept for the maintainer to review.

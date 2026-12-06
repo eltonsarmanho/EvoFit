@@ -292,3 +292,29 @@ typecheck 0, lint 0, `npm test` 3 rodadas (109 suítes, 1764 passed, 0 avisos de
 4. **Manual (obrigatório antes de dar VID-02 por entregue)**: no aparelho (Android e iOS, Expo Go) confirmar que o vídeo toca (sem erro 153/150), que o filtro do iOS não bloqueia quadros de que o embed precisa (consentimento, anúncios), que o áudio para ao trocar de exercício e ao sair, e que tocar no logo/"Assistir no YouTube" não abre nada inesperado.
 
 **validate_state.py**: `training-adjustments` -> "0 error(s)", exit 0 (o veredito do topo continua o da verificação original; este delta é PASS-WITH-GAPS).
+
+### Validation: delta do player, re-verificação (iteração 2) - PASS-WITH-GAPS (S1 e S2 fechados; 7/7 mutantes novos mortos; reprodução real ainda NÃO provada)
+
+**Date**: 2026-12-06
+**Diff range**: `4190b00` (T23), `dd97f72` (tipo do stub), `f40d3fe` (T24); `src`: `video-player.tsx:51`, `video.ts:53-62`.
+**Verifier**: sub-agente independente; leitura de `node_modules/react-native-webview/lib/WebViewShared.js`, `apple/RNCWebViewImpl.m` e `react-native-youtube-iframe/src/YoutubeIframe.js`. Sensor em worktree descartável, removido; árvore real igual ao baseline.
+
+| Item | Evidência | Resultado |
+| ---- | --------- | --------- |
+| **S1** o filtro decide antes do `Linking` | `WebViewShared.js` (`createOnShouldStartLoadWithRequest`): `compileWhitelist` = `['about:blank', ...lista]` vira `^<escape>` com `*` -> `.*`; com `['*']` a regex é `^.*`, que casa qualquer origem (inclusive vazia), então toda URL vai para `onShouldStartLoadWithRequest` e nada vai para `Linking`. O mesmo hook serve iOS e Android. `video-player.tsx:51`; teste com a função real do pacote `tests/training/video-player.test.tsx:82-117` - `loadRequest` recebe `false` e `canOpenURL`/`openURL` `not.toHaveBeenCalled()` para `http:`, `intent:`, `vnd.youtube:`, terceiro; `:62` `originWhitelist).toEqual(['*'])`; V15 e V21 (`about:*`) mortos | ✅ |
+| **S2** quadro principal exato | `video.ts:61` `url.href === 'https://www.youtube.com/'`; `tests/training/video.test.ts:175-199` aceita a página com/sem barra e em maiúsculas, rejeita `/?x`, `/?`, `/#f`, `/#`, outros caminhos, `http`, `intent:`, `vnd.youtube:`, outro host; V16 (só caminho), V17 (origem+caminho), V18 (aceita `#`) mortos | ✅ |
+| Página carregada pelo pacote | `YoutubeIframe.js:262-269`: com `useLocalHTML` e `baseUrlOverride` a fonte é `{ html, baseUrl: 'https://www.youtube.com' }` (sem barra). `new URL(...)` normaliza `https://www.youtube.com`, `https://www.youtube.com/`, `HTTPS://WWW.YOUTUBE.COM/`, `:443`, `/.` e `/%2e` para `https://www.youtube.com/` (conferido em Node); logo a barra final não importa. iOS: `loadHTMLString:baseURL:` (`RNCWebViewImpl.m:855-859`) passa pelo filtro com `isTopFrame` verdadeiro (`:1362`) e é aceito. Android: `loadDataWithBaseURL` não chama `shouldOverrideUrlLoading`, a carga inicial nem passa pelo filtro | ✅ |
+| `about:blank` | aceito antes do parse (`video.ts:57`); V20 (aceitar `about:*`) morto | ✅ |
+| `data:`, `blob:`, `javascript:` | `parse` funciona mas `protocol !== 'https:'` recusa (`video.ts:59`); com `['*']` chegam ao filtro e são só bloqueados, sem `Linking`. `blob:` de mídia (MSE) não é navegação, não passa pelo filtro; um `about:srcdoc` em quadro interno era e continua bloqueado | ✅ |
+| `http` | V19 (aceitar `http:`) morto | ✅ |
+| Regressão funcional de T23/T24 | T23 só tira o efeito colateral (`Linking`): o conjunto bloqueado é o mesmo de antes, porque o que a lista antiga deixava passar já ia ao filtro e o resto era bloqueado. T24 só recusa consulta ou fragmento no quadro principal; a página do pacote não usa `location`/`hash` (`PlayerScripts.js`). Não há nova causa de falha de carga visível no código | ✅ (risco de aparelho inalterado) |
+
+**Sensor (iteração 2)**: V15 lista antiga, V16 comparação só por caminho, V17 origem+caminho (aceita `?x`), V18 aceita fragmento, V19 aceita `http`, V20 aceita `about:*`, V21 lista `['https://*','about:*']`: 7/7 mortos. **Result**: sem sobreviventes no player.
+
+**Gate**: typecheck 0, lint 0, `npm test` 3x 109 suítes/1798 passed, `npx expo-doctor` 20/20.
+
+**Lacunas remanescentes (ranqueadas)**:
+
+1. **Manual, obrigatório (VID-02, VID-04, VID-10)**: no aparelho, Expo Go, Android e iOS: (a) "Ver vídeo" toca sem erro 153/150; (b) no iOS, o filtro não bloqueia quadros de que o embed precisa (consentimento `consent.youtube.com`, anúncios `googleads`/`doubleclick`): se o player ficar preto ou cair no timeout de 20 s, é isso; (c) tocar no logo/"Assistir no YouTube" e no título não abre nada nem navega o cartão; (d) o áudio para ao trocar de exercício e ao sair; (e) offline mostra "Vídeo precisa de internet.".
+2. **P1 (decisão, privacidade)**: modo sem cookies ainda pendente ("Confirmed? n").
+3. Nota: `mediaPlaybackRequiresUserAction: true` sobrescreve o `false` do pacote; com `play={false}` é coerente, mas o aparelho deve confirmar que o toque no player inicia a reprodução.

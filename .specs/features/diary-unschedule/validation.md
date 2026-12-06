@@ -1,6 +1,92 @@
 # diary-unschedule Validation
 
-## Validation: diary-unschedule - FAIL (re-verificação, iteração 1 de 3): 19/20 requisitos fixados no resultado do spec; DUNS-20 implementado só pela metade (execuções lidas da cópia não chegam à regra); 20/20 mutantes mortos
+## Validation: diary-unschedule - PASS-WITH-GAPS (re-verificação, iteração 2 de 3): 20/20 requisitos implementados e provados por sonda; DUNS-20 com o "Tentar de novo" do selo e do aviso de cargas sem asserção; 10/14 mutantes mortos, 1 equivalente, 3 sobreviventes (só de teste)
+
+**Date**: 2026-12-06
+**Diff range**: `2e3d8e1..f40d3fe`; desta feature `5cd183e` (tasks), `39aebac` (T19), `4a9f4ce` (T20), `0037566` (T21). `src`: `use-day-detail.ts`, `use-day-removal.ts`, `domain/removal.ts`, `components/day-detail.tsx` (+36/-10).
+**Verifier**: sub-agente independente (autor != verificador), sem confiar nos commits. Sensor e sondas em `git worktree` descartável no scratchpad, removido (`git worktree remove --force` + `prune`); `git status --porcelain` real vazio antes e depois (diff contra o baseline: igual). Nenhum código ou teste alterado.
+
+Veredito em uma linha: G1 está fechado no código e no teste; nenhum caminho investigado mostra o botão sem prova de rede (5 sondas). Sobram lacunas só de teste: o "Tentar de novo" do selo de cópia e do aviso de cargas recarrega `cycle-trainings`, como o spec manda, mas nenhum teste o afirma (V07, V08), e a recarga das execuções que falha com dado antigo não tem teste (V12).
+
+### DUNS-20 (F1): a regra exige rede nas três fontes
+
+| Fonte | Código | Teste | Resultado |
+| ----- | ------ | ----- | --------- |
+| `cycle-trainings` da cópia | `removal.ts:34` (`cycles.source === 'cache'`) | `tests/routes/diario-date.test.tsx:562-569` | ✅ |
+| `cycle-trainings` antigo com recarga falha (F2) | `use-day-removal.ts:208-210` (`isError` com `data` vira `'cache'`) | `diario-date.test.tsx:608-620` - texto `unconfirmed`, `queryByRole(REMOVE)).toBeNull()`; V05 morto | ✅ |
+| dia (`exercises`) da cópia | `removal.ts:34` (`daySource`) | `diario-date.test.tsx:571-579`; V13 morto | ✅ |
+| execuções da cópia, dia da rede (G1) | `use-day-detail.ts:148` expõe `executionsSource` de `exercise-executions`; `use-day-removal.ts:213` o passa; `removal.ts:34` | `diario-date.test.tsx:581-589` - texto `unconfirmed`, sem botão; `tests/diary/removal.test.ts:130-132`; V01, V03 mortos | ✅ |
+| execuções falhas sem dado | `executionsSource: null` (`use-day-detail.ts:148`) -> `removal.ts:36` (`!== 'network'` dá `unknown_loads`) | `diario-date.test.tsx:591-598`; `removal.test.ts:134-136`; V04 morto | ✅ |
+| execuções com recarga falha e dado antigo | `loadsFailed = executions.isError` (`use-day-detail.ts:124`) -> `null` e linhas `unknown` | **sem teste** (V12 sobrevive); sonda P1: sem botão, texto de cargas | ⚠️ G1 |
+| tudo da rede | `removal.ts:37` | `diario-date.test.tsx:600-606`; `removal.test.ts:126-128` | ✅ |
+
+Caminhos procurados ativamente (sondas no worktree, todas com o resultado correto no código atual):
+
+| Sonda | Cenário | Resultado |
+| ----- | ------- | --------- |
+| P1 | execuções da rede, recarga falha com 4xx (TanStack mantém o dado antigo) | sem botão, "Não foi possível confirmar as cargas do dia..." ✅ |
+| P2 | execuções da rede, recarga falha por rede: `readThrough` devolve a cópia gravada pela 1ª leitura | `unconfirmed`, um só "Tentar de novo"; tocar recarrega `cycle-trainings` (+1 chamada) e o botão volta ✅ |
+| P3 | dia da rede, recarga do dia falha por rede (dia vira cópia) | `unconfirmed`, um só "Tentar de novo" (o do selo); tocar recarrega `cycle-trainings` (+1) ✅ |
+| P4 | troca de `date` na mesma tela (`router.setParams`) depois de "Agendamento removido." | a mensagem antiga continua visível na nova data ⚠️ R4 (Cosmetic: o app não usa `setParams`, a navegação abre outra tela) |
+| - | execuções de outro `schedule_id` | impossível: chave `['executions', scheduleId]` (`src/features/diary/queries.ts:45`), sem `placeholderData`; troca de `schedule_id` volta a `loading` (`use-day-detail.ts:121`) ✅ |
+| - | `isStale`/refetch em voo com dado de rede da sessão | o dado é de rede (não é cópia): fora de DUNS-20; o hook reconsulta o aparelho antes do `DELETE` e o servidor devolve 409 com cargas. Risco aceito R5 (Minor) |
+| - | troca de usuário | `resetQueryCache()` limpa o TanStack no fim da sessão (`src/services/query/query-client.ts:10-13`); `readThrough` lê só a cópia do usuário atual ✅ |
+| - | ordem dos efeitos | a regra é calculada no render; o único efeito (`use-day-removal.ts:178-180`) só guarda `refetch` ✅ |
+
+### F3: um só "Tentar de novo", sem laço
+
+`day-detail.tsx:82-85` (`retry` = `detail.refetch()` + `onRetry()` se `unconfirmed`), usado no selo (`:89`), no aviso de cargas (`:96`) e no botão próprio (`:123`, só com `!stale && !loadsFailed`). Combinações: selo + cargas -> só o do selo; cargas sem selo -> só o das cargas; `unconfirmed` puro -> só o próprio; `error` do dia tem o seu (`:63`), sem bloco de remoção. Contagem afirmada em `tests/diary/day-detail.test.tsx:205-223` e `diario-date.test.tsx:622-652`; V09, V10, V14 mortos. `onRetry` (`use-day-removal.ts:215`) só chama `cycles.refetch()` ao toque: sem efeito, sem laço. **Lacuna**: `day-detail.test.tsx:216-223` conta os botões com selo e com aviso de cargas mas não toca neles; V07 (selo com `detail.refetch`) e V08 (cargas com `detail.refetch`) sobrevivem. A sonda P3 prova que o código atual recarrega `cycle-trainings` pelo selo.
+
+### Discrimination Sensor (iteração 2)
+
+Testes: `tests/diary`, `tests/routes/diario-date.test.tsx` (+ testes do player; 528 no total).
+
+| # | Arquivo | Mutação | Resultado |
+| - | ------- | ------- | --------- |
+| V01 | `use-day-detail.ts:148` | `executionsSource` sempre `'network'` | ✅ Killed |
+| V02 | `use-day-detail.ts:148` | ignora `loadsFailed` na origem | ➖ Equivalente: com `loadsFailed` toda linha sem carga vira `unknown` (`:138`) e dá `unknown_loads`; com todas registradas dá `concluded` |
+| V03 | `removal.ts:34` | ignora execuções da cópia | ✅ Killed |
+| V04 | `removal.ts:36` | ignora `executionsSource` nulo | ✅ Killed |
+| V05 | `use-day-removal.ts:209` | ignora `isError` com dado antigo | ✅ Killed |
+| V06 | `use-day-removal.ts:215` | `onRetry` não recarrega `cycle-trainings` | ✅ Killed |
+| V07 | `day-detail.tsx:89` | selo chama só `detail.refetch` | ❌ Survived |
+| V08 | `day-detail.tsx:96` | aviso de cargas chama só `detail.refetch` | ❌ Survived |
+| V09 | `day-detail.tsx:123` | botão próprio também com selo (duplicado) | ✅ Killed |
+| V10 | `day-detail.tsx:123` | botão próprio também com aviso de cargas (duplicado) | ✅ Killed |
+| V11 | `day-detail.tsx:83` | `retry` não recarrega o dia | ✅ Killed |
+| V12 | `use-day-detail.ts:124` | `loadsFailed` falso quando há dado antigo | ❌ Survived (o código atual está certo: sonda P1) |
+| V13 | `removal.ts:34` | ignora o dia da cópia | ✅ Killed |
+| V14 | `day-detail.tsx:123` | sem o botão próprio | ✅ Killed |
+
+**Sensor depth**: P0 (manual). **Result**: 10/13 não equivalentes mortos; 3 sobreviventes, todos lacunas de teste sobre comportamento correto.
+
+### Gate Check (iteração 2)
+
+- `npm run typecheck` 0 erros; `npm run lint` 0 avisos; `npx expo-doctor` 20/20.
+- `npm test` 3 rodadas: cada uma 109 suítes, 1798 passed, 0 failed, 0 skipped, sem aviso de worker; `ps` antes e depois: 0 processos jest órfãos.
+- Contagem: 1764 -> 1798 (+34), nenhuma suíte removida.
+- **Result**: gates verdes.
+
+### Lacunas remanescentes (ranqueadas)
+
+1. **G1 (Minor, teste)** V07/V08: em `tests/diary/day-detail.test.tsx:216-223` tocar o "Tentar de novo" do selo e o do aviso de cargas e afirmar `refetch` e `onRetry` 1x cada. Done when: V07 e V08 mortos.
+2. **G2 (Minor, teste)** V12: teste de rota "execuções carregadas da rede, recarga falha com 4xx -> sem botão e texto de cargas" (a sonda P1 serve de modelo). Done when: V12 morto.
+3. **R4 (Cosmetic)** `message` de `useDayRemoval` sobrevive à troca de `date` na mesma tela; inalcançável hoje (nenhum `setParams`).
+4. **R5 (Minor, aceito)** dado de rede da sessão, antigo, não é tratado como cópia; protegido pela reconsulta do aparelho e pelo 409 do servidor.
+
+### Requirement Traceability Update
+
+| Requirement | Previous Status | New Status |
+| ----------- | --------------- | ---------- |
+| DUNS-01..19 | ✅ Verified | ✅ Verified (evidência da iteração 1 abaixo; linhas de `diario-date.test.tsx` a partir de 579 deslocadas +73, p. ex. "carregando" agora `:663`, DUNS-19 `:673`, rascunho concluído `:695`) |
+| DUNS-20 | ❌ Needs Fix | ✅ Verified no comportamento; ⚠️ G1/G2 de teste |
+
+**Overall (iteração 2)**: PASS-WITH-GAPS. Sem caminho que apague cargas ou mostre o botão sem prova de rede; as lacunas são de asserção e podem virar tasks de teste (sem mudar código).
+**validate_state.py**: `diary-unschedule` -> 0 erros depois deste relatório.
+
+---
+
+## Iteração 1 (arquivada) - reprovada: 19/20 requisitos fixados no resultado do spec; DUNS-20 implementado só pela metade (execuções lidas da cópia não chegam à regra); 20/20 mutantes mortos
 
 **Date**: 2026-12-06
 **Spec**: `.specs/features/diary-unschedule/spec.md` (DUNS-01..20)
@@ -212,3 +298,5 @@ Profundidade P0 (ação destrutiva): 20 mutações manuais sobre o código novo.
 ## Histórico
 
 - **Iteração 0** (`97c9110..4ee548a`, 2026-12-06): PASS-WITH-GAPS, 18 requisitos, 29/29 mutantes mortos. Lacunas: DUNS-17 sem ponta a ponta, R1 (`.find` de uma entrada), R2 (cópia guardada), DUNS-18 em logs, mensagem perdida no `error`, borda de 1 px no `primary`, contraste 3,15:1 do `success`. Todas fechadas nesta faixa (T6..T18), exceto a parte "execuções da cópia" de R2 (agora G1).
+- **Iteração 1** (`aa908e2..d1556de`): reprovada, DUNS-20 sem a origem das execuções (G1 Major), R2 e R3 Minor; 20/20 mutantes mortos.
+- **Iteração 2** (`2e3d8e1..f40d3fe`, T19..T21): PASS-WITH-GAPS. G1, R2 (F2) e R3 (F3) fechados no código; 5 sondas; 10/13 mutantes não equivalentes mortos (V07, V08, V12 sobrevivem: lacunas de teste); 1798 testes x3. Lição L-015.
