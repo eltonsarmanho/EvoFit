@@ -156,7 +156,6 @@ describe('formatNumber / formatDate (pt-BR)', () => {
 
   it('formats a date without a timezone shift', () => {
     expect(formatDate('2026-12-01')).toBe('01/12');
-    expect(formatDate('2026-12-01', true)).toBe('01/12/2026');
   });
 });
 

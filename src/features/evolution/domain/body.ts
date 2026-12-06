@@ -1,6 +1,8 @@
 import type { BodyHistory, Measurement, MeasurementRequest } from '@/services/endpoints/body-composition';
 
-import { formatDate, formatNumber } from './format';
+import { formatBrDate } from '@/features/training/domain/dates';
+
+import { formatNumber } from './format';
 
 /** Latest first, `id` descending on the same date; the order of the response is never assumed (EVO-11). */
 export function sortMeasurements(measurements: Measurement[]): Measurement[] {
@@ -46,7 +48,7 @@ export function measurementLabel(m: Measurement): string {
     m.muscle_mass != null && `massa muscular ${formatNumber(m.muscle_mass)} kg`,
     m.waist_circumference != null && `cintura ${formatNumber(m.waist_circumference)} cm`,
   ].filter(Boolean);
-  return `Medição de ${formatDate(m.measurement_date, true)}: ${parts.length > 0 ? parts.join(', ') : 'sem valores'}.`;
+  return `Medição de ${formatBrDate(m.measurement_date)}: ${parts.length > 0 ? parts.join(', ') : 'sem valores'}.`;
 }
 
 export type MeasurementInput = { date: string; weight: string; bodyFat: string; waist: string };

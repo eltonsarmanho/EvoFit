@@ -7,8 +7,8 @@ export function formatNumber(value: number, digits = 1): string {
   return `${value < 0 && !isZero ? '−' : ''}${grouped}${decimals ? `,${decimals}` : ''}`;
 }
 
-/** `dd/mm` or `dd/mm/aaaa` from a `YYYY-MM-DD` text, without a `Date` so no timezone shifts the day. */
-export function formatDate(iso: string, withYear = false): string {
-  const [year, month, day] = iso.slice(0, 10).split('-');
-  return withYear ? `${day}/${month}/${year}` : `${day}/${month}`;
+/** `dd/mm` from a `YYYY-MM-DD` text, without a `Date` so no timezone shifts the day (the year form is `formatBrDate`). */
+export function formatDate(iso: string): string {
+  const [, month, day] = iso.slice(0, 10).split('-');
+  return `${day}/${month}`;
 }
