@@ -323,13 +323,13 @@ describe('VID-04: the video closes when the exercise changes or the screen is le
     await open();
     await screen.findByText('Exercício 1 de 3');
     await fireEvent.press(screen.getAllByRole('button', { name: 'Ver vídeo' })[0]);
-    expect(screen.getAllByTestId('webview')).toHaveLength(1);
+    expect(screen.getAllByTestId('youtube-player')).toHaveLength(1);
   }
 
   it('opens the player for the exercise in view', async () => {
     await openWithVideo();
 
-    expect(screen.getByTestId('webview').props.source).toEqual({ uri: 'https://www.youtube-nocookie.com/embed/abcdefghi01' });
+    expect(screen.getByTestId('youtube-player').props.videoId).toBe('abcdefghi01');
   });
 
   it('"Próximo" unmounts the player', async () => {
@@ -338,7 +338,7 @@ describe('VID-04: the video closes when the exercise changes or the screen is le
     await fireEvent.press(screen.getByRole('button', { name: 'Próximo' }));
 
     expect(screen.getByText('Exercício 2 de 3')).toBeTruthy();
-    expect(screen.queryByTestId('webview')).toBeNull();
+    expect(screen.queryByTestId('youtube-player')).toBeNull();
   });
 
   it('swiping to another exercise unmounts the player', async () => {
@@ -349,7 +349,7 @@ describe('VID-04: the video closes when the exercise changes or the screen is le
     });
 
     expect(screen.getByText('Exercício 2 de 3')).toBeTruthy();
-    expect(screen.queryByTestId('webview')).toBeNull();
+    expect(screen.queryByTestId('youtube-player')).toBeNull();
   });
 
   it('coming back to the exercise does not bring the player back by itself', async () => {
@@ -358,14 +358,14 @@ describe('VID-04: the video closes when the exercise changes or the screen is le
 
     await fireEvent.press(screen.getByRole('button', { name: 'Anterior' }));
 
-    expect(screen.queryByTestId('webview')).toBeNull();
+    expect(screen.queryByTestId('youtube-player')).toBeNull();
   });
 
   it('the video of the exercise in view stays open while it is the current one', async () => {
     await openWithVideo();
     await fireEvent.press(screen.getByRole('button', { name: 'Anterior' })); // already on the first: no change
 
-    expect(screen.getAllByTestId('webview')).toHaveLength(1);
+    expect(screen.getAllByTestId('youtube-player')).toHaveLength(1);
   });
 
   it('leaving the screen unmounts the player', async () => {
@@ -373,7 +373,7 @@ describe('VID-04: the video closes when the exercise changes or the screen is le
 
     await act(async () => screen.unmount());
 
-    expect(screen.queryByTestId('webview')).toBeNull();
+    expect(screen.queryByTestId('youtube-player')).toBeNull();
   });
 });
 

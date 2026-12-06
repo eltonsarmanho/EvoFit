@@ -1,6 +1,6 @@
 module.exports = {
   preset: 'jest-expo',
-  setupFiles: ['<rootDir>/tests/setup-env.js', '<rootDir>/tests/setup-async-storage.js', '<rootDir>/tests/setup-netinfo.js', '<rootDir>/tests/setup-webview.js'],
+  setupFiles: ['<rootDir>/tests/setup-env.js', '<rootDir>/tests/setup-async-storage.js', '<rootDir>/tests/setup-netinfo.js', '<rootDir>/tests/setup-youtube.js'],
   testMatch: ['<rootDir>/tests/**/*.test.ts?(x)'],
   moduleNameMapper: {
     '^@/(.*)$': '<rootDir>/src/$1',

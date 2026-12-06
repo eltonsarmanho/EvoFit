@@ -671,14 +671,14 @@ O player de T14 (WebView com `uri` do embed `youtube-nocookie.com`) não tocou n
 **Tests**: unit, component, integration
 **Gate**: full + `npx expo-doctor`
 **Commit**: `fix(training): play exercise videos with react-native-youtube-iframe`
-**Status**: Pending
+**Status**: Done
 
 **Done when**:
 
-- [ ] O `videoId` do player é o id validado por `classifyVideoUrl`, nunca o endereço cru (teste; mutação confirmada)
-- [ ] O pacote não carrega domínio de terceiros (`useLocalHTML`; só `www.youtube.com`)
-- [ ] A lista de permissão, "abrir no navegador" e "não-https ignorado" seguem iguais; o player fecha ao trocar de exercício e sair da tela e exige conexão
-- [ ] `npm test` stays green with no test deleted or weakened (o mock e os testes do WebView foram trocados pelos do player novo)
+- [x] O `videoId` do player é o id validado por `classifyVideoUrl`, nunca o endereço cru (teste; mutação confirmada)
+- [x] O pacote não carrega domínio de terceiros (`useLocalHTML`; só `www.youtube.com`)
+- [x] A lista de permissão, "abrir no navegador" e "não-https ignorado" seguem iguais; o player fecha ao trocar de exercício e sair da tela e exige conexão
+- [x] `npm test` stays green with no test deleted or weakened (o mock e os testes do WebView foram trocados pelos do player novo)
 
 ---
 

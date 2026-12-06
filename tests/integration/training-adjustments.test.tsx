@@ -60,7 +60,6 @@ const YOUTUBE_URL = 'https://www.youtube.com/watch?v=dQw4w9WgXcQ';
 const YOUTUBE_URL_2 = 'https://youtu.be/AAAAAAAAAAA';
 const OTHER_URL = 'https://example.com/clip-9f3a';
 const INSECURE_URL = 'http://insecure.example/clip-7c1b';
-const EMBED = 'https://www.youtube-nocookie.com/embed/dQw4w9WgXcQ';
 const VIDEO_ADDRESSES = [YOUTUBE_URL, YOUTUBE_URL_2, OTHER_URL, INSECURE_URL];
 
 const ACCESS = 'access.7.sig';
@@ -434,21 +433,21 @@ describe('VID-02, VID-03, VID-08, VID-09, VID-11: the video in the exercise card
     // The pager holds the three cards: exercise 1 has a YouTube link and one other https link, exercise 2 one YouTube link.
     expect(screen.getAllByRole('button', { name: 'Ver vídeo' })).toHaveLength(2);
     expect(screen.getAllByRole('button', { name: 'Abrir vídeo' })).toHaveLength(1); // OTHER_URL; the http one has no button
-    expect(screen.queryByTestId('webview')).toBeNull();
+    expect(screen.queryByTestId('youtube-player')).toBeNull();
 
     await fireEvent.press(screen.getAllByRole('button', { name: 'Ver vídeo' })[0]);
-    expect(screen.getByTestId('webview').props.source).toEqual({ uri: EMBED });
+    expect(screen.getByTestId('youtube-player').props.videoId).toBe('dQw4w9WgXcQ');
     expect(screen.getByRole('button', { name: 'Fechar vídeo' })).toBeTruthy();
     expect(screen.getAllByRole('button', { name: 'Ver vídeo' })).toHaveLength(1); // only exercise 2 still offers it
 
     await fireEvent.press(screen.getByRole('button', { name: 'Fechar vídeo' }));
-    expect(screen.queryByTestId('webview')).toBeNull();
+    expect(screen.queryByTestId('youtube-player')).toBeNull();
     expect(screen.getAllByRole('button', { name: 'Ver vídeo' })).toHaveLength(2);
 
     await fireEvent.press(screen.getByRole('button', { name: 'Abrir vídeo' }));
     expect(WebBrowser.openBrowserAsync).toHaveBeenCalledTimes(1);
     expect(WebBrowser.openBrowserAsync).toHaveBeenCalledWith(OTHER_URL);
-    expect(screen.queryByTestId('webview')).toBeNull();
+    expect(screen.queryByTestId('youtube-player')).toBeNull();
     expectCleanConsole();
   });
 
@@ -460,7 +459,7 @@ describe('VID-02, VID-03, VID-08, VID-09, VID-11: the video in the exercise card
     expect(screen.getAllByLabelText('Carga (kg)')[0].props.value).toBe('55');
     await fireEvent.press(screen.getByRole('button', { name: 'Fechar vídeo' }));
 
-    expect(screen.queryByTestId('webview')).toBeNull();
+    expect(screen.queryByTestId('youtube-player')).toBeNull();
     expect(screen.getAllByLabelText('Carga (kg)')[0].props.value).toBe('55');
     expectCleanConsole();
   });
@@ -468,14 +467,14 @@ describe('VID-02, VID-03, VID-08, VID-09, VID-11: the video in the exercise card
   it('VID-04: the player closes when the exercise changes, and does not come back by itself', async () => {
     await openWorkoutWithVideos();
     await fireEvent.press(screen.getAllByRole('button', { name: 'Ver vídeo' })[0]);
-    expect(screen.getAllByTestId('webview')).toHaveLength(1);
+    expect(screen.getAllByTestId('youtube-player')).toHaveLength(1);
 
     await fireEvent.press(screen.getByRole('button', { name: 'Próximo' }));
     expect(screen.getByText('Exercício 2 de 3')).toBeTruthy();
-    expect(screen.queryByTestId('webview')).toBeNull();
+    expect(screen.queryByTestId('youtube-player')).toBeNull();
 
     await fireEvent.press(screen.getByRole('button', { name: 'Anterior' }));
-    expect(screen.queryByTestId('webview')).toBeNull();
+    expect(screen.queryByTestId('youtube-player')).toBeNull();
     expectCleanConsole();
   });
 
@@ -486,7 +485,7 @@ describe('VID-02, VID-03, VID-08, VID-09, VID-11: the video in the exercise card
     await fireEvent.press(screen.getAllByRole('button', { name: 'Ver vídeo' })[0]);
 
     expect(screen.getByText('Vídeo precisa de internet.')).toBeTruthy();
-    expect(screen.queryByTestId('webview')).toBeNull();
+    expect(screen.queryByTestId('youtube-player')).toBeNull();
     expectCleanConsole();
   });
 
@@ -494,10 +493,10 @@ describe('VID-02, VID-03, VID-08, VID-09, VID-11: the video in the exercise card
     await openWorkoutWithVideos();
     await fireEvent.press(screen.getAllByRole('button', { name: 'Ver vídeo' })[0]);
 
-    await fireEvent(screen.getByTestId('webview'), 'error', { nativeEvent: {} });
+    await fireEvent(screen.getByTestId('youtube-player'), 'error', { nativeEvent: {} });
 
     expect(screen.getByText('Não foi possível carregar o vídeo.')).toBeTruthy();
-    expect(screen.queryByTestId('webview')).toBeNull();
+    expect(screen.queryByTestId('youtube-player')).toBeNull();
     await fireEvent.press(screen.getAllByRole('button', { name: 'Abrir vídeo' })[0]);
     expect(WebBrowser.openBrowserAsync).toHaveBeenCalledWith(YOUTUBE_URL);
     expectCleanConsole();

@@ -1,11 +1,14 @@
-/** Video address classification and the player's navigation allow-list (VID-01, VID-08, VID-09, VID-10). */
+/** Video address classification and the player's request allow-list (VID-01, VID-08, VID-09, VID-10). */
 
-export type VideoSource = { kind: 'youtube'; id: string; embedUrl: string } | { kind: 'external'; url: string };
+export type VideoSource = { kind: 'youtube'; id: string } | { kind: 'external'; url: string };
 
 const YOUTUBE_ID = /^[A-Za-z0-9_-]{11}$/;
 const YOUTUBE_HOSTS = new Set(['youtube.com', 'www.youtube.com', 'm.youtube.com', 'youtube-nocookie.com', 'www.youtube-nocookie.com']);
 const PATH_FORMS = new Set(['shorts', 'embed', 'live', 'v']);
-const EMBED_HOST = 'www.youtube-nocookie.com';
+const PLAYER_HOST = 'www.youtube.com';
+
+/** Origin the player page claims (the YouTube player refuses a page with no origin, error 153). */
+export const PLAYER_BASE_URL = `https://${PLAYER_HOST}`;
 
 function parse(value: unknown): URL | null {
   if (typeof value !== 'string') return null;
@@ -32,7 +35,7 @@ function youtubeId(url: URL): string | null {
 
 /**
  * `null` when the address is not `https` (or not an address at all); `youtube` for a recognized
- * YouTube video, with an embed address the app builds from the id alone; `external` otherwise.
+ * YouTube video (only its validated id survives); `external` otherwise.
  */
 export function classifyVideoUrl(value: string): VideoSource | null {
   const url = parse(value);
@@ -40,15 +43,19 @@ export function classifyVideoUrl(value: string): VideoSource | null {
 
   if ((YOUTUBE_HOSTS.has(url.hostname) || url.hostname === 'youtu.be') && isPlainHost(url)) {
     const id = youtubeId(url);
-    if (id !== null && YOUTUBE_ID.test(id)) return { kind: 'youtube', id, embedUrl: `https://${EMBED_HOST}/embed/${id}` };
+    if (id !== null && YOUTUBE_ID.test(id)) return { kind: 'youtube', id };
   }
   return { kind: 'external', url: url.href };
 }
 
-/** The player may only stay on the embed of its own video (or `about:blank`). */
-export function isAllowedEmbedNavigation(value: string, id: string): boolean {
+/**
+ * Requests the player's WebView may make: `about:blank`; as the top frame only its own page
+ * (the base address); as a frame only the embed of its own video. Anything else is refused.
+ */
+export function isAllowedPlayerRequest(request: { url?: unknown; isTopFrame?: boolean }, id: string): boolean {
   if (!YOUTUBE_ID.test(id)) return false;
-  if (value === 'about:blank') return true;
-  const url = parse(value);
-  return !!url && url.protocol === 'https:' && url.hostname === EMBED_HOST && isPlainHost(url) && url.pathname === `/embed/${id}`;
+  if (request.url === 'about:blank') return true;
+  const url = parse(request.url);
+  if (!url || url.protocol !== 'https:' || url.hostname !== PLAYER_HOST || !isPlainHost(url)) return false;
+  return request.isTopFrame === false ? url.pathname === `/embed/${id}` : url.pathname === '/';
 }

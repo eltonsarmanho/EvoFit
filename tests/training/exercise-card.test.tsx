@@ -306,7 +306,7 @@ describe('VID-02, VID-04, VID-11: the video inside the card', () => {
     await render(<ExerciseCard exercise={withVideo} />);
     await fireEvent.press(screen.getByRole('button', { name: 'Ver vídeo' }));
 
-    const video = position((props) => props.testID === 'webview');
+    const video = position((props) => props.testID === 'youtube-player');
     const load = position((props) => props.accessibilityLabel === 'Carga (kg)');
     expect(video).toBeGreaterThanOrEqual(0);
     expect(load).toBeGreaterThanOrEqual(0);
@@ -343,11 +343,11 @@ describe('VID-02, VID-04, VID-11: the video inside the card', () => {
   it('VID-04: active={false} closes the open video', async () => {
     const view = await render(<ExerciseCard exercise={withVideo} active />);
     await fireEvent.press(screen.getByRole('button', { name: 'Ver vídeo' }));
-    expect(screen.getByTestId('webview')).toBeTruthy();
+    expect(screen.getByTestId('youtube-player')).toBeTruthy();
 
     await view.rerender(<ExerciseCard exercise={withVideo} active={false} />);
 
-    expect(screen.queryByTestId('webview')).toBeNull();
+    expect(screen.queryByTestId('youtube-player')).toBeNull();
   });
 
   it('VID-04: active defaults to true', async () => {
@@ -355,7 +355,7 @@ describe('VID-02, VID-04, VID-11: the video inside the card', () => {
 
     await fireEvent.press(screen.getByRole('button', { name: 'Ver vídeo' }));
 
-    expect(screen.getByTestId('webview')).toBeTruthy();
+    expect(screen.getByTestId('youtube-player')).toBeTruthy();
   });
 });
 

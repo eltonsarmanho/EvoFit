@@ -1,7 +1,7 @@
 import fs from 'fs';
 import path from 'path';
 
-import { fireEvent, render, screen } from '@testing-library/react-native';
+import { act, fireEvent, render, screen } from '@testing-library/react-native';
 import * as WebBrowser from 'expo-web-browser';
 
 import { VideoLinks } from '@/features/training/components/video-links';
@@ -80,7 +80,7 @@ const ID = 'dQw4w9WgXcQ';
 const ID2 = 'AAAAAAAAAAA';
 const YT = `https://youtu.be/${ID}`;
 const YT2 = `https://www.youtube.com/watch?v=${ID2}`;
-const player = () => screen.queryByTestId('webview');
+const player = () => screen.queryByTestId('youtube-player');
 
 describe('VID-01: one "Ver vídeo" button per YouTube address', () => {
   it('shows "Ver vídeo" for each YouTube address and "Abrir vídeo" for another https one', async () => {
@@ -125,7 +125,7 @@ describe('VID-02 / VID-03: open and close the player', () => {
 
     await fireEvent.press(screen.getByRole('button', { name: 'Ver vídeo' }));
 
-    expect(player()?.props.source).toEqual({ uri: `https://www.youtube-nocookie.com/embed/${ID}` });
+    expect(player()?.props.videoId).toBe(ID);
     expect(screen.getByRole('button', { name: 'Fechar vídeo' })).toBeTruthy();
     expect(screen.queryByRole('button', { name: 'Ver vídeo' })).toBeNull();
   });
@@ -158,8 +158,8 @@ describe('VID-05: opening another address replaces the player', () => {
 
     await fireEvent.press(screen.getByRole('button', { name: 'Ver vídeo' }));
 
-    expect(screen.getAllByTestId('webview')).toHaveLength(1);
-    expect(player()?.props.source).toEqual({ uri: `https://www.youtube-nocookie.com/embed/${ID2}` });
+    expect(screen.getAllByTestId('youtube-player')).toHaveLength(1);
+    expect(player()?.props.videoId).toBe(ID2);
     expect(screen.getAllByRole('button', { name: 'Ver vídeo' })).toHaveLength(1);
     expect(screen.getAllByRole('button', { name: 'Fechar vídeo' })).toHaveLength(1);
   });
@@ -200,13 +200,14 @@ describe('VID-06: offline', () => {
 });
 
 describe('VID-07: player failure', () => {
-  async function openAndFail(event: 'error' | 'httpError') {
+  async function openAndFail(event: 'playerError' | 'error' | 'httpError') {
     await render(<VideoLinks urls={[YT]} />);
     await fireEvent.press(screen.getByRole('button', { name: 'Ver vídeo' }));
-    await fireEvent(screen.getByTestId('webview'), event, { nativeEvent: {} });
+    const props = screen.getByTestId('youtube-player').props;
+    await act(async () => (event === 'playerError' ? props.onError('unknown') : props.webViewProps[event === 'error' ? 'onError' : 'onHttpError']({ nativeEvent: {} })));
   }
 
-  it.each(['error', 'httpError'] as const)('%s shows the message and "Abrir vídeo", and unmounts the player', async (event) => {
+  it.each(['playerError', 'error', 'httpError'] as const)('%s shows the message and "Abrir vídeo", and unmounts the player', async (event) => {
     await openAndFail(event);
 
     expect(screen.getByText('Não foi possível carregar o vídeo.')).toBeTruthy();
@@ -265,13 +266,13 @@ describe('VID-04: an inactive card closes its video', () => {
 });
 
 describe('VID-10: the player of the component only gets the embed of the opened id', () => {
-  it('the navigation guard accepts that embed and refuses another video', async () => {
+  it('the request guard accepts that embed and refuses another video', async () => {
     await render(<VideoLinks urls={[YT]} />);
     await fireEvent.press(screen.getByRole('button', { name: 'Ver vídeo' }));
-    const { onShouldStartLoadWithRequest } = screen.getByTestId('webview').props;
+    const { onShouldStartLoadWithRequest } = screen.getByTestId('youtube-player').props.webViewProps;
 
-    expect(onShouldStartLoadWithRequest({ url: `https://www.youtube-nocookie.com/embed/${ID}` })).toBe(true);
-    expect(onShouldStartLoadWithRequest({ url: `https://www.youtube-nocookie.com/embed/${ID2}` })).toBe(false);
+    expect(onShouldStartLoadWithRequest({ url: `https://www.youtube.com/embed/${ID}`, isTopFrame: false })).toBe(true);
+    expect(onShouldStartLoadWithRequest({ url: `https://www.youtube.com/embed/${ID2}`, isTopFrame: false })).toBe(false);
   });
 });
 

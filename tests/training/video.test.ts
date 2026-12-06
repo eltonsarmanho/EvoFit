@@ -1,8 +1,8 @@
-import { classifyVideoUrl, isAllowedEmbedNavigation } from '@/features/training/domain/video';
+import { classifyVideoUrl, isAllowedPlayerRequest, PLAYER_BASE_URL } from '@/features/training/domain/video';
 
 const ID = 'dQw4w9WgXcQ';
-const EMBED = `https://www.youtube-nocookie.com/embed/${ID}`;
-const youtube = { kind: 'youtube', id: ID, embedUrl: EMBED };
+const EMBED = `https://www.youtube.com/embed/${ID}`;
+const youtube = { kind: 'youtube', id: ID };
 
 describe('VID-01: YouTube forms become a player source', () => {
   it.each([
@@ -22,19 +22,15 @@ describe('VID-01: YouTube forms become a player source', () => {
     `HTTPS://WWW.YOUTUBE.COM/watch?v=${ID}`,
     `  https://youtu.be/${ID}  `,
     `https://youtube.com:443/watch?v=${ID}`,
-  ])('recognizes %j with the canonical embed address', (url) => {
+  ])('recognizes %j keeping only the id', (url) => {
     expect(classifyVideoUrl(url)).toEqual(youtube);
   });
 
   it('accepts ids made of letters, digits, "_" and "-"', () => {
-    expect(classifyVideoUrl('https://youtu.be/a_B-c1D2e3F')).toEqual({
-      kind: 'youtube',
-      id: 'a_B-c1D2e3F',
-      embedUrl: 'https://www.youtube-nocookie.com/embed/a_B-c1D2e3F',
-    });
+    expect(classifyVideoUrl('https://youtu.be/a_B-c1D2e3F')).toEqual({ kind: 'youtube', id: 'a_B-c1D2e3F' });
   });
 
-  it('builds the embed address from the id only (nothing else of the input survives)', () => {
+  it('keeps the id only (nothing else of the input survives)', () => {
     const result = classifyVideoUrl(`https://www.youtube.com/watch?v=${ID}&autoplay=1&list=x#frag`);
 
     expect(result).toEqual(youtube);
@@ -159,61 +155,71 @@ describe('VID-10: adversarial addresses never become a player source', () => {
       expect(result === null || result.kind === 'external').toBe(true);
     }
   });
-
-  it('the embed address of every youtube result is exactly the canonical one', () => {
-    for (const url of [`https://youtu.be/${ID}`, `https://m.youtube.com/watch?v=${ID}&x=1`, `https://youtube-nocookie.com/embed/${ID}?rel=0`]) {
-      const result = classifyVideoUrl(url);
-      expect(result).toMatchObject({ kind: 'youtube' });
-      if (result?.kind === 'youtube') expect(result.embedUrl).toBe(`https://www.youtube-nocookie.com/embed/${result.id}`);
-    }
-  });
 });
 
-describe('VID-10: isAllowedEmbedNavigation', () => {
-  it('accepts the embed of that id and about:blank', () => {
-    expect(isAllowedEmbedNavigation(EMBED, ID)).toBe(true);
-    expect(isAllowedEmbedNavigation('about:blank', ID)).toBe(true);
+describe('VID-10: isAllowedPlayerRequest', () => {
+  const frame = (url: string, id = ID) => isAllowedPlayerRequest({ url, isTopFrame: false }, id);
+  const top = (url: string, id = ID) => isAllowedPlayerRequest({ url, isTopFrame: true }, id);
+
+  it('exposes the YouTube origin as the player page address', () => {
+    expect(PLAYER_BASE_URL).toBe('https://www.youtube.com');
   });
 
-  it('accepts the same embed with player query parameters', () => {
-    expect(isAllowedEmbedNavigation(`${EMBED}?rel=0&playsinline=1`, ID)).toBe(true);
+  it('accepts about:blank, the own page as top frame and the own embed as a frame', () => {
+    expect(top('about:blank')).toBe(true);
+    expect(top(`${PLAYER_BASE_URL}/`)).toBe(true);
+    expect(frame(EMBED)).toBe(true);
+    expect(frame(`${EMBED}?enablejsapi=1&origin=https%3A%2F%2Fwww.youtube.com`)).toBe(true);
+  });
+
+  it('treats a request without isTopFrame as the top frame', () => {
+    expect(isAllowedPlayerRequest({ url: `${PLAYER_BASE_URL}/` }, ID)).toBe(true);
+    expect(isAllowedPlayerRequest({ url: EMBED }, ID)).toBe(false);
+  });
+
+  it('does not accept the embed as the top frame, nor the page as a frame', () => {
+    expect(top(EMBED)).toBe(false);
+    expect(frame(`${PLAYER_BASE_URL}/`)).toBe(false);
   });
 
   it.each([
-    ['another video id', 'https://www.youtube-nocookie.com/embed/AAAAAAAAAAA'],
-    ['another host', `https://www.youtube.com/embed/${ID}`],
-    ['the host without www', `https://youtube-nocookie.com/embed/${ID}`],
+    ['another video id', 'https://www.youtube.com/embed/AAAAAAAAAAA'],
+    ['the no-cookie host', `https://www.youtube-nocookie.com/embed/${ID}`],
+    ['the host without www', `https://youtube.com/embed/${ID}`],
     ['the watch page', `https://www.youtube.com/watch?v=${ID}`],
-    ['http', `http://www.youtube-nocookie.com/embed/${ID}`],
+    ['http', `http://www.youtube.com/embed/${ID}`],
     ['javascript:', 'javascript:alert(1)'],
     ['data:', 'data:text/html,hi'],
     ['file:', 'file:///etc/passwd'],
     ['intent:', `intent://youtu.be/${ID}#Intent;end`],
     ['youtube app scheme', `vnd.youtube://${ID}`],
-    ['lookalike host', `https://www.youtube-nocookie.com.evil.com/embed/${ID}`],
-    ['userinfo naming the real host', `https://www.youtube-nocookie.com@evil.com/embed/${ID}`],
-    ['userinfo on the real host', `https://u:p@www.youtube-nocookie.com/embed/${ID}`],
-    ['another port', `https://www.youtube-nocookie.com:8443/embed/${ID}`],
+    ['lookalike host', `https://www.youtube.com.evil.com/embed/${ID}`],
+    ['a third-party host', 'https://lonelycpp.github.io/react-native-youtube-iframe/iframe_v2.html'],
+    ['userinfo naming the real host', `https://www.youtube.com@evil.com/embed/${ID}`],
+    ['userinfo on the real host', `https://u:p@www.youtube.com/embed/${ID}`],
+    ['another port', `https://www.youtube.com:8443/embed/${ID}`],
     ['a path under the embed', `${EMBED}/x`],
-    ['a path traversal to another id', `https://www.youtube-nocookie.com/embed/${ID}/../AAAAAAAAAAA`],
-    ['an encoded slash', `https://www.youtube-nocookie.com/embed/${ID}%2F..`],
-    ['the embed root', 'https://www.youtube-nocookie.com/embed/'],
+    ['a path traversal to another id', `${EMBED}/../AAAAAAAAAAA`],
+    ['an encoded slash', `${EMBED}%2F..`],
+    ['the embed root', 'https://www.youtube.com/embed/'],
     ['about:blank with a payload', 'about:blank#x'],
     ['about:srcdoc', 'about:srcdoc'],
     ['an empty string', ''],
     ['whitespace', '   '],
-    ['a protocol-relative form', `//www.youtube-nocookie.com/embed/${ID}`],
+    ['a protocol-relative form', `//www.youtube.com/embed/${ID}`],
     ['garbage', 'not a url'],
   ])('refuses %s', (_name, url) => {
-    expect(isAllowedEmbedNavigation(url, ID)).toBe(false);
+    expect(frame(url)).toBe(false);
+    expect(top(url)).toBe(false);
   });
 
   it.each(['', 'short', '../x', 'abcdefghijkl', 'a/b', '?'])('refuses everything for the invalid id %j', (id) => {
-    expect(isAllowedEmbedNavigation(`https://www.youtube-nocookie.com/embed/${id}`, id)).toBe(false);
+    expect(frame(`https://www.youtube.com/embed/${id}`, id)).toBe(false);
+    expect(top('about:blank', id)).toBe(false);
   });
 
   it('does not throw on non-string input or very long input', () => {
-    expect(isAllowedEmbedNavigation(undefined as unknown as string, ID)).toBe(false);
-    expect(isAllowedEmbedNavigation('a'.repeat(200_000), ID)).toBe(false);
+    expect(isAllowedPlayerRequest({ url: undefined }, ID)).toBe(false);
+    expect(frame('a'.repeat(200_000))).toBe(false);
   });
 });
