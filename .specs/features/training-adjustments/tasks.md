@@ -695,6 +695,50 @@ O player de T14 (WebView com `uri` do embed `youtube-nocookie.com`) não tocou n
 
 ---
 
+## Phase 8: Endurecimento do player (T23-T24)
+
+Achados do Verifier independente (menores, segurança).
+
+### T23: A lista de permissão decide, não o `Linking`
+
+**What**: Com `originWhitelist: ['https://*','about:blank']` toda URL fora dela vai para `Linking.openURL` ANTES de `isAllowedPlayerRequest` (verificado em `react-native-webview/lib/WebViewShared.js`: fora da lista, abre e nem chama o filtro). Passar `['*']` para que o filtro decida e bloqueie (`http:`, `intent:`, `vnd.youtube:`).
+**Where**: `src/features/training/components/video-player.tsx`, `tests/training/video-player.test.tsx`, `spec.md`, `design.md`
+**Depends on**: T22
+**Requirement**: VID-10
+**Tests**: component
+
+**Done when**:
+
+- [ ] Teste prova o caminho real: monta o `createOnShouldStartLoadWithRequest` do pacote com o `originWhitelist` passado ao WebView e o filtro passado; `intent:`, `vnd.youtube:` e `http:` não chamam `Linking.openURL` e são bloqueados
+- [ ] Mutação: voltar a lista antiga derruba o teste
+- [ ] Gate (full) e commit atômico, sem push
+
+**Gate**: full
+**Commit**: `fix(training): let the player filter decide before Linking opens`
+**Status**: Pending
+
+---
+
+### T24: Quadro principal exatamente a página do player
+
+**What**: Como quadro principal só `https://www.youtube.com/` exato (a página local com `baseUrl`; sem consulta nem fragmento). Teste de tabela.
+**Where**: `src/features/training/domain/video.ts`, `tests/training/video.test.ts`, `spec.md`, `CLAUDE.md`
+**Depends on**: T23
+**Requirement**: VID-10
+**Tests**: unit
+
+**Done when**:
+
+- [ ] Aceita a página esperada; rejeita `/?x`, `/#f`, `/?`, outros caminhos de youtube.com, `http:`, `intent:`
+- [ ] Mutação: voltar a comparar só o caminho derruba o teste
+- [ ] Gate (full) e commit atômico, sem push
+
+**Gate**: full
+**Commit**: `fix(training): accept only the exact player page as top frame`
+**Status**: Pending
+
+---
+
 ## Phase Execution Map
 
 ```
@@ -707,6 +751,7 @@ Phase 4:  T11 ------→ T12 ------→ T13
 Phase 5:  T14 ------→ T15 ------→ T16 ------→ T17
 Phase 6:  T18 ------→ T19
 Phase 7:  T20 ------→ T21 ------→ T22
+Phase 8:  T23 ------→ T24
 ```
 
 Execution is strictly sequential: one worker, one task at a time, in order. Batches for sub-agents (whole phases, about 7 tasks): B1 = Phases 1 and 2 (T1-T7), B2 = Phases 3 and 4 (T8-T13), B3 = Phases 5 and 6 (T14-T19).

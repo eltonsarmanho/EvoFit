@@ -48,7 +48,7 @@ T9 → T10 → T11 → T12
 ### Fase 4: Correções menores
 
 ```
-T12 → T13 → T14 → T15 → T16 → T17 → T18
+T12 → T13 → T14 → T15 → T16 → T17 → T18 → T19 → T20 → T21
 ```
 
 ---
@@ -433,3 +433,69 @@ Lacunas Minor da validação, com decisões do responsável. Onde o spec era omi
 **Gate**: full
 **Commit**: `docs(diary): record the minor corrections`
 **Status**: Done
+
+---
+
+## Correções da re-verificação (iteração de fix 1)
+
+### T19: A origem das execuções entra na regra de remoção (DUNS-20)
+
+**What**: `useDayDetail` expõe `executionsSource` (`network`, `cache`, ou `null` quando a consulta falhou ou não há dado); `removalState` recebe essa origem e só devolve `removable` com `cycle-trainings`, dia e execuções vindos da rede; `cache` dá `unconfirmed`, `null` nunca dá `removable`.
+**Where**: `src/features/diary/domain/removal.ts`, `src/features/diary/use-day-detail.ts`, `src/features/diary/use-day-removal.ts`, `tests/diary/removal.test.ts`, `tests/routes/diario-date.test.tsx`, `spec.md`
+**Depends on**: T18
+**Requirement**: DUNS-01, DUNS-20
+**Test file**: tests/diary/removal.test.ts, tests/routes/diario-date.test.tsx
+
+**Done when**:
+
+- [ ] Domínio e rota (vermelhos antes): treino da rede + execuções da cópia, sem botão e com o texto de não confirmado; treino da rede + execuções falhas sem cópia, sem botão; tudo da rede, com botão
+- [ ] Mutação: voltar a ignorar a origem das execuções derruba testes
+- [ ] Gate (full) e commit atômico, sem push
+
+**Tests**: unit, integration
+**Gate**: full
+**Commit**: `fix(diary): require network proof of the executions to remove`
+**Status**: Pending
+
+---
+
+### T20: `cycle-trainings` com erro de recarga não é confirmado
+
+**What**: Dado antigo do TanStack com erro de recarga (`isError` com `data`) entra na regra como não vindo da rede.
+**Where**: `src/features/diary/use-day-removal.ts`, `tests/routes/diario-date.test.tsx`
+**Depends on**: T19
+**Requirement**: DUNS-20
+**Test file**: tests/routes/diario-date.test.tsx
+
+**Done when**:
+
+- [ ] Teste de rota: `cycle-trainings` carregou, a recarga falha (4xx), sem botão e com o texto de não confirmado
+- [ ] Mutação: ignorar `isError` com dado antigo derruba o teste
+- [ ] Gate (full) e commit atômico, sem push
+
+**Tests**: integration
+**Gate**: full
+**Commit**: `fix(diary): treat a failed cycles reload as unconfirmed`
+**Status**: Pending
+
+---
+
+### T21: "Tentar de novo" no estado `unconfirmed`
+
+**What**: Com `unconfirmed` o dia oferece "Tentar de novo", que recarrega `cycle-trainings` e o dia; um só botão na tela (o do selo de cópia e o das cargas passam a recarregar também `cycle-trainings` nesse estado). Spec (DUNS-20) e linha "Removal in the Diário" do `CLAUDE.md`.
+**Where**: `src/features/diary/components/day-detail.tsx`, `src/features/diary/use-day-removal.ts`, `tests/routes/diario-date.test.tsx`, `spec.md`, `CLAUDE.md`
+**Depends on**: T20
+**Requirement**: DUNS-20
+**Test file**: tests/routes/diario-date.test.tsx
+
+**Done when**:
+
+- [ ] Teste: motivo só `cycle-trainings` da cópia mostra um único "Tentar de novo"; ao tocar, recarrega e o botão de remover aparece
+- [ ] Teste: dia da cópia mostra um único "Tentar de novo" (o do selo)
+- [ ] Spec e `CLAUDE.md` citam `unconfirmed`
+- [ ] Gate (full) e commit atômico, sem push
+
+**Tests**: integration
+**Gate**: full
+**Commit**: `feat(diary): offer a retry when the removal is unconfirmed`
+**Status**: Pending
