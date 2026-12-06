@@ -925,12 +925,12 @@ Evidência de campo: o `react-native-youtube-iframe` não reproduziu no aparelho
 **Tests**: none
 **Done when**:
 
-- [ ] O `CLAUDE.md` descreve o bridge, `useInlineHtml`, o filtro, a troca de privacidade (sem modo sem cookies) e `tests/setup-youtube.js`
-- [ ] O design traz a avaliação com a evidência da fonte e a recomendação "testar no aparelho"
+- [x] O `CLAUDE.md` descreve o bridge, `useInlineHtml`, o filtro, a troca de privacidade (sem modo sem cookies) e `tests/setup-youtube.js`
+- [x] O design traz a avaliação com a evidência da fonte e a recomendação "testar no aparelho"
 
 **Gate**: build (`npm run typecheck`, `npm run lint`)
 **Commit**: `docs(training): refresh the video player notes and cookie review`
-**Status**: Pending
+**Status**: Done
 
 ---
 
