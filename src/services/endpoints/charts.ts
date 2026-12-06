@@ -39,7 +39,7 @@ export type LoadPoint = LoadSeries['data'][number];
 export type Intensity = z.infer<typeof intensitySchema>;
 export type WeeklyLoad = z.infer<typeof weeklyLoadSchema>;
 
-/** Identity comes from the Bearer token, so no call sends `google_id`. */
+/** Identity comes from the Bearer token, so no call sends a user id. */
 export async function getLoadSeries(days: number): Promise<LoadSeries> {
   const { data } = await apiClient.get('/charts/calories-over-time', { params: { days } });
   return parse(loadSeriesSchema, data);
