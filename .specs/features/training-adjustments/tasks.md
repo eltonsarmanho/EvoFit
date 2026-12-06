@@ -729,13 +729,13 @@ Achados do Verifier independente (menores, segurança).
 
 **Done when**:
 
-- [ ] Aceita a página esperada; rejeita `/?x`, `/#f`, `/?`, outros caminhos de youtube.com, `http:`, `intent:`
-- [ ] Mutação: voltar a comparar só o caminho derruba o teste
-- [ ] Gate (full) e commit atômico, sem push
+- [x] Aceita a página esperada; rejeita `/?x`, `/#f`, `/?`, outros caminhos de youtube.com, `http:`, `intent:`
+- [x] Mutação: voltar a comparar só o caminho derruba o teste
+- [x] Gate (full) e commit atômico, sem push
 
 **Gate**: full
 **Commit**: `fix(training): accept only the exact player page as top frame`
-**Status**: Pending
+**Status**: Done
 
 ---
 

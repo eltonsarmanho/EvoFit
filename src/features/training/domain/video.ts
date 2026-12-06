@@ -50,12 +50,13 @@ export function classifyVideoUrl(value: string): VideoSource | null {
 
 /**
  * Requests the player's WebView may make: `about:blank`; as the top frame only its own page
- * (the base address); as a frame only the embed of its own video. Anything else is refused.
+ * (exactly the base address, with no query or fragment); as a frame only the embed of its own video. Anything else is refused.
  */
 export function isAllowedPlayerRequest(request: { url?: unknown; isTopFrame?: boolean }, id: string): boolean {
   if (!YOUTUBE_ID.test(id)) return false;
   if (request.url === 'about:blank') return true;
   const url = parse(request.url);
   if (!url || url.protocol !== 'https:' || url.hostname !== PLAYER_HOST || !isPlainHost(url)) return false;
-  return request.isTopFrame === false ? url.pathname === `/embed/${id}` : url.pathname === '/';
+  // the page is exactly the base address (no query, no fragment); the embed carries the player's own parameters
+  return request.isTopFrame === false ? url.pathname === `/embed/${id}` : url.href === `${PLAYER_BASE_URL}/`;
 }

@@ -172,6 +172,32 @@ describe('VID-10: isAllowedPlayerRequest', () => {
     expect(frame(`${EMBED}?enablejsapi=1&origin=https%3A%2F%2Fwww.youtube.com`)).toBe(true);
   });
 
+  describe('S2: the top frame is exactly the player page', () => {
+    it.each([
+      ['the page', 'https://www.youtube.com/'],
+      ['the page without the slash', 'https://www.youtube.com'],
+      ['the page in upper case', 'HTTPS://WWW.YOUTUBE.COM/'],
+    ])('accepts %s', (_name, url) => {
+      expect(top(url)).toBe(true);
+    });
+
+    it.each([
+      ['a query', 'https://www.youtube.com/?x'],
+      ['an empty query', 'https://www.youtube.com/?'],
+      ['a fragment', 'https://www.youtube.com/#f'],
+      ['an empty fragment', 'https://www.youtube.com/#'],
+      ['another path', 'https://www.youtube.com/watch'],
+      ['the feed', 'https://www.youtube.com/feed/subscriptions'],
+      ['the embed path as top frame', `https://www.youtube.com/embed/${ID}`],
+      ['http', 'http://www.youtube.com/'],
+      ['intent:', 'intent://www.youtube.com/#Intent;scheme=https;end'],
+      ['the YouTube app scheme', 'vnd.youtube://www.youtube.com/'],
+      ['another host', 'https://youtube.com/'],
+    ])('rejects %s', (_name, url) => {
+      expect(top(url)).toBe(false);
+    });
+  });
+
   it('treats a request without isTopFrame as the top frame', () => {
     expect(isAllowedPlayerRequest({ url: `${PLAYER_BASE_URL}/` }, ID)).toBe(true);
     expect(isAllowedPlayerRequest({ url: EMBED }, ID)).toBe(false);
