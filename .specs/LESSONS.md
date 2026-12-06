@@ -74,6 +74,24 @@ Seen once or not yet corroborated. Tracked, not trusted.
 - evidence: VID-10 domain/video.ts:49 (spec)
 - last seen: 2026-12-05T16:21:11Z
 
+### L-011 - Use fractional fixtures for any value the screen rounds, so the rounding itself is asserted.
+- signal: `surviving_mutant` · recurrence: 1 feature(s) · scope: `components` · harmful: 0
+- features: diary-history
+- evidence: M16 heart-rate-block.tsx:23 (components)
+- last seen: 2026-12-06T02:33:27Z
+
+### L-012 - Test parsers of free-text server values with unknown formats that contain digits, not only with digit-free text.
+- signal: `ac_gap` · recurrence: 1 feature(s) · scope: `domain` · harmful: 0
+- features: diary-history
+- evidence: DIARY-32 edge case loads.ts:6 (domain)
+- last seen: 2026-12-06T02:33:27Z
+
+### L-013 - Define in the spec which fields make a state true and whether a quoted phrase must appear as text or label.
+- signal: `spec_precision_gap` · recurrence: 1 feature(s) · scope: `spec` · harmful: 0
+- features: diary-history
+- evidence: DIARY-05 DIARY-22 validation.md (spec)
+- last seen: 2026-12-06T02:33:27Z
+
 ## Quarantined (failed when applied - ignore)
 
 A confirmed lesson that recurred alongside failure. Kept for the maintainer to review.

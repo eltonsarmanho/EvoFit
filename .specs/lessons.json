@@ -3,7 +3,7 @@
   "promote_threshold": 2,
   "window_days": 45,
   "quarantine_threshold": 2,
-  "next_id": 11,
+  "next_id": 14,
   "lessons": [
     {
       "id": "L-001",
@@ -184,6 +184,60 @@
       ],
       "created": "2026-12-05T16:21:11Z",
       "last_seen": "2026-12-05T16:21:11Z"
+    },
+    {
+      "id": "L-011",
+      "key": "surviving_mutant::use fractional fixtures for any value the screen rounds so the rounding itself is asserted",
+      "text": "Use fractional fixtures for any value the screen rounds, so the rounding itself is asserted.",
+      "signal": "surviving_mutant",
+      "scope": "components",
+      "status": "candidate",
+      "features": [
+        "diary-history"
+      ],
+      "recurrence": 1,
+      "harmful": 0,
+      "evidence": [
+        "M16 heart-rate-block.tsx:23 (components)"
+      ],
+      "created": "2026-12-06T02:33:27Z",
+      "last_seen": "2026-12-06T02:33:27Z"
+    },
+    {
+      "id": "L-012",
+      "key": "ac_gap::test parsers of free text server values with unknown formats that contain digits not only with digit free text",
+      "text": "Test parsers of free-text server values with unknown formats that contain digits, not only with digit-free text.",
+      "signal": "ac_gap",
+      "scope": "domain",
+      "status": "candidate",
+      "features": [
+        "diary-history"
+      ],
+      "recurrence": 1,
+      "harmful": 0,
+      "evidence": [
+        "DIARY-32 edge case loads.ts:6 (domain)"
+      ],
+      "created": "2026-12-06T02:33:27Z",
+      "last_seen": "2026-12-06T02:33:27Z"
+    },
+    {
+      "id": "L-013",
+      "key": "spec_precision_gap::define in the spec which fields make a state true and whether a quoted phrase must appear as text or label",
+      "text": "Define in the spec which fields make a state true and whether a quoted phrase must appear as text or label.",
+      "signal": "spec_precision_gap",
+      "scope": "spec",
+      "status": "candidate",
+      "features": [
+        "diary-history"
+      ],
+      "recurrence": 1,
+      "harmful": 0,
+      "evidence": [
+        "DIARY-05 DIARY-22 validation.md (spec)"
+      ],
+      "created": "2026-12-06T02:33:27Z",
+      "last_seen": "2026-12-06T02:33:27Z"
     }
   ]
 }
