@@ -495,7 +495,8 @@ describe('VID-02, VID-03, VID-08, VID-09, VID-11: the video in the exercise card
 
     await fireEvent(screen.getByTestId('youtube-player'), 'error', { nativeEvent: {} });
 
-    expect(screen.getByText('Não foi possível carregar o vídeo.')).toBeTruthy();
+    expect(screen.getByText('Não foi possível carregar o vídeo (sem código).')).toBeTruthy();
+    expect(logged.filter((line) => line.includes('[video]'))).toEqual(["'[video] erro undefined'"]);
     expect(screen.queryByTestId('youtube-player')).toBeNull();
     await fireEvent.press(screen.getAllByRole('button', { name: 'Abrir vídeo' })[0]);
     expect(WebBrowser.openBrowserAsync).toHaveBeenCalledWith(YOUTUBE_URL);

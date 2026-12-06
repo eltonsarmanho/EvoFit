@@ -200,19 +200,54 @@ describe('VID-06: offline', () => {
 });
 
 describe('VID-07: player failure', () => {
+  const MESSAGE = 'Não foi possível carregar o vídeo (sem código).';
+  beforeEach(() => {
+    jest.spyOn(console, 'warn').mockImplementation(() => undefined);
+  });
+  afterEach(() => jest.restoreAllMocks());
+
   async function openAndFail(event: 'playerError' | 'error' | 'httpError') {
     await render(<VideoLinks urls={[YT]} />);
     await fireEvent.press(screen.getByRole('button', { name: 'Ver vídeo' }));
     const props = screen.getByTestId('youtube-player').props;
-    await act(async () => (event === 'playerError' ? props.onError('unknown') : props.webViewProps[event === 'error' ? 'onError' : 'onHttpError']({ nativeEvent: {} })));
+    await act(async () => (event === 'playerError' ? props.onError(undefined) : props.webViewProps[event === 'error' ? 'onError' : 'onHttpError']({ nativeEvent: {} })));
   }
 
   it.each(['playerError', 'error', 'httpError'] as const)('%s shows the message and "Abrir vídeo", and unmounts the player', async (event) => {
     await openAndFail(event);
 
-    expect(screen.getByText('Não foi possível carregar o vídeo.')).toBeTruthy();
+    expect(screen.getByText(MESSAGE)).toBeTruthy();
     expect(screen.getByRole('button', { name: 'Abrir vídeo' })).toBeTruthy();
     expect(player()).toBeNull();
+  });
+
+  it.each([
+    ['embed_not_allowed', '101/150'],
+    ['video_not_found', '100'],
+    ['HTML5_error', '5'],
+    ['invalid_parameter', '2'],
+  ])('the player error %s shows its code (%s)', async (name, code) => {
+    await render(<VideoLinks urls={[YT]} />);
+    await fireEvent.press(screen.getByRole('button', { name: 'Ver vídeo' }));
+
+    await act(async () => screen.getByTestId('youtube-player').props.onError(name));
+
+    expect(screen.getByText(`Não foi possível carregar o vídeo (código ${code}).`)).toBeTruthy();
+  });
+
+  it('a player error shows the fallback at once, without waiting for the 20 s', async () => {
+    jest.useFakeTimers();
+    try {
+      await render(<VideoLinks urls={[YT]} />);
+      await fireEvent.press(screen.getByRole('button', { name: 'Ver vídeo' }));
+
+      await act(async () => screen.getByTestId('youtube-player').props.onError(undefined));
+
+      expect(screen.getByText(MESSAGE)).toBeTruthy();
+      expect(screen.getByRole('button', { name: 'Abrir vídeo' })).toBeTruthy();
+    } finally {
+      jest.useRealTimers();
+    }
   });
 
   it('"Abrir vídeo" opens the address in the system browser', async () => {
@@ -229,7 +264,7 @@ describe('VID-07: player failure', () => {
 
     await fireEvent.press(screen.getByRole('button', { name: 'Ver vídeo' }));
 
-    expect(screen.queryByText('Não foi possível carregar o vídeo.')).toBeNull();
+    expect(screen.queryByText(MESSAGE)).toBeNull();
     expect(player()).toBeTruthy();
   });
 });

@@ -129,21 +129,93 @@ describe('VID-10: the player is locked down', () => {
 });
 
 describe('VID-07: load failures are reported', () => {
-  it('a player error calls onFailure', async () => {
+  let warn: jest.SpyInstance;
+  beforeEach(() => {
+    warn = jest.spyOn(console, 'warn').mockImplementation(() => undefined);
+  });
+  afterEach(() => jest.restoreAllMocks());
+
+  it('a player error calls onFailure at once, with the code', async () => {
     const { onFailure, props } = await renderPlayer();
 
-    await act(async () => props.onError('embed_not_allowed'));
+    await act(async () => props.onError('video_not_found'));
 
     expect(onFailure).toHaveBeenCalledTimes(1);
+    expect(onFailure).toHaveBeenCalledWith({ reason: 'player', code: '100', log: '100' });
   });
 
-  it('WebView error and HTTP error call onFailure', async () => {
+  // 152/153 reach the package's onError as undefined; 101 and 150 share one name. Both go straight to the
+  // fallback: waiting 20 s for a player that already said it will not play only delays "Abrir vídeo".
+  it.each([[undefined, 'identification', null], ['embed_not_allowed', 'embed', '101/150']])(
+    'the player error %p goes to the fallback without waiting for the 20 s',
+    async (name, reason, code) => {
+      jest.useFakeTimers();
+      try {
+        const { onFailure, props } = await renderPlayer();
+
+        await act(async () => props.onError(name));
+
+        expect(onFailure).toHaveBeenCalledTimes(1);
+        expect(onFailure).toHaveBeenCalledWith(expect.objectContaining({ reason, code }));
+      } finally {
+        jest.useRealTimers();
+      }
+    },
+  );
+
+  it('WebView error and HTTP error call onFailure with their reason', async () => {
     const { onFailure, web } = await renderPlayer();
 
     await act(async () => web.onError({ nativeEvent: {} }));
     await act(async () => web.onHttpError({ nativeEvent: { statusCode: 403 } }));
 
     expect(onFailure).toHaveBeenCalledTimes(2);
+    expect(onFailure).toHaveBeenNthCalledWith(1, expect.objectContaining({ reason: 'webview', code: null }));
+    expect(onFailure).toHaveBeenNthCalledWith(2, expect.objectContaining({ reason: 'http', code: null }));
+  });
+
+  describe('the development diagnostic', () => {
+    const logged = () => warn.mock.calls.map((call) => call.join(' '));
+
+    it.each([
+      ['an unnamed player error', (p: Awaited<ReturnType<typeof renderPlayer>>) => p.props.onError(undefined), '[video] erro undefined'],
+      ['a named player error', (p: Awaited<ReturnType<typeof renderPlayer>>) => p.props.onError('embed_not_allowed'), '[video] erro 101/150'],
+      ['a WebView error', (p: Awaited<ReturnType<typeof renderPlayer>>) => p.web.onError({ nativeEvent: { description: `https://evil.example/${ID}` } }), '[video] erro webview'],
+      ['an HTTP error', (p: Awaited<ReturnType<typeof renderPlayer>>) => p.web.onHttpError({ nativeEvent: { statusCode: 403, url: `https://x.example/${ID}` } }), '[video] erro http 403'],
+    ])('logs one line for %s, with no address, id or payload', async (_name, fail, line) => {
+      const player = await renderPlayer();
+
+      await act(async () => fail(player));
+
+      expect(logged()).toEqual([line]);
+      expect(logged().join('')).not.toMatch(new RegExp(`${ID}|youtube|evil|://`, 'i'));
+    });
+
+    it('logs the timeout', async () => {
+      jest.useFakeTimers();
+      try {
+        await renderPlayer();
+        await act(async () => jest.advanceTimersByTime(PLAYER_READY_TIMEOUT_MS));
+
+        expect(logged()).toEqual(['[video] erro timeout']);
+      } finally {
+        jest.useRealTimers();
+      }
+    });
+
+    it('logs nothing outside development', async () => {
+      const dev = (globalThis as { __DEV__?: boolean }).__DEV__;
+      (globalThis as { __DEV__?: boolean }).__DEV__ = false;
+      try {
+        const { props, web } = await renderPlayer();
+        await act(async () => props.onError(undefined));
+        await act(async () => web.onError({ nativeEvent: {} }));
+      } finally {
+        (globalThis as { __DEV__?: boolean }).__DEV__ = dev;
+      }
+
+      expect(warn).not.toHaveBeenCalled();
+    });
   });
 
   it('does not report a failure while loading normally, nor after it is ready', async () => {
@@ -168,6 +240,7 @@ describe('VID-07: load failures are reported', () => {
       await act(async () => jest.advanceTimersByTime(1));
 
       expect(onFailure).toHaveBeenCalledTimes(1);
+      expect(onFailure).toHaveBeenCalledWith({ reason: 'timeout', code: null, log: 'timeout' });
     } finally {
       jest.useRealTimers();
     }

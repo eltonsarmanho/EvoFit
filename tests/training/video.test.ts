@@ -1,4 +1,14 @@
-import { classifyVideoUrl, isAllowedPlayerRequest, PLAYER_BASE_URL } from '@/features/training/domain/video';
+import {
+  classifyVideoUrl,
+  failureLog,
+  failureMessage,
+  httpFailure,
+  isAllowedPlayerRequest,
+  PLAYER_BASE_URL,
+  playerErrorFailure,
+  PLAYER_TIMEOUT_FAILURE,
+  WEBVIEW_FAILURE,
+} from '@/features/training/domain/video';
 
 const ID = 'dQw4w9WgXcQ';
 const EMBED = `https://www.youtube.com/embed/${ID}`;
@@ -256,5 +266,47 @@ describe('VID-10: isAllowedPlayerRequest', () => {
   it('does not throw on non-string input or very long input', () => {
     expect(isAllowedPlayerRequest({ url: undefined }, ID)).toBe(false);
     expect(frame('a'.repeat(200_000))).toBe(false);
+  });
+});
+
+describe('VID-07: why the player failed', () => {
+  it.each([
+    ['invalid_parameter', '2', 'player'],
+    ['HTML5_error', '5', 'player'],
+    ['video_not_found', '100', 'player'],
+    ['embed_not_allowed', '101/150', 'embed'],
+  ])('the package error %s is code %s', (name, code, reason) => {
+    expect(playerErrorFailure(name)).toEqual({ reason, code, log: code });
+  });
+
+  it.each([[undefined], [null], ['unknown'], [{ nativeEvent: {} }], [153]])(
+    'a nameless package error (%p) is 152/153 probable: reason identification, no code',
+    (name) => {
+      expect(playerErrorFailure(name)).toEqual({ reason: 'identification', code: null, log: 'undefined' });
+    },
+  );
+
+  it('describes the timeout, the WebView error and the HTTP error', () => {
+    expect(PLAYER_TIMEOUT_FAILURE).toEqual({ reason: 'timeout', code: null, log: 'timeout' });
+    expect(WEBVIEW_FAILURE).toEqual({ reason: 'webview', code: null, log: 'webview' });
+    expect(httpFailure(403)).toEqual({ reason: 'http', code: null, log: 'http 403' });
+    for (const status of [undefined, 'x', 1.5, NaN, '403 https://evil.example']) {
+      expect(httpFailure(status)).toEqual({ reason: 'http', code: null, log: 'http' });
+    }
+  });
+
+  it('the student sees the YouTube code or "sem código"', () => {
+    expect(failureMessage(playerErrorFailure('embed_not_allowed'))).toBe('Não foi possível carregar o vídeo (código 101/150).');
+    expect(failureMessage(playerErrorFailure('video_not_found'))).toBe('Não foi possível carregar o vídeo (código 100).');
+    expect(failureMessage(playerErrorFailure(undefined))).toBe('Não foi possível carregar o vídeo (sem código).');
+    expect(failureMessage(PLAYER_TIMEOUT_FAILURE)).toBe('Não foi possível carregar o vídeo (sem código).');
+  });
+
+  it('the log line has the agreed format and nothing else', () => {
+    expect(failureLog(playerErrorFailure('video_not_found'))).toBe('[video] erro 100');
+    expect(failureLog(playerErrorFailure(undefined))).toBe('[video] erro undefined');
+    expect(failureLog(PLAYER_TIMEOUT_FAILURE)).toBe('[video] erro timeout');
+    expect(failureLog(httpFailure(500))).toBe('[video] erro http 500');
+    expect(failureLog(WEBVIEW_FAILURE)).toBe('[video] erro webview');
   });
 });

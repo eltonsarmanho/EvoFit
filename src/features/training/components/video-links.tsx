@@ -5,7 +5,7 @@ import { Text, View } from 'react-native';
 import { Button } from '@/components/ui/button';
 import { VideoPlayer } from '@/features/training/components/video-player';
 import { isOnline } from '@/features/training/connectivity';
-import { classifyVideoUrl } from '@/features/training/domain/video';
+import { classifyVideoUrl, failureMessage, type PlayerFailure } from '@/features/training/domain/video';
 import { useTheme } from '@/theme/use-theme';
 
 async function openInBrowser(url: string) {
@@ -29,7 +29,8 @@ type VideoLinksProps = {
 export function VideoLinks({ urls, active = true }: VideoLinksProps) {
   const { colors, spacing, typography } = useTheme();
   const [openIndex, setOpenIndex] = useState<number | null>(null);
-  const [failed, setFailed] = useState(false);
+  const [failure, setFailure] = useState<PlayerFailure | null>(null);
+  const failed = failure !== null;
   const [offline, setOffline] = useState(false);
 
   // Adjust state while rendering when `active` flips off (VID-04): no effect, no extra paint.
@@ -38,7 +39,7 @@ export function VideoLinks({ urls, active = true }: VideoLinksProps) {
     setWasActive(active);
     if (!active) {
       setOpenIndex(null);
-      setFailed(false);
+      setFailure(null);
       setOffline(false);
     }
   }
@@ -55,7 +56,7 @@ export function VideoLinks({ urls, active = true }: VideoLinksProps) {
     if (openIndex === index && !failed) {
       setOpenIndex(null);
     } else if (isOnline()) {
-      setFailed(false);
+      setFailure(null);
       setOffline(false);
       setOpenIndex(index);
     } else {
@@ -66,12 +67,12 @@ export function VideoLinks({ urls, active = true }: VideoLinksProps) {
   return (
     <View style={{ gap: spacing.sm }}>
       {opened && opened.source.kind === 'youtube' && !failed ? (
-        <VideoPlayer key={opened.index} id={opened.source.id} onFailure={() => setFailed(true)} />
+        <VideoPlayer key={opened.index} id={opened.source.id} onFailure={setFailure} />
       ) : null}
-      {opened && failed ? (
+      {opened && failure ? (
         <View style={{ gap: spacing.sm }}>
           <Text accessibilityRole="alert" style={[typography.caption, { color: colors.danger }]}>
-            Não foi possível carregar o vídeo.
+            {failureMessage(failure)}
           </Text>
           <Button label="Abrir vídeo" onPress={() => void openInBrowser(opened.url)} />
         </View>

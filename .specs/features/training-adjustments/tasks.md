@@ -787,15 +787,15 @@ O player de T21 (`baseUrl` `https://www.youtube.com`) também não tocou no apar
 
 **Done when**:
 
-- [ ] Cada motivo (`undefined`, nomes do pacote, `timeout`, `http <status>`, `webview`) vira a linha esperada em `__DEV__`, sem endereço, id, token nem carga; fora de `__DEV__` nada é registrado
-- [ ] Erro do player sem nome e 101/150 chamam `onFailure` na hora, sem os 20 s
-- [ ] A mensagem mostra o código ou "sem código"
-- [ ] Mutação: o erro sem nome esperar o tempo limite derruba o teste
-- [ ] Gate (full) e commit atômico, sem push
+- [x] Cada motivo (`undefined`, nomes do pacote, `timeout`, `http <status>`, `webview`) vira a linha esperada em `__DEV__`, sem endereço, id, token nem carga; fora de `__DEV__` nada é registrado
+- [x] Erro do player sem nome e 101/150 chamam `onFailure` na hora, sem os 20 s
+- [x] A mensagem mostra o código ou "sem código"
+- [x] Mutação: o erro sem nome esperar o tempo limite derruba o teste
+- [x] Gate (full) e commit atômico, sem push
 
 **Gate**: full
 **Commit**: `feat(training): show why the video failed and fall back at once`
-**Status**: Pending
+**Status**: Done
 
 ---
 

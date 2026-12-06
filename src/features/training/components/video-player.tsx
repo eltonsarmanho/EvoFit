@@ -2,7 +2,16 @@ import { useEffect, useRef, useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 import YoutubePlayer from 'react-native-youtube-iframe';
 
-import { isAllowedPlayerRequest, PLAYER_BASE_URL } from '@/features/training/domain/video';
+import {
+  failureLog,
+  httpFailure,
+  isAllowedPlayerRequest,
+  PLAYER_BASE_URL,
+  playerErrorFailure,
+  PLAYER_TIMEOUT_FAILURE,
+  WEBVIEW_FAILURE,
+  type PlayerFailure,
+} from '@/features/training/domain/video';
 import { useTheme } from '@/theme/use-theme';
 
 /** How long the player may take to become ready before the load counts as failed (VID-07). */
@@ -12,8 +21,14 @@ type VideoPlayerProps = {
   /** YouTube id already validated by `classifyVideoUrl`; the only thing the player receives. */
   id: string;
   /** Called when the player cannot be loaded (player, network or HTTP error, or no answer, VID-07). */
-  onFailure: () => void;
+  onFailure: (failure: PlayerFailure) => void;
 };
+
+/** Development diagnostic (one line, no address, id or payload), then the failure goes to the card. */
+function report(failure: PlayerFailure, notify: (failure: PlayerFailure) => void) {
+  if (__DEV__) console.warn(failureLog(failure));
+  notify(failure);
+}
 
 /**
  * In-card YouTube player (VID-02): `react-native-youtube-iframe` with its own local page (no
@@ -30,7 +45,7 @@ export function VideoPlayer({ id, onFailure }: VideoPlayerProps) {
 
   useEffect(() => {
     if (ready) return;
-    const timer = setTimeout(() => failure.current(), PLAYER_READY_TIMEOUT_MS);
+    const timer = setTimeout(() => report(PLAYER_TIMEOUT_FAILURE, failure.current), PLAYER_READY_TIMEOUT_MS);
     return () => clearTimeout(timer);
   }, [ready]);
 
@@ -44,15 +59,15 @@ export function VideoPlayer({ id, onFailure }: VideoPlayerProps) {
         initialPlayerParams={{ rel: false, modestbranding: true }}
         viewContainerStyle={styles.fill}
         onReady={() => setReady(true)}
-        onError={() => failure.current()}
+        onError={(name: unknown) => report(playerErrorFailure(name), failure.current)}
         webViewProps={{
           accessibilityLabel: 'Vídeo do exercício',
           // '*' so the WebView hands every request to the filter below; any narrower list would send what it
           // excludes (http:, intent:, vnd.youtube:) to Linking.openURL before the filter runs (VID-10)
           originWhitelist: ['*'],
           onShouldStartLoadWithRequest: (request: { url: string }) => isAllowedPlayerRequest(request, id),
-          onError: () => failure.current(),
-          onHttpError: () => failure.current(),
+          onError: () => report(WEBVIEW_FAILURE, failure.current),
+          onHttpError: (event: { nativeEvent?: { statusCode?: unknown } }) => report(httpFailure(event?.nativeEvent?.statusCode), failure.current),
           javaScriptEnabled: true,
           domStorageEnabled: true,
           mediaPlaybackRequiresUserAction: true,
