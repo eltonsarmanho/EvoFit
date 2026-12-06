@@ -65,15 +65,15 @@ T8 → T9
 
 **Done when**:
 
-- [ ] Semana de uma quarta, de um domingo e de um sábado; semana que cruza fim de mês, fim de ano e uma mudança de horário
-- [ ] Estados `done`, `scheduled`, `missed`, `today`, `free`; `done` nulo vira concluídos nulos e nenhum `done`/`missed`
-- [ ] Contagem por dia com duas entradas na mesma data
-- [ ] Gate (quick) e commit atômico, sem push
+- [x] Semana de uma quarta, de um domingo e de um sábado; semana que cruza fim de mês, fim de ano e uma mudança de horário
+- [x] Estados `done`, `scheduled`, `missed`, `today`, `free`; `done` nulo vira concluídos nulos e nenhum `done`/`missed`
+- [x] Contagem por dia com duas entradas na mesma data
+- [x] Gate (quick) e commit atômico, sem push
 
 **Tests**: unit
 **Gate**: quick
 **Commit**: `feat(home): add the week and its summary`
-**Status**: Pending
+**Status**: Done
 
 ---
 
