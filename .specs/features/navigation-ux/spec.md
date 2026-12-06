@@ -138,22 +138,22 @@ Escopo médio: dimensões presentes cobertas abaixo; as demais N/A para este esc
 | -------------- | ----- | ----- | ------ |
 | NAV-01 | P1: Voltar nativo | Execute | Implementing |
 | NAV-02 | P1: Voltar nativo | Execute | Implementing |
-| NAV-03 | P1: Voltar nativo | Tasks | Pending |
+| NAV-03 | P1: Voltar nativo | Execute | Implementing |
 | NAV-04 | P1: Voltar nativo | Tasks | Pending |
 | NAV-05 | P1: Voltar nativo | Execute | Implementing |
 | NAV-06 | P1: Voltar nativo | Execute | Implementing |
 | NAV-07 | P1: Voltar nativo | Execute | Implementing |
 | NAV-08 | P1: Voltar nativo | Execute | Implementing |
-| NAV-09 | P1: Voltar nativo | Tasks | Pending |
+| NAV-09 | P1: Voltar nativo | Execute | Implementing |
 | NAV-10 | P1: Voltar nativo | Execute | Implementing |
 | NAV-11 | P1: Títulos | Execute | Implementing |
 | NAV-12 | P1: Títulos | Execute | Implementing |
 | NAV-13 | P1: Títulos | Execute | Implementing |
-| NAV-14 | P1: Títulos | Tasks | Pending |
-| NAV-15 | P1: Títulos | Tasks | Pending |
+| NAV-14 | P1: Títulos | Execute | Implementing |
+| NAV-15 | P1: Títulos | Execute | Implementing |
 | NAV-16 | P1: Voltar nativo | Execute | Implementing |
 | NAV-17 | P1: Títulos | Execute | Implementing |
-| NAV-18 | P1: Títulos | Tasks | Pending |
+| NAV-18 | P1: Títulos | Execute | Implementing |
 | NAV-19 | P1: Títulos | Execute | Implementing |
 | NAV-20 | P2: Tema | Execute | Implementing |
 | NAV-21 | P1: Voltar nativo | Execute | Implementing |

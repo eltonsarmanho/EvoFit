@@ -1,7 +1,7 @@
 import path from 'path';
 
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
-import { Slot } from 'expo-router';
+import { router, Slot } from 'expo-router';
 import { act, fireEvent, renderRouter, screen, waitFor } from 'expo-router/testing-library';
 import { Alert, type AlertButton } from 'react-native';
 
@@ -19,6 +19,7 @@ import { upsertDraft } from '@/services/local-store/drafts-repo';
 import { migrate } from '@/services/local-store/migrations';
 
 import { createSqliteDb, type TestDb } from '../support/sqlite-db';
+import { hiddenHeaderTitles, safeAreaEdges, shownTitles } from '../support/stack-header';
 
 const APP_DIR = path.resolve(__dirname, '../../src/app');
 // Local noon, so the local calendar date is 2026-12-04 in any time zone.
@@ -112,8 +113,9 @@ describe('TRAIN-53: detail route', () => {
   it('opens the detail of the training named by the ids', async () => {
     await open('/treinos/3/6');
 
-    expect(await screen.findByText('Treino B')).toBeTruthy();
-    expect(screen.getByText('Nível 1')).toBeTruthy();
+    expect(await screen.findByText('Nível 1')).toBeTruthy();
+    expect(shownTitles()).toEqual(['Treino B']); // NAV-14: the name is the bar's title
+    expect(screen.queryByText('Treino B')).toBeNull(); // NAV-18: and is not repeated in the body
     expect(screen.getByText('6 exercícios')).toBeTruthy();
     expect(screen.getByText('Agendado 0 vezes')).toBeTruthy();
     expect(screen.queryByText('Treino A')).toBeNull();
@@ -121,7 +123,7 @@ describe('TRAIN-53: detail route', () => {
 
   it('reads only the cycle list: no day exercises, no available trainings', async () => {
     await open('/treinos/3/6');
-    await screen.findByText('Treino B');
+    await screen.findByText('Nível 1');
 
     expect(getCycles).toHaveBeenCalled();
     expect(getDay).not.toHaveBeenCalled();
@@ -144,7 +146,7 @@ describe('TRAIN-62: schedule then "Executar agora"', () => {
   it('scheduling for today and tapping "Executar agora" opens training/<date>', async () => {
     schedule.mockResolvedValue({ schedule_id: 9, training_date: '2026-12-04' });
     await open('/treinos/3/5');
-    await screen.findByText('Treino A');
+    await screen.findByText('Nível 2');
 
     await fireEvent.press(screen.getByLabelText('Hoje'));
     await fireEvent.press(screen.getByRole('button', { name: 'Agendar' }));
@@ -265,5 +267,59 @@ describe('UNSCH-03..05, UNSCH-08, UNSCH-10, UNSCH-14: remove a schedule', () => 
     expect(await screen.findByText('Agendado 2 vezes')).toBeTruthy();
     expect(screen.queryByText(/Agendado para/)).toBeNull();
     expect(screen.queryByText('Remover agendamento')).toBeNull();
+  });
+});
+
+describe('navigation-ux: the native bar of the training detail', () => {
+  it('NAV-03, NAV-15: while the list loads the bar shows "Treino"', async () => {
+    getCycles.mockReturnValue(new Promise(() => undefined));
+    await open('/treinos/3/5');
+
+    expect(await screen.findByLabelText('Carregando treino')).toBeTruthy();
+    expect(shownTitles()).toEqual(['Treino']);
+  });
+
+  it('NAV-15, NAV-19: a failed list shows "Treino", keeps "Tentar de novo" and has no "Voltar" in the body', async () => {
+    getCycles.mockRejectedValue(new AppApiError('http', { status: 400 }));
+    await open('/treinos/3/5');
+
+    expect(await screen.findByText('Não foi possível carregar os treinos.')).toBeTruthy();
+    expect(shownTitles()).toEqual(['Treino']);
+    expect(screen.getByRole('button', { name: 'Tentar de novo' })).toBeTruthy();
+    expect(screen.getAllByRole('button', { name: 'Voltar' })).toHaveLength(1); // the bar's, opened without history
+  });
+
+  it('NAV-15, NAV-19: a training not found shows "Treino" and has no "Voltar" in the body', async () => {
+    await open('/treinos/3/99');
+
+    expect(await screen.findByText('Treino não encontrado.')).toBeTruthy();
+    expect(shownTitles()).toEqual(['Treino']);
+    expect(screen.getAllByRole('button', { name: 'Voltar' })).toHaveLength(1);
+  });
+
+  it('NAV-09: opened without history, "Voltar" goes to /treinos', async () => {
+    await open('/treinos/3/5');
+    await screen.findByText('Nível 2');
+
+    await fireEvent.press(screen.getByRole('button', { name: 'Voltar' }));
+
+    await waitFor(() => expect(screen).toHavePathname('/treinos'));
+  });
+
+  it('NAV-05, NAV-16: pushed from the list, the native back stays, labelled "Treinos"', async () => {
+    await open('/treinos');
+    await act(async () => router.push('/treinos/3/5' as never));
+    await screen.findByText('Nível 2');
+
+    expect(shownTitles()).toEqual(['Treino A']);
+    expect(hiddenHeaderTitles()).toContain('Treinos');
+    expect(screen.queryByRole('button', { name: 'Voltar' })).toBeNull();
+  });
+
+  it('NAV-23: the body leaves the top inset to the bar', async () => {
+    await open('/treinos/3/5');
+    await screen.findByText('Nível 2');
+
+    expect(safeAreaEdges()).toEqual([{ top: 'off', right: 'additive', bottom: 'additive', left: 'additive' }]);
   });
 });

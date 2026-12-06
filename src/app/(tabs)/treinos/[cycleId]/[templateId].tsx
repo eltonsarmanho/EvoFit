@@ -1,8 +1,9 @@
-import { router, useLocalSearchParams, type Href } from 'expo-router';
+import { router, useLocalSearchParams } from 'expo-router';
 import type { ReactNode } from 'react';
 import { ActivityIndicator, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
+import { StackHeader } from '@/components/navigation/stack-header';
 import { Button } from '@/components/ui/button';
 import { OfflineBanner } from '@/features/training/components/offline-banner';
 import { TrainingDetail } from '@/features/training/components/training-detail';
@@ -10,11 +11,6 @@ import { useCycleTrainings } from '@/features/training/queries';
 import { useTheme } from '@/theme/use-theme';
 
 const first = (value: string | string[] | undefined) => (Array.isArray(value) ? value[0] : value) ?? '';
-
-function leave() {
-  if (router.canGoBack()) router.back();
-  else router.replace('/treinos' as Href);
-}
 
 export default function TrainingDetailRoute() {
   const params = useLocalSearchParams<{ cycleId?: string | string[]; templateId?: string | string[] }>();
@@ -26,8 +22,10 @@ export default function TrainingDetailRoute() {
   const cycle = cycles.data?.data.find((item) => String(item.cycle_id) === cycleId);
   const training = cycle?.trainings.find((item) => String(item.template_id) === templateId);
 
+  // The training name is the bar's title (NAV-14); the bar covers the top inset (NAV-23).
   const shell = (children: ReactNode) => (
-    <SafeAreaView style={[styles.fill, { backgroundColor: colors.background }]}>
+    <SafeAreaView edges={['left', 'right', 'bottom']} style={[styles.fill, { backgroundColor: colors.background }]}>
+      <StackHeader title={training?.name ?? 'Treino'} parent="/treinos" />
       <View style={[styles.fill, { paddingTop: spacing.lg }]}>
         <View style={{ paddingHorizontal: spacing.lg, gap: spacing.md }}>
           <OfflineBanner />
@@ -43,7 +41,6 @@ export default function TrainingDetailRoute() {
           {text}
         </Text>
         {retry ? <Button label="Tentar de novo" onPress={() => void cycles.refetch()} /> : null}
-        <Button label="Voltar" onPress={leave} />
       </View>,
     );
 

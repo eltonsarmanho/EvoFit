@@ -59,10 +59,10 @@ beforeEach(() => {
 afterEach(() => jest.useRealTimers());
 
 describe('TRAIN-53: training metadata', () => {
-  it('shows name, level, frequency, exercise count, times scheduled and the cycle period', async () => {
+  it('shows level, frequency, exercise count, times scheduled and the cycle period; the name is the bar title', async () => {
     await renderDetail();
 
-    expect(screen.getByText('Treino A')).toBeTruthy();
+    expect(screen.queryByText('Treino A')).toBeNull(); // NAV-18: the route shows it in the native bar
     expect(screen.getByText('Nível 2')).toBeTruthy();
     expect(screen.getByText('3x por semana')).toBeTruthy();
     expect(screen.getByText('8 exercícios')).toBeTruthy();
@@ -235,7 +235,7 @@ describe('UNSCH-03..14: removing a schedule', () => {
 
     expect(screen.queryByText(/Agendado para/)).toBeNull();
     expect(screen.queryByText('Remover agendamento')).toBeNull();
-    expect(screen.getByText('Treino A')).toBeTruthy();
+    expect(screen.getByText('Nível 2')).toBeTruthy();
     expect(agendar()).toBeTruthy();
   });
 

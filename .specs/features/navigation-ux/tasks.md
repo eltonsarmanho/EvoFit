@@ -107,13 +107,13 @@ T1 → T2 → T3 → T4 → T5 → T6
 
 **Done when**:
 
-- [ ] Título por estado (pronto, carregando, erro, não encontrado), botão sem histórico vai a `/treinos`, corpo sem nome e sem "Voltar"
-- [ ] Gate (full) e commit atômico, sem push
+- [x] Título por estado (pronto, carregando, erro, não encontrado), botão sem histórico vai a `/treinos`, corpo sem nome e sem "Voltar"
+- [x] Gate (full) e commit atômico, sem push
 
 **Tests**: integration
 **Gate**: full
 **Commit**: `feat(training): show the native bar on the training detail`
-**Status**: Pending
+**Status**: Done
 
 ---
 

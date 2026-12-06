@@ -18,7 +18,10 @@ type TrainingDetailProps = {
   onExecute: (date: string) => void;
 };
 
-/** Metadata of one training, the scheduling flow and the removal of a schedule (TRAIN-53, TRAIN-58..63, UNSCH-03..14). */
+/**
+ * Metadata of one training, the scheduling flow and the removal of a schedule (TRAIN-53, TRAIN-58..63, UNSCH-03..14).
+ * The name is not repeated here: the route shows it in the native bar (NAV-14, NAV-18).
+ */
 export function TrainingDetail({ cycle, training, onExecute }: TrainingDetailProps) {
   const { colors, spacing, typography } = useTheme();
   const { schedule, isPending } = useScheduleTraining();
@@ -68,9 +71,6 @@ export function TrainingDetail({ cycle, training, onExecute }: TrainingDetailPro
   return (
     <ScrollView contentContainerStyle={{ padding: spacing.lg, gap: spacing.lg }}>
       <View style={{ gap: spacing.sm }}>
-        <Text accessibilityRole="header" style={[typography.title, { color: colors.text }]}>
-          {training.name}
-        </Text>
         <Text style={muted}>{`Nível ${training.level}`}</Text>
         {training.frequency ? <Text style={muted}>{training.frequency}</Text> : null}
         <Text style={muted}>{`${exercises} ${exercises === 1 ? 'exercício' : 'exercícios'}`}</Text>
