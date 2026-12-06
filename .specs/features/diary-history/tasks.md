@@ -653,16 +653,16 @@ T28 → T29 → T30
 
 **Done when**:
 
-- [ ] A aba "Diário" aparece depois de "Treinos" e abre `diario/index`
-- [ ] `diario/_layout.tsx` é uma `Stack` sem cabeçalho com `index` e `[date]`
-- [ ] Gate: os testes de rota existentes seguem verdes
-- [ ] Gate (full): `npm run typecheck && npm run lint && npm test`
-- [ ] Commit atômico feito, sem push
+- [x] A aba "Diário" aparece depois de "Treinos" e abre `diario/index`
+- [x] `diario/_layout.tsx` é uma `Stack` sem cabeçalho com `index` e `[date]`
+- [x] Gate: os testes de rota existentes seguem verdes
+- [x] Gate (full): `npm run typecheck && npm run lint && npm test`
+- [x] Commit atômico feito, sem push
 
 **Tests**: integration
 **Gate**: full
 **Commit**: `feat(diary): add the Diário tab`
-**Status**: Pending
+**Status**: Done
 
 ---
 
