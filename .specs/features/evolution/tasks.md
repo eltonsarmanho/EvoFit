@@ -72,15 +72,15 @@ T12 → T13
 
 **Done when**:
 
-- [ ] Os três schemas aceitam o contrato real do servidor (incluindo `acwr: null`, listas vazias e `status` desconhecido caindo em `unknown`)
-- [ ] Resposta inválida vira `invalid_response` sem expor o corpo
-- [ ] Query `days` e `group_by=week` enviados; nenhum `google_id`
-- [ ] Gate (quick) e commit atômico, sem push
+- [x] Os três schemas aceitam o contrato real do servidor (incluindo `acwr: null`, listas vazias e `status` desconhecido caindo em `unknown`)
+- [x] Resposta inválida vira `invalid_response` sem expor o corpo
+- [x] Query `days` e `group_by=week` enviados; nenhum `google_id`
+- [x] Gate (quick) e commit atômico, sem push
 
 **Tests**: unit
 **Gate**: quick
 **Commit**: `feat(evolution): add the chart endpoints`
-**Status**: Pending
+**Status**: Done
 
 ---
 
