@@ -198,13 +198,13 @@ T5 → T6 → T7 → T8 → T9
 
 **Done when**:
 
-- [ ] Nenhuma chamada de `console.log/info/warn/error/debug` contém token, carga ou o corpo do erro nos quatro desfechos
-- [ ] Gate (full) e commit atômico, sem push
+- [x] Nenhuma chamada de `console.log/info/warn/error/debug` contém token, carga ou o corpo do erro nos quatro desfechos
+- [x] Gate (full) e commit atômico, sem push
 
 **Tests**: integration
 **Gate**: full
 **Commit**: `test(diary): check removing logs nothing sensitive`
-**Status**: Pending
+**Status**: Done
 
 ---
 

@@ -468,6 +468,27 @@ describe('DUNS-02..15: removing the schedule from the day', () => {
     await act(async () => finish());
   });
 
+  it.each([
+    ['success', undefined],
+    ['409', 409],
+    ['404', 404],
+    ['error', 500],
+  ])('DUNS-18: no console call carries a token, a load or the error body on %s', async (_name, status) => {
+    const methods = ['log', 'info', 'warn', 'error', 'debug'] as const;
+    const spies = methods.map((method) => jest.spyOn(console, method));
+    if (status === undefined) unschedule.mockResolvedValue(undefined);
+    else unschedule.mockRejectedValue(Object.assign(new AppApiError('http', { status }), { message: 'carga 40-45kg a.b.c corpo-do-erro' }));
+    await open(DATE);
+    await press();
+    await screen.findByText('Treino A');
+    await confirm();
+    await waitFor(() => expect(screen.getByRole('alert')).toBeTruthy());
+    const logged = JSON.stringify(spies.flatMap((spy) => spy.mock.calls.map((call) => call.map(String))));
+    spies.forEach((spy) => spy.mockRestore());
+
+    expect(logged).not.toMatch(/40-45|a\.b\.c|corpo-do-erro|88kg|77kg/);
+  });
+
   it('offline: disabled button and the text without tapping, no alert', async () => {
     online.mockReturnValue(false);
     await open(DATE);
