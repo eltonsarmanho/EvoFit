@@ -116,16 +116,16 @@ T12 → T13
 
 **Done when**:
 
-- [ ] Mapeamento das seis zonas e de nome desconhecido; os cinco status e o desconhecido
-- [ ] `downsample` de 0, 1, 120, 121 e 500 pontos mantém primeiro, último e ordem
-- [ ] `intensityRows` ordenado, tudo zero vira vazio; `weeklyStacks` soma por semana
-- [ ] Resumos de acessibilidade com período, extremos e último valor, em pt-BR
-- [ ] Gate (quick) e commit atômico, sem push
+- [x] Mapeamento das seis zonas e de nome desconhecido; os cinco status e o desconhecido
+- [x] `downsample` de 0, 1, 120, 121 e 500 pontos mantém primeiro, último e ordem
+- [x] `intensityRows` ordenado, tudo zero vira vazio; `weeklyStacks` soma por semana
+- [x] Resumos de acessibilidade com período, extremos e último valor, em pt-BR
+- [x] Gate (quick) e commit atômico, sem push
 
 **Tests**: unit
 **Gate**: quick
 **Commit**: `feat(evolution): add the training chart domain`
-**Status**: Pending
+**Status**: Done
 
 ---
 
