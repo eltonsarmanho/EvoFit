@@ -691,7 +691,7 @@ O player de T14 (WebView com `uri` do embed `youtube-nocookie.com`) não tocou n
 **Tests**: none
 **Gate**: build
 **Commit**: `docs(training): describe the youtube iframe player`
-**Status**: Pending
+**Status**: Done
 
 ---
 
