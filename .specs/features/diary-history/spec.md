@@ -103,7 +103,7 @@ Explicitamente excluído para evitar crescimento de escopo.
 5. The system SHALL NOT exibir o `weight` de `exercises/{date}` como carga registrada.  <!-- DIARY-18 -->
 6. WHERE o aparelho tem um exercício concluído desse dia ainda não confirmado pelo servidor THEN the system SHALL exibir a carga do rascunho com o selo "Pendente de envio" no lugar de "Sem carga registrada".  <!-- DIARY-19 -->
 7. IF a resposta de `exercises/{date}` é 404, vazia ou não passa na validação THEN the system SHALL exibir "Nenhum treino agendado para este dia." sem botão "Abrir treino".  <!-- DIARY-20 -->
-8. WHERE o dia tem `has_heart_rate_data` THEN the system SHALL exibir "FC média <avg_hr> bpm · máxima <max_hr> bpm", a zona por extenso (por exemplo "Zona 3") e, quando existir, "<calories> kcal" arredondado.  <!-- DIARY-21 -->
+8. WHERE o dia tem `has_heart_rate_data` THEN the system SHALL exibir "FC média <avg_hr> bpm · máxima <max_hr> bpm" (FC média e máxima arredondadas ao inteiro mais próximo), a zona por extenso (por exemplo "Zona 3") e, quando existir, "<calories> kcal" arredondado.  <!-- DIARY-21 -->
 9. WHERE o dia tem atividade sem FC THEN the system SHALL exibir "Atividade registrada sem frequência cardíaca" e, quando existir, "<calories> kcal".  <!-- DIARY-22 -->
 10. WHERE existe treino para a data THEN the system SHALL exibir o botão "Abrir treino", que navega para `training/<date>`, inclusive para datas passadas.  <!-- DIARY-23 -->
 11. IF a carga das execuções falha mas os exercícios carregaram THEN the system SHALL listar os exercícios, exibir "Não foi possível carregar as cargas registradas." e o botão "Tentar de novo", e SHALL NOT exibir "Sem carga registrada".  <!-- DIARY-24 -->

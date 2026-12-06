@@ -1009,16 +1009,16 @@ T30 → T31 → T32 → T33 → T34 → T35 → T36 → T37
 
 **Done when**:
 
-- [ ] DIARY-21 cita o arredondamento ao inteiro mais próximo
-- [ ] Fixture `142.6`/`170.4` exibe `FC média 143 bpm · máxima 170 bpm`
-- [ ] Mutação rápida: remover `Math.round` faz o teste cair
-- [ ] Gate (quick): `npx jest <test files> && npm run typecheck && npx eslint <files changed>`
-- [ ] Commit atômico feito, sem push
+- [x] DIARY-21 cita o arredondamento ao inteiro mais próximo
+- [x] Fixture `142.6`/`170.4` exibe `FC média 143 bpm · máxima 170 bpm`
+- [x] Mutação rápida: remover `Math.round` faz o teste cair
+- [x] Gate (quick): `npx jest <test files> && npm run typecheck && npx eslint <files changed>`
+- [x] Commit atômico feito, sem push
 
 **Tests**: component
 **Gate**: quick
 **Commit**: `test(diary): pin the heart-rate rounding`
-**Status**: Pending
+**Status**: Done
 
 ---
 

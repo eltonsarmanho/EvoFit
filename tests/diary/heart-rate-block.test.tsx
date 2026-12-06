@@ -18,6 +18,12 @@ describe('DIARY-21: heart-rate data', () => {
     expect(screen.getByText('420 kcal')).toBeTruthy();
   });
 
+  it('rounds average and maximum to the nearest integer', async () => {
+    await render(<HeartRateBlock day={day({ has_heart_rate_data: true, avg_hr: 142.6, max_hr: 170.4, intensity_zone: 'Zona 3' })} />);
+
+    expect(screen.getByText('FC média 143 bpm · máxima 170 bpm')).toBeTruthy();
+  });
+
   it('omits only the missing value, with no "null" or "NaN"', async () => {
     await render(<HeartRateBlock day={day({ has_heart_rate_data: true, avg_hr: null, max_hr: 171, intensity_zone: 'Zona 2' })} />);
 
