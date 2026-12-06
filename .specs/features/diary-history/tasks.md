@@ -915,16 +915,16 @@ T28 → T29 → T30
 
 **Done when**:
 
-- [ ] Mês e dia abertos online reabrem em modo avião com "Atualizado há"; 4xx não usa cópia; cópia inválida é ignorada
-- [ ] Outro usuário que entra não vê nenhuma cópia do anterior (`calendar:`, `executions:`)
-- [ ] Mês nunca aberto e sem rede mostra o erro, sem dados inventados
-- [ ] Gate (full): `npm run typecheck && npm run lint && npm test`
-- [ ] Commit atômico feito, sem push
+- [x] Mês e dia abertos online reabrem em modo avião com "Atualizado há"; 4xx não usa cópia; cópia inválida é ignorada
+- [x] Outro usuário que entra não vê nenhuma cópia do anterior (`calendar:`, `executions:`)
+- [x] Mês nunca aberto e sem rede mostra o erro, sem dados inventados
+- [x] Gate (full): `npm run typecheck && npm run lint && npm test`
+- [x] Commit atômico feito, sem push
 
 **Tests**: integration
 **Gate**: full
 **Commit**: `test(diary): cover the offline and user-switch journeys`
-**Status**: Pending
+**Status**: Done
 
 ---
 
