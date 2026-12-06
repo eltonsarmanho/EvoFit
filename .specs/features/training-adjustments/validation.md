@@ -211,3 +211,84 @@ All UNSCH-01..14 and VID-01..11 are verified except UNSCH-12 (verified with gap 
 | G5 | `spec.md` now states the dialog button order (UNSCH-06: "Cancelar", "Remover"), the backend 409 text (UNSCH-01), the post-failure label (VID-07) and that the connection check precedes the local check (UNSCH-09). |
 
 Closed by the orchestrator, not the Verifier: the spec text now matches what the tests already pinned, so SP1 to SP5 no longer describe implementation choices. Gates after the closure: 1371 tests passing, typecheck and lint clean.
+
+---
+
+## Delta: player iframe (`react-native-youtube-iframe`)
+
+### Validation: delta do player - PASS-WITH-GAPS (VID-01..11 com evidência fixada no spec; 13/14 mutantes mortos, 1 equivalente; reprodução real NÃO provada)
+
+**Date**: 2026-12-06
+**Diff range**: `faa7295` (spec/design/tasks), `f29264e` (código, testes, dependência), `3589079` (docs); `src`, `tests`, `package.json`: 12 arquivos, +259/-216
+**Verifier**: sub-agente independente (autor != verificador). Leitura do código-fonte do pacote em `node_modules/react-native-youtube-iframe` (2.4.1, `lib/commonjs` igual a `src` nos endereços) e de `node_modules/react-native-webview` (14.0.1). Sensor em `git worktree` descartável, removido; árvore real sem mudança além dos relatórios.
+
+**Limite explícito**: o jest usa o mock `tests/setup-youtube.js` (um `View` que repassa as props). Nenhum teste prova que o vídeo toca, que o YouTube aceita a origem `https://www.youtube.com` (erro 153 resolvido?) ou que o `onShouldStartLoadWithRequest` real não bloqueia algo de que o embed precisa. Isso depende de teste em aparelho (Expo Go, Android e iOS).
+
+#### Spec-anchored (VID-01..11)
+
+| Req | Resultado do spec | `file:line` + asserção | Result |
+| --- | ----------------- | ---------------------- | ------ |
+| VID-01 | Um "Ver vídeo" por endereço `https` de YouTube com ID válido | `tests/training/video-links.test.tsx:86-97`; `tests/training/video.test.ts:7-37` | ✅ |
+| VID-02 | Player no cartão, acima das cargas, recebe só o `videoId` validado, página local; rótulo "Fechar vídeo" | `tests/training/video-player.test.tsx:18-25` - `videoId).toBe(ID)`, `useLocalHTML).toBe(true)`, `baseUrlOverride).toBe('https://www.youtube.com')`; `:27-37` - props sem `autoplay`/`watch?v=`; `video-links.test.tsx:122-131`; `exercise-card.test.tsx:305-323`; P01 e P12 mortos | ✅ |
+| VID-03 | "Fechar vídeo" remove o player e volta "Ver vídeo" | `video-links.test.tsx:133-152` | ✅ |
+| VID-04 | Troca de exercício ou saída da tela remove o player | `tests/routes/training-route.test.tsx:335-376` - `queryByTestId('youtube-player')).toBeNull()` após "Próximo", swipe e `unmount`; `video-links.test.tsx:238-257`; P08 morto (P07 equivalente). "Interrompendo o áudio" só no aparelho | ✅ (áudio: manual) |
+| VID-05 | Outro endereço substitui o player | `video-links.test.tsx:155-166` | ✅ |
+| VID-06 | Offline: "Vídeo precisa de internet." e nenhum player | `video-links.test.tsx:169-178` - texto e `player()).toBeNull()`; `tests/integration/training-adjustments.test.tsx:481`; P10 morto | ✅ |
+| VID-07 | Erro do player, do WebView, HTTP ou 20 s sem `onReady`: mensagem e "Abrir vídeo"; tocar de novo recarrega | `video-player.test.tsx:87-129` - `onFailure` 1x no erro do player, 2x em `onError`+`onHttpError`, nada em 19.999 ms e 1x aos 20.000 ms, nada após `onReady`; `:131-143` timer cancelado ao fechar; `video-links.test.tsx:210-235`; P11 morto | ✅ |
+| VID-08 | `https` não YouTube: "Abrir vídeo" no navegador | `video-links.test.tsx:22-46`; `video.test.ts:40-67`; P02 morto | ✅ |
+| VID-09 | Não-`https` ignorado | `video-links.test.tsx:48-69`, `:106-110`; `video.test.ts:69-95`; P09 morto | ✅ |
+| VID-10 | Só `about:blank`, a página do player (quadro principal) e `www.youtube.com/embed/<id>` (quadro interno); sem arquivos, janelas extras ou conteúdo misto | `video.test.ts:160-200` (incl. outro id, `youtube-nocookie`, sem `www`, `watch`, `http`, `javascript:`, `file:`, `intent:`, `vnd.youtube:`, host parecido, userinfo, porta); `video-player.test.tsx:50-83` - `allowFileAccess).toBe(false)`, `mixedContentMode).toBe('never')`, `setSupportMultipleWindows).toBe(false)`, `originWhitelist).toEqual(['https://*', 'about:blank'])`; P03, P04, P05, P06, P13, P14 mortos | ⚠️ ver S1 e S2 |
+| VID-11 | Abrir e fechar mantém cargas e séries | `tests/training/exercise-card.test.tsx:325-342`; `integration/training-adjustments.test.tsx:454` | ✅ |
+
+#### Auditoria de segurança e privacidade (código do pacote + props)
+
+| Item | Achado |
+| ---- | ------ |
+| O que o pacote recebe | Só `videoId` (`src/features/training/components/video-player.tsx:39`), vindo de `classifyVideoUrl` (`video.ts`, regex `^[A-Za-z0-9_-]{11}$`) via `video-links.tsx:69`. O pacote interpola o id cru no HTML (`videoId: '${videoId_s}'`, `PlayerScripts.js`); com o id validado não há injeção. ✅ |
+| Domínios | `useLocalHTML` (`video-player.tsx:41`) faz o pacote usar `source: { html, baseUrl }` em vez de `uri: https://lonelycpp.github.io/.../iframe_v2.html` (`DEFAULT_BASE_URL`, `constants.js`). A página local só carrega `https://www.youtube.com/iframe_api`; o embed então busca recursos do YouTube/Google (`i.ytimg.com`, `*.googlevideo.com`, `www.google.com`, `googleads.g.doubleclick.net` etc.). `getYoutubeMeta` (oEmbed) não é importado. Nenhum domínio de terceiro fora do YouTube/Google. ✅ (P12 morto) |
+| Props sobrescritas | `webViewProps` é espalhado depois dos padrões do pacote, então o `onShouldStartLoadWithRequest` do app substitui o do pacote (que no iOS abria links `https://www.youtube.com/` com `Linking.openURL`) e `originWhitelist` substitui `['*']`. `source`, `ref`, `onMessage` não são sobrescrevíveis. ✅ |
+| `onShouldStartLoadWithRequest` iOS | `RNCWebViewImpl.m:1362` calcula `isTopFrame = URL == mainDocumentURL`; a carga inicial (`baseUrl` `https://www.youtube.com`, caminho `/`) passa, o iframe do embed passa como quadro interno. Quadros internos aninhados do embed (anúncios, consentimento `consent.youtube.com`) são bloqueados; pode afetar a reprodução: só o aparelho dirá. `target=_blank` sem `onOpenWindow` vira `loadRequest` no mesmo WebView (`RNCWebViewImpl.m:392`) e passa pelo filtro. |
+| `onShouldStartLoadWithRequest` Android | `TopShouldStartLoadWithRequestEvent.kt` força `isTopFrame = true`; o Android não consulta navegações `http(s)` de quadros internos, então o iframe do embed carrega sem passar pelo filtro (filtro efetivo só no quadro principal). Quadros internos com esquema não-http (ex.: `intent://`) chegam como "quadro principal". |
+| **S1 (Minor, VID-10)** `originWhitelist` desvia antes do filtro | Em `react-native-webview/src/WebViewShared.tsx:38-60` toda URL que não casa com `originWhitelist` vai para `Linking.canOpenURL`/`Linking.openURL` e nunca chega a `isAllowedPlayerRequest`. Com `['https://*', 'about:blank']` (`video-player.tsx:49`), uma navegação do conteúdo do player para `http://`, `intent://`, `vnd.youtube://`, `mailto:` abre o navegador ou outro app do sistema em vez de ser só bloqueada. Os testes de `video.test.ts:194-195` (`intent:`, `vnd.youtube`) testam a função, não o caminho real. Sem vazamento de dado do app (o conteúdo é do YouTube), mas contraria "qualquer outro destino é bloqueado". |
+| **S2 (Minor, VID-10)** quadro principal aceita qualquer consulta | `video.ts:60` compara só `pathname === '/'`: `https://www.youtube.com/?qualquer` ou `/#x` como quadro principal é aceito e carregaria a página inicial do YouTube dentro do cartão. Baixa probabilidade (o embed linka para `/watch`), sem teste. |
+| Arquivos, janelas, conteúdo misto | `allowFileAccess`, `allowFileAccessFromFileURLs`, `allowUniversalAccessFromFileURLs` `false`; `setSupportMultipleWindows` e `javaScriptCanOpenWindowsAutomatically` `false`; `mixedContentMode: 'never'`; `allowsLinkPreview: false` (`video-player.tsx:56-62`). ✅ |
+| JS injetado | O pacote só injeta `loadVideoById`/`loadPlaylist`/getters com `JSON.stringify` e nenhum é chamado pelo app (sem `ref`; `videoId` fixo por `key`). A página escuta `message` de qualquer origem para comandos de player (play/pause/volume), sem acesso a dados do app. `domStorageEnabled: true` permite armazenamento do YouTube no WebView. ✅ |
+| Cookies (modo sem cookies) | Perdido: o embed vem de `www.youtube.com`, que grava cookies de rastreio no armazenamento do WebView (compartilhado no Android com o resto do app, que não usa outro WebView). Registrado no spec (`spec.md:51`, "Confirmed? n") e no design, de forma correta e honesta, com a alternativa (patch para a opção `host`). **Pendente decisão do responsável** (P1). `CLAUDE.md` diz "cookie-less mode is not available" ✅ |
+| Timeout e falhas | 20 s sem `onReady` -> `onFailure`; cancelado no `onReady` e ao desmontar (`video-player.tsx:30-34`); erro do player (`embed_not_allowed`, 150/101) cai em VID-07 com "Abrir vídeo" no navegador. ✅ |
+| Dependências | `react-native-youtube-iframe@^2.4.1` (`package.json:42`, lock 2.4.1 com `integrity`), MIT, JS puro (compatível com Expo Go), dependência `events@^3.3.0`; peers `react-native-webview >=7` (14.0.1 instalado) e `react-native-web-webview` opcional. `npx expo-doctor` 20/20. `npm audit --omit=dev`: nenhuma vulnerabilidade no pacote novo nem em `events` (as 20 moderadas são de outros pacotes, preexistentes). `^` permite 2.x futuras; o lockfile fixa 2.4.1. |
+
+#### Sensor (delta)
+
+Testes: `tests/training`, `tests/routes/training-route.test.tsx`, `tests/integration/training-adjustments.test.tsx` (689 testes).
+
+| # | Arquivo | Mutação | Resultado |
+| - | ------- | ------- | --------- |
+| P01 | `video-links.tsx:69` | passa a URL crua como `id` | ✅ Killed |
+| P02 | `video.ts` (`classifyVideoUrl`) | qualquer host com caminho de YouTube vira player | ✅ Killed |
+| P03 | `video.ts:57` | navegação irrestrita | ✅ Killed |
+| P04 | `video.ts:60` | quadro principal com qualquer caminho | ✅ Killed |
+| P05 | `video.ts:59` | qualquer host no player | ✅ Killed |
+| P06 | `video-player.tsx:58` | `allowFileAccess: true` | ✅ Killed |
+| P07 | `video-links.tsx:52` | remove `active &&` de `opened` | ➖ Sobrevivente equivalente: o ajuste durante o render (`video-links.tsx:37-44`) já zera `openIndex` quando `active` vira falso; P08 mata o comportamento |
+| P08 | `video-links.tsx:40` | não zera o player quando o cartão sai | ✅ Killed |
+| P09 | `video.ts` | aceita `http` | ✅ Killed |
+| P10 | `video-links.tsx:57` | sem checagem de conexão | ✅ Killed |
+| P11 | `video-player.tsx:31` | sem timeout de 20 s | ✅ Killed |
+| P12 | `video-player.tsx:41` | sem `useLocalHTML` (página de terceiro) | ✅ Killed |
+| P13 | `video-player.tsx:61` | `mixedContentMode: 'always'` | ✅ Killed |
+| P14 | `video.ts:60` | embed de qualquer id | ✅ Killed |
+
+**Result**: 13/13 não equivalentes mortos.
+
+#### Gate
+
+typecheck 0, lint 0, `npm test` 3 rodadas (109 suítes, 1764 passed, 0 avisos de worker), `npx expo-doctor` 20/20.
+
+#### Lacunas e fix tasks propostas
+
+1. **P1 (decisão, privacidade)**: confirmar a perda do modo sem cookies ou aplicar patch ao pacote para passar `host: 'https://www.youtube-nocookie.com'` ao `YT.Player` (e ajustar `isAllowedPlayerRequest` para o embed nesse host). Hoje "Confirmed? n".
+2. **S1 (Minor, segurança)**: `originWhitelist: ['*']` em `video-player.tsx:49`, para que toda requisição passe por `isAllowedPlayerRequest` (que já recusa não-`https`); teste que afirme `originWhitelist` `['*']` ou, melhor, que nenhuma URL do conjunto adversarial de `video.test.ts:180-200` chegaria ao `Linking`. Done when: um mutante que volte a `['https://*', 'about:blank']` é morto.
+3. **S2 (Minor)**: no quadro principal exigir `url.search === '' && url.hash === ''` além de `pathname === '/'` (`video.ts:60`); testes com `/?x` e `/#x`.
+4. **Manual (obrigatório antes de dar VID-02 por entregue)**: no aparelho (Android e iOS, Expo Go) confirmar que o vídeo toca (sem erro 153/150), que o filtro do iOS não bloqueia quadros de que o embed precisa (consentimento, anúncios), que o áudio para ao trocar de exercício e ao sair, e que tocar no logo/"Assistir no YouTube" não abre nada inesperado.
+
+**validate_state.py**: `training-adjustments` -> "0 error(s)", exit 0 (o veredito do topo continua o da verificação original; este delta é PASS-WITH-GAPS).

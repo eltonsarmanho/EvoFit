@@ -92,6 +92,12 @@ Seen once or not yet corroborated. Tracked, not trusted.
 - evidence: DIARY-05 DIARY-22 validation.md (spec)
 - last seen: 2026-12-06T02:33:27Z
 
+### L-014 - When an AC names several data sources (e.g. day and executions read from the stored copy), trace each one to the call site and add a route test per source; a domain test with an abstract flag does not prove the wiring.
+- signal: `ac_gap` · recurrence: 1 feature(s) · scope: `src/features/*/use-*.ts` · harmful: 0
+- features: diary-unschedule
+- evidence: DUNS-20 src/features/diary/use-day-removal.ts:58 (src/features/*/use-*.ts)
+- last seen: 2026-12-06T19:31:59Z
+
 ## Quarantined (failed when applied - ignore)
 
 A confirmed lesson that recurred alongside failure. Kept for the maintainer to review.

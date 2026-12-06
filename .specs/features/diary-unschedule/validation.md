@@ -1,13 +1,13 @@
 # diary-unschedule Validation
 
-## Validation: diary-unschedule - PASS-WITH-GAPS (18/18 requisitos com evidência; 16 fixados no resultado exato do spec, 2 parciais; 29/29 mutantes mortos)
+## Validation: diary-unschedule - FAIL (re-verificação, iteração 1 de 3): 19/20 requisitos fixados no resultado do spec; DUNS-20 implementado só pela metade (execuções lidas da cópia não chegam à regra); 20/20 mutantes mortos
 
 **Date**: 2026-12-06
-**Spec**: `.specs/features/diary-unschedule/spec.md` (DUNS-01..18)
-**Diff range**: `97c9110..4ee548a` (7 commits: spec, T1..T5, docs; 15 arquivos, +882/-24)
-**Verifier**: sub-agente independente (autor != verificador). Sensor em `git worktree` descartável no scratchpad (removido, `git worktree prune`). `git status --porcelain` real igual antes e depois (só `.specs/LESSONS.md` e `.specs/lessons.json`, fora do escopo, não tocados). Nenhum código ou teste alterado.
+**Spec**: `.specs/features/diary-unschedule/spec.md` (DUNS-01..20)
+**Diff range**: `aa908e2..d1556de` (20 commits: T6..T18 e docs; 36 arquivos, +1158/-325; `src` e `tests`: 23 arquivos, +647/-283). Os commits do player (`faa7295`, `f29264e`, `3589079`) estão na faixa mas são verificados em `training-adjustments/validation.md`.
+**Verifier**: sub-agente independente (autor != verificador). Sensor e sonda em `git worktree` descartável no scratchpad, removido no fim; `git status --porcelain` real vazio antes e depois. Nenhum código ou teste do repositório alterado.
 
-Veredito em uma linha: a regra que protege as cargas (AD-005) está correta e discriminada em domínio, hook e rota; os gates estão verdes. As lacunas são de cobertura de ponta a ponta (DUNS-17 não volta ao calendário no teste; edge case `source: 'cache'` sem teste), um endurecimento barato no domínio (`.find` pega só a primeira entrada da data) e itens de UX menores.
+Veredito em uma linha: a regra nova está correta, discriminada (20/20) e o servidor de produção protege as cargas, mas o app não cumpre DUNS-20 quando o dia vem da rede e as execuções do dia vêm da cópia guardada: o botão aparece (provado por sonda). É a única lacuna que reprova; as demais são menores.
 
 ---
 
@@ -15,11 +15,13 @@ Veredito em uma linha: a regra que protege as cargas (AD-005) está correta e di
 
 | Task | Status | Notes |
 | ---- | ------ | ----- |
-| T1 Button `destructive` | ✅ Done | `436140b` |
-| T2 `removalState` | ✅ Done | `57ef563` |
-| T3 mês recarregado e cópia apagada | ✅ Done | `abf4931` |
-| T4 bloco no `DayDetail` | ✅ Done | `0f69cbb` |
-| T5 fluxo na rota | ✅ Done | `7a5503a`; docs `4ee548a` |
+| T1..T5 | ✅ Done | verificados na iteração anterior |
+| T6 calendário sem a marca | ✅ Done | `e7d7b66` |
+| T7 data repetida | ✅ Done | `782484b` |
+| T8 logs DUNS-18 | ✅ Done | `5da1ffa` |
+| T9 borda só no destructive | ✅ Done | `770b56e` |
+| T10..T12 motivos e regra revista | ✅ Done | `86f3d82`, `feafca2`, `6612a1f`, `5a95cb8` |
+| T13..T18 correções menores | ⚠️ Partial | T15 (`3e62f95`) cobre `cycle-trainings` e o dia (`exercises`) da cópia, não as execuções da cópia (ver G1) |
 
 ---
 
@@ -27,119 +29,103 @@ Veredito em uma linha: a regra que protege as cargas (AD-005) está correta e di
 
 | Req | Resultado definido no spec | `file:line` + asserção | Result |
 | --- | -------------------------- | ---------------------- | ------ |
-| DUNS-01 | Função pura devolve `removable`/`concluded`/`hidden` | `tests/diary/removal.test.ts:27` - `toBe('removable')`; `:37` `toBe('hidden')`; `:50` `toBe('concluded')` (impl. `src/features/diary/domain/removal.ts:12-26`) | ✅ PASS |
-| DUNS-02 | Botão "Remover agendamento" logo abaixo de "Abrir treino" quando agendado, sem execuções, sem carga, nada concluído no aparelho | `tests/routes/diario-date.test.tsx:338` - `labels.indexOf('Remover agendamento')).toBe(labels.indexOf('Abrir treino') + 1)`; `tests/diary/day-detail.test.tsx:167` | ✅ PASS |
-| DUNS-03 | Sem botão nem aviso: sem `scheduled_dates`, data fora da lista, cargas `unknown` (e ciclos falhos) | `tests/routes/diario-date.test.tsx:446-458` - `queryByRole('button', REMOVE)).toBeNull()` + aviso `toBeNull()`; `:461-467` (unknown); `tests/diary/removal.test.ts:30-42` | ✅ PASS |
-| DUNS-04 | "Treino concluído. Não pode ser desagendado." em `textMuted`, sem botão, para `has_executions`, `registered`, `pending`, concluído no aparelho | `tests/routes/diario-date.test.tsx:470-479`, `:482-497`; cor: `tests/diary/day-detail.test.tsx:190` - `colorOf(...)).toBe(colors.textMuted)`; `pending` só no domínio `tests/diary/removal.test.ts:47` | ✅ PASS |
-| DUNS-05 | `destructive`: fundo transparente, borda e texto `colors.danger`, mesma acessibilidade; `primary` igual | `tests/ui/button.test.tsx:70-74` - `backgroundColor).toBe('transparent')`, `borderColor).toBe(colors.danger)`, texto `toBe(colors.danger)`, primary `toBe(colors.primary)`; `:78-83` busy/disabled | ✅ PASS |
-| DUNS-06 | Alerta "Remover agendamento?", texto exato, "Cancelar"(cancel) e "Remover"(destructive) nessa ordem, `cancelable` | `tests/routes/diario-date.test.tsx:339-347` - `toHaveBeenCalledWith('Remover agendamento?', 'O treino Treino A de quarta-feira, 2 de dezembro de 2026 deixa de estar agendado. Você pode agendar de novo depois.', [cancel, destructive], { cancelable: true })` | ✅ PASS |
-| DUNS-07 | Cancelar não chama a API | `tests/routes/diario-date.test.tsx:354` - `expect(unschedule).not.toHaveBeenCalled()` (o mock do Alert não toca em nada, equivalente a cancelar) | ✅ PASS |
-| DUNS-08 | Uma única chamada para a data | `tests/routes/diario-date.test.tsx:368-369` - `toHaveBeenCalledTimes(1)`, `toHaveBeenCalledWith(DATE)` | ✅ PASS |
-| DUNS-09 | Botão em `loading`, toques repetidos ignorados | `tests/routes/diario-date.test.tsx:429-431` - `accessibilityState` `{ busy: true, disabled: true }`, `toHaveBeenCalledTimes(2)` após confirmação repetida; `tests/diary/day-detail.test.tsx:198-200` | ✅ PASS |
-| DUNS-10 | Offline: desabilitado + "Remover precisa de internet." sem tocar | `tests/routes/diario-date.test.tsx:440-443` - texto, `{ disabled: true }`, `alertSpy).not.toHaveBeenCalled()` | ✅ PASS |
-| DUNS-11 | Permanece na tela, "Agendamento removido." (alert, `success`), "Nenhum treino agendado para este dia." | `tests/routes/diario-date.test.tsx:370-372` - `findByText('Nenhum treino...')`, `getByRole('alert')).toHaveTextContent('Agendamento removido.')`; cor `tests/diary/day-detail.test.tsx:229` - `toBe(colors.success)` | ✅ PASS |
-| DUNS-12 | 409: mensagem exata, recarrega dia e ciclos, aviso de concluído sem botão | `tests/routes/diario-date.test.tsx:386-389` - texto exato, aviso, botão `toBeNull()`, `getDay` chamado de novo; ciclos `tests/training/use-unschedule.test.tsx:148` - `getCycles).toHaveBeenCalledTimes(2)` | ✅ PASS |
-| DUNS-13 | 404: "Este dia já não tem treino agendado." e recarrega dia e ciclos | `tests/routes/diario-date.test.tsx:400-401` (o dia só vira "Nenhum treino" se for recarregado); ciclos `tests/training/use-unschedule.test.tsx:160` | ✅ PASS |
-| DUNS-14 | Rede/timeout/5xx: mensagem genérica (alert, `danger`), botão mantido | `tests/routes/diario-date.test.tsx:412-414` (5xx); rede em `:418-422`; cor `tests/diary/day-detail.test.tsx:236` - `toBe(colors.danger)`. Timeout não exercitado na rota (mesmo ramo `error` do hook) | ✅ PASS |
-| DUNS-15 | Nova remoção apaga a mensagem anterior | `tests/routes/diario-date.test.tsx:428` - `queryByText('Não foi possível...')).toBeNull()` | ✅ PASS |
-| DUNS-16 | Recarrega só o mês da data, apaga só `calendar:YYYY-MM` desse usuário | `tests/training/use-unschedule.test.tsx:271-276` - `invalidate` com `['calendar', 2026, 12]`, não `11`; cópia do usuário 7 `toBeNull()`, mês 11 e usuário 8 mantidos; `:292` ordem apagar-antes-de-recarregar | ✅ PASS |
-| DUNS-17 | Ao voltar ao calendário a data aparece sem a marca | Só indireto: `tests/routes/diario-date.test.tsx:373` - `getMonth.mock.calls.length).toBeGreaterThanOrEqual(2)`. Nenhum teste volta ao calendário nem confere a ausência da marca | ⚠️ Parcial |
-| DUNS-18 | Sem token/carga/senha em logs, chaves de query, params ou URLs | `tests/routes/diario-date.test.tsx:374` - chaves sem `a.b.c` ou `40-45`. Logs: o código novo não loga (inspeção); não há asserção de console | ⚠️ Parcial |
+| DUNS-01 | Função pura com 6 estados, precedência `concluded`, `loading`, `unconfirmed`, `unsupported`, `unknown_loads`, `removable` | impl. `src/features/diary/domain/removal.ts:31-36`; `tests/diary/removal.test.ts:64-68` (`unsupported`/`loading` vencem `unknown_loads`), `:99-101`, `:128-134` (`concluded` vence cópia, `loading` vence `unconfirmed`); U10, U11, U12 mortos | ✅ PASS |
+| DUNS-02 | Botão abaixo de "Abrir treino" quando a regra existe (data não precisa constar), sem execuções, sem carga, nada concluído, tudo da rede | `tests/routes/diario-date.test.tsx:399-400` - `indexOf('Remover agendamento')).toBe(indexOf('Abrir treino') + 1)`; `:543-551` (data fora da lista, lista vazia); `:553-560` (cenário relatado); `tests/diary/removal.test.ts:35-46` | ✅ PASS |
+| DUNS-03 | Sem `scheduled_dates` ou consulta falha: sem botão e "Remover agendamento ainda não está disponível." em `textMuted`; carregando: nada | `tests/routes/diario-date.test.tsx:529-541` - texto exato, botão `toBeNull()`; `:590-598` (carregando sem botão nem texto); cor `tests/diary/day-detail.test.tsx:185` - `toBe(colors.textMuted)` | ✅ PASS |
+| DUNS-04 | "Treino concluído. Não pode ser desagendado." em `textMuted`, sem botão, para `has_executions` (qualquer entrada), `registered`, `pending`, concluído no aparelho | `tests/routes/diario-date.test.tsx:610-620`, `:622-638`; `tests/diary/removal.test.ts:70-89` (inclui data repetida, U16 morto); cor `tests/diary/day-detail.test.tsx:217-221` | ✅ PASS |
+| DUNS-05 | `destructive` transparente, borda e texto `colors.danger`; `primary` igual, sem borda e mesmo tamanho | `tests/ui/button.test.tsx:70-74`; `:77-91` - `flat('Abrir').borderWidth ?? 0).toBe(0)`, `outer(Remover)).toEqual(outer(Abrir))`; U14 morto | ✅ PASS |
+| DUNS-06 | Alerta com título, texto exato, "Cancelar"(cancel), "Remover"(destructive), `cancelable` | `tests/routes/diario-date.test.tsx:401-409` - `toHaveBeenCalledWith('Remover agendamento?', 'O treino Treino A de quarta-feira, 2 de dezembro de 2026 deixa de estar agendado. ...', [...], { cancelable: true })` | ✅ PASS |
+| DUNS-07 | Cancelar não chama a API | `tests/routes/diario-date.test.tsx:416` - `unschedule).not.toHaveBeenCalled()` | ✅ PASS |
+| DUNS-08 | Uma chamada para a data | `tests/routes/diario-date.test.tsx:430-431` - `toHaveBeenCalledTimes(1)`, `toHaveBeenCalledWith(DATE)` | ✅ PASS |
+| DUNS-09 | `loading` e toques repetidos ignorados | `tests/routes/diario-date.test.tsx:491-493` - `{ busy: true, disabled: true }`, `toHaveBeenCalledTimes(2)`; `tests/diary/day-detail.test.tsx:229-231` | ✅ PASS |
+| DUNS-10 | Offline: desabilitado e "Remover precisa de internet." sem tocar | `tests/routes/diario-date.test.tsx:518-527` | ✅ PASS |
+| DUNS-11 | Fica na tela, "Agendamento removido." (alert, `success`), "Nenhum treino agendado..."; mantida junto do erro se a recarga falhar | `tests/routes/diario-date.test.tsx:432-433`; `:262-272` - erro do dia e `getByText('Agendamento removido.')`; cor `tests/diary/day-detail.test.tsx:260` - `toBe(colors.success)`; contraste `tests/ui/theme.test.ts:37-40` - `toBeGreaterThanOrEqual(4.5)`; U08, U09, U15 mortos | ✅ PASS |
+| DUNS-12 | 409: mensagem exata, recarrega dia e ciclos, aviso de concluído sem botão | `tests/routes/diario-date.test.tsx:439-452`; ciclos `tests/training/use-unschedule.test.tsx` (UNSCH-10) | ✅ PASS |
+| DUNS-13 | 404: "Este dia já não tem treino agendado." e recarga | `tests/routes/diario-date.test.tsx:454-464` | ✅ PASS |
+| DUNS-14 | Rede/5xx: mensagem genérica (alert, `danger`), botão mantido | `tests/routes/diario-date.test.tsx:466-477`, `:479-484` (rede); cor `tests/diary/day-detail.test.tsx:267` | ✅ PASS (timeout coberto pelo mesmo ramo `error`) |
+| DUNS-15 | Nova remoção apaga a mensagem anterior | `tests/routes/diario-date.test.tsx:490` - `queryByText('Não foi possível remover...')).toBeNull()` | ✅ PASS |
+| DUNS-16 | Recarrega só o mês da data; apaga só `calendar:YYYY-MM` do usuário | `tests/training/use-unschedule.test.tsx:260-292`; U13 e U20 mortos | ✅ PASS |
+| DUNS-17 | No calendário a data fica sem `day-dot` e o rótulo sem o nome do treino | `tests/routes/diario-date.test.tsx:226-248` - `accessibilityLabel).not.toContain('Treino A')`, `queryAllByTestId('day-dot')).toHaveLength(0)` (antes `toHaveLength(1)`) | ✅ PASS (fechado desde a iteração anterior) |
+| DUNS-18 | Sem token, carga ou senha em logs, chaves, params, URLs | `tests/routes/diario-date.test.tsx:497-516` - console de sucesso/409/404/500 `not.toMatch(/40-45|a\.b\.c|corpo-do-erro|88kg|77kg/)`; chaves `:436` | ✅ PASS (fechado desde a iteração anterior) |
+| DUNS-19 | Carga `unknown` (sem `concluded`/`unconfirmed`/`unsupported`): sem botão e "Não foi possível confirmar as cargas do dia. Tente de novo mais tarde." em `textMuted` | `tests/routes/diario-date.test.tsx:600-608`; cor `tests/diary/day-detail.test.tsx:193`; U07, U17 mortos | ✅ PASS |
+| DUNS-20 | `cycle-trainings` **ou as execuções do dia** da cópia: sem botão e "Não foi possível confirmar agora. Tente de novo mais tarde." | `cycle-trainings` da cópia: `tests/routes/diario-date.test.tsx:562-569`; dia (`exercises`) da cópia: `:571-579`; domínio `tests/diary/removal.test.ts:108-135`. **Execuções da cópia com o dia da rede: sem teste e sem implementação** (`use-day-removal.ts:58` passa `detail.source`, que é a origem de `exercises/{date}`, `use-day-detail.ts:145`; a origem de `exercise-executions` nunca é exposta). Sonda: botão presente | ❌ GAP |
 
-**Status**: ⚠️ 16/18 fixados no resultado do spec; DUNS-17 e DUNS-18 parciais.
+**Status**: ❌ 19/20; DUNS-20 parcial.
 
 **Spec-precision gaps**:
 
-- DUNS-17 não diz qual é a "marca" (o `scheduled_training` do mês). A implementação depende da recarga do mês (M13 morto), mas falta a verificação de ponta a ponta.
-- DUNS-14 cita "tempo esgotado" e o spec não diz qual `AppApiError.kind` corresponde (o hook trata todo não-409/404 como genérico, o que é aceitável).
-- O spec não define o que fazer se duas entradas de `scheduled_dates` tiverem a mesma data com `has_executions` diferente (ver risco R1).
-- O spec não define a regra quando `cycle-trainings` ou `exercise-executions` vêm da cópia guardada com o servidor alcançável (ver R2).
+- DUNS-01 chama a entrada de "origem das execuções do dia", mas `DayDetail.source` é a origem do treino (`exercises/{date}`). O spec e o código usam o mesmo nome para coisas diferentes; isso escondeu G1.
 
 ---
 
-## Segurança de dados (AD-005): análise adversarial
+## Segurança de dados (AD-005): análise adversarial da regra nova
+
+Conceito novo: "o servidor tem a regra quando algum treino traz `scheduled_dates`; a data não precisa constar". A data fora da lista deixa de consultar `has_executions` daquela data, então a prova de "sem cargas" passa a depender só de `exercise-executions` (rede), do aparelho e do 409 do servidor.
 
 | Cenário | Proteção | Evidência | Situação |
 | ------- | -------- | --------- | -------- |
-| Backend antigo sem `scheduled_dates` | `removal.ts:20-22` -> `hidden` | `tests/routes/diario-date.test.tsx:447`; M01 morto | ✅ |
-| Data fora da lista (ciclo encerrado) | `.find` sem entrada -> `hidden` | `tests/routes/diario-date.test.tsx:448`; `tests/diary/removal.test.ts:34` | ✅ |
-| Ciclos carregando ou falhos | `cycles.data` indefinido -> `hidden` | `tests/routes/diario-date.test.tsx:449`; `tests/diary/removal.test.ts:31-32` | ✅ |
-| Cargas `unknown` | `removal.ts:25` -> `hidden` | `tests/routes/diario-date.test.tsx:461`; M05 morto | ✅ |
-| Carga registrada/pendente | `removal.ts:23-24` -> `concluded` | `tests/routes/diario-date.test.tsx:470-479`; M02/M03 mortos | ✅ |
-| Rascunho concluído no aparelho | `localConcluded` na tela **e** `concludedOnDevice` reconsultado antes do `DELETE` (`use-unschedule.ts:65`) | `tests/routes/diario-date.test.tsx:482`; M04 e M24 mortos | ✅ |
-| Concluído em outro aparelho | `executions` da rede -> `registered`; se o `DELETE` ainda sair, 409 do servidor, recarga, aviso | `tests/routes/diario-date.test.tsx:377-389` | ✅ (servidor é a garantia) |
-| Corrida toque -> recarga | O hook reconsulta o aparelho no momento da confirmação; o servidor recusa com 409 | M24 morto; UNSCH-10 | ✅ |
-| Toque duplo | `inFlight` no hook + `loading` no botão; um 2º alerta confirmado depois do 1º cai em 404 (inofensivo) | `tests/routes/diario-date.test.tsx:417-431`; M15a/M15b/M25 mortos | ✅ |
-| Troca de usuário durante a chamada | `userId` capturado antes do `DELETE`; limpeza escopada nesse usuário; cópia de outro usuário intacta | `tests/training/use-unschedule.test.tsx:276` (usuário 8 mantido) | ✅ |
-| Data inválida na rota | `useDayDetail` -> `invalid` -> `useDayRemoval` devolve `undefined` (`use-day-removal.ts:54`) | inspeção + testes DIARY-14 existentes | ✅ |
-| DELETE com data errada | `unschedule(date)` com a data da rota | M16 morto | ✅ |
+| Backend antigo (nenhum treino com `scheduled_dates`) | `unsupported` (`removal.ts:34`) | `diario-date.test.tsx:529-541`; U01 morto | ✅ |
+| Ciclo vazio (lista vazia) | `unsupported`: a regra não pode ser confirmada | `removal.test.ts:50`; U01 | ✅ |
+| `scheduled_dates: null` vindo do servidor | o esquema é `.optional()` (`src/services/endpoints/diary.ts:71`), `null` falha o Zod: a consulta falha e vira `unsupported` | inspeção | ✅ |
+| `cycle-trainings` da cópia | `unconfirmed` (`removal.ts:33`) | `diario-date.test.tsx:562-569`; U05, U19 mortos | ✅ |
+| Dia (`exercises`) da cópia | `unconfirmed` | `diario-date.test.tsx:571-579`; U06 morto | ✅ |
+| **Execuções da cópia, dia da rede** (rede falha só em `exercise-executions`, ou 5xx) | **nenhuma no app**: `readThrough` devolve a cópia com `source: 'cache'`, `loadsFailed` fica falso, as linhas viram `none`, estado `removable` | sonda no worktree (cópia `executions:10` = `[]`, `getExecutions` rejeita com `network`): `findByRole('button', 'Remover agendamento')` encontrado | ❌ G1 (Major) |
+| Execução registrada em outro aparelho depois da cópia | só o 409 do servidor (G1) | - | ⚠️ |
+| Carga `unknown` | `unknown_loads` | U07, U17 | ✅ |
+| Carga `pending` / rascunho concluído | `concluded`; o hook reconsulta o aparelho antes do `DELETE` (`use-unschedule.ts:64-67`) | U03, U04 | ✅ |
+| Data repetida (qualquer entrada com execuções) | `entries.some` (`removal.ts:31`) | `removal.test.ts:82-89`; U16 | ✅ |
+| `cycle-trainings` com refetch 4xx e dado antigo mantido pelo TanStack | `use-day-removal.ts:55` usa `cycles.data` (antigo, `source: 'network'`) mesmo com `isError` | inspeção | ⚠️ R2 (Minor): dado antigo da sessão, as cargas ainda vêm da rede e o servidor recusa com 409 |
+| Troca de usuário | `userId` capturado antes do `DELETE`; limpeza escopada | iteração anterior (`use-unschedule.test.tsx:276`) | ✅ |
+| Corrida (dados mudam com o alerta aberto) e toque duplo | reconsulta do aparelho + `inFlight` + 409 | U-iteração anterior M15/M24; `diario-date.test.tsx:479-495` | ✅ |
+| Ambiente sem a regra 409 mas com `scheduled_dates` | não detectável pelo app; o contrato manda publicar T1 e T2 do backend juntos (`training-adjustments/design.md`, G3 anterior). Com G1 aberto, nesse ambiente uma cópia velha de execuções poderia levar a um `DELETE` em cascata | - | ⚠️ depende de G1 e do deploy conjunto |
 
-Riscos residuais (nenhum Blocker; nenhum caminho em que o app peça o `DELETE` de um dia com carga **conhecida** pelo app):
-
-- **R1 (Minor)** `removal.ts:21` usa `.find`: se a mesma data aparecer em duas entradas (dois treinos, ou dois ciclos sobrepostos) e a primeira tiver `has_executions` falso, a segunda (verdadeira) é ignorada e o botão aparece. O 409 do servidor continua protegendo, mas o app deveria ser conservador: `concluded` se **alguma** entrada da data tiver `has_executions`.
-- **R2 (Minor)** Com o servidor alcançável mas `cycle-trainings` e `exercise-executions` caindo para a cópia guardada (5xx), cópias antigas podem dizer "sem execuções" e o botão aparece (o `useIsOnline` só olha a rede do aparelho). A garantia é o 409 do backend novo (a presença de `scheduled_dates` prova que é o backend novo). O spec manda aplicar as mesmas regras com `source: 'cache'`; não há teste desse edge case.
+Conclusão: em produção (regra 409 presente) nenhum caminho apaga cargas; o app, porém, oferece a remoção sem a prova de rede que DUNS-20 exige em um caso.
 
 ---
 
 ## Discrimination Sensor
 
-Profundidade P0 (ação destrutiva sobre dados do aluno): 29 mutações manuais. Testes alvo: `tests/diary`, `tests/routes/diario-date.test.tsx`, `tests/training/use-unschedule.test.tsx`, `tests/ui/button.test.tsx` (312 testes verdes no baseline).
+Profundidade P0 (ação destrutiva): 20 mutações manuais sobre o código novo. Testes: `tests/diary`, `tests/routes/diario-date.test.tsx`, `tests/training/use-unschedule.test.tsx`, `tests/ui` (368 testes verdes no baseline).
 
 | # | Arquivo | Mutação | Resultado |
 | - | ------- | ------- | --------- |
-| M01 | `src/features/diary/domain/removal.ts:22` | removível sem `scheduled_dates` | ✅ Killed |
-| M02 | `removal.ts:24` | ignora `has_executions` | ✅ Killed |
-| M03 | `removal.ts:23` | ignora carga `pending` | ✅ Killed (domínio) |
-| M04 | `removal.ts:24` | ignora concluído no aparelho | ✅ Killed (domínio) |
-| M05 | `removal.ts:25` | ignora `unknown` | ✅ Killed |
-| M06 | `src/features/diary/components/day-detail.tsx:95` | offline não desabilita | ✅ Killed |
-| M07 | `src/features/diary/use-day-removal.ts:45-47` | ordem dos botões do Alert invertida | ✅ Killed |
-| M08 | `use-day-removal.ts:44` | texto da confirmação | ✅ Killed |
-| M09 | `use-day-removal.ts:36` | 409 sem recarregar o dia | ✅ Killed |
-| M10 | `use-day-removal.ts:36` | 404 sem recarregar o dia | ✅ Killed |
-| M11 | `use-day-removal.ts:33` | mensagem de sucesso sem ponto | ✅ Killed |
-| M12 | `src/features/training/use-unschedule.ts:88` | não apaga `calendar:YYYY-MM` | ✅ Killed |
-| M13 | `use-unschedule.ts:95` | não recarrega o mês | ✅ Killed |
-| M14a | `src/components/ui/button.tsx:19` | texto destrutivo com hex fixo | ✅ Killed |
-| M14b | `button.tsx:32` | borda com cor nomeada `'red'` | ✅ Killed |
-| M15a | `day-detail.tsx:94` | `busy` não vira `loading` | ✅ Killed |
-| M15b | `use-unschedule.ts:56` | sem trava `inFlight` | ✅ Killed |
-| M16 | `use-day-removal.ts:32` | `DELETE` com a data errada | ✅ Killed |
-| M17 | `use-day-removal.ts:31` | mensagem anterior não some | ✅ Killed |
-| M18 | `use-unschedule.ts:61` | mês off-by-one | ✅ Killed |
-| M19 | `day-detail.tsx:103` | aviso com `colors.text` | ✅ Killed |
-| M20 | `day-detail.tsx:51` | mensagem sem papel `alert` | ✅ Killed |
-| M21 | `day-detail.tsx:51` | cores sucesso/erro trocadas | ✅ Killed |
-| M22 | `button.tsx:31` | destrutivo com fundo preenchido | ✅ Killed |
-| M23 | `day-detail.tsx:60` | mensagem some no estado `none` | ✅ Killed |
-| M24 | `use-unschedule.ts:65` | sem reconsulta do aparelho antes do `DELETE` | ✅ Killed |
-| M25 | `use-day-removal.ts:57` | `busy` sempre falso | ✅ Killed |
-| M26 | `day-detail.tsx:88` | botão também em `concluded` | ✅ Killed |
-| M27 | `use-unschedule.ts:96` | não invalida `diary-drafts` | ✅ Killed |
-| M28 | `use-unschedule.ts:94` | não recarrega `cycle-trainings` no sucesso | ✅ Killed (UNSCH-07) |
+| U01 | `removal.ts:34` | visível sem `scheduled_dates` | ✅ Killed |
+| U02 | `removal.ts:31` | ignora `has_executions` | ✅ Killed |
+| U03 | `removal.ts:30` | ignora `pending` | ✅ Killed |
+| U04 | `removal.ts:31` | ignora concluído no aparelho | ✅ Killed |
+| U05 | `removal.ts:33` | cópia tratada como rede (linha removida) | ✅ Killed |
+| U06 | `removal.ts:33` | só o dia da cópia tratado como rede | ✅ Killed |
+| U07 | `removal.ts:35` | `unknown` com botão | ✅ Killed |
+| U08 | `day-detail.tsx:60` | mensagem some no `error` (componente) | ✅ Killed |
+| U09 | `use-day-removal.ts:54` | mensagem some no `error` (hook) | ✅ Killed |
+| U10 | `removal.ts:31-32` | `loading` antes de `concluded` | ✅ Killed |
+| U11 | `removal.ts:34-35` | `unknown_loads` antes de `unsupported` | ✅ Killed |
+| U12 | `removal.ts:33-34` | `unsupported` antes de `unconfirmed` | ✅ Killed |
+| U13 | `use-unschedule.ts:95` | mês não recarregado | ✅ Killed |
+| U14 | `button.tsx:20` | `primary` com borda | ✅ Killed |
+| U15 | `src/theme/tokens.ts:14` | `success` claro volta a `#16A34A` (3,15:1) | ✅ Killed |
+| U16 | `removal.ts:31` | só a primeira entrada da data (R1) | ✅ Killed |
+| U17 | `day-detail.tsx:98` | botão também em `unknown_loads` | ✅ Killed |
+| U18 | `day-detail.tsx:34` | `unconfirmed` sem texto | ✅ Killed |
+| U19 | `removal.ts:33` | `cycle-trainings` da cópia tratado como rede | ✅ Killed |
+| U20 | `use-unschedule.ts:88` | cópia do mês não apagada | ✅ Killed |
 
 **Sensor depth**: P0-full (manual)
-**Result**: 29/29 killed
-
-Nota sobre M03/M04 só com o teste de rota: cada um sobrevive isolado na rota (cada condição cobre a outra no cenário "rascunho concluído não enviado"). Isso é esperado: `pending` exige `concluded_version > 0` (`src/features/diary/use-day-detail.ts:56`), e `concludedDraftDates` lista justamente as datas com `concluded_version > 0` (`src/services/local-store/drafts-repo.ts:102`), então na rota `pending` implica concluído no aparelho. A checagem de `pending` só faz diferença na janela em que `useLocalConcludedDates` ainda carrega (`NO_DATES`), e mesmo aí o hook reconsulta o aparelho antes do `DELETE` (M24 morto). O teste de domínio 1:1 (`tests/diary/removal.test.ts:47`) é a camada certa e basta.
+**Result**: 20/20 killed. Os mutantes discriminam o que foi implementado; G1 não é um mutante sobrevivente, é comportamento ausente (não há código a mutar), provado pela sonda.
 
 ---
 
-## UX
+## UX e acessibilidade
 
 | Item | Situação |
 | ---- | -------- |
-| Textos exatos (botão, alerta, aviso, offline, mensagens) | ✅ iguais ao spec, mensagens reaproveitadas de `REMOVE_MESSAGES` |
-| Ordem do Alert e `cancelable` | ✅ |
-| Offline visível sem tocar | ✅ |
-| Carregando | ✅ `loading` + `busy` para leitor de tela |
-| Acessibilidade | ✅ `accessibilityRole="button"` com rótulo; mensagem com `alert`; alvo de toque igual ao `Button` primário (`spacing.md` vertical) |
-| Tokens | ✅ só tokens; `'transparent'` é palavra-chave, não cor de marca |
-| Contraste | ⚠️ `colors.success` claro `#16A34A` sobre `#F8FAFC` = 3.15:1 (< 4.5:1 AA para texto normal) em "Agendamento removido."; é um token preexistente, não desta feature. `danger` 4.62:1 e `textMuted` 4.55:1 passam no limite |
-| Depois do sucesso | ✅ fica na tela, mensagem + "Nenhum treino agendado"; mês recarregado e cópia apagada |
-| Mensagem e estado `error` | ⚠️ Se a recarga do dia após o sucesso falhar (rede caiu), a rota mostra o corpo de erro e a mensagem "Agendamento removido." some (`src/app/(tabs)/diario/[date].tsx` só passa `removal` ao `DayDetail`). Minor |
-| Regressão `Button` | ⚠️ Cosmetic: o `primary` ganhou `borderWidth: 1` na cor do fundo (`button.tsx:32-33`), +2 px de altura em todos os botões do app. Sem regressão de comportamento (todos os testes do `Button` e UNSCH-* verdes) |
-| Regressão UNSCH-* (Treinos) | ✅ `tests/training/use-unschedule.test.tsx` e `tests/training/training-detail.test.tsx` verdes; a limpeza agora isola cada passo (um erro não pula o seguinte) |
+| Textos dos motivos | ✅ curtos, sem culpa do aluno, "Tente de novo mais tarde." onde há ação possível; `unsupported` não pede ação (correto: depende do servidor) |
+| `unconfirmed` vs `unknown_loads` | ⚠️ Cosmetic: duas frases quase iguais ("Não foi possível confirmar agora." / "...confirmar as cargas do dia.") para causas diferentes; aceitável |
+| `unconfirmed` com o selo "Atualizado há" | ✅ o selo já oferece "Tentar de novo" quando o dia é da cópia; quando só `cycle-trainings` é da cópia não há botão de nova tentativa na tela (Minor, R3: o aluno volta e reabre) |
+| Leitor de tela | ⚠️ Minor: os motivos são `Text` sem papel; aparecem com a tela (não precisam de `alert`), coerente com o resto do app |
+| Contraste (WCAG 2.x) | `success` claro `#15803D`: 4,79:1 em `background` `#F8FAFC`, 5,02:1 em `surface`, 4,58:1 em `surfaceMuted` (AA texto normal ✅). Escuro `#22C55E`: 8,22 / 7,61 / 6,87 ✅. `danger` claro 4,62:1, escuro 4,98:1 ✅; `textMuted` claro 4,55:1 (no limite), escuro 7,30:1 ✅. Antes: 3,15:1 |
+| Botão destrutivo desabilitado (offline) | `opacity: 0.6` baixa o contraste do texto; WCAG isenta controles desabilitados e o motivo está em texto ao lado ✅ |
+| Altura dos botões | ✅ `primary` sem borda; `destructive` compensa a borda no padding (mesmo tamanho) |
 
 ---
 
@@ -148,58 +134,53 @@ Nota sobre M03/M04 só com o teste de rota: cada um sobrevive isolado na rota (c
 | Principle | Status |
 | --------- | ------ |
 | Minimum code | ✅ |
-| Surgical changes | ✅ (só `use-unschedule.ts` fora da pasta do Diário, exigido por DUNS-16) |
+| Surgical changes | ✅ |
 | No scope creep | ✅ |
-| Matches patterns | ✅ hooks + domínio puro + tokens; nenhum `axios` fora de services |
-| Spec-anchored outcome check | ⚠️ DUNS-17, DUNS-18 parciais |
-| Per-layer Coverage Expectation | ✅ domínio 1:1; rota com sucesso, 409, 404, erro, offline, ocupado |
+| Matches patterns | ✅ domínio puro + hook + tokens |
+| Spec-anchored outcome check | ❌ DUNS-20 parcial |
+| Per-layer Coverage Expectation | ⚠️ domínio 1:1 com `daySource` abstrato; a ligação rota -> origem das execuções não tem teste |
 | Every test maps to a spec requirement | ✅ |
-| Documented guidelines followed: `CLAUDE.md`, `tasks.md` | ✅ |
+| Documented guidelines followed: `CLAUDE.md`, `tasks.md` | ✅ (o `CLAUDE.md` ainda não cita `unconfirmed` na linha "Removal in the Diário"; Doc, G4) |
 
 ---
 
 ## Edge Cases
 
-- [x] Dia `none`/`error`/`loading`: sem botão nem aviso (`use-day-removal.ts:54-56`; `tests/diary/day-detail.test.tsx:224`).
-- [x] `cycle-trainings` carregando ou falho = sem `scheduled_dates` (`tests/routes/diario-date.test.tsx:449`).
-- [x] Mensagem de sucesso mantida quando o dia vira "Nenhum treino" (`tests/routes/diario-date.test.tsx:370-371`).
-- [ ] Dia da cópia guardada (`source: 'cache'`) com as mesmas regras: implementado (a regra não olha `source`), **sem teste** (ver R2).
+- [x] Dia `none`/`error`/`loading`: sem botão nem aviso; `error` mantém a mensagem (`diario-date.test.tsx:262-272`).
+- [x] `cycle-trainings` carregando: nada; falho: `unsupported`.
+- [x] Sem ciclo ativo: `unsupported`.
+- [x] Data fora de `scheduled_dates` com a regra: botão (`diario-date.test.tsx:543-560`).
+- [x] Mensagem de sucesso mantida em `none` e em `error`.
+- [ ] Dia ou `cycle-trainings` da cópia: coberto; **execuções da cópia: não** (G1).
 
 ---
 
 ## Gate Check
 
-- **Gate command**: `npm run typecheck && npm run lint && npm test` e `npx expo-doctor`
-- **typecheck**: ok; **lint**: ok (0 avisos); **expo-doctor**: 20/20
-- **Result**: 3 rodadas de `npm test`, cada uma 110 suítes, 1716 passed, 0 failed, 0 skipped, 0 avisos de worker
-- **Test count before feature**: 1673 (testes de `97c9110` sobre o código atual: 1687, menos os 14 de `tests/diary/removal.test.ts`, que não existia)
-- **Test count after feature**: 1716
-- **Delta**: +43 (removal 14, day-detail 9, rota 15, hook 3, button 2); nenhum teste removido ou enfraquecido
+- **Gate command**: `npm run typecheck`, `npm run lint`, `npm test` (3 rodadas), `npx expo-doctor`
+- **typecheck**: 0 erros; **lint**: 0 avisos; **expo-doctor**: 20/20
+- **Result**: 3 rodadas, cada uma 109 suítes, 1764 passed, 0 failed, 0 skipped, 0 avisos de worker; nenhum processo jest órfão (`ps` antes das rodadas)
+- **Test count before (iteração anterior)**: 1716 em 110 suítes
+- **Test count after**: 1764 em 109 suítes (+48; a suíte `tests/training/webview-mock.test.tsx` foi removida pelo player novo, `faa7295`, fora desta feature)
+- **Failures**: nenhuma
 
 ---
 
 ## Fix Plans
 
-### Fix 1 (Major de cobertura): DUNS-17 sem verificação de ponta a ponta
-- **Root cause**: o teste de rota só conta chamadas a `getCalendarMonth`.
-- **Fix task**: em `tests/routes/diario-date.test.tsx`, após o sucesso, trocar o mock do mês para `scheduled_training: null` na data, voltar ao calendário (`router.back()`) e afirmar que a célula da data não tem a marca de treino agendado (pelo rótulo de acessibilidade da célula).
-- **Done when**: o teste falha se a invalidação de `diaryKeys.calendar` for removida.
+### Fix 1 (Major, DUNS-20): execuções lidas da cópia não chegam à regra
+- **Root cause**: `useDayDetail` expõe só `workout.source` (`use-day-detail.ts:145`); `useDayRemoval` o passa como `daySource` (`use-day-removal.ts:58`). `executions.data.source` é descartado.
+- **Fix task**: expor a origem das execuções (por exemplo `loadsSource: executions.data?.source`) ou combinar as duas em `source` só para a regra (`'cache'` se qualquer uma for `'cache'`), sem mudar o selo "Atualizado há" do dia. Teste de rota: cópia `executions:10` = `[]`, `getExecutions` rejeita com `network`, dia e `cycle-trainings` da rede -> "Não foi possível confirmar agora. Tente de novo mais tarde." e sem botão; e o mesmo com a cópia trazendo uma carga -> "Treino concluído...".
+- **Done when**: o teste falha no código atual e passa com o fix; renomear `daySource` no spec DUNS-01 para "origem do treino e das execuções do dia".
 
-### Fix 2 (Minor, dados): `has_executions` de qualquer entrada da data
-- **Root cause**: `removal.ts:21` usa `.find`.
-- **Fix task**: filtrar todas as entradas da data; `hidden` se nenhuma; `concluded` se **alguma** tiver `has_executions`. Teste de tabela com duas entradas (falso, verdadeiro) -> `concluded`.
+### Fix 2 (Minor, R2): `cycle-trainings` com erro e dado antigo
+- **Fix task**: em `use-day-removal.ts:55`, tratar `cycles.isError` como `error` mesmo com `cycles.data` (ou como `unconfirmed`); teste com refetch 4xx depois de um sucesso.
 
-### Fix 3 (Minor): edge case `source: 'cache'` sem teste
-- **Fix task**: teste de rota em que `exercises` e `cycle-trainings` vêm da cópia (fetch rejeita com rede) e a cópia tem carga registrada -> aviso de concluído, sem botão. Registrar no spec a decisão sobre R2 (aceitar o 409 como garantia ou esconder o botão quando `cycle-trainings` vier da cópia).
+### Fix 3 (Minor, R3): `unconfirmed` só por `cycle-trainings` sem como tentar de novo
+- **Fix task**: decidir no spec se o motivo `unconfirmed` ganha "Tentar de novo" (refetch de `cycle-trainings` e do dia).
 
-### Fix 4 (Minor): DUNS-18 em logs
-- **Fix task**: no teste de sucesso, espiar `console.log/warn/error` e afirmar que nenhuma chamada contém `40-45`, `Bearer` ou a senha de teste.
-
-### Fix 5 (Minor, UX): mensagem perdida se a recarga após o sucesso falhar
-- **Fix task**: decidir no spec; se for para manter, passar a mensagem também ao corpo de erro da rota.
-
-### Fix 6 (Cosmetic): borda de 1 px no `Button` primário
-- **Fix task**: `borderWidth: destructive ? 1 : 0` (ou compensar o padding) para não mudar a altura dos botões existentes.
+### Fix 4 (Doc): `CLAUDE.md` sem o estado `unconfirmed`
+- **Fix task**: acrescentar "não foi possível confirmar agora" e "só dados da rede" à linha "Removal in the Diário".
 
 ---
 
@@ -207,22 +188,27 @@ Nota sobre M03/M04 só com o teste de rota: cada um sobrevive isolado na rota (c
 
 | Requirement | Previous Status | New Status |
 | ----------- | --------------- | ---------- |
-| DUNS-01..16 | Implementing | ✅ Verified |
-| DUNS-17 | Implementing | ⚠️ Verified (parcial, Fix 1) |
-| DUNS-18 | Implementing | ⚠️ Verified (parcial, Fix 4) |
+| DUNS-01..19 | Implementing | ✅ Verified |
+| DUNS-20 | Implementing | ❌ Needs Fix (Fix 1) |
 
 ---
 
 ## Summary
 
-**Overall**: PASS-WITH-GAPS (pronto para a verificação manual no aparelho; a ação só aparece depois do deploy de `training-adjustments` no backend).
+**Overall**: ❌ FAIL (iteração 1 de 3). Uma lacuna Major (G1/Fix 1); o servidor de produção protege as cargas, então não há perda de dados hoje.
 
-**Spec-anchored check**: 16/18 fixados no resultado do spec; 2 parciais; 4 spec-precision gaps
-**Sensor**: 29/29 killed
-**Gate**: 1716 passed (3 rodadas), typecheck, lint e expo-doctor verdes
+**Spec-anchored check**: 19/20; 1 spec-precision gap (nome `daySource`)
+**Sensor**: 20/20 killed
+**Gate**: 1764 passed (3 rodadas), typecheck, lint e expo-doctor verdes
 
-**What works**: a regra de visibilidade (AD-005) em domínio, componente e rota; dupla checagem do aparelho antes do `DELETE`; mensagens, alerta e estados exatos; limpeza escopada por usuário e mês.
+**What works**: os seis estados e a precedência, os textos dos motivos, a regra "a data não precisa constar", a proteção de cópia para `cycle-trainings` e para o dia, a data repetida, DUNS-17 e DUNS-18 de ponta a ponta, a mensagem no `error`, o contraste e a borda do `Button`.
 
-**Issues found**: DUNS-17 sem ponta a ponta (Fix 1); `.find` de uma só entrada (Fix 2); edge case de cópia guardada sem teste (Fix 3); logs sem asserção (Fix 4); UX menores (Fix 5, Fix 6).
+**Next steps**: Fix 1 (obrigatório), Fix 2-4 a critério do responsável; nova re-verificação (iteração 2).
 
-**Next steps**: rotear Fix 1-4 como tasks; Fix 5-6 a critério do responsável; re-verificação depois.
+**validate_state.py**: `diary-unschedule` -> "verdict is FAIL", exit 1 (esperado até o Fix 1).
+
+---
+
+## Histórico
+
+- **Iteração 0** (`97c9110..4ee548a`, 2026-12-06): PASS-WITH-GAPS, 18 requisitos, 29/29 mutantes mortos. Lacunas: DUNS-17 sem ponta a ponta, R1 (`.find` de uma entrada), R2 (cópia guardada), DUNS-18 em logs, mensagem perdida no `error`, borda de 1 px no `primary`, contraste 3,15:1 do `success`. Todas fechadas nesta faixa (T6..T18), exceto a parte "execuções da cópia" de R2 (agora G1).
