@@ -3,7 +3,7 @@
   "promote_threshold": 2,
   "window_days": 45,
   "quarantine_threshold": 2,
-  "next_id": 16,
+  "next_id": 19,
   "lessons": [
     {
       "id": "L-001",
@@ -274,6 +274,60 @@
       ],
       "created": "2026-12-06T19:47:33Z",
       "last_seen": "2026-12-06T19:47:33Z"
+    },
+    {
+      "id": "L-016",
+      "key": "surviving_mutant::when an ac is about a layout s options mount the real layout in the test instead of overriding it with a slot",
+      "text": "When an AC is about a layout's options, mount the real layout in the test instead of overriding it with a Slot.",
+      "signal": "surviving_mutant",
+      "scope": "routes",
+      "status": "candidate",
+      "features": [
+        "navigation-ux"
+      ],
+      "recurrence": 1,
+      "harmful": 0,
+      "evidence": [
+        "M7 src/app/_layout.tsx:30; tests/routes/stack-roots.test.tsx:33 (routes)"
+      ],
+      "created": "2026-12-06T22:11:25Z",
+      "last_seen": "2026-12-06T22:11:25Z"
+    },
+    {
+      "id": "L-017",
+      "key": "surviving_mutant::assert the effective value the user sees the pushed screen s option not only the source it is derived from",
+      "text": "Assert the effective value the user sees (the pushed screen's option), not only the source it is derived from.",
+      "signal": "surviving_mutant",
+      "scope": "navigation",
+      "status": "candidate",
+      "features": [
+        "navigation-ux"
+      ],
+      "recurrence": 1,
+      "harmful": 0,
+      "evidence": [
+        "M13 src/app/(tabs)/diario/[date].tsx:60; tests/routes/diario-date.test.tsx:343 (navigation)"
+      ],
+      "created": "2026-12-06T22:11:25Z",
+      "last_seen": "2026-12-06T22:11:25Z"
+    },
+    {
+      "id": "L-018",
+      "key": "ac_gap::when an ac names a platform specific icon assert which icon renders on each platform not only the label and size",
+      "text": "When an AC names a platform-specific icon, assert which icon renders on each platform, not only the label and size.",
+      "signal": "ac_gap",
+      "scope": "ui",
+      "status": "candidate",
+      "features": [
+        "navigation-ux"
+      ],
+      "recurrence": 1,
+      "harmful": 0,
+      "evidence": [
+        "NAV-10 tests/ui/stack-header.test.tsx:53-68 (ui)"
+      ],
+      "created": "2026-12-06T22:11:25Z",
+      "last_seen": "2026-12-06T22:11:25Z"
     }
   ]
 }

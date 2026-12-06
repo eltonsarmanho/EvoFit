@@ -104,6 +104,24 @@ Seen once or not yet corroborated. Tracked, not trusted.
 - evidence: V07 V08 src/features/diary/components/day-detail.tsx:89,96 (components)
 - last seen: 2026-12-06T19:47:33Z
 
+### L-016 - When an AC is about a layout's options, mount the real layout in the test instead of overriding it with a Slot.
+- signal: `surviving_mutant` · recurrence: 1 feature(s) · scope: `routes` · harmful: 0
+- features: navigation-ux
+- evidence: M7 src/app/_layout.tsx:30; tests/routes/stack-roots.test.tsx:33 (routes)
+- last seen: 2026-12-06T22:11:25Z
+
+### L-017 - Assert the effective value the user sees (the pushed screen's option), not only the source it is derived from.
+- signal: `surviving_mutant` · recurrence: 1 feature(s) · scope: `navigation` · harmful: 0
+- features: navigation-ux
+- evidence: M13 src/app/(tabs)/diario/[date].tsx:60; tests/routes/diario-date.test.tsx:343 (navigation)
+- last seen: 2026-12-06T22:11:25Z
+
+### L-018 - When an AC names a platform-specific icon, assert which icon renders on each platform, not only the label and size.
+- signal: `ac_gap` · recurrence: 1 feature(s) · scope: `ui` · harmful: 0
+- features: navigation-ux
+- evidence: NAV-10 tests/ui/stack-header.test.tsx:53-68 (ui)
+- last seen: 2026-12-06T22:11:25Z
+
 ## Quarantined (failed when applied - ignore)
 
 A confirmed lesson that recurred alongside failure. Kept for the maintainer to review.
