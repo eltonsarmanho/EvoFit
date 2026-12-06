@@ -829,15 +829,15 @@ T28 → T29 → T30
 
 **Done when**:
 
-- [ ] Cada linha "02/12 — 40kg" na ordem do treino e da mais antiga à mais recente
-- [ ] Variação "+2,5 kg", "−5 kg" ou "igual" só entre sessões com número; "Peso corporal" sem variação
-- [ ] Gate (quick): `npx jest <arquivos de teste da task> && npm run typecheck && npx eslint <arquivos da task>`
-- [ ] Commit atômico feito, sem push
+- [x] Cada linha "02/12 — 40kg" na ordem do treino e da mais antiga à mais recente
+- [x] Variação "+2,5 kg", "−5 kg" ou "igual" só entre sessões com número; "Peso corporal" sem variação
+- [x] Gate (quick): `npx jest <arquivos de teste da task> && npm run typecheck && npx eslint <arquivos da task>`
+- [x] Commit atômico feito, sem push
 
 **Tests**: component
 **Gate**: quick
 **Commit**: `feat(diary): add the session load list`
-**Status**: Pending
+**Status**: Done
 
 ---
 
