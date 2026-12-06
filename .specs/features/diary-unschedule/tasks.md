@@ -178,13 +178,13 @@ T5 → T6 → T7 → T8 → T9
 
 **Done when**:
 
-- [ ] Teste vermelho antes: data em duas entradas, a concluída não é a primeira, nos dois treinos
-- [ ] Gate (quick) e commit atômico, sem push
+- [x] Teste vermelho antes: data em duas entradas, a concluída não é a primeira, nos dois treinos
+- [x] Gate (quick) e commit atômico, sem push
 
 **Tests**: unit
 **Gate**: quick
 **Commit**: `fix(diary): treat a repeated date as concluded if any entry is`
-**Status**: Pending
+**Status**: Done
 
 ---
 

@@ -50,6 +50,15 @@ describe('removalState (DUNS-01..04)', () => {
     expect(removalState(DATE, dayRows, input, local)).toBe('concluded');
   });
 
+  it.each([
+    ['the concluded entry is the second of the same training', [{ date: DATE, has_executions: false }, { date: DATE, has_executions: true }], undefined],
+    ['the concluded entry is in the second training', [{ date: DATE, has_executions: false }], [{ date: DATE, has_executions: true }]],
+  ])('concluded when the date repeats and %s', (_name, first, second) => {
+    const input = cycles(first);
+    if (second) input[0].trainings.push({ ...input[0].trainings[0], template_id: 6, scheduled_dates: second });
+    expect(removalState(DATE, none, input, free)).toBe('concluded');
+  });
+
   it('a conclusion on another date does not block this one', () => {
     expect(removalState(DATE, none, open, new Set(['2026-12-08']))).toBe('removable');
   });
