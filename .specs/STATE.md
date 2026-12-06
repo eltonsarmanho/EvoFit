@@ -44,11 +44,11 @@
 
 ## Handoff
 
-- **Feature**: `.specs/features/diary-history`
-- **Phase / Task**: Execute concluído (T1-T30 de `diary-history`, um commit por task); aguarda o Verifier independente
-- **Completed**: `mobile-auth` (PASS); `training-execution` (PASS, TRAIN-01..65); `training-adjustments` (PASS-WITH-GAPS com as lacunas fechadas, UNSCH-01..14, VID-01..11); `diary-history` spec, design e Execute (DIARY-01..39 em `Implementing`, ainda sem verificação independente)
+- **Feature**: `.specs/features/diary-unschedule`
+- **Phase / Task**: Execute concluído (T1-T5 de `diary-unschedule`, um commit por task); aguarda o Verifier independente
+- **Completed**: `mobile-auth` (PASS); `training-execution` (PASS, TRAIN-01..65); `training-adjustments` (PASS-WITH-GAPS com as lacunas fechadas, UNSCH-01..14, VID-01..11); `diary-history` (Execute concluído, DIARY-01..39); `diary-unschedule` spec, tasks e Execute (DUNS-01..18 em `Implementing`, ainda sem verificação independente)
 - **In-progress** (file:line): none
-- **Next step**: despachar o Verifier independente de `diary-history` (autor != verificador; produz `validation.md`). Fora do código, com o responsável: verificação manual em aparelho, deploy do backend (`backend-mobile-auth` e os dois commits de `training-adjustments`, juntos), `git push`
-- **Blockers**: deploy do backend depende de autorização; a marca de "concluído" e a progressão do Diário dependem de `scheduled_dates` (deploy de `training-adjustments`); M5 do `mobile-auth` no aparelho
-- **Uncommitted files**: none
+- **Next step**: despachar o Verifier independente de `diary-unschedule` (autor != verificador; produz `validation.md`). Fora do código, com o responsável: verificação manual em aparelho, deploy do backend (`backend-mobile-auth` e os dois commits de `training-adjustments`, juntos), `git push`
+- **Blockers**: deploy do backend depende de autorização; a remoção no Diário só aparece com `scheduled_dates` (deploy de `training-adjustments`); M5 do `mobile-auth` no aparelho
+- **Uncommitted files**: `.specs/LESSONS.md` e `.specs/lessons.json` (fora do escopo desta feature)
 - **Branch**: main (local, sem push)
