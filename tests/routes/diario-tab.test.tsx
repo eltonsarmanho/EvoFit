@@ -1,8 +1,11 @@
 import fs from 'fs';
 import path from 'path';
 
-import { fireEvent, screen } from 'expo-router/testing-library';
+import { Slot } from 'expo-router';
+import { fireEvent, renderRouter, screen } from 'expo-router/testing-library';
+import { Text } from 'react-native';
 
+import { sessionManager } from '@/features/auth/session';
 import { getOutbox } from '@/features/training/outbox';
 import { migrate } from '@/services/local-store/migrations';
 
@@ -28,6 +31,11 @@ afterEach(() => {
   mockDb.close();
 });
 
+// The calendar screen has its own tests (diario-index.test.tsx); here it is only the target of the tab.
+function CalendarStub() {
+  return <Text>Calendário do mês</Text>;
+}
+
 describe('DIARY-01: Diário tab', () => {
   it('shows the tabs Início, Treinos and Diário, in that order', async () => {
     await renderRoutes('/', { session: studentUser });
@@ -38,11 +46,16 @@ describe('DIARY-01: Diário tab', () => {
   });
 
   it('tapping "Diário" opens diario/index', async () => {
-    await renderRoutes('/', { session: studentUser });
+    sessionManager.store.setState(
+      { status: 'authenticated', generation: 1, session: { accessToken: 'a.b.c', refreshToken: 'refresh-1', user: studentUser }, endReason: null },
+      true,
+    );
+    await renderRouter({ appDir: APP_DIR, overrides: { _layout: Slot, '(tabs)/diario/index': CalendarStub } }, { initialUrl: '/' });
 
     await fireEvent.press(screen.getByText('Diário'));
 
     expect(screen).toHavePathname('/diario');
+    expect(screen.getByText('Calendário do mês')).toBeTruthy();
   });
 
   it('the tab uses a Lucide icon and the stack hides the header with index and [date]', () => {

@@ -682,18 +682,18 @@ T28 → T29 → T30
 
 **Done when**:
 
-- [ ] Abre no mês de hoje, troca de mês e mostra só o mês escolhido por último
-- [ ] Tocar num dia navega para `diario/<YYYY-MM-DD>`
-- [ ] Falha sem cópia: erro e "Tentar de novo" no lugar da grade, com cabeçalho e botões mantidos; com cópia: grade e "Atualizado há"
-- [ ] `cycle-trainings` falho: grade sem checks e sem mensagem de erro
-- [ ] Foco da tela recarrega `cycle-trainings`
-- [ ] Gate (full): `npm run typecheck && npm run lint && npm test`
-- [ ] Commit atômico feito, sem push
+- [x] Abre no mês de hoje, troca de mês e mostra só o mês escolhido por último
+- [x] Tocar num dia navega para `diario/<YYYY-MM-DD>`
+- [x] Falha sem cópia: erro e "Tentar de novo" no lugar da grade, com cabeçalho e botões mantidos; com cópia: grade e "Atualizado há"
+- [x] `cycle-trainings` falho: grade sem checks e sem mensagem de erro
+- [x] Foco da tela recarrega `cycle-trainings`
+- [x] Gate (full): `npm run typecheck && npm run lint && npm test`
+- [x] Commit atômico feito, sem push
 
 **Tests**: integration
 **Gate**: full
 **Commit**: `feat(diary): add the calendar screen`
-**Status**: Pending
+**Status**: Done
 
 ---
 
