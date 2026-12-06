@@ -79,7 +79,7 @@ T8 → T9
 
 ### T2: Estado de hoje, próximo treino e últimos treinos
 
-**What**: `todayState({ today, status, day, done, localConcluded })` devolve `unknown` (leitura do mês carregando ou falha), `scheduled` (com `name` e `resume`, verdadeiro quando o aparelho tem exercício concluído hoje), `concluded` (com `name`) ou `rest`; `done` nulo nunca dá `concluded`, salvo concluído no aparelho. `nextWorkout(cycles, today)` devolve `{ date, name }` do menor dia depois de hoje em `scheduled_dates` (ou `null`). `recentWorkouts(cycles, done, today, limit = 3)` devolve até três `{ date, name }` concluídos, de hoje para trás, com "Treino" quando só o aparelho concluiu; `done` nulo devolve `null` (bloco oculto).
+**What**: `todayState({ today, status, day, done, localConcluded })` devolve `unknown` (leitura do mês carregando ou falha), `scheduled` (com `name` e `resume`, verdadeiro quando o aparelho tem exercício concluído hoje), `concluded` (com `name`) ou `rest`; `done` nulo nunca dá `concluded`; concluído só no aparelho dá `scheduled` com `resume`. `nextWorkout(cycles, today)` devolve `{ date, name }` do menor dia depois de hoje em `scheduled_dates` (ou `null`). `recentWorkouts(cycles, done, today, limit = 3)` devolve até três `{ date, name }` concluídos, de hoje para trás, com "Treino" quando só o aparelho concluiu; `done` nulo devolve `null` (bloco oculto).
 **Where**: `src/features/home/domain/today.ts`, `src/features/home/domain/recent.ts`
 **Depends on**: T1
 **Requirement**: HOME-01, HOME-04, HOME-06, HOME-12, HOME-13

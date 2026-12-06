@@ -59,7 +59,7 @@ A aba Início ainda é um placeholder provisório (saudação e "Sair"). O aluno
 2. WHEN há treino agendado hoje e hoje não está concluído THEN the system SHALL exibir "Treino de hoje", o nome do treino e o botão "Começar treino" (ou "Continuar treino" quando o aparelho já tem exercício concluído hoje) que abre `training/<hoje>`.  <!-- HOME-02 -->
 3. WHEN hoje está concluído (`useDoneDates` com a data de hoje) THEN the system SHALL exibir "Treino de hoje concluído" com o nome do treino e o botão "Ver no Diário" que abre `diario/<hoje>`, sem botão de executar.  <!-- HOME-03 -->
 4. WHEN não há treino agendado hoje THEN the system SHALL exibir "Hoje é dia de descanso." e, havendo próximo treino, "Próximo treino: {dia da semana, d de mês} · {nome}" e o botão "Ver treinos" que abre a aba Treinos; sem próximo treino exibe só o botão "Ver treinos".  <!-- HOME-04 -->
-5. IF o mês de hoje carrega pela primeira vez THEN the system SHALL exibir um indicador de carregamento no cartão; IF a leitura falhou sem cópia THEN the system SHALL exibir "Não foi possível carregar o treino de hoje." e "Tentar de novo"; em ambos os casos SHALL NOT afirmar descanso nem conclusão.  <!-- HOME-05 -->
+5. IF o mês de hoje ou `cycle-trainings` ainda carrega (as datas concluídas vêm dos ciclos) THEN the system SHALL exibir um indicador de carregamento no cartão; IF a leitura falhou sem cópia THEN the system SHALL exibir "Não foi possível carregar o treino de hoje." e "Tentar de novo"; em ambos os casos SHALL NOT afirmar descanso, conclusão nem agendamento do dia; IF `cycle-trainings` falhou THEN o cartão e a semana seguem pelo calendário (HOME-06).  <!-- HOME-05 -->
 6. IF o servidor não informa `scheduled_dates` (conclusão desconhecida) e há treino hoje THEN the system SHALL exibir o cartão como `scheduled` sem afirmar conclusão, e o botão leva à execução, que já mostra o que foi feito.  <!-- HOME-06 -->
 
 **Independent Test**: Com treino agendado hoje abrir a Início, ver o nome e tocar em "Começar treino" para cair em `training/<hoje>`; concluir e ver "Treino de hoje concluído"; num dia sem agendamento ver "Hoje é dia de descanso." e o próximo treino.
@@ -75,7 +75,7 @@ A aba Início ainda é um placeholder provisório (saudação e "Sair"). O aluno
 **Acceptance Criteria**:
 
 1. The system SHALL calcular a semana (domingo a sábado) do dia local de hoje por uma função pura, com os sete dias `YYYY-MM-DD`, atravessando virada de mês e de ano e mudança de horário.  <!-- HOME-07 -->
-2. The system SHALL exibir "Semana" com "{concluídos} de {agendados} treinos" e sete marcadores (D S T Q Q S S) na ordem da semana, cada um com estado `concluído`, `agendado`, `perdido` (agendado, no passado e não concluído), `hoje` e `livre`, com rótulo de acessibilidade por dia ("domingo, 6 de dezembro: treino concluído").  <!-- HOME-08 -->
+2. The system SHALL exibir "Semana" com "{concluídos} de {agendados} treinos" (no singular: "0 de 1 treino", "1 treino agendado"; um dia concluído conta como agendado) e sete marcadores (D S T Q Q S S) na ordem da semana, cada um com estado `concluído`, `agendado`, `perdido` (agendado, no passado e não concluído), `hoje` e `livre`, com rótulo de acessibilidade por dia ("domingo, 6 de dezembro: treino concluído").  <!-- HOME-08 -->
 3. IF a conclusão é desconhecida (HOME-06) THEN the system SHALL exibir "{agendados} treinos agendados" e os marcadores `agendado`/`livre`, sem `concluído` nem `perdido`.  <!-- HOME-09 -->
 4. WHEN a semana cruza dois meses THEN the system SHALL ler o calendário dos dois; IF um deles ainda não chegou THEN the system SHALL exibir o carregamento do bloco, e IF falhou sem cópia THEN the system SHALL exibir "Não foi possível carregar a semana." com "Tentar de novo".  <!-- HOME-10 -->
 5. IF nenhum dia da semana tem treino agendado THEN the system SHALL exibir "Nenhum treino agendado esta semana." em vez de "0 de 0".  <!-- HOME-11 -->
@@ -107,7 +107,7 @@ A aba Início ainda é um placeholder provisório (saudação e "Sair"). O aluno
 
 **Acceptance Criteria**:
 
-1. WHILE a leitura do mês de hoje ou de `cycle-trainings` vem da cópia guardada THEN the system SHALL exibir uma vez "Atualizado há {tempo}" e "Tentar de novo" no topo, e SHALL exibir o `OfflineBanner` enquanto não há conexão.  <!-- HOME-14 -->
+1. WHILE a leitura do mês de hoje, do outro mês da semana ou de `cycle-trainings` vem da cópia guardada THEN the system SHALL exibir uma vez "Atualizado há {tempo}" e "Tentar de novo" no topo, e SHALL exibir o `OfflineBanner` enquanto não há conexão.  <!-- HOME-14 -->
 2. WHEN o aluno puxa a lista para atualizar THEN the system SHALL recarregar o mês de hoje, o mês das pontas da semana e `cycle-trainings`, e SHALL encerrar o indicador ao terminar, com sucesso ou falha.  <!-- HOME-15 -->
 3. WHEN a aba Início volta ao foco THEN the system SHALL recarregar `cycle-trainings` e o mês de hoje, e WHEN o app volta ao primeiro plano ou o foco chega em outro dia THEN the system SHALL recalcular o dia de hoje e a semana.  <!-- HOME-16 -->
 4. The system SHALL manter o botão "Sair" no fim da tela, pelo `useSignOut` existente, com o mesmo portão de saída (registros não enviados), e a saudação "Olá, {nome}!" no topo.  <!-- HOME-17 -->

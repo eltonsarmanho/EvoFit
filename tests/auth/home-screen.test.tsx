@@ -206,11 +206,21 @@ describe('sign-out gate (TRAIN-39, TRAIN-43)', () => {
 });
 
 describe('theme', () => {
-  it('has no literal color in the source file', () => {
-    const source = fs.readFileSync(path.join(__dirname, '../../src/features/home/components/home-screen.tsx'), 'utf8');
+  it('has no literal color in any file of the home feature and uses the theme', () => {
+    const root = path.join(__dirname, '../../src/features/home');
+    const files = (dir: string): string[] =>
+      fs.readdirSync(dir, { withFileTypes: true }).flatMap((entry) => {
+        const full = path.join(dir, entry.name);
+        return entry.isDirectory() ? files(full) : /\.tsx?$/.test(entry.name) ? [full] : [];
+      });
+    const sources = files(root);
 
-    expect(source).not.toMatch(/#[0-9a-fA-F]{3,8}/);
-    expect(source).not.toMatch(/rgba?\(/);
-    expect(source).toContain('useTheme');
+    expect(sources.length).toBeGreaterThan(8);
+    for (const file of sources) {
+      const source = fs.readFileSync(file, 'utf8');
+      expect(source).not.toMatch(/#[0-9a-fA-F]{3,8}\b/);
+      expect(source).not.toMatch(/rgba?\(/);
+    }
+    expect(fs.readFileSync(path.join(root, 'components/home-screen.tsx'), 'utf8')).toContain('useTheme');
   });
 });

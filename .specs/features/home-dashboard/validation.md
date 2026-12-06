@@ -245,3 +245,12 @@ Isolation: `git status --porcelain` in the real tree was empty before the sensor
 **Issues found**: gap 1 (flip while `cycle-trainings` loads), gaps 2 and 3 (evidence), gaps 4 and 5 (low).
 
 **Next steps**: implement Fix 1 with its tests (and the spec line), then Fix 2 and 3, then re-verify; manual check on a device for the items in STATE.md (offline label, pull to refresh, day turn, dark theme).
+
+## Re-verificação das lacunas
+
+- G1 (Major): `useHome` mantém hoje e semana em `loading` enquanto `cycle-trainings` está pendente; com falha, segue `scheduled` sem afirmar conclusão (HOME-05, HOME-06). Teste de hook e de rota (a rota sem a correção falha).
+- G2: varredura de cor literal cobre todo `src/features/home`.
+- G3: `tests/setup-env.js` fixa `TZ=America/New_York` (com horário de verão); `tests/home/tz.test.ts` garante a premissa.
+- G5: spec ajustada (singular, escopo de `stale`, HOME-05) e o filtro de `root-layout.test.tsx` nomeia as leituras permitidas.
+- G4 (baixa) e o alvo de 44 pt do `Button` (~43-45 pt) ficam registrados sem mudança; o `Button` é de outra feature.
+Gate: 122 suítes, 1996 testes, typecheck e lint limpos.

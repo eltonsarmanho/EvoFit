@@ -129,6 +129,28 @@ describe('HOME-05, HOME-10: loading, error and data per block', () => {
     expect(result.current.week).toBeNull();
   });
 
+  it('HOME-05: with the month ready and the cycles pending, both blocks stay loading and assert nothing', async () => {
+    getCycles.mockReturnValue(new Promise(() => undefined));
+
+    const { result } = await renderHook(() => useHome(), { wrapper });
+    await waitFor(() => expect(client.getQueryState(['calendar', 2026, 12])?.status).toBe('success'));
+    await settle();
+
+    expect(result.current.status).toEqual({ today: 'loading', week: 'loading' });
+    expect(result.current.todayCard).toEqual({ kind: 'unknown' });
+    expect(result.current.week).toBeNull();
+  });
+
+  it('HOME-06: with the cycles failed, today stays scheduled with no conclusion claimed', async () => {
+    getCycles.mockRejectedValue(new AppApiError('http', { status: 404 }));
+
+    const { result } = await renderHook(() => useHome(), { wrapper });
+
+    await waitFor(() => expect(result.current.status).toEqual({ today: 'ready', week: 'ready' }));
+    expect(result.current.todayCard).toEqual({ kind: 'scheduled', name: 'Treino B', resume: false });
+    expect(result.current.week?.doneCount).toBeNull();
+  });
+
   it('data from the network: today scheduled, week with 1 of 3 and no stored-copy age', async () => {
     const { result } = await renderHook(() => useHome(), { wrapper });
 

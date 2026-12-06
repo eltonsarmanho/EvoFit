@@ -39,8 +39,10 @@ export function useHome() {
 
   const weekReads = months.length > 1 ? [first, second] : [first];
   const todayRead = months.length > 1 && Number(today.slice(5, 7)) === months[1].month ? second : first;
-  const todayStatus = blockStatus([todayRead]);
-  const weekStatus = blockStatus(weekReads);
+  // The concluded dates come from the cycles: until they answer (or fail) nothing is asserted about the day (HOME-05).
+  const cyclesPending = cycles.isPending;
+  const todayStatus: ReadStatus = cyclesPending ? 'loading' : blockStatus([todayRead]);
+  const weekStatus: ReadStatus = cyclesPending ? 'loading' : blockStatus(weekReads);
 
   const cyclesData = cycles.data?.data;
   // Only the days of the month each read was asked for; a stray date of another month is ignored.

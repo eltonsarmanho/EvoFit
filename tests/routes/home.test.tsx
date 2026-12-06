@@ -335,6 +335,19 @@ describe('HOME-16: focus and the clock', () => {
 });
 
 describe('HOME-05, HOME-10: failures', () => {
+  it('HOME-05: while the cycles are pending the card shows no workout action and no rest', async () => {
+    getCycles.mockReturnValue(new Promise(() => undefined));
+    await open();
+
+    await screen.findByText('Olá, Maria!');
+    await waitFor(() => expect(getCycles).toHaveBeenCalled());
+    await act(async () => {
+      jest.advanceTimersByTime(100);
+    });
+    expect(screen.queryByText('Começar treino')).toBeNull();
+    expect(screen.queryByText(/descanso|concluído|agendados/)).toBeNull();
+  });
+
   it('without a stored copy shows both errors, each with "Tentar de novo", and no day claim', async () => {
     getMonth.mockRejectedValue(new AppApiError('http', { status: 404 }));
     await open();
