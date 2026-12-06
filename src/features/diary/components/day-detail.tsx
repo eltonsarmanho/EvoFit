@@ -1,0 +1,76 @@
+import { StyleSheet, Text, View } from 'react-native';
+
+import { Button } from '@/components/ui/button';
+import { ExerciseLoadRow } from '@/features/diary/components/exercise-load-row';
+import { HeartRateBlock } from '@/features/diary/components/heart-rate-block';
+import { StaleLabel } from '@/features/diary/components/stale-label';
+import { longDate } from '@/features/diary/domain/calendar';
+import type { DayDetail as DayDetailState } from '@/features/diary/use-day-detail';
+import { useTheme } from '@/theme/use-theme';
+
+type DayDetailProps = {
+  date: string;
+  /** The loaded states only; `invalid` and `loading` belong to the route. */
+  detail: Exclude<DayDetailState, { status: 'invalid' | 'loading' }>;
+  onOpenTraining: (date: string) => void;
+};
+
+/** The day of the diary: workout with registered loads, heart-rate block and "Abrir treino" (DIARY-15..25). */
+export function DayDetail({ date, detail, onOpenTraining }: DayDetailProps) {
+  const { colors, spacing, typography } = useTheme();
+  const header = (
+    <Text accessibilityRole="header" style={[typography.heading, { color: colors.text }]}>
+      {longDate(date)}
+    </Text>
+  );
+
+  if (detail.status === 'error') {
+    return (
+      <View style={{ gap: spacing.lg }}>
+        {header}
+        <Text accessibilityRole="alert" style={[typography.body, styles.centered, { color: colors.text }]}>
+          Não foi possível carregar o dia. Tente de novo.
+        </Text>
+        <Button label="Tentar de novo" onPress={detail.refetch} />
+      </View>
+    );
+  }
+
+  if (detail.status === 'none') {
+    return (
+      <View style={{ gap: spacing.lg }}>
+        {header}
+        <Text style={[typography.body, { color: colors.textMuted }]}>Nenhum treino agendado para este dia.</Text>
+        <HeartRateBlock day={detail.heartRate} />
+      </View>
+    );
+  }
+
+  const stale = detail.source === 'cache';
+  return (
+    <View style={{ gap: spacing.lg }}>
+      {header}
+      {stale ? <StaleLabel fetchedAt={detail.fetchedAt} onRetry={detail.refetch} /> : null}
+      <Text style={[typography.heading, { color: colors.text }]}>{detail.trainingType}</Text>
+      {detail.loadsFailed ? (
+        <View style={{ gap: spacing.md }}>
+          <Text accessibilityRole="alert" style={[typography.body, { color: colors.warning }]}>
+            Não foi possível carregar as cargas registradas.
+          </Text>
+          {stale ? null : <Button label="Tentar de novo" onPress={detail.refetch} />}
+        </View>
+      ) : null}
+      <View>
+        {detail.rows.map((row) => (
+          <ExerciseLoadRow key={row.exercise.id} name={row.exercise.exercise_name} load={row.load} />
+        ))}
+      </View>
+      <HeartRateBlock day={detail.heartRate} />
+      <Button label="Abrir treino" onPress={() => onOpenTraining(date)} />
+    </View>
+  );
+}
+
+const styles = StyleSheet.create({
+  centered: { textAlign: 'center' },
+});

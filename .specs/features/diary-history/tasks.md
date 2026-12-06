@@ -771,16 +771,16 @@ T28 → T29 → T30
 
 **Done when**:
 
-- [ ] Data por extenso, `training_type`, exercícios em `order` e "Abrir treino" levando a `training/<date>` (inclusive data passada)
-- [ ] Sem treino: "Nenhum treino agendado para este dia." e sem botão (o bloco de FC continua)
-- [ ] `loadsFailed`: aviso e "Tentar de novo" sem "Sem carga registrada"; falha total sem cópia: "Não foi possível carregar o dia. Tente de novo."; cópia: "Atualizado há"
-- [ ] Gate (quick): `npx jest <arquivos de teste da task> && npm run typecheck && npx eslint <arquivos da task>`
-- [ ] Commit atômico feito, sem push
+- [x] Data por extenso, `training_type`, exercícios em `order` e "Abrir treino" levando a `training/<date>` (inclusive data passada)
+- [x] Sem treino: "Nenhum treino agendado para este dia." e sem botão (o bloco de FC continua)
+- [x] `loadsFailed`: aviso e "Tentar de novo" sem "Sem carga registrada"; falha total sem cópia: "Não foi possível carregar o dia. Tente de novo."; cópia: "Atualizado há"
+- [x] Gate (quick): `npx jest <arquivos de teste da task> && npm run typecheck && npx eslint <arquivos da task>`
+- [x] Commit atômico feito, sem push
 
 **Tests**: component
 **Gate**: quick
 **Commit**: `feat(diary): add the day detail`
-**Status**: Pending
+**Status**: Done
 
 ---
 
