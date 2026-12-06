@@ -27,7 +27,7 @@ graph TD
       CT[useCycleTrainings] --> B2
       CT --> D
       EC[ExerciseCard] --> VL[VideoLinks]
-      VL --> VP[VideoPlayer: react-native-youtube-iframe]
+      VL --> VP[VideoPlayer: react-native-youtube-bridge]
       VL --> VU[domain/video: classifica o endereço]
     end
 ```
@@ -62,7 +62,7 @@ A regra "concluído não desagenda" tem duas camadas, e a do servidor é a que p
 | `GET /diary/calendar/cycle-trainings` | Campo opcional `scheduled_dates` no esquema Zod; ausente significa backend antigo (UNSCH-14) |
 | SQLite (AD-004) | `hasConcludedDraftOnDate`, `deleteUnconcludedDraftsOnDate`, `deleteResponse`; todas recebem o `userId` |
 | TanStack Query | `removeQueries(['exercises', date])`, `invalidateQueries` de `cycle-trainings` e `available` |
-| YouTube | Só `www.youtube.com` (página local do pacote, `iframe_api`, embed `www.youtube.com/embed/<id>`), dentro de um `WebView` |
+| YouTube | Só `www.youtube.com` (página inline do pacote, `iframe_api`, embed `www.youtube.com/embed/<id>`), dentro de um `WebView` |
 
 ---
 
@@ -141,9 +141,9 @@ A regra "concluído não desagenda" tem duas camadas, e a do servidor é a que p
   - `classifyVideoUrl(url: string): { kind: 'youtube'; id: string } | { kind: 'external'; url: string } | null` - `null` quando não é `https`.
   - Reconhece os hosts `youtu.be`, `youtube.com`, `www.youtube.com`, `m.youtube.com` e `youtube-nocookie.com` e as formas `watch?v=`, `/shorts/`, `/embed/`, `/live/` e `/v/`; o ID precisa casar `^[A-Za-z0-9_-]{11}$`, senão vira `external`.
   - Só o `id` validado sai de `classifyVideoUrl` para o player; não há mais `embedUrl`.
-  - `isAllowedPlayerRequest({ url, isTopFrame }, id): boolean` - aceita `about:blank`, `about:srcdoc`, a página do player (`PLAYER_BASE_URL/`, exata, só no quadro principal) e o embed `https://www.youtube.com/embed/<id>` do próprio vídeo **em qualquer quadro, também quando `isTopFrame` vem `true`** (VID-10). Nada mais.
-  - `PLAYER_BASE_URL = https://com.evofit.app` (identificador reverse-DNS do app, público; o HTML é local e o WebView não busca esse endereço). Decisão pendente: o app não tem bundle id nem `package` em `app.json`; quando existirem, igualar a constante a eles (esta correção não mexe em `app.json`).
-  - `PlayerFailure = { reason, code }` e as funções que o descrevem: `code` é o número do YouTube (`2`, `5`, `100`, `101/150`) ou `null`; `reason` é `identification` para o erro sem nome do pacote (152/153 provável), `player`, `timeout`, `http` ou `webview` (VID-07).
+  - `isAllowedPlayerRequest({ url, isTopFrame }, id): boolean` - aceita `about:blank`, `about:srcdoc`, a página do player (`PLAYER_BASE_URL`, `https://localhost/`, exata) e o embed `https://www.youtube.com/embed/<id>` do próprio vídeo **em qualquer quadro, também quando `isTopFrame` vem `true`** (VID-10). Nada mais.
+  - `PLAYER_BASE_URL = https://localhost/`: o `baseUrl` que o pacote usa para o HTML inline quando não se passa `webViewUrl` (`YoutubeView.tsx`); existe só para o filtro. Se uma versão futura do pacote mudar o padrão, o teste do filtro e a conferência no aparelho acusam.
+  - `PlayerFailure = { code, log }` e `playerErrorFailure(code)`: `code` é o `error.code` do pacote (número) ou `null`; só inteiros viram texto, qualquer outro valor vira "sem código" (VID-07). O timeout e o `error` do pacote são os únicos motivos; não há mais mapa de nomes.
 - **Dependencies**: nenhuma (funções puras).
 - **Reuses**: a lógica de extração de ID da web (`VideoReference.tsx`), reescrita com testes.
 
@@ -152,9 +152,9 @@ A regra "concluído não desagenda" tem duas camadas, e a do servidor é a que p
 - **Purpose**: Mostrar o player dentro do cartão e controlar abrir e fechar (VID-02 a VID-08).
 - **Location**: `src/features/training/components/video-player.tsx`, `video-links.tsx`
 - **Interfaces**:
-  - `VideoPlayer({ id, onFailure(failure: PlayerFailure) })` - `react-native-youtube-iframe` com `videoId={id}`, `useLocalHTML`, `baseUrlOverride={PLAYER_BASE_URL}`; `webViewProps` traz `originWhitelist: ['*']` (lista mais estreita faz o WebView abrir a URL excluída em `Linking.openURL` antes do filtro, VID-10), `onShouldStartLoadWithRequest` (`isAllowedPlayerRequest`), `onError`/`onHttpError`, sem acesso a arquivos, sem janelas extras, `mixedContentMode='never'`. `onError` do player, os erros do WebView e 20 s sem `onReady` chamam `onFailure` com o motivo; só em `__DEV__` cada falha vira uma linha `console.warn` `[video] erro <código|undefined|timeout|http <status>|webview>` (nunca endereço, id, token ou carga). Qualquer `onError` do player, inclusive `undefined` (152/153 provável) e 101/150, vai ao fallback na hora, sem os 20 s. Caixa 16:9.
+  - `VideoPlayer({ id, onFailure(failure: PlayerFailure) })` - `useYouTubePlayer(id, PLAYER_VARS)` e `<YoutubeView useInlineHtml player width="100%" height="100%" webViewProps=... />` numa caixa 16:9 (a prop `iframeStyle` do exemplo é só web; no nativo o tamanho vem da caixa). `useYouTubeEvent(player, 'ready')` zera o relógio de 20 s; `useYouTubeEvent(player, 'error')` chama `onFailure` na hora com `error.code`. `webViewProps` traz `originWhitelist: ['*']`, `onShouldStartLoadWithRequest` (`isAllowedPlayerRequest`), `onHttpError`, `allowFileAccess*` falsos, `setSupportMultipleWindows` e `javaScriptCanOpenWindowsAutomatically` falsos, `mixedContentMode='never'`. Só em `__DEV__` cada falha vira `console.warn` `[video] erro <código|timeout>` (nunca endereço, id, token ou carga). Desmontar o `VideoPlayer` chama `player.destroy()` (o hook faz). `PLAYER_VARS = { autoplay: false, controls: true, playsinline: false, rel: false, muted: false }`.
   - `VideoLinks({ urls, active })` - estado `{ openIndex: number | null; failure: PlayerFailure | null }`. Toque em "Ver vídeo": offline mostra "Vídeo precisa de internet.", online abre o player daquele índice (substitui o anterior). Toque em "Fechar vídeo" fecha. `active === false` fecha e desmonta o player (VID-04). Falha mostra "Não foi possível carregar o vídeo (código N)." (ou "sem código") e "Abrir vídeo" (navegador). Endereço `external` mostra "Abrir vídeo" (navegador) via `expo-web-browser`, como hoje.
-- **Dependencies**: `react-native-youtube-iframe` (nova, sobre `react-native-webview`), `expo-web-browser`, `isOnline`, tema.
+- **Dependencies**: `react-native-youtube-bridge` (sobre `react-native-webview`), `expo-web-browser`, `isOnline`, tema.
 - **Reuses**: `VideoLinks` atual (contrato e abertura no navegador).
 
 ### `ExerciseCard` e a rota de execução
@@ -211,14 +211,30 @@ Nada novo no SQLite: a consulta de "concluído no aparelho" usa `drafts.workout_
 
 ---
 
+## Auditoria do pacote `react-native-youtube-bridge` (2.2.4, com `@react-native-youtube-bridge/core` 2.2.3 e `react` 2.1.8)
+
+Lido o código instalado em `node_modules` (não só o README):
+
+| Tema | Achado |
+| ---- | ------ |
+| Origem do HTML | `useInlineHtml` (padrão `true`): `source = { html, baseUrl: webViewUrl \|\| 'https://localhost/' }` (`YoutubeView.tsx`); o `origin` do `YT.Player` é `https://localhost` (`useCreateLocalPlayerHtml.ts`). O WebView não busca `localhost`. Sem `useInlineHtml` o pacote carregaria `https://react-native-youtube-bridge.pages.dev` (`utils/constants.ts`): terceiro, por isso `useInlineHtml` fica ligado e `webViewUrl` não é passado |
+| Domínios | O HTML inline injeta `https://www.youtube.com/iframe_api`; o `YT.Player` cria o iframe em `https://www.youtube.com/embed/<id>`. Nenhum outro endereço fixo no código do pacote |
+| Cookies | `playerVars` (`autoplay`, `controls`, `loop`, `mute`, `start`, `end`, `playsinline`, `rel`, `origin`, `enablejsapi`) não tem `host`: não há `youtube-nocookie.com`. O embed usa `www.youtube.com` e o YouTube pode gravar cookies no WebView do app. Troca de privacidade registrada (spec) |
+| Requisições de terceiros | Só `useYoutubeOEmbed` (`@react-native-youtube-bridge/react`) faz `fetch` (oEmbed do YouTube): NÃO é usado. O `core` só toca `iframe_api` no caminho web, que não existe neste app |
+| JS injetado | O HTML inline traz o script do pacote (comandos `window.playerCommands`, `receiveMessage`, `postMessage` de `ready`/`stateChange`/`error`/`progress`). O app não chama comandos; `onMessage` do pacote faz `JSON.parse` e emite eventos, com `try/catch` (erro de parse vira `error` `1000`) |
+| Props do WebView | Padrões do pacote: `domStorageEnabled`, `allowsFullscreenVideo`, `allowsInlineMediaPlayback`, `mediaPlaybackRequiresUserAction={false}`, `originWhitelist=['*']`, `mixedContentMode='compatibility'`, `onShouldStartLoadWithRequest` próprio, `webviewDebuggingEnabled={__DEV__}`. `webViewProps` é espalhado depois, então o app os substitui. Só `ref`, `source` (sem `uri`), `style`, `onMessage`, `javaScriptEnabled` e `onError` não podem ser trocados (`types/youtube.ts`) |
+| Filtro de navegação | O padrão abre em `Linking.openURL` todo endereço de YouTube que não seja `/embed/` e deixa passar o resto. O app o substitui (VID-10) |
+| Erros | `onPlayerError` posta o número bruto do YouTube em `error.code` (também 152 e 153, com `message` `Unknown error: N`); falha do `iframe_api` vira `-2`; erro do WebView vira `1001`; id inválido `1002`. Os 20 s cobrem o caso sem evento |
+| Destruição | `useYouTubePlayer` chama `player.destroy()` ao desmontar o componente (limpa ouvintes e o controlador) |
+
 ## Risks & Concerns
 
 | Concern | Location (file:line) | Impact | Mitigation |
 | ------- | -------------------- | ------ | ---------- |
 | O `DELETE` atual apaga agendamento e cargas em cascata sem guarda (`cascade='all, delete-orphan'`) | backend `api/routes/diary.py:404`, `db/models.py:317` | Perda de histórico do aluno por qualquer cliente | UNSCH-01 no servidor; o app só chama depois das duas checagens; teste de regressão no backend |
 | O app pode ter `scheduled_dates` velho (cópia guardada) e deixar a remoção aparecer para um dia já concluído em outro aparelho | `src/features/training/queries.ts:129` | Tentativa de remover um dia concluído | O servidor responde 409 (UNSCH-10) e a lista recarrega; remover exige conexão |
-| O embed do YouTube pode recusar a reprodução dentro de WebView sem origem ou referer (erro de incorporação) | `src/features/training/components/video-player.tsx` (novo) | Player abre mas não toca | **Ocorreu** no aparelho (Expo Go): o `uri` direto para o embed não tocou, provavelmente por falta de origem/Referer (erro 153). Corrigido com `react-native-youtube-iframe` e página local (T20 a T22), mas também não tocou com `baseUrl` `https://www.youtube.com`. Hipótese seguinte (T25 a T27, sem teste no aparelho): o YouTube identifica o app pelo Referer/origem e espera um identificador do app (erro 153 sem identificação; 152/153 chegam ao `onError` como `undefined`); `baseUrl` `https://com.evofit.app`, código de erro visível ao aluno e linha `[video]` em `__DEV__` para o diagnóstico. A reprodução continua só confirmável no aparelho; a falha cai em VID-07 com o botão para o navegador |
-| `onShouldStartLoadWithRequest` bloqueia por URL e o player pode navegar por endereços próprios do YouTube | `video-player.tsx` (novo) | Vídeo para de carregar | Permitir só `about:blank`, `about:srcdoc`, a página do player e o embed daquele ID, por `isAllowedPlayerRequest`. **Corrigido (T26):** o Android entrega `isTopFrame` sempre `true` (react-native-webview 14.0.1, `TopShouldStartLoadWithRequestEvent.kt:18`) e o iOS usa `URL == mainDocumentURL`, então o embed pode chegar como quadro principal e era bloqueado; passou a valer em qualquer quadro, mas só com o id do vídeo aberto |
+| O embed do YouTube pode recusar a reprodução dentro de WebView (erros 101/150/152/153) | `src/features/training/components/video-player.tsx` | Player abre mas não toca | **Ocorreu três vezes** no aparelho (Expo Go): embed direto, `react-native-youtube-iframe` com `baseUrl` `https://www.youtube.com` e com `https://com.evofit.app` (T20 a T27). `react-native-youtube-bridge` reproduziu no projeto de teste do responsável (T29 a T31), com origem padrão `https://localhost`. A reprodução só se confirma no aparelho; a falha cai em VID-07 com o código e o botão para o navegador |
+| O filtro padrão do pacote deixa passar `http:`, `intent:`, `data:` e qualquer host, e abre em `Linking.openURL` (app do YouTube) todo endereço de YouTube que não seja `/embed/` | `YoutubeView.tsx` (`handleShouldStartLoadWithRequest`, `originWhitelist={['*']}`) | Navegação do WebView para fora do player | `webViewProps` vem depois dos padrões no `<WebView>`, então `onShouldStartLoadWithRequest` e `originWhitelist` são substituídos: `isAllowedPlayerRequest` permite só `about:blank`, `about:srcdoc`, `https://localhost/` e o embed do próprio id, em qualquer quadro (Android entrega `isTopFrame` sempre `true`). **Risco aceito:** no iOS o `WKWebView` consulta o filtro também para sub-quadros do embed (`RNCWebViewImpl.m`); se o YouTube carregar ali um quadro de outro endereço (anúncio, conta), o filtro o bloqueia e o vídeo pode falhar. Sem aparelho iOS para confirmar, conferir no aparelho; se ocorrer, ampliar a lista com o host observado, nunca para `'*'` |
 | `react-native-webview` exige módulo nativo | `package.json` | Dev build precisa recompilar; Expo Go já inclui | Instalar com `npx expo install` (14.0.1 do SDK 58); mock global nos testes |
 | A rota de execução usa `FlatList` e cartões vizinhos podem ficar montados | `src/app/training/[date].tsx` | Vídeo tocando num cartão fora da tela | Prop `active` fecha o player quando a página muda (VID-04), com teste |
 | `deleteUnconcludedDraftsOnDate` apaga por data e o aluno pode ter reagendado a mesma data com outro treino | `drafts-repo.ts` | Rascunhos de um treino novo apagados | A remoção só roda depois de um 2xx do `DELETE` daquela data, quando não há mais agendamento; um novo agendamento cria `schedule_id` novo e rascunhos novos |
@@ -233,8 +249,8 @@ Nada novo no SQLite: a consulta de "concluído no aparelho" usa `drafts.workout_
 | Como o app obtém as datas agendadas | Campo aditivo `scheduled_dates` em `cycle-trainings` | Uma chamada que o app já faz; `calendar/month` não traz template nem cargas |
 | Como saber "concluído no aparelho" | `drafts` com `concluded_version > 0`, por `workout_date` | O rascunho concluído continua guardado até a retenção de 7 dias (TRAIN-23), cobrindo item na fila e já confirmado |
 | Confirmação de remoção | `Alert.alert` nativo | O mesmo padrão do diálogo de sair; nada de modal próprio |
-| Player | `react-native-youtube-iframe` (`useLocalHTML`, `baseUrlOverride` `https://com.evofit.app`) | Decisão do responsável (player no cartão); o `uri` direto do embed falhou no aparelho. O padrão do pacote usa uma página em `lonelycpp.github.io` (terceiro), desligada. Sem `youtube-nocookie` (o pacote não expõe `host`) |
-| Origem da página do player (decisão pendente) | `PLAYER_BASE_URL = https://com.evofit.app`, constante única | Identificador reverse-DNS público do app; o app não tem bundle id nem `package` em `app.json`. Definir os identificadores de loja é decisão do responsável e fora desta correção; depois, igualar a constante a eles |
+| Player | `react-native-youtube-bridge` (`useInlineHtml`, origem padrão do pacote) | Decisão do responsável (player no cartão); o `react-native-youtube-iframe` não reproduziu no aparelho e o `react-native-youtube-bridge` reproduziu num projeto de teste (Expo Go). Sem `youtube-nocookie` (o pacote não expõe `host`) |
+| Autoplay | `false`, com `controls: true` | O aluno toca para iniciar; o `autoplay: true` e o `muted: true` do exemplo do responsável eram do teste dele. Constante `PLAYER_VARS` |
 | Falha do embed | Mensagem e abrir no navegador | Mantém o vídeo acessível quando o embed é recusado |
 | Mock do player nos testes | Arquivo global `tests/setup-youtube.js` registrado em `jest.config.js` | Mesmo padrão do mock do NetInfo; evita repetir `jest.mock` por arquivo |
 | Remover sem `scheduled_dates` | Esconder tudo | Antes do deploy do backend não existe guarda; o app nunca chama o `DELETE` às cegas |

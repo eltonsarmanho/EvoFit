@@ -808,6 +808,74 @@ O player de T21 (`baseUrl` `https://www.youtube.com`) também não tocou no apar
 **Tests**: none
 **Gate**: build
 **Commit**: `docs(training): describe the app origin and the failure code`
+**Status**: Superseded (a origem `com.evofit.app` foi descartada; o texto vai em T32)
+
+---
+
+## Phase 10: Troca para react-native-youtube-bridge (T29-T32)
+
+Evidência de campo: o `react-native-youtube-iframe` não reproduziu no aparelho (Expo Go) em três tentativas (T21, T26, T27); o `react-native-youtube-bridge` reproduziu num projeto de teste do responsável com `useInlineHtml`, `controls`, origem padrão e os eventos `ready`, `stateChange` e `error`. A fase troca o player. `classifyVideoUrl` (lista de permissão) não muda.
+
+### T29: Registrar a troca de player e a auditoria do pacote
+
+**What**: Spec (formato do vídeo, origem, domínios, cookies, autoplay, VID-02, VID-07, VID-10), design (contrato do `VideoPlayer`, auditoria do pacote, riscos) e tasks da troca, com a evidência e o motivo.
+**Where**: `.specs/features/training-adjustments/spec.md`, `design.md`, `tasks.md`
+**Depends on**: T28
+**Requirement**: VID-02, VID-07, VID-10
+**Tests**: none
+**Gate**: build
+**Commit**: `docs(training): record the switch to react-native-youtube-bridge`
+**Status**: Done
+
+---
+
+### T30: Adicionar react-native-youtube-bridge
+
+**What**: Instalar `react-native-youtube-bridge` com `npx expo install` (peer `react-native-webview` já presente). O pacote antigo sai em T31, junto com o código que o usa, para cada commit continuar compilando.
+**Where**: `package.json`, `package-lock.json`
+**Depends on**: T29
+**Requirement**: VID-02
+**Tests**: none
+**Gate**: build
+**Commit**: `build(training): add react-native-youtube-bridge`
+**Status**: Pending
+
+---
+
+### T31: Player com react-native-youtube-bridge
+
+**What**: `VideoPlayer` com `useYouTubePlayer`, `useYouTubeEvent` e `YoutubeView` (`useInlineHtml`, `PLAYER_VARS`, `webViewProps` seguros e filtro `isAllowedPlayerRequest` com `PLAYER_BASE_URL` `https://localhost/`); `PlayerFailure` passa a vir de `error.code`; mock global do pacote; desinstalar `react-native-youtube-iframe`.
+**Where**: `package.json`, `package-lock.json`, `src/features/training/domain/video.ts`, `src/features/training/components/video-player.tsx`, `src/features/training/components/video-links.tsx`, `tests/setup-youtube.js`, `tests/training/*`, `tests/routes/training-route.test.tsx`, `tests/integration/training-adjustments.test.tsx`
+**Depends on**: T30
+**Reuses**: `classifyVideoUrl`, `VideoLinks`, `isAllowedPlayerRequest`
+**Requirement**: VID-01 a VID-11
+**Tests**: unit, component, integration
+
+**Done when**:
+
+- [ ] O pacote recebe só o `videoId` validado por `classifyVideoUrl`, nunca o endereço cru; `useInlineHtml` ligado e sem `webViewUrl`
+- [ ] `autoplay` e `muted` falsos, `controls` verdadeiro
+- [ ] Fecha ao trocar de exercício e ao sair da tela; offline mostra "Vídeo precisa de internet."
+- [ ] `error` do player mostra "(código N)" e "Abrir vídeo" na hora; sem `ready` em 20 s é falha; em `__DEV__` uma linha `[video] erro <código|timeout>`, sem endereço, id nem carga
+- [ ] Filtro de navegação da auditoria; `webViewProps` sem acesso a arquivos, sem janelas extras, sem conteúdo misto
+- [ ] Mutações: passar o endereço cru, não fechar ao trocar de exercício, não ir direto ao fallback derrubam algum teste
+- [ ] `react-native-youtube-iframe` removido (`package.json`, lockfile), `npx expo-doctor` 20/20 e `npm test` verde sem teste apagado ou enfraquecido
+
+**Gate**: full + `npx expo-doctor`
+**Commit**: `feat(training): play exercise videos with react-native-youtube-bridge`
+**Status**: Pending
+
+---
+
+### T32: Documentar o player novo
+
+**What**: Reescrever a linha "Exercise video" do `CLAUDE.md`.
+**Where**: `CLAUDE.md`
+**Depends on**: T31
+**Requirement**: VID-02, VID-07, VID-10
+**Tests**: none
+**Gate**: build
+**Commit**: `docs(training): describe the youtube bridge player`
 **Status**: Pending
 
 ---
@@ -815,7 +883,7 @@ O player de T21 (`baseUrl` `https://www.youtube.com`) também não tocou no apar
 ## Phase Execution Map
 
 ```
-Phase 1 → Phase 2 → Phase 3 → Phase 4 → Phase 5 → Phase 6 → Phase 7 → Phase 8 → Phase 9
+Phase 1 → Phase 2 → Phase 3 → Phase 4 → Phase 5 → Phase 6 → Phase 7 → Phase 8 → Phase 9 → Phase 10
 
 Phase 1:  T1 ------→ T2
 Phase 2:  T3 ------→ T4 ------→ T5 ------→ T6 ------→ T7
@@ -826,6 +894,7 @@ Phase 6:  T18 ------→ T19
 Phase 7:  T20 ------→ T21 ------→ T22
 Phase 8:  T23 ------→ T24
 Phase 9:  T25 ------→ T26 ------→ T27 ------→ T28
+Phase 10: T29 ------→ T30 ------→ T31 ------→ T32
 ```
 
 Execution is strictly sequential: one worker, one task at a time, in order. Batches for sub-agents (whole phases, about 7 tasks): B1 = Phases 1 and 2 (T1-T7), B2 = Phases 3 and 4 (T8-T13), B3 = Phases 5 and 6 (T14-T19).
