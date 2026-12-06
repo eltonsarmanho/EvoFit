@@ -158,13 +158,13 @@ T5 → T6 → T7 → T8 → T9
 
 **Done when**:
 
-- [ ] Afirma a ausência de `day-dot` e do nome do treino no rótulo da data; a mutação "não recarregar o mês" derruba o teste
-- [ ] Gate (full) e commit atômico, sem push
+- [x] Afirma a ausência de `day-dot` e do nome do treino no rótulo da data; a mutação "não recarregar o mês" derruba o teste
+- [x] Gate (full) e commit atômico, sem push
 
 **Tests**: integration
 **Gate**: full
 **Commit**: `test(diary): check the calendar loses the mark after removing`
-**Status**: Pending
+**Status**: Done
 
 ---
 

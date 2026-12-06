@@ -104,7 +104,7 @@ function Layout() {
   );
 }
 
-async function open(date: string) {
+async function open(date: string, initialUrl = `/diario/${date}`) {
   sessionManager.store.setState(
     {
       status: 'authenticated',
@@ -114,7 +114,7 @@ async function open(date: string) {
     },
     true,
   );
-  return renderRouter({ appDir: APP_DIR, overrides: { _layout: Layout, 'training/[date]': TrainingStub } }, { initialUrl: `/diario/${date}` });
+  return renderRouter({ appDir: APP_DIR, overrides: { _layout: Layout, 'training/[date]': TrainingStub } }, { initialUrl });
 }
 
 beforeEach(async () => {
@@ -207,6 +207,42 @@ describe('DIARY-24, DIARY-25: failures', () => {
     expect(await screen.findByText('Não foi possível carregar o dia. Tente de novo.')).toBeTruthy();
     await fireEvent.press(screen.getByRole('button', { name: 'Tentar de novo' }));
     expect(await screen.findByText('Carga registrada: 40-45kg')).toBeTruthy();
+  });
+});
+
+describe('DUNS-17: the calendar loses the mark after removing', () => {
+  const DATE = '2026-12-02';
+  const CELL = /quarta-feira, 2 de dezembro de 2026/;
+  let alertSpy: jest.SpyInstance;
+  beforeEach(() => {
+    alertSpy = jest.spyOn(Alert, 'alert').mockImplementation(() => undefined);
+    getExec.mockResolvedValue([]);
+    getCycles.mockResolvedValue(cyclesOf([{ date: DATE, has_executions: false }]));
+  });
+  afterEach(() => alertSpy.mockRestore());
+
+  it('back on the calendar the date has no dot and its label has no training name', async () => {
+    let removed = false;
+    getMonth.mockImplementation(async () => ({ days: [{ date: DATE, scheduled_training: removed ? null : 'Treino A' }] }));
+    unschedule.mockImplementation(async () => {
+      removed = true;
+    });
+    await open(DATE, '/diario');
+    const cell = () => screen.getByRole('button', { name: CELL });
+    await waitFor(() => expect(cell().props.accessibilityLabel).toContain('Treino A'));
+    expect(screen.getAllByTestId('day-dot')).toHaveLength(1);
+
+    await act(async () => router.push(`/diario/${DATE}`));
+    await fireEvent.press(await screen.findByRole('button', { name: 'Remover agendamento' }));
+    const buttons = alertSpy.mock.calls[0][2] as { onPress?: () => void }[];
+    getDay.mockRejectedValue(new AppApiError('http', { status: 404 }));
+    await act(async () => buttons[1].onPress?.());
+    await screen.findByText('Agendamento removido.');
+    await act(async () => router.back());
+
+    await waitFor(() => expect(screen).toHavePathname('/diario'));
+    await waitFor(() => expect(cell().props.accessibilityLabel).not.toContain('Treino A'));
+    expect(screen.queryAllByTestId('day-dot')).toHaveLength(0);
   });
 });
 
