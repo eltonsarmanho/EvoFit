@@ -283,6 +283,9 @@ describe('TrainingView period (EVO-01, EVO-05)', () => {
     // the 30-day content stays, with its own period in the text, and a busy indicator shows
     expect(screen.getByLabelText('Aeróbico Leve (Zona 2): 4')).toBeTruthy();
     expect(screen.getAllByRole('header', { name: /nos últimos 30 dias/ })).toHaveLength(2);
+    // every block names the period of its own content, so a half-switched screen is never ambiguous
+    expect(screen.getAllByText('Últimos 30 dias')).toHaveLength(3);
+    expect(screen.queryByText('Últimos 90 dias')).toBeNull();
     expect(screen.getByLabelText('Atualizando Intensidade')).toBeTruthy();
     expect(screen.queryByLabelText(/Zona 4\)/)).toBeNull();
 
@@ -299,7 +302,24 @@ describe('TrainingView period (EVO-01, EVO-05)', () => {
     expect(screen.getByText('80,0')).toBeTruthy();
     expect(screen.queryByText('12,0')).toBeNull();
     expect(screen.getAllByRole('header', { name: /nos últimos 90 dias/ })).toHaveLength(2);
+    expect(screen.getAllByText('Últimos 90 dias')).toHaveLength(3);
+    expect(screen.queryByText('Últimos 30 dias')).toBeNull();
     expect(screen.getByRole('image').props.accessibilityLabel).toMatch(/^Carga de treino dos últimos 90 dias/);
+  });
+
+  it('while only one block has answered, each block names its own period', async () => {
+    const gate = { intensity: deferred<Intensity>(), weekly: deferred<WeeklyLoad>() };
+    loadMock.mockImplementation((days) => Promise.resolve(days === 90 ? load90 : load30));
+    intensityMock.mockImplementation((days) => (days === 90 ? gate.intensity.promise : Promise.resolve(intensity30)));
+    weeklyMock.mockImplementation((days) => (days === 90 ? gate.weekly.promise : Promise.resolve(weekly30)));
+    await render(<Harness />, { wrapper });
+    await screen.findByLabelText('Aeróbico Leve (Zona 2): 4');
+
+    await fireEvent.press(screen.getByRole('tab', { name: '90 dias' }));
+
+    await screen.findByText('Risco alto');
+    expect(screen.getAllByText('Últimos 90 dias')).toHaveLength(1);
+    expect(screen.getAllByText('Últimos 30 dias')).toHaveLength(2);
   });
 
   it('a failure of the new period replaces the old content with the error', async () => {

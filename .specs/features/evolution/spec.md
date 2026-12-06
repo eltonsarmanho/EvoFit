@@ -193,3 +193,4 @@ Amendments after the independent verification (`validation.md`, G1-G11); fix tas
 - **EVO-21 (G2)**: the 44 pt targets of the period/mode switch and of "Cancelar" are asserted by tests.
 - **EVO-23 (G3)**: the 120-point cap is preventive (periods up to 90 days and `limit=50` stay below it today); it is asserted at screen level with 200 points.
 - **EVO-02 (G8)**: text amended above: the status is of the last day with data and carries its date.
+- **EVO-05 (G9a)**: while a period switch is under way each block shows "Últimos N dias" with the period of the content it draws, so blocks that answered at different times are never ambiguous.

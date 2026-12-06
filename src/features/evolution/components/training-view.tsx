@@ -60,7 +60,7 @@ type BlockProps<T> = {
   ) => { node: ReactNode; summary?: string } | null;
 };
 
-/** One chart in its four states, independent of the others (EVO-06). */
+/** One chart in its four states, independent of the others, with the period of what it draws (EVO-05, EVO-06). */
 function Block<T>({ title, query, days, render }: BlockProps<T>) {
   const { colors, spacing, radius, typography } = useTheme();
   const shown = useShown(query, days);
@@ -122,6 +122,11 @@ function Block<T>({ title, query, days, render }: BlockProps<T>) {
       ]}
     >
       <Heading title={title} summary={content?.summary} />
+      {shown ? (
+        <Text style={[typography.caption, { color: colors.textMuted }]}>
+          {`Últimos ${shown.days} dias`}
+        </Text>
+      ) : null}
       {body}
     </View>
   );
