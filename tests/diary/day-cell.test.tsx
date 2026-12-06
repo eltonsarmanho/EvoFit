@@ -28,6 +28,15 @@ describe('DIARY-05, DIARY-06, DIARY-07: marks', () => {
     expect(screen.queryByTestId('day-check', { includeHiddenElements: true })).toBeNull();
   });
 
+  it('the dot is decorative: no text of its own, the cell label carries the training name (DIARY-05)', async () => {
+    await render(<DayCell date={DATE} data={{ date: DATE, scheduled_training: 'Treino A' }} onPress={jest.fn()} />);
+
+    const dot = screen.getByTestId('day-dot');
+    expect(dot.props.accessibilityLabel).toBeUndefined();
+    expect(screen.queryByText('Treino agendado')).toBeNull();
+    expect(screen.getByRole('button').props.accessibilityLabel).toBe(`${LONG}, Treino A`);
+  });
+
   it('shows the check only when concluded', async () => {
     await render(<DayCell date={DATE} data={{ date: DATE, scheduled_training: 'Treino A' }} done onPress={jest.fn()} />);
 

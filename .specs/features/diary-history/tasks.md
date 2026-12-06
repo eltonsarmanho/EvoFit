@@ -1038,15 +1038,15 @@ T30 → T31 → T32 → T33 → T34 → T35 → T36 → T37
 
 **Done when**:
 
-- [ ] DIARY-05 descreve o ponto decorativo e o nome do treino no rótulo
-- [ ] Teste afirma o rótulo exato com o treino e que o ponto não tem rótulo próprio
-- [ ] Gate (quick): `npx jest <test files> && npm run typecheck && npx eslint <files changed>`
-- [ ] Commit atômico feito, sem push
+- [x] DIARY-05 descreve o ponto decorativo e o nome do treino no rótulo
+- [x] Teste afirma o rótulo exato com o treino e que o ponto não tem rótulo próprio
+- [x] Gate (quick): `npx jest <test files> && npm run typecheck && npx eslint <files changed>`
+- [x] Commit atômico feito, sem push
 
 **Tests**: component
 **Gate**: quick
 **Commit**: `test(diary): pin the day cell label per DIARY-05`
-**Status**: Pending
+**Status**: Done
 
 ---
 

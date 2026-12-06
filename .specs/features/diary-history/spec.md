@@ -74,7 +74,7 @@ Explicitamente excluído para evitar crescimento de escopo.
 2. The system SHALL exibir acima da grade o mês e o ano por extenso em português (por exemplo "Dezembro de 2026") e os botões "Mês anterior" e "Próximo mês".  <!-- DIARY-02 -->
 3. WHILE o mês exibido é o 24º mês antes do atual, the system SHALL manter "Mês anterior" desabilitado; WHILE é o 12º depois do atual, SHALL manter "Próximo mês" desabilitado.  <!-- DIARY-03 -->
 4. WHEN o aluno troca de mês THEN the system SHALL carregar o novo mês e exibir somente o resultado do mês escolhido por último, mesmo que uma resposta de outro mês chegue depois.  <!-- DIARY-04 -->
-5. WHERE o dia tem `scheduled_training` THEN the system SHALL marcar o dia como "Treino agendado" com um ponto e SHALL incluir o nome do treino no rótulo de acessibilidade da célula.  <!-- DIARY-05 -->
+5. WHERE o dia tem `scheduled_training` THEN the system SHALL marcar o dia com um ponto decorativo, sem texto próprio, e SHALL incluir o nome do treino no rótulo de acessibilidade da célula (por exemplo "<data por extenso>, Treino A"), que é o que anuncia o treino agendado.  <!-- DIARY-05 -->
 6. WHERE o dia está concluído (assumption) THEN the system SHALL exibir um ícone de check e o rótulo de acessibilidade "Treino concluído".  <!-- DIARY-06 -->
 7. WHERE o dia tem `intensity_zone` entre "Zona 0" e "Zona 5" THEN the system SHALL exibir um chip com o texto `Z0` a `Z5`; WHERE vale "Sem FC" THEN SHALL exibir o chip `S/FC`; para qualquer outro valor SHALL NOT exibir chip.  <!-- DIARY-07 -->
 8. The system SHALL colorir o chip da zona somente com tokens do tema e SHALL NOT usar `zone_color` do servidor.  <!-- DIARY-08 -->
