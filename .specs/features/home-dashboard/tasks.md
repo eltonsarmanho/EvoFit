@@ -87,15 +87,15 @@ T8 → T9
 
 **Done when**:
 
-- [ ] Tabela de `todayState`: carregando, falha, descanso, agendado, agendado com concluído só no aparelho (`resume`), concluído pelo servidor, `done` nulo
-- [ ] `nextWorkout`: sem ciclos, sem datas futuras, vários treinos, datas hoje ou passadas ignoradas, mesma data repetida
-- [ ] `recentWorkouts`: limite, ordem decrescente, futuro nunca, nome do servidor ou "Treino", `done` nulo
-- [ ] Gate (quick) e commit atômico, sem push
+- [x] Tabela de `todayState`: carregando, falha, descanso, agendado, agendado com concluído só no aparelho (`resume`), concluído pelo servidor, `done` nulo
+- [x] `nextWorkout`: sem ciclos, sem datas futuras, vários treinos, datas hoje ou passadas ignoradas, mesma data repetida
+- [x] `recentWorkouts`: limite, ordem decrescente, futuro nunca, nome do servidor ou "Treino", `done` nulo
+- [x] Gate (quick) e commit atômico, sem push
 
 **Tests**: unit
 **Gate**: quick
 **Commit**: `feat(home): add the today state, next workout and recent workouts`
-**Status**: Pending
+**Status**: Done
 
 ---
 
