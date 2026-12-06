@@ -37,7 +37,7 @@
 ### AD-005
 - **Decision**: Regra que impede perda de dados do aluno vale no servidor; o app só a reflete. Uma ação destrutiva (por exemplo desagendar um treino que apaga cargas em cascata) só é chamada pelo app depois da checagem local e o servidor continua a recusar com 409 quando a regra é violada.
 - **Reason**: O app não enxerga outro aparelho, a fila de outro dispositivo nem dados guardados velhos; só o servidor tem o estado completo.
-- **Trade-off**: Cada regra assim exige uma mudança no backend e um deploy autorizado antes de o botão aparecer; até lá o app esconde a ação (por exemplo UNSCH-14).
+- **Trade-off**: Cada regra assim exige uma mudança no backend e um deploy autorizado antes de o botão aparecer; até lá o app esconde a ação (por exemplo UNSCH-14); no Diário, em vez de esconder em silêncio, o dia diz o motivo (DUNS-03) e o botão aparece com a regra do servidor presente mesmo que a data não conste em `scheduled_dates`.
 - **Scope**: Toda ação destrutiva ou irreversível do app (`training-adjustments`, `diary-history` ao apagar execuções).
 - **Date**: 2026-12-05
 - **Status**: active
@@ -49,6 +49,6 @@
 - **Completed**: `mobile-auth` (PASS); `training-execution` (PASS, TRAIN-01..65); `training-adjustments` (PASS-WITH-GAPS com as lacunas fechadas, UNSCH-01..14, VID-01..11); `diary-history` (Execute concluído, DIARY-01..39); `diary-unschedule` spec, tasks e Execute (DUNS-01..18 em `Implementing`, ainda sem verificação independente)
 - **In-progress** (file:line): none
 - **Next step**: despachar o Verifier independente de `diary-unschedule` (autor != verificador; produz `validation.md`). Fora do código, com o responsável: verificação manual em aparelho, deploy do backend (`backend-mobile-auth` e os dois commits de `training-adjustments`, juntos), `git push`
-- **Blockers**: deploy do backend depende de autorização; a remoção no Diário só aparece com `scheduled_dates` (deploy de `training-adjustments`); M5 do `mobile-auth` no aparelho
+- **Blockers**: deploy do backend depende de autorização; a remoção no Diário só aparece com `scheduled_dates` em algum treino de `cycle-trainings` (deploy de `training-adjustments`); sem isso a tela diz "ainda não está disponível"; M5 do `mobile-auth` no aparelho
 - **Uncommitted files**: `.specs/LESSONS.md` e `.specs/lessons.json` (fora do escopo desta feature)
 - **Branch**: main (local, sem push)

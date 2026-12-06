@@ -290,10 +290,10 @@ Revisão deliberada do DUNS-01..04 (decisão do responsável): o botão sumia em
 
 **Done when**:
 
-- [ ] `CLAUDE.md` descreve a regra nova em uma linha, sem infraestrutura
-- [ ] Gate (full) e commit atômico, sem push
+- [x] `CLAUDE.md` descreve a regra nova em uma linha, sem infraestrutura
+- [x] Gate (full) e commit atômico, sem push
 
 **Tests**: none (documentação)
 **Gate**: full
 **Commit**: `docs(diary): record the revised removal visibility rule`
-**Status**: Pending
+**Status**: Done
