@@ -1,8 +1,9 @@
-import { router, useIsFocused, useLocalSearchParams } from 'expo-router';
+import { useIsFocused, useLocalSearchParams } from 'expo-router';
 import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react';
 import { ActivityIndicator, FlatList, ScrollView, StyleSheet, Text, View, useWindowDimensions } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
+import { StackHeader } from '@/components/navigation/stack-header';
 import { Button } from '@/components/ui/button';
 import { ExerciseCard } from '@/features/training/components/exercise-card';
 import { OfflineBanner } from '@/features/training/components/offline-banner';
@@ -18,11 +19,6 @@ const pad = (value: number) => String(value).padStart(2, '0');
 function formatDateTime(epochMs: number): string {
   const date = new Date(epochMs);
   return `${pad(date.getDate())}/${pad(date.getMonth() + 1)}/${date.getFullYear()} ${pad(date.getHours())}:${pad(date.getMinutes())}`;
-}
-
-function leave() {
-  if (router.canGoBack()) router.back();
-  else router.replace('/');
 }
 
 export default function TrainingRoute() {
@@ -59,8 +55,10 @@ export default function TrainingRoute() {
   );
 
   // Every block pads itself horizontally: the pager must span the full screen width to page correctly.
+  // The native bar covers the top inset (NAV-23); leaving needs no dialog, the drafts stay on the device (NAV-22).
   const shell = (children: ReactNode) => (
-    <SafeAreaView style={[styles.fill, { backgroundColor: colors.background }]}>
+    <SafeAreaView edges={['left', 'right', 'bottom']} style={[styles.fill, { backgroundColor: colors.background }]}>
+      <StackHeader title={workout.training?.type ?? 'Treino'} parent="/" backTitle="Voltar" />
       <View style={[styles.fill, { paddingVertical: spacing.lg, gap: spacing.md }]}>{children}</View>
     </SafeAreaView>
   );
@@ -82,7 +80,6 @@ export default function TrainingRoute() {
           {workout.message}
         </Text>
         {canRetry ? <Button label="Tentar de novo" onPress={() => void workout.refetch()} /> : null}
-        <Button label="Voltar" onPress={leave} />
       </View>,
     );
   }
@@ -95,7 +92,6 @@ export default function TrainingRoute() {
         </Text>
         <ProgressBar done={workout.progress.done} total={workout.progress.total} />
         <Button label="Revisar exercícios" onPress={() => setReviewing(true)} />
-        <Button label="Voltar" onPress={leave} />
       </View>,
     );
   }
@@ -106,11 +102,6 @@ export default function TrainingRoute() {
         <OfflineBanner />
         {workout.source === 'cache' && workout.fetchedAt !== null ? (
           <Text style={[typography.caption, { color: colors.textMuted }]}>{`Dados de ${formatDateTime(workout.fetchedAt)}`}</Text>
-        ) : null}
-        {workout.training ? (
-          <Text accessibilityRole="header" style={[typography.heading, { color: colors.text }]}>
-            {workout.training.type}
-          </Text>
         ) : null}
         <ProgressBar done={workout.progress.done} total={workout.progress.total} />
         <Text style={[typography.caption, { color: colors.textMuted }]}>{`Exercício ${current + 1} de ${total}`}</Text>

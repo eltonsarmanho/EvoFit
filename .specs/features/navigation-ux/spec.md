@@ -136,29 +136,29 @@ Escopo médio: dimensões presentes cobertas abaixo; as demais N/A para este esc
 
 | Requirement ID | Story | Phase | Status |
 | -------------- | ----- | ----- | ------ |
-| NAV-01 | P1: Voltar nativo | Tasks | Pending |
+| NAV-01 | P1: Voltar nativo | Execute | Implementing |
 | NAV-02 | P1: Voltar nativo | Tasks | Pending |
 | NAV-03 | P1: Voltar nativo | Tasks | Pending |
 | NAV-04 | P1: Voltar nativo | Tasks | Pending |
 | NAV-05 | P1: Voltar nativo | Execute | Implementing |
 | NAV-06 | P1: Voltar nativo | Execute | Implementing |
-| NAV-07 | P1: Voltar nativo | Tasks | Pending |
+| NAV-07 | P1: Voltar nativo | Execute | Implementing |
 | NAV-08 | P1: Voltar nativo | Tasks | Pending |
 | NAV-09 | P1: Voltar nativo | Tasks | Pending |
 | NAV-10 | P1: Voltar nativo | Execute | Implementing |
-| NAV-11 | P1: Títulos | Tasks | Pending |
-| NAV-12 | P1: Títulos | Tasks | Pending |
+| NAV-11 | P1: Títulos | Execute | Implementing |
+| NAV-12 | P1: Títulos | Execute | Implementing |
 | NAV-13 | P1: Títulos | Tasks | Pending |
 | NAV-14 | P1: Títulos | Tasks | Pending |
 | NAV-15 | P1: Títulos | Tasks | Pending |
-| NAV-16 | P1: Voltar nativo | Tasks | Pending |
-| NAV-17 | P1: Títulos | Tasks | Pending |
+| NAV-16 | P1: Voltar nativo | Execute | Implementing |
+| NAV-17 | P1: Títulos | Execute | Implementing |
 | NAV-18 | P1: Títulos | Tasks | Pending |
-| NAV-19 | P1: Títulos | Tasks | Pending |
+| NAV-19 | P1: Títulos | Execute | Implementing |
 | NAV-20 | P2: Tema | Execute | Implementing |
 | NAV-21 | P1: Voltar nativo | Execute | Implementing |
-| NAV-22 | P1: Voltar nativo | Tasks | Pending |
-| NAV-23 | P2: Tema | Tasks | Pending |
+| NAV-22 | P1: Voltar nativo | Execute | Implementing |
+| NAV-23 | P2: Tema | Execute | Implementing |
 | NAV-24 | P2: Tema | Tasks | Pending |
 
 **Coverage:** 24 total, 24 mapped to tasks (NAV-24 e a parte de gesto de NAV-21 só com verificação manual), 0 unmapped.

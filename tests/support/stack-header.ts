@@ -25,3 +25,6 @@ export const shownTitles = () => shownHeaders().map((props) => props.title);
 
 /** Props of the native screens of every stack on screen. */
 export const nativeScreens = () => collect('RNSScreen', () => true);
+
+/** `edges` of every safe-area view on screen. */
+export const safeAreaEdges = () => collect('RNCSafeAreaView', () => true).map((props) => props.edges);

@@ -67,13 +67,13 @@ T1 → T2 → T3 → T4 → T5 → T6
 
 **Done when**:
 
-- [ ] Título por estado (pronto, carregando, erro), botão sem histórico leva a `/` sem diálogo, nenhum "Voltar" no corpo (erro e concluído)
-- [ ] Gate (full) e commit atômico, sem push
+- [x] Título por estado (pronto, carregando, erro), botão sem histórico leva a `/` sem diálogo, nenhum "Voltar" no corpo (erro e concluído)
+- [x] Gate (full) e commit atômico, sem push
 
 **Tests**: integration
 **Gate**: full
 **Commit**: `feat(training): show the native bar on the workout screen`
-**Status**: Pending
+**Status**: Done
 
 ---
 

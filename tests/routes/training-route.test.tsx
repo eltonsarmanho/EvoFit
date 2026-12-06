@@ -3,7 +3,7 @@ import path from 'path';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { router, Slot, Stack } from 'expo-router';
 import { act, fireEvent, renderRouter, screen, waitFor } from 'expo-router/testing-library';
-import { Dimensions } from 'react-native';
+import { Alert, Dimensions } from 'react-native';
 
 import { sessionManager } from '@/features/auth/session';
 import { closeWorkout } from '@/features/training/draft-store';
@@ -14,6 +14,7 @@ import { migrate } from '@/services/local-store/migrations';
 import { getOutboxItem } from '@/services/local-store/outbox-repo';
 
 import { createSqliteDb, type TestDb } from '../support/sqlite-db';
+import { safeAreaEdges, shownHeaders, shownTitles } from '../support/stack-header';
 
 const APP_DIR = path.resolve(__dirname, '../../src/app');
 const DATE = '2026-12-04';
@@ -448,5 +449,95 @@ describe('TRAIN-14: "Treino concluído"', () => {
 
     expect(screen.getByText('Exercício 1 de 3')).toBeTruthy();
     expect(screen.queryByText('Treino concluído')).toBeNull();
+  });
+});
+
+describe('navigation-ux: the native bar of the workout', () => {
+  const ready = pinned({
+    status: 'ready',
+    exercises: day.exercises,
+    training: { scheduleId: 10, type: 'Treino A', date: DATE },
+    progress: { done: 0, total: 3, text: '0 de 3 exercícios' },
+  });
+
+  it('NAV-01, NAV-11, NAV-17: the bar shows the training type and the body keeps only the progress', async () => {
+    useWorkout.mockReturnValue(ready);
+    await open(`/training/${DATE}`, StackLayout);
+
+    expect(shownTitles()).toEqual(['Treino A']);
+    expect(screen.queryByText('Treino A')).toBeNull();
+    expect(screen.getByText('0 de 3 exercícios')).toBeTruthy();
+    expect(screen.getByText('Exercício 1 de 3')).toBeTruthy();
+  });
+
+  it('NAV-23: the body leaves the top inset to the bar', async () => {
+    useWorkout.mockReturnValue(ready);
+    await open(`/training/${DATE}`, StackLayout);
+
+    expect(safeAreaEdges()).toEqual([{ top: 'off', right: 'additive', bottom: 'additive', left: 'additive' }]);
+  });
+
+  it('NAV-16: the iOS back is labelled "Voltar"', async () => {
+    useWorkout.mockReturnValue(ready);
+    await open(`/training/${DATE}`, StackLayout);
+
+    expect(shownHeaders()[0].backTitle).toBe('Voltar');
+  });
+
+  it.each([
+    ['loading', null],
+    ['error', 'Não foi possível carregar o treino.'],
+    ['none', 'Nenhum treino agendado para este dia.'],
+  ] as const)('NAV-12: %s shows "Treino" in the bar', async (status, message) => {
+    useWorkout.mockReturnValue(pinned({ status, message }));
+    await open(`/training/${DATE}`, StackLayout);
+
+    expect(shownTitles()).toEqual(['Treino']);
+  });
+
+  it.each([
+    ['error', true],
+    ['none', false],
+  ] as const)('NAV-19: %s has no "Voltar" in the body, only the one of the bar', async (status, retry) => {
+    useWorkout.mockReturnValue(pinned({ status, message: 'Não foi possível carregar o treino.' }));
+    await open(`/training/${DATE}`, StackLayout);
+
+    expect(shownTitles()).toHaveLength(1); // the bar is there, so its "Voltar" is the only one
+    expect(screen.getAllByRole('button', { name: 'Voltar' })).toHaveLength(1);
+    expect(screen.queryAllByRole('button', { name: 'Tentar de novo' })).toHaveLength(retry ? 1 : 0);
+  });
+
+  it('NAV-19: "Treino concluído" keeps "Revisar exercícios" and has no "Voltar" in the body', async () => {
+    useWorkout.mockReturnValue(pinned({ ...ready, allSaved: true, progress: { done: 3, total: 3, text: '3 de 3 exercícios' } }));
+    await open(`/training/${DATE}`, StackLayout);
+
+    expect(screen.getByText('Treino concluído')).toBeTruthy();
+    expect(screen.getByRole('button', { name: 'Revisar exercícios' })).toBeTruthy();
+    expect(shownTitles()).toHaveLength(1); // the bar is there, so its "Voltar" is the only one
+    expect(screen.getAllByRole('button', { name: 'Voltar' })).toHaveLength(1);
+  });
+
+  it('NAV-07, NAV-22: opened without history, "Voltar" goes to "/" with no dialog and the drafts stay', async () => {
+    await upsertDraft(mockDb, '7', {
+      schedule_id: 10,
+      exercise_id: 1,
+      workout_date: DATE,
+      loads: '["40"]',
+      checked: '[true,false,false]',
+      concluded_version: 0,
+      saved_version: 0,
+      dirty: 1,
+      updated_at: 1,
+    });
+    getDay.mockResolvedValue(day);
+    await open(`/training/${DATE}`, StackLayout);
+    await screen.findByText('Exercício 1 de 3');
+    const alert = jest.spyOn(Alert, 'alert');
+
+    await fireEvent.press(screen.getByRole('button', { name: 'Voltar' }));
+
+    await waitFor(() => expect(screen).toHavePathname('/'));
+    expect(alert).not.toHaveBeenCalled();
+    expect(await mockDb.all('SELECT exercise_id FROM drafts')).toEqual([{ exercise_id: 1 }]);
   });
 });
