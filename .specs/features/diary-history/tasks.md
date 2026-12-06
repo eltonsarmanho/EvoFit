@@ -713,16 +713,16 @@ T28 → T29 → T30
 
 **Done when**:
 
-- [ ] `registered`: "Carga registrada: 40-45kg" e "3 séries" quando existir; vazio: "Peso corporal"
-- [ ] `pending`: carga do rascunho com selo "Pendente de envio"; `none`: "Sem carga registrada"
-- [ ] Nunca mostra `weight` sugerido
-- [ ] Gate (quick): `npx jest <arquivos de teste da task> && npm run typecheck && npx eslint <arquivos da task>`
-- [ ] Commit atômico feito, sem push
+- [x] `registered`: "Carga registrada: 40-45kg" e "3 séries" quando existir; vazio: "Peso corporal"
+- [x] `pending`: carga do rascunho com selo "Pendente de envio"; `none`: "Sem carga registrada"
+- [x] Nunca mostra `weight` sugerido
+- [x] Gate (quick): `npx jest <arquivos de teste da task> && npm run typecheck && npx eslint <arquivos da task>`
+- [x] Commit atômico feito, sem push
 
 **Tests**: component
 **Gate**: quick
 **Commit**: `feat(diary): add the exercise load row`
-**Status**: Pending
+**Status**: Done
 
 ---
 
