@@ -139,16 +139,16 @@ T12 → T13
 
 **Done when**:
 
-- [ ] Ordenação independente da ordem recebida, com empate por `id`
-- [ ] Peso nulo sai da série e continua na lista
-- [ ] Validação: vazio, 0, 500,1, "72,5", "72.5", texto, gordura 100,1, cintura 301, data futura e válido
-- [ ] Textos de variação e tendência em pt-BR com sinal correto
-- [ ] Gate (quick) e commit atômico, sem push
+- [x] Ordenação independente da ordem recebida, com empate por `id`
+- [x] Peso nulo sai da série e continua na lista
+- [x] Validação: vazio, 0, 500,1, "72,5", "72.5", texto, gordura 100,1, cintura 301, data futura e válido
+- [x] Textos de variação e tendência em pt-BR com sinal correto
+- [x] Gate (quick) e commit atômico, sem push
 
 **Tests**: unit
 **Gate**: quick
 **Commit**: `feat(evolution): add the body composition and form domain`
-**Status**: Pending
+**Status**: Done
 
 ---
 
