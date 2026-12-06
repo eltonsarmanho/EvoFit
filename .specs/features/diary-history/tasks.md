@@ -1066,16 +1066,16 @@ T30 → T31 → T32 → T33 → T34 → T35 → T36 → T37
 
 **Done when**:
 
-- [ ] Teste vermelho primeiro: com cópia guardada e falha parcial há exatamente um botão "Tentar de novo"
-- [ ] Sem falha parcial, o selo mantém o seu botão; sem cópia, o botão da falha parcial segue como está
-- [ ] Mutação rápida: reexibir o botão duplicado faz o teste cair
-- [ ] Gate (quick): `npx jest <test files> && npm run typecheck && npx eslint <files changed>`
-- [ ] Commit atômico feito, sem push
+- [x] Teste vermelho primeiro: com cópia guardada e falha parcial há exatamente um botão "Tentar de novo"
+- [x] Sem falha parcial, o selo mantém o seu botão; sem cópia, o botão da falha parcial segue como está
+- [x] Mutação rápida: reexibir o botão duplicado faz o teste cair
+- [x] Gate (quick): `npx jest <test files> && npm run typecheck && npx eslint <files changed>`
+- [x] Commit atômico feito, sem push
 
 **Tests**: component
 **Gate**: quick
 **Commit**: `fix(diary): show a single retry in the progression`
-**Status**: Pending
+**Status**: Done
 
 ---
 

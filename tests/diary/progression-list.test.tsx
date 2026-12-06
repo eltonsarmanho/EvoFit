@@ -173,6 +173,29 @@ describe('DIARY-33: partial failure', () => {
   });
 });
 
+describe('DIARY-33, DIARY-36: stored copy and partial failure together', () => {
+  it('keeps one "Tentar de novo", the stored copy one, which reloads everything', async () => {
+    const retryFailed = jest.fn();
+    mockProgression = progressionOf({
+      total: 3,
+      done: 3,
+      failed: ['2026-12-02'],
+      retryFailed,
+      source: 'cache',
+      fetchedAt: Date.now() - 3 * 60_000,
+    });
+    await render(<ProgressionList cycles={cycles} />);
+    await fireEvent.press(screen.getByRole('button', { name: 'Treino A — 2 de 3 concluídos' }));
+
+    expect(screen.getByText('Atualizado há 3 min')).toBeTruthy();
+    expect(screen.getByText('Não foi possível carregar 1 sessão.')).toBeTruthy();
+    expect(screen.getAllByRole('button', { name: 'Tentar de novo' })).toHaveLength(1);
+    await fireEvent.press(screen.getByRole('button', { name: 'Tentar de novo' }));
+    expect(retryFailed).not.toHaveBeenCalled();
+    expect(mockUseProgression.mock.calls.length).toBeGreaterThan(1);
+  });
+});
+
 describe('DIARY-36: stored copy', () => {
   it('shows "Atualizado há" when the sessions came from the stored copy', async () => {
     mockProgression = progressionOf({ total: 2, done: 2, source: 'cache', fetchedAt: Date.now() - 3 * 60_000 });

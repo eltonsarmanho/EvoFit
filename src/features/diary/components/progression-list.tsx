@@ -89,10 +89,11 @@ function Sessions({ training, local, onReload }: { training: CycleTraining; loca
     .map((entry) => entry.date);
   const progression = useProgression(dates);
   const failedCount = progression.failed.length;
+  const stale = progression.source === 'cache' && !progression.loading;
 
   return (
     <View style={{ gap: spacing.md }}>
-      {progression.source === 'cache' && !progression.loading ? (
+      {stale ? (
         <StaleLabel fetchedAt={progression.fetchedAt} onRetry={onReload} />
       ) : null}
       {progression.loading ? (
@@ -109,7 +110,7 @@ function Sessions({ training, local, onReload }: { training: CycleTraining; loca
           <Text accessibilityRole="alert" style={[typography.body, { color: colors.text }]}>
             {failedCount === 1 ? 'Não foi possível carregar 1 sessão.' : `Não foi possível carregar ${failedCount} sessões.`}
           </Text>
-          <Button label="Tentar de novo" onPress={progression.retryFailed} />
+          {stale ? null : <Button label="Tentar de novo" onPress={progression.retryFailed} />}
         </View>
       ) : null}
     </View>
