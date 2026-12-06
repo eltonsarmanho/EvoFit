@@ -162,15 +162,15 @@ T12 → T13
 
 **Done when**:
 
-- [ ] Escala: mínimo igual ao máximo, valores negativos, zero e série de um ponto
-- [ ] Uma e duas séries, legenda em texto, rótulo de acessibilidade presente
-- [ ] Nenhuma cor literal no arquivo (varredura do código-fonte)
-- [ ] Gate (quick) e commit atômico, sem push
+- [x] Escala: mínimo igual ao máximo, valores negativos, zero e série de um ponto
+- [x] Uma e duas séries, legenda em texto, rótulo de acessibilidade presente
+- [x] Nenhuma cor literal no arquivo (varredura do código-fonte)
+- [x] Gate (quick) e commit atômico, sem push
 
 **Tests**: component
 **Gate**: quick
 **Commit**: `feat(ui): add an svg line chart`
-**Status**: Pending
+**Status**: Done
 
 ---
 

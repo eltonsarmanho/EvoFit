@@ -1,0 +1,122 @@
+import { useState } from 'react';
+import { View, Text, type LayoutChangeEvent } from 'react-native';
+import Svg, { Circle, G, Line, Polyline, Text as SvgText } from 'react-native-svg';
+
+import type { ThemeColors } from '@/theme/tokens';
+import { useTheme } from '@/theme/use-theme';
+
+import { dayNumber, niceScale, scaleLinear } from './scale';
+
+export type LineSeries = {
+  /** Shown in the text legend, so the lines never depend on color alone (EVO-07). */
+  name: string;
+  /** Theme token of the line. */
+  color: keyof ThemeColors;
+  /** `x` is a `YYYY-MM-DD` date, in any order. */
+  points: { x: string; y: number }[];
+};
+
+type LineChartProps = {
+  /** One or two series sharing the same axes. */
+  series: LineSeries[];
+  /** Summary read by the screen reader in place of the drawing (EVO-07). */
+  accessibilityLabel: string;
+  formatValue: (value: number) => string;
+  /** Label of the first and last date under the chart. */
+  formatDate: (iso: string) => string;
+  /** Starts the value axis at 0 (loads); weight and measures leave it out. */
+  includeZero?: boolean;
+  height?: number;
+};
+
+const DEFAULT_WIDTH = 320;
+const PAD = { top: 12, right: 12, bottom: 28, left: 48 };
+
+/** Line chart drawn with `react-native-svg`: a point per value, a line only from two points on (EVO-02, EVO-08). */
+export function LineChart({
+  series,
+  accessibilityLabel,
+  formatValue,
+  formatDate,
+  includeZero = false,
+  height = 200,
+}: LineChartProps) {
+  const { colors, spacing, typography } = useTheme();
+  const [width, setWidth] = useState(DEFAULT_WIDTH);
+  const onLayout = (event: LayoutChangeEvent) =>
+    setWidth(Math.round(event.nativeEvent.layout.width) || DEFAULT_WIDTH);
+
+  const all = series.flatMap((s) => s.points);
+  if (all.length === 0) return null;
+  const days = all.map((p) => dayNumber(p.x));
+  const firstDay = Math.min(...days);
+  const lastDay = Math.max(...days);
+  const values = all.map((p) => p.y);
+  const axis = niceScale(includeZero ? Math.min(0, ...values) : Math.min(...values), Math.max(...values));
+  const left = PAD.left;
+  const right = width - PAD.right;
+  const top = PAD.top;
+  const bottom = height - PAD.bottom;
+  const x = (iso: string) => scaleLinear(dayNumber(iso), firstDay, lastDay, left, right);
+  const y = (value: number) => scaleLinear(value, axis.min, axis.max, bottom, top);
+  const labelSize = typography.caption.fontSize;
+  const first = all.find((p) => dayNumber(p.x) === firstDay)!.x;
+  const last = all.find((p) => dayNumber(p.x) === lastDay)!.x;
+
+  return (
+    <View
+      accessible
+      accessibilityRole="image"
+      accessibilityLabel={accessibilityLabel}
+      onLayout={onLayout}
+      style={{ gap: spacing.sm }}
+    >
+      <Svg width={width} height={height}>
+        {axis.ticks.map((tick) => (
+          <G key={`tick-${tick}`}>
+            <Line x1={left} x2={right} y1={y(tick)} y2={y(tick)} stroke={colors.border} strokeWidth={1} />
+            <SvgText testID="y-label" x={left - 6} y={y(tick) + labelSize / 3} fontSize={labelSize} fill={colors.textMuted} textAnchor="end">
+              {formatValue(tick)}
+            </SvgText>
+          </G>
+        ))}
+        <SvgText testID="x-label" x={left} y={height - 8} fontSize={labelSize} fill={colors.textMuted} textAnchor="start">
+          {formatDate(first)}
+        </SvgText>
+        {lastDay !== firstDay && (
+          <SvgText testID="x-label" x={right} y={height - 8} fontSize={labelSize} fill={colors.textMuted} textAnchor="end">
+            {formatDate(last)}
+          </SvgText>
+        )}
+        {series.map((s, index) => {
+          const sorted = [...s.points].sort((a, b) => dayNumber(a.x) - dayNumber(b.x));
+          return (
+            <G key={s.name}>
+              {sorted.length >= 2 && (
+                <Polyline
+                  testID={`line-${s.name}`}
+                  points={sorted.map((p) => `${x(p.x)},${y(p.y)}`).join(' ')}
+                  fill="none"
+                  stroke={colors[s.color]}
+                  strokeWidth={2}
+                  strokeDasharray={index === 1 ? '6 4' : undefined}
+                />
+              )}
+              {sorted.map((p, i) => (
+                <Circle key={i} testID={`point-${s.name}`} cx={x(p.x)} cy={y(p.y)} r={sorted.length > 60 ? 1.5 : 3} fill={colors[s.color]} />
+              ))}
+            </G>
+          );
+        })}
+      </Svg>
+      <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: spacing.md }}>
+        {series.map((s) => (
+          <View key={s.name} style={{ flexDirection: 'row', alignItems: 'center', gap: spacing.xs }}>
+            <View style={{ width: 12, height: 12, borderRadius: 6, backgroundColor: colors[s.color] }} />
+            <Text style={[typography.caption, { color: colors.text }]}>{s.name}</Text>
+          </View>
+        ))}
+      </View>
+    </View>
+  );
+}
