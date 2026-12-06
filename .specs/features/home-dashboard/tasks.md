@@ -130,16 +130,16 @@ T8 → T9
 
 **Done when**:
 
-- [ ] Carregando, erro sem cópia, dado da rede e dado da cópia (`stale` preenchido) por bloco
-- [ ] Semana que cruza dois meses pede os dois; semana de um mês só pede um
-- [ ] `refresh` recarrega e sempre termina, mesmo com falha; foco invalida só `cycle-trainings` e o mês de hoje
-- [ ] Nenhuma chamada a `getDayExercises` nem `getExecutions`
-- [ ] Gate (quick) e commit atômico, sem push
+- [x] Carregando, erro sem cópia, dado da rede e dado da cópia (`stale` preenchido) por bloco
+- [x] Semana que cruza dois meses pede os dois; semana de um mês só pede um
+- [x] `refresh` recarrega e sempre termina, mesmo com falha; foco invalida só `cycle-trainings` e o mês de hoje
+- [x] Nenhuma chamada a `getDayExercises` nem `getExecutions`
+- [x] Gate (quick) e commit atômico, sem push
 
 **Tests**: unit
 **Gate**: quick
 **Commit**: `feat(home): compose the home data from the diary and the cycles`
-**Status**: Pending
+**Status**: Done
 
 ---
 
