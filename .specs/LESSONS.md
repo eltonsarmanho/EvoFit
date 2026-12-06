@@ -122,6 +122,24 @@ Seen once or not yet corroborated. Tracked, not trusted.
 - evidence: NAV-10 tests/ui/stack-header.test.tsx:53-68 (ui)
 - last seen: 2026-12-06T22:11:25Z
 
+### L-019 - When a state depends on a second read, show loading until that read answers instead of rendering the unknown fallback that later flips.
+- signal: `spec_precision_gap` · recurrence: 1 feature(s) · scope: `routes` · harmful: 0
+- features: home-dashboard
+- evidence: HOME-05/HOME-06 use-home.ts:42 (routes)
+- last seen: 2026-12-06T22:39:43Z
+
+### L-020 - Scan every file of a feature folder for hard-coded colors, not only the screen file.
+- signal: `surviving_mutant` · recurrence: 1 feature(s) · scope: `theme` · harmful: 0
+- features: home-dashboard
+- evidence: M29 tests/auth/home-screen.test.tsx:209 (theme)
+- last seen: 2026-12-06T22:39:43Z
+
+### L-021 - Pin the time zone to one that observes DST in jest setup, or clock-change tests prove nothing on a no-DST host.
+- signal: `surviving_mutant` · recurrence: 1 feature(s) · scope: `tests` · harmful: 0
+- features: home-dashboard
+- evidence: M26 tests/home/week.test.ts:57 (tests)
+- last seen: 2026-12-06T22:39:43Z
+
 ## Quarantined (failed when applied - ignore)
 
 A confirmed lesson that recurred alongside failure. Kept for the maintainer to review.

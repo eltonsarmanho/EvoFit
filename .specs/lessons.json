@@ -3,7 +3,7 @@
   "promote_threshold": 2,
   "window_days": 45,
   "quarantine_threshold": 2,
-  "next_id": 19,
+  "next_id": 22,
   "lessons": [
     {
       "id": "L-001",
@@ -328,6 +328,60 @@
       ],
       "created": "2026-12-06T22:11:25Z",
       "last_seen": "2026-12-06T22:11:25Z"
+    },
+    {
+      "id": "L-019",
+      "key": "spec_precision_gap::when a state depends on a second read show loading until that read answers instead of rendering the unknown fallback that later flips",
+      "text": "When a state depends on a second read, show loading until that read answers instead of rendering the unknown fallback that later flips.",
+      "signal": "spec_precision_gap",
+      "scope": "routes",
+      "status": "candidate",
+      "features": [
+        "home-dashboard"
+      ],
+      "recurrence": 1,
+      "harmful": 0,
+      "evidence": [
+        "HOME-05/HOME-06 use-home.ts:42 (routes)"
+      ],
+      "created": "2026-12-06T22:39:43Z",
+      "last_seen": "2026-12-06T22:39:43Z"
+    },
+    {
+      "id": "L-020",
+      "key": "surviving_mutant::scan every file of a feature folder for hard coded colors not only the screen file",
+      "text": "Scan every file of a feature folder for hard-coded colors, not only the screen file.",
+      "signal": "surviving_mutant",
+      "scope": "theme",
+      "status": "candidate",
+      "features": [
+        "home-dashboard"
+      ],
+      "recurrence": 1,
+      "harmful": 0,
+      "evidence": [
+        "M29 tests/auth/home-screen.test.tsx:209 (theme)"
+      ],
+      "created": "2026-12-06T22:39:43Z",
+      "last_seen": "2026-12-06T22:39:43Z"
+    },
+    {
+      "id": "L-021",
+      "key": "surviving_mutant::pin the time zone to one that observes dst in jest setup or clock change tests prove nothing on a no dst host",
+      "text": "Pin the time zone to one that observes DST in jest setup, or clock-change tests prove nothing on a no-DST host.",
+      "signal": "surviving_mutant",
+      "scope": "tests",
+      "status": "candidate",
+      "features": [
+        "home-dashboard"
+      ],
+      "recurrence": 1,
+      "harmful": 0,
+      "evidence": [
+        "M26 tests/home/week.test.ts:57 (tests)"
+      ],
+      "created": "2026-12-06T22:39:43Z",
+      "last_seen": "2026-12-06T22:39:43Z"
     }
   ]
 }
