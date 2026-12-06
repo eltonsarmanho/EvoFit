@@ -2,7 +2,7 @@ import type { BodyHistory, Measurement, MeasurementRequest } from '@/services/en
 
 import { formatBrDate } from '@/features/training/domain/dates';
 
-import { formatNumber } from './format';
+import { formatDate, formatNumber } from './format';
 
 /** Latest first, `id` descending on the same date; the order of the response is never assumed (EVO-11). */
 export function sortMeasurements(measurements: Measurement[]): Measurement[] {
@@ -20,6 +20,20 @@ export function weightSeries(measurements: Measurement[]): WeightPoint[] {
     .flatMap((m) =>
       m.weight === null || m.weight === undefined ? [] : [{ id: m.id, date: m.measurement_date, value: m.weight }],
     );
+}
+
+/** Screen reader text of the weight chart: period, extremes and last value (EVO-07). `series` is oldest first. */
+export function weightSummary(series: WeightPoint[]): string {
+  if (series.length === 0) return 'Peso: sem medições.';
+  const first = series[0];
+  const last = series[series.length - 1];
+  const kg = (value: number) => `${formatNumber(value)} kg`;
+  if (series.length === 1) return `Peso em ${formatDate(first.date)}: ${kg(first.value)}.`;
+  const values = series.map((p) => p.value);
+  return (
+    `Peso de ${formatDate(first.date)} a ${formatDate(last.date)}: mínimo ${kg(Math.min(...values))}, ` +
+    `máximo ${kg(Math.max(...values))}, último ${kg(last.value)}.`
+  );
 }
 
 /** `+1,5 kg`, `−2,0 kg` (U+2212) or `sem variação`; `null` when the server has no change (EVO-08). */

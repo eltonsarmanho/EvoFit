@@ -274,15 +274,15 @@ T12 → T13
 
 **Done when**:
 
-- [ ] Estados: carregando, erro, vazio, com dados e com medição sem peso
-- [ ] Lista da mais recente à mais antiga mesmo com a resposta fora de ordem
-- [ ] Peso atual, variação e tendência em pt-BR
-- [ ] Gate (quick) e commit atômico, sem push
+- [x] Estados: carregando, erro, vazio, com dados e com medição sem peso
+- [x] Lista da mais recente à mais antiga mesmo com a resposta fora de ordem
+- [x] Peso atual, variação e tendência em pt-BR
+- [x] Gate (quick) e commit atômico, sem push
 
 **Tests**: component
 **Gate**: quick
 **Commit**: `feat(evolution): add the body view`
-**Status**: Pending
+**Status**: Done
 
 ---
 

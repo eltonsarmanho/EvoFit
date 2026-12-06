@@ -5,6 +5,7 @@ import {
   validateMeasurement,
   weightChangeText,
   weightSeries,
+  weightSummary,
   type MeasurementInput,
 } from '@/features/evolution/domain/body';
 import type { Measurement } from '@/services/endpoints/body-composition';
@@ -164,5 +165,20 @@ describe('validateMeasurement (EVO-13)', () => {
       bodyFat: 'A gordura deve ficar entre 0 e 100%.',
       waist: 'A cintura deve ficar entre 0 e 300 cm.',
     });
+  });
+});
+
+describe('weightSummary (EVO-07)', () => {
+  const point = (id: number, date: string, value: number) => ({ id, date, value });
+
+  it('gives period, extremes and last value in pt-BR', () => {
+    expect(weightSummary([point(1, '2026-11-01', 70), point(2, '2026-11-15', 73.25), point(3, '2026-12-01', 72.5)])).toBe(
+      'Peso de 01/11 a 01/12: mínimo 70,0 kg, máximo 73,3 kg, último 72,5 kg.',
+    );
+  });
+
+  it('a single point and no point have their own text', () => {
+    expect(weightSummary([point(1, '2026-12-01', 72.5)])).toBe('Peso em 01/12: 72,5 kg.');
+    expect(weightSummary([])).toBe('Peso: sem medições.');
   });
 });
