@@ -14,6 +14,9 @@ import { migrate } from '@/services/local-store/migrations';
 import { getResponse, putResponse } from '@/services/local-store/response-cache-repo';
 
 import { createSqliteDb, type TestDb } from '../support/sqlite-db';
+import { unrefQueryTimers } from '../support/unref-query-timers';
+
+unrefQueryTimers();
 
 let mockDb: TestDb;
 let mockUserId: number | null = 7;
@@ -60,6 +63,7 @@ beforeEach(async () => {
   onlineManager.setOnline(true);
 });
 afterEach(() => {
+  client.clear(); // drops gc and retry timers, so no worker keeps one alive
   jest.useRealTimers();
   mockDb.close();
 });

@@ -18,6 +18,9 @@ import {
 import { migrate } from '@/services/local-store/migrations';
 
 import { createSqliteDb, type TestDb } from '../support/sqlite-db';
+import { unrefQueryTimers } from '../support/unref-query-timers';
+
+unrefQueryTimers();
 
 const APP_DIR = path.resolve(__dirname, '../../src/app');
 const NOW = new Date(2026, 11, 4, 12, 0, 0);
@@ -105,6 +108,7 @@ beforeEach(async () => {
   client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
 });
 afterEach(() => {
+  client.clear(); // drops gc and retry timers, so no worker keeps one alive
   jest.useRealTimers();
   mockDb.close();
 });

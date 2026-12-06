@@ -15,6 +15,9 @@ import { migrate } from '@/services/local-store/migrations';
 import { putResponse } from '@/services/local-store/response-cache-repo';
 
 import { createSqliteDb, type TestDb } from '../support/sqlite-db';
+import { unrefQueryTimers } from '../support/unref-query-timers';
+
+unrefQueryTimers();
 
 let mockDb: TestDb;
 
@@ -72,11 +75,14 @@ const loads: Record<string, Execution[]> = {
   ],
 };
 
+let client: QueryClient;
+
 function wrapper({ children }: { children: ReactNode }) {
-  return <QueryClientProvider client={new QueryClient()}>{children}</QueryClientProvider>;
+  return <QueryClientProvider client={client}>{children}</QueryClientProvider>;
 }
 
 beforeEach(async () => {
+  client = new QueryClient();
   mockDb = await createSqliteDb();
   await migrate(mockDb);
   getDay.mockReset();
@@ -87,7 +93,10 @@ beforeEach(async () => {
     return date ? loads[date] : [];
   });
 });
-afterEach(() => mockDb.close());
+afterEach(() => {
+  client.clear(); // drops gc and retry timers, so no worker keeps one alive
+  mockDb.close();
+});
 
 describe('DIARY-31: reads only the given dates', () => {
   it('two reads per date, in no other date', async () => {

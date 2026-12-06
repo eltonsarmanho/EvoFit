@@ -15,6 +15,9 @@ import { resetFakeSecureStore } from '../support/fake-secure-store';
 import { APP_DIR } from '../support/render-routes';
 import { resetAppForTest } from '../support/reset-app';
 import { createSqliteDb, type TestDb } from '../support/sqlite-db';
+import { unrefQueryTimers } from '../support/unref-query-timers';
+
+unrefQueryTimers();
 
 let mockDb: TestDb;
 

@@ -1124,15 +1124,16 @@ T30 → T31 → T32 → T33 → T34 → T35 → T36 → T37
 
 **Done when**:
 
-- [ ] `client.clear()` no `afterEach` de cada teste do diário que cria `QueryClient`
-- [ ] `npm test -- --silent` três vezes sem "A worker process has failed to exit gracefully" (ou causa investigada e reportada, sem enfraquecer testes)
-- [ ] Gate (full): `npm run typecheck && npm run lint && npm test`
-- [ ] Commit atômico feito, sem push
+- [x] `client.clear()` no `afterEach` de cada teste do diário que cria `QueryClient`
+- [x] Causa do aviso: a espera de 1 s de uma consulta com falha repetível (`shouldRetry`) mantém um timer real vivo depois do teste e `clear()` não a cancela; `tests/support/unref-query-timers.ts` torna esses timers não bloqueantes nos testes do diário (sem mudar o que cada teste afirma)
+- [x] `npm test -- --silent` três vezes sem "A worker process has failed to exit gracefully" (ou causa investigada e reportada, sem enfraquecer testes)
+- [x] Gate (full): `npm run typecheck && npm run lint && npm test`
+- [x] Commit atômico feito, sem push
 
 **Tests**: none
 **Gate**: full
 **Commit**: `test(diary): clear query clients after each test`
-**Status**: Pending
+**Status**: Done
 
 ---
 

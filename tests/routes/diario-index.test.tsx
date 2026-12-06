@@ -12,6 +12,9 @@ import { migrate } from '@/services/local-store/migrations';
 import { putResponse } from '@/services/local-store/response-cache-repo';
 
 import { createSqliteDb, type TestDb } from '../support/sqlite-db';
+import { unrefQueryTimers } from '../support/unref-query-timers';
+
+unrefQueryTimers();
 
 const APP_DIR = path.resolve(__dirname, '../../src/app');
 // Local noon, so the local calendar date is 2026-12-04 in any time zone.
@@ -116,6 +119,7 @@ beforeEach(async () => {
   client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
 });
 afterEach(() => {
+  client.clear(); // drops gc and retry timers, so no worker keeps one alive
   jest.useRealTimers();
   mockDb.close();
 });
