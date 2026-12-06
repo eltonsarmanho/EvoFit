@@ -216,15 +216,15 @@ T8 → T9
 
 **Done when**:
 
-- [ ] "Sair" continua com o portão existente; os testes de AUTH (`root-layout`, saudação) seguem verdes
-- [ ] Puxar para atualizar chama `refresh`; foco recarrega; rótulo de cópia e banner offline aparecem e somem
-- [ ] Início continua sem barra de navegação (NAV-04) e sem chamada a `exercises/{date}` além do aquecimento do layout das abas
-- [ ] Gate (full) e commit atômico, sem push
+- [x] "Sair" continua com o portão existente; os testes de AUTH (`root-layout`, saudação) seguem verdes
+- [x] Puxar para atualizar chama `refresh`; foco recarrega; rótulo de cópia e banner offline aparecem e somem
+- [x] Início continua sem barra de navegação (NAV-04) e sem chamada a `exercises/{date}` além do aquecimento do layout das abas
+- [x] Gate (full) e commit atômico, sem push
 
 **Tests**: integration
 **Gate**: full
 **Commit**: `feat(home): replace the placeholder with the home dashboard`
-**Status**: Pending
+**Status**: Done
 
 ---
 

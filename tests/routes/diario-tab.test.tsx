@@ -1,7 +1,6 @@
 import fs from 'fs';
 import path from 'path';
 
-import { Slot } from 'expo-router';
 import { fireEvent, renderRouter, screen } from 'expo-router/testing-library';
 import { Text } from 'react-native';
 
@@ -10,7 +9,7 @@ import { getOutbox } from '@/features/training/outbox';
 import { migrate } from '@/services/local-store/migrations';
 
 import { resetFakeSecureStore } from '../support/fake-secure-store';
-import { APP_DIR, renderRoutes, studentUser } from '../support/render-routes';
+import { APP_DIR, NeutralRoot, renderRoutes, studentUser } from '../support/render-routes';
 import { resetAppForTest } from '../support/reset-app';
 import { createSqliteDb, type TestDb } from '../support/sqlite-db';
 
@@ -50,7 +49,7 @@ describe('DIARY-01: Diário tab', () => {
       { status: 'authenticated', generation: 1, session: { accessToken: 'a.b.c', refreshToken: 'refresh-1', user: studentUser }, endReason: null },
       true,
     );
-    await renderRouter({ appDir: APP_DIR, overrides: { _layout: Slot, '(tabs)/diario/index': CalendarStub } }, { initialUrl: '/' });
+    await renderRouter({ appDir: APP_DIR, overrides: { _layout: NeutralRoot, '(tabs)/diario/index': CalendarStub } }, { initialUrl: '/' });
 
     await fireEvent.press(screen.getByText('Diário'));
 

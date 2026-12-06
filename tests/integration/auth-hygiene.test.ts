@@ -390,7 +390,7 @@ describe('static scan of the auth code', () => {
     expect(inDir('services/session').length).toBeGreaterThan(3);
     expect(inDir('services/api').length).toBeGreaterThan(2);
     expect(named('services/endpoints/auth.ts')).toHaveLength(1);
-    expect(inDir('features/auth').length).toBeGreaterThan(8);
+    expect(inDir('features/auth').length).toBeGreaterThan(7); // the placeholder home moved to features/home
     expect(inDir('app').length).toBeGreaterThan(3);
   });
 

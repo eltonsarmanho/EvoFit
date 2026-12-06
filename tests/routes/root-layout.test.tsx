@@ -121,7 +121,10 @@ describe('initial route by stored session (AUTH-15, AUTH-16, AUTH-20)', () => {
     expect(screen.getByText('Olá, Ana!')).toBeTruthy();
     expect(loginFormVisible()).toBe(false);
     expect(shownTitles()).toEqual([]); // NAV-04: the home has no bar
-    expect(fake.calls.map((call) => `${call.method} ${call.url}`)).toEqual([`GET http://api.test/api${ME}`]); // /me still unanswered
+    // /me still unanswered; the only auth call (the Início reads its own data from the diary endpoints)
+    expect(fake.calls.map((call) => `${call.method} ${call.url}`).filter((call) => call.includes('/auth/'))).toEqual([
+      `GET http://api.test/api${ME}`,
+    ]);
     gate.resolve();
   });
 

@@ -238,7 +238,7 @@ describe('logout (AUTH-36, AUTH-38)', () => {
     await openHomeSignedIn();
     fake.on('POST', LOGOUT, { status: 500 });
     queryClient.setQueryData(['diary', '2026-12-04'], { exercises: [] });
-    expect(queryClient.getQueryCache().getAll()).toHaveLength(1);
+    expect(queryClient.getQueryData(['diary', '2026-12-04'])).toEqual({ exercises: [] }); // the Início may hold its own reads too
 
     await fireEvent.press(screen.getByRole('button', { name: 'Sair' }));
     await waitFor(() => expect(loginFormVisible()).toBe(true));

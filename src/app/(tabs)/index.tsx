@@ -1,5 +1,5 @@
-import { HomePlaceholder } from '@/features/auth/components/home-placeholder';
+import { HomeScreen } from '@/features/home/components/home-screen';
 
 export default function HomeRoute() {
-  return <HomePlaceholder />;
+  return <HomeScreen />;
 }
