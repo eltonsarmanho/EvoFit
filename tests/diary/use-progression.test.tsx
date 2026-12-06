@@ -176,6 +176,22 @@ describe('DIARY-31, DIARY-32: exercises and variation', () => {
     expect(result.current.exercises[1].entries[1].variation).toBe('−5 kg');
   });
 
+  it('a load in an unknown format is shown as it came and gets no variation', async () => {
+    getExec.mockImplementation(async (scheduleId) =>
+      scheduleId === 1209
+        ? [{ exercise_id: 1, actual_weight: '3x12', sets_completed: 3 }]
+        : [{ exercise_id: 1, actual_weight: '40kg', sets_completed: 3 }],
+    );
+
+    const { result } = await renderHook(() => useProgression(['2026-12-02', '2026-12-09']), { wrapper });
+
+    await waitFor(() => expect(result.current.loading).toBe(false));
+    expect(result.current.exercises[0].entries).toEqual([
+      { date: '2026-12-02', text: '40kg', variation: null },
+      { date: '2026-12-09', text: '3x12', variation: null },
+    ]);
+  });
+
   it('an exercise without an execution in a session has no entry for it', async () => {
     getExec.mockImplementation(async (scheduleId) =>
       scheduleId === 1202 ? [{ exercise_id: 1, actual_weight: '40kg', sets_completed: 3 }] : loads['2026-12-09'],

@@ -979,17 +979,17 @@ T30 → T31 → T32 → T33 → T34 → T35 → T36 → T37
 
 **Done when**:
 
-- [ ] Teste vermelho primeiro: `"3x12"`, `"3 x 12"`, `"12 reps"`, `"elástico 2"` -> `null`; depois verde
-- [ ] Formatos válidos (pirâmide, valor único com vírgula ou ponto, com ou sem `kg`) seguem com o maior número
-- [ ] Progressão com carga em formato desconhecido mostra o texto como veio e nenhuma variação
-- [ ] Mutação rápida: afrouxar a validação faz o teste cair
-- [ ] Gate (quick): `npx jest <test files> && npm run typecheck && npx eslint <files changed>`
-- [ ] Commit atômico feito, sem push
+- [x] Teste vermelho primeiro: `"3x12"`, `"3 x 12"`, `"12 reps"`, `"elástico 2"` -> `null`; depois verde
+- [x] Formatos válidos (pirâmide, valor único com vírgula ou ponto, com ou sem `kg`) seguem com o maior número
+- [x] Progressão com carga em formato desconhecido mostra o texto como veio e nenhuma variação
+- [x] Mutação rápida: afrouxar a validação faz o teste cair
+- [x] Gate (quick): `npx jest <test files> && npm run typecheck && npx eslint <files changed>`
+- [x] Commit atômico feito, sem push
 
 **Tests**: unit
 **Gate**: quick
 **Commit**: `fix(diary): ignore load text in unknown formats`
-**Status**: Pending
+**Status**: Done
 
 ---
 

@@ -12,9 +12,29 @@ describe('DIARY-32: topLoad', () => {
     expect(topLoad(text)).toBe(expected);
   });
 
+  it.each([
+    ['40', 40],
+    ['42,5', 42.5],
+    ['42.5', 42.5],
+    ['40 kg', 40],
+    ['40KG', 40],
+    [' 10-20-30kg ', 30],
+    ['10-20-30', 30],
+  ])('%j is a known format with top load %d', (text, expected) => {
+    expect(topLoad(text)).toBe(expected);
+  });
+
   it.each(['', null, undefined, 'peso livre', 'kg'])('%j has no number', (text) => {
     expect(topLoad(text)).toBeNull();
   });
+
+  // "3x12" is 3 sets of 12 reps, not a load: unknown formats give no load and so no variation.
+  it.each(['3x12', '3 x 12', '12 reps', 'elástico 2', '40kg 3x12', '-40kg', '40-kg'])(
+    '%j is not a known load format',
+    (text) => {
+      expect(topLoad(text)).toBeNull();
+    },
+  );
 });
 
 describe('DIARY-32: formatVariation', () => {
