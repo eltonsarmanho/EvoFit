@@ -1,0 +1,86 @@
+import { Text, View } from 'react-native';
+
+import type { ThemeColors } from '@/theme/tokens';
+import { useTheme } from '@/theme/use-theme';
+
+export type StackSegment = { key: string; label: string; value: number; color: keyof ThemeColors };
+export type StackColumn = {
+  key: string;
+  /** Text under the column, such as the week start date. */
+  label: string;
+  total: number;
+  /** Bottom to top, in the order given; zero segments are not drawn. */
+  segments: StackSegment[];
+};
+
+type StackedBarsProps = {
+  columns: StackColumn[];
+  formatValue: (value: number) => string;
+};
+
+const AREA_HEIGHT = 140;
+const MIN_COLUMN_HEIGHT = 4;
+
+/** One column per week with its segments by zone, the total on top and a text legend (EVO-04, EVO-07). */
+export function StackedBars({ columns, formatValue }: StackedBarsProps) {
+  const { colors, spacing, radius, typography } = useTheme();
+  const max = Math.max(0, ...columns.map((column) => column.total));
+  const legend = new Map<string, StackSegment>();
+  for (const column of columns) for (const segment of column.segments) legend.set(segment.label, segment);
+  const legendItems = [...legend.values()].sort((a, b) => a.label.localeCompare(b.label));
+
+  return (
+    <View style={{ gap: spacing.md }}>
+      <View style={{ flexDirection: 'row', alignItems: 'flex-end', gap: spacing.xs }}>
+        {columns.map((column) => {
+          const height = max > 0 ? (column.total / max) * AREA_HEIGHT : 0;
+          const parts = column.segments.map((segment) => `${segment.label}: ${formatValue(segment.value)}`);
+          return (
+            <View
+              key={column.key}
+              accessible
+              accessibilityLabel={`${column.label}: ${formatValue(column.total)}${parts.length > 0 ? `. ${parts.join('; ')}` : ''}`}
+              style={{ flex: 1, alignItems: 'center', gap: spacing.xs }}
+            >
+              <Text style={[typography.caption, { color: colors.text }]} numberOfLines={1}>
+                {formatValue(column.total)}
+              </Text>
+              <View
+                testID={`stack-${column.key}`}
+                style={{
+                  alignSelf: 'stretch',
+                  height,
+                  minHeight: column.total > 0 ? MIN_COLUMN_HEIGHT : 0,
+                  flexDirection: 'column-reverse',
+                  borderRadius: radius.sm,
+                  overflow: 'hidden',
+                }}
+              >
+                {column.segments
+                  .filter((segment) => segment.value > 0)
+                  .map((segment) => (
+                    <View
+                      key={segment.key}
+                      testID={`segment-${column.key}-${segment.key}`}
+                      style={{ height: (segment.value / max) * AREA_HEIGHT, minHeight: 2, backgroundColor: colors[segment.color] }}
+                    />
+                  ))}
+              </View>
+              <Text style={[typography.caption, { color: colors.textMuted }]} numberOfLines={1}>
+                {column.label}
+              </Text>
+            </View>
+          );
+        })}
+      </View>
+      <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: spacing.md }}>
+        {legendItems.map((item) => (
+          <View key={item.label} style={{ flexDirection: 'row', alignItems: 'center', gap: spacing.xs }}>
+            <View style={{ width: 12, height: 12, borderRadius: 6, backgroundColor: colors[item.color] }} />
+            <Text style={[typography.caption, { color: colors.text }]}>{item.label}</Text>
+          </View>
+        ))}
+      </View>
+    </View>
+  );
+}

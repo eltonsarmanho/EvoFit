@@ -184,15 +184,15 @@ T12 → T13
 
 **Done when**:
 
-- [ ] Largura proporcional ao maior valor, zero sem barra mas com rótulo, tudo zero tratado pelo chamador
-- [ ] Cada barra com o rótulo "Zona N" e a quantidade em texto (não só cor)
-- [ ] Colunas empilhadas na ordem das zonas e total por semana
-- [ ] Gate (quick) e commit atômico, sem push
+- [x] Largura proporcional ao maior valor, zero sem barra mas com rótulo, tudo zero tratado pelo chamador
+- [x] Cada barra com o rótulo "Zona N" e a quantidade em texto (não só cor)
+- [x] Colunas empilhadas na ordem das zonas e total por semana
+- [x] Gate (quick) e commit atômico, sem push
 
 **Tests**: component
 **Gate**: quick
 **Commit**: `feat(ui): add bar list and stacked bars charts`
-**Status**: Pending
+**Status**: Done
 
 ---
 
