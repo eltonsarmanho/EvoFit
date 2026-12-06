@@ -74,6 +74,23 @@ describe('Button', () => {
     expect(flat('Abrir').backgroundColor).toBe(colors.primary);
   });
 
+  it('only destructive has a border, and both variants keep the same outer size', async () => {
+    await render(
+      <>
+        <Button label="Remover" onPress={jest.fn()} variant="destructive" />
+        <Button label="Abrir" onPress={jest.fn()} />
+      </>,
+    );
+    const flat = (name: string) => StyleSheet.flatten(screen.getByRole('button', { name }).props.style);
+    const outer = (style: ReturnType<typeof flat>) => ({
+      height: style.paddingVertical + (style.borderWidth ?? 0),
+      width: style.paddingHorizontal + (style.borderWidth ?? 0),
+    });
+    expect(flat('Abrir').borderWidth ?? 0).toBe(0);
+    expect(flat('Remover').borderWidth).toBe(1);
+    expect(outer(flat('Remover'))).toEqual(outer(flat('Abrir')));
+  });
+
   it('destructive keeps role, loading, busy and the blocked tap', async () => {
     const onPress = jest.fn();
     await render(<Button label="Remover" onPress={onPress} variant="destructive" loading />);

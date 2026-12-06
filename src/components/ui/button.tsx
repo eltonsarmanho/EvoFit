@@ -16,6 +16,8 @@ export function Button({ label, onPress, loading = false, disabled = false, vari
   const { colors, spacing, radius, typography } = useTheme();
   const blocked = disabled || loading;
   const destructive = variant === 'destructive';
+  // The outline adds to the box, so the padding gives it back: both variants keep the same size (DUNS-05).
+  const border = destructive ? 1 : 0;
   const tint = destructive ? colors.danger : colors.onPrimary;
 
   return (
@@ -29,11 +31,11 @@ export function Button({ label, onPress, loading = false, disabled = false, vari
         styles.base,
         {
           backgroundColor: destructive ? 'transparent' : colors.primary,
-          borderColor: destructive ? colors.danger : colors.primary,
-          borderWidth: 1,
+          borderColor: colors.danger,
+          borderWidth: border,
           borderRadius: radius.md,
-          paddingVertical: spacing.md,
-          paddingHorizontal: spacing.lg,
+          paddingVertical: spacing.md - border,
+          paddingHorizontal: spacing.lg - border,
           gap: spacing.sm,
           opacity: blocked ? 0.6 : 1,
         },

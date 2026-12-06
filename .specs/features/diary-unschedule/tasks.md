@@ -218,10 +218,10 @@ T5 → T6 → T7 → T8 → T9
 
 **Done when**:
 
-- [ ] `primary` sem borda; `destructive` com borda e altura/largura totais iguais às do `primary`
-- [ ] Gate (full) e commit atômico, sem push
+- [x] `primary` sem borda; `destructive` com borda e altura/largura totais iguais às do `primary`
+- [x] Gate (full) e commit atômico, sem push
 
 **Tests**: component
 **Gate**: full
 **Commit**: `fix(ui): draw the border only on the destructive button`
-**Status**: Pending
+**Status**: Done
