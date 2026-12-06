@@ -94,15 +94,15 @@ T12 → T13
 
 **Done when**:
 
-- [ ] Schema aceita histórico vazio, medições com campos nulos e a resposta real
-- [ ] `createMeasurement` envia só os campos informados, sem `google_id`, e aceita o 201
-- [ ] 404 e 422 chegam como `AppApiError` com `status` (AD-003)
-- [ ] Gate (quick) e commit atômico, sem push
+- [x] Schema aceita histórico vazio, medições com campos nulos e a resposta real
+- [x] `createMeasurement` envia só os campos informados, sem `google_id`, e aceita o 201
+- [x] 404 e 422 chegam como `AppApiError` com `status` (AD-003)
+- [x] Gate (quick) e commit atômico, sem push
 
 **Tests**: unit
 **Gate**: quick
 **Commit**: `feat(evolution): add the body composition endpoints`
-**Status**: Pending
+**Status**: Done
 
 ---
 
