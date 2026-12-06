@@ -318,3 +318,80 @@ typecheck 0, lint 0, `npm test` 3 rodadas (109 suítes, 1764 passed, 0 avisos de
 1. **Manual, obrigatório (VID-02, VID-04, VID-10)**: no aparelho, Expo Go, Android e iOS: (a) "Ver vídeo" toca sem erro 153/150; (b) no iOS, o filtro não bloqueia quadros de que o embed precisa (consentimento `consent.youtube.com`, anúncios `googleads`/`doubleclick`): se o player ficar preto ou cair no timeout de 20 s, é isso; (c) tocar no logo/"Assistir no YouTube" e no título não abre nada nem navega o cartão; (d) o áudio para ao trocar de exercício e ao sair; (e) offline mostra "Vídeo precisa de internet.".
 2. **P1 (decisão, privacidade)**: modo sem cookies ainda pendente ("Confirmed? n").
 3. Nota: `mediaPlaybackRequiresUserAction: true` sobrescreve o `false` do pacote; com `play={false}` é coerente, mas o aparelho deve confirmar que o toque no player inicia a reprodução.
+
+## Delta: player react-native-youtube-bridge
+
+### Validation: delta da troca de player (T29-T32; commits 8567790, 3d54d05, 188e015, 90293c9) - PASS-WITH-GAPS (VID-01..11 com teste que fixa o valor do spec; 47/51 mutantes mortos; reprodução real NÃO provada)
+
+**Date**: 2026-12-06
+**Spec**: `spec.md` (VID-02, VID-07 e VID-10 "Changed after verification (T31)"; sem IDs novos).
+**Verifier**: sub-agentes independentes (autor != verificador) em 4 lentes: segurança, spec, ciclo de vida e mutação. `failedLenses` vazio: nenhuma lente deixou de ser executada. A lente de segurança foi só leitura de código e das fontes do pacote (não executou testes); a de ciclo de vida rodou `expo-doctor` (20/20) e leu código. O sensor de mutação rodou em worktree descartável (árvore real sem alterações, `git status` limpo salvo `.claude/` não rastreado).
+**Redator**: reconferiu por amostragem `video.ts:59-67` (filtro), `video-player.tsx:15,47,51,55,70,71,77` (timeout 20 s, `failure.current`, `originWhitelist ['*']`, `mixedContentMode 'never'`), `video-links.tsx:36-53` (reset ao desativar, `active &&`) e `PLAYER_BASE_URL` em `video.ts:15`: todas as evidências do dossiê conferem. `validation.md` não tinha nenhuma menção ao bridge antes deste delta.
+
+**Gate**: `npm run typecheck` 0; `npm run lint` 0; testes de vídeo isolados (`video-player`, `video-links`, `video.test.ts`) 3 suítes, 228 testes verdes; suíte completa rodada pelo orquestrador: 109 suítes, 1841 testes verdes; `npx expo-doctor` 20/20.
+
+**Limite do jest (explícito)**: a reprodução real do vídeo, o comportamento do filtro no WebView nativo (Android e iOS, incluindo quadros internos), o Hermes e a parada do áudio NÃO são prováveis em jest. `tests/setup-youtube.js` mocka o pacote (o `YoutubeView` vira um `View` que espalha as props), então `onMessage`, o evento `ready`, o parse de erros (1000), o `onError` da WebView (1001) e a ordem de espalhamento de `webViewProps` do pacote real nunca são exercitados. Só a função de filtro e o `createOnShouldStartLoadWithRequest` real do `react-native-webview` rodam de verdade.
+
+#### Evidência por requisito
+
+| VID | Evidência (teste) | Fixa o valor do spec | Resultado |
+| --- | ----------------- | -------------------- | --------- |
+| VID-01 | `tests/training/video-links.test.tsx:85-111`; `video.test.ts:7-37` | sim | OK |
+| VID-02 | `video-player.test.tsx:18-26` (videoId, `useInlineHtml`, sem `webViewUrl`, config `{autoplay:false,controls:true,playsinline:false,rel:false,muted:false}`); `video-links.test.tsx:121-131`; `exercise-card.test.tsx:305-323` | sim (o HTML real do pacote depende do mock) | OK, reprodução pendente em aparelho |
+| VID-03 | `video-links.test.tsx:133-152` | sim | OK |
+| VID-04 | `video-links.test.tsx:262-291`; `exercise-card.test.tsx:343-358`; `tests/routes/training-route.test.tsx:316-376`; `video-player.test.tsx:60-66` (destroy no unmount) | sim (parada real do áudio não é verificável) | OK, áudio pendente em aparelho |
+| VID-05 | `video-links.test.tsx:154-166` (depende de `key`; mutante M24 morto) | sim | OK |
+| VID-06 | `video-links.test.tsx:168-200`; integração `training-adjustments.test.tsx` | sim | OK |
+| VID-07 | `video-player.test.tsx:96-186` (100, 101, 150, 152, 153, 1001, -2; código inválido; log `[video] erro N\|timeout`; nada fora de `__DEV__`; timeout); `video-links.test.tsx:202-260`; `video.test.ts:270-291` | sim | PARCIAL (ver G2, G3, G4) |
+| VID-08 | `video-links.test.tsx:22-46`; `video.test.ts:40-67` | sim | OK |
+| VID-09 | `video-links.test.tsx:48-69,106-110`; `video.test.ts:69-95` | sim | OK |
+| VID-10 | `video-player.test.tsx:68-153` (flags do WebView, `originWhitelist ['*']`, passagem pelo `createOnShouldStartLoadWithRequest` real, sem `Linking`); `video.test.ts:168-267` | sim (teste mais forte; filtro padrão do pacote é descartado pelo mock) | OK, filtro em aparelho pendente |
+| VID-11 | `exercise-card.test.tsx:325-341`; integração `training-adjustments.test.tsx` | sim | OK |
+
+`classifyVideoUrl` (allow-list de entrada) está intacta: o diff `188e015^..188e015` em `video.ts` só mexe em `PLAYER_BASE_URL` (`https://localhost/`), nos tipos de falha e na comparação do `href`.
+
+#### Auditoria de segurança e privacidade
+
+- **Rede**: com `useInlineHtml` o pacote só contata `www.youtube.com` (`iframe_api` e o embed). `webViewUrl` (`react-native-youtube-bridge.pages.dev`) e `useYoutubeOEmbed` não são usados; `video-player.tsx` não passa `webViewUrl` nem `origin`. Resíduo aceito: o JS do `iframe_api` roda no quadro principal com a ponte `ReactNativeWebView` (confiança no Google).
+- **Filtro de navegação** (`video.ts:59-67`): só `about:blank`, `about:srcdoc`, `https://localhost/` exato e `https://www.youtube.com/embed/<id-do-vídeo>` (sem userinfo nem porta). Sem brecha na análise estática (esquemas `http`, `intent`, `vnd.youtube`, `data`, `javascript`, `blob`, `file`, hosts parecidos, outro id, `%2f`, `..`). O jest usa o `URL` do Node; no app o `URL` vem do whatwg-url do Expo e pode divergir em casos de borda (item de aparelho).
+- **Props do WebView**: `originWhitelist ['*']`, `mixedContentMode 'never'`, acesso a arquivos e universal desligados, janelas múltiplas e `javaScriptCanOpenWindowsAutomatically` desligados. `mediaPlaybackRequiresUserAction=false` vem do pacote, com `autoplay:false` no `playerVars`.
+- **Mensagens do WebView** (Minor): o pacote não valida forma nem origem do quadro; um quadro hostil poderia enviar `ready` ou `error` e causar só negação do player ou fallback indevido. O app reduz o código a inteiro (`playerErrorFailure`) e nunca interpola texto do WebView. Sem gravação de estado, chamada de API ou segredo no WebView.
+- **Privacidade** (Minor): o embed vem de `www.youtube.com`, sem modo sem cookies; o YouTube recebe IP, agente, id do vídeo, origem `https://localhost` e pode gravar cookies (o `CookieManager` do Android é compartilhado). Registrado em `spec.md:55` e `design.md:222,252`. Documentação desatualizada: o `CLAUDE.md` ainda diz que o embed passa "sempre" por `youtube-nocookie.com` e cita `tests/setup-webview.js` (não existe mais).
+- **Logs**: só `if (__DEV__) console.warn('[video] erro N|timeout')`, sem URL, id ou carga. O pacote ainda loga erros em `__DEV__` por conta própria.
+- **Cadeia de suprimentos**: `react-native-youtube-bridge` 2.2.4 + `@react-native-youtube-bridge/react` 2.1.8 + `core` 2.2.3 (MIT, sem código nativo, sem hooks de instalação); `react-native-webview` 14.0.1 deduplicado. `package.json` usa `^2.2.4` (aceita 2.x novo sem revisão).
+
+#### Sensor de discriminação (51 mutantes, só nos testes de vídeo; baseline 228 verdes)
+
+**Mortos (47)**: M01 (URL crua ao player), M02 (filtro aceita tudo), M03 (`http:`), M04 (`intent:`, `vnd.youtube:`, `data:`, `javascript:`), M05 (embed de outro id), M06/M06b/M06c (`allowFileAccess`, `...FromFileURLs`, `...UniversalAccess`), M07 (`mixedContentMode 'always'`), M08 (não zera `openIndex`), M09 (offline não bloqueia), M10/M10b/M10d/M10e (timeout removido, 0, não pulado em `ready`, não limpo no unmount), M11/M11b (erro sem falha; 101/150 sem fallback imediato), M12/M12b/M12c (mensagem sem código, texto vazio, código não inteiro), M13 (`http:` no classify), M14/M14b (id de 10 a 12 caracteres), M15/M15b/M15c (sufixo, contém `youtube.com`, userinfo e porta), M16/M16b/M16c/M16d (autoplay, muted, controls, rel), M17/M17b/M17c (log fora de `__DEV__`, sem guarda, com código), M18 (`useInlineHtml` falso), M19 (fallback abre URL diferente), M20 (`originWhitelist ['https://*']`), M21 e M32 (caminho/consulta/fragmento na página própria), M22 (host por sufixo), M23 (falha não limpa ao reabrir), M24 (player sem `key`), M26/M26b (`about:blank`, `about:srcdoc`), M27 (`playsinline`), M28 (múltiplas janelas), M29 (abrir janelas automaticamente), M31 (id inválido ignorado), M33 (honrar `isTopFrame`), M34 (toggle não fecha), M35 (`webViewUrl` de terceiro).
+
+**Sobreviventes (4)**:
+
+| Mutante | Descrição | Classificação |
+| ------- | --------- | ------------- |
+| M10c | `PLAYER_READY_TIMEOUT_MS` 20 s virado 60 s | não fixa o valor do spec (testes avançam o relógio com a constante importada) |
+| M19b | botão externo abre a URL crua em vez do `href` normalizado | sem teste com espaços/maiúsculas |
+| M30 | `failure.current = onFailure` removido | sem teste de troca de callback entre renders (pai real passa `setFailure` estável) |
+| M08b | remover `active &&` em `opened` | quase equivalente (o reset em render já zera `openIndex`) |
+
+#### Lacunas ranqueadas e fix tasks propostas (nenhuma bloqueia; nenhuma foi corrigida aqui)
+
+1. **G1 (Major, verificação, pendente do usuário)**: o filtro em aparelho. Android reporta `isTopFrame` sempre true; iOS roda o filtro também para sub-quadros (`RNCWebViewImpl.m:1362`). Qualquer redirect de quadro para outro host (consentimento, anúncios, `blob:`) vira bloqueio e o player pode ficar em branco até o timeout de 20 s. Fix: executar os itens de aparelho abaixo; se quebrar, logar só o host (sem caminho) em `__DEV__` e ampliar a lista de forma mínima, sem afrouxar o esquema. Done when: o vídeo toca no Android e no iOS.
+2. **G2 (Major, documentação)**: este delta fecha a ausência de registro da troca (T29-T32 sem verificação independente). Fix task: após os itens de aparelho, atualizar o status dos VID-02, VID-07 e VID-10 no `spec.md` (hoje "Changed after verification"). As linhas do delta "player iframe" acima são históricas; vale o delta atual.
+3. **G3 (Minor, teste, mock)**: teste de contrato leve com o pacote real (`jest.requireActual` com `react-native-webview` mockado): disparar `onMessage` com `{type:'ready'}` e `{type:'error',error:{code:101}}`, conferir `player.emit` e que o `onShouldStartLoadWithRequest` do app prevalece. Fixar `react-native-youtube-bridge` em `2.2.4` exato.
+4. **G4 (Minor, teste VID-07)**: no `VideoLinks`, com fake timers, avançar 20 s sem `ready` e afirmar "Não foi possível carregar o vídeo (sem código).", o botão "Abrir vídeo" e o rótulo "Ver vídeo". Também fixar o literal: `expect(PLAYER_READY_TIMEOUT_MS).toBe(20_000)`, com `19_999` sem falha e `+1` com falha (mata M10c).
+5. **G5 (Minor, testes)**: M19b (endereço externo `'  HTTPS://Example.com/a b  '` abre `https://example.com/a%20b`) e M30 (rerender com `onFailure` novo, o novo é chamado no erro e no timeout).
+6. **G6 (Minor, ciclo de vida)**: o player não fecha ao perder foco sem desmontar a tela (rota empilhada ou app em segundo plano; o áudio pode continuar). Fix: `active={position === current && focused}` com `useIsFocused()` em `src/app/training/[date].tsx:135`; opcionalmente fechar em `AppState` diferente de `active`.
+7. **G7 (Minor, privacidade e docs)**: atualizar o parágrafo "Exercise video" do `CLAUDE.md` (bridge, `isAllowedPlayerRequest`, `tests/setup-youtube.js`, sem modo sem cookies, YouTube pode gravar cookies). Avaliar `incognito` e `thirdPartyCookiesEnabled:false` e registrar a decisão como AD em `STATE.md`.
+8. **G8 (Info)**: queda de rede com o player aberto não é tratada (aceitável pelo spec); contraste de `colors.warning` e `colors.danger` nos dois temas não medido; `playsinline:false` pode abrir tela cheia nativa no iOS (ajustar `PLAYER_VARS` se incomodar); aceitar o risco das mensagens do WebView sem validação.
+
+#### Itens de aparelho pendentes do usuário (Expo Go; Android e iOS; reprodução NÃO provada)
+
+- [ ] "Ver vídeo" toca sem erro 150/153 e o toque no player inicia a reprodução (`autoplay:false`).
+- [ ] iOS e Android: o filtro não bloqueia quadros de que o embed precisa (consentimento, anúncios); se ficar preto ou cair no timeout de 20 s, é isto (G1).
+- [ ] Tocar no logo, no título ou em "Assistir no YouTube" não abre nada inesperado nem navega o cartão.
+- [ ] O áudio para ao trocar de exercício, fechar o vídeo, sair da tela e ao ir para segundo plano (G6).
+- [ ] Offline mostra "Vídeo precisa de internet."; falha mostra a mensagem com código e "Abrir vídeo" abre o navegador.
+- [ ] Comportamento de `URL` no Hermes para casos de borda (`localhost.`, IPv6, `..%2f`).
+- [ ] iOS: `playsinline:false` abre tela cheia nativa? Voltar do modo tela cheia mantém o cartão utilizável?
+
+**Veredito do delta**: PASS-WITH-GAPS. Código e testes fixam os valores do spec e a fronteira de segurança está discriminada (47/51 mutantes mortos, sobreviventes sem impacto de segurança direto); a reprodução e o filtro reais seguem sem prova até os itens de aparelho.
