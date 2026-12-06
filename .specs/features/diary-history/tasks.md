@@ -742,16 +742,16 @@ T28 → T29 → T30
 
 **Done when**:
 
-- [ ] "FC média 132 bpm · máxima 171 bpm", "Zona 3" e "420 kcal" arredondado
-- [ ] Atividade sem FC: "Atividade registrada sem frequência cardíaca" e kcal quando existir
-- [ ] `avg_hr` ou `max_hr` nulo omite só o valor que falta, sem "null" nem "NaN"; sem atividade não renderiza
-- [ ] Gate (quick): `npx jest <arquivos de teste da task> && npm run typecheck && npx eslint <arquivos da task>`
-- [ ] Commit atômico feito, sem push
+- [x] "FC média 132 bpm · máxima 171 bpm", "Zona 3" e "420 kcal" arredondado
+- [x] Atividade sem FC: "Atividade registrada sem frequência cardíaca" e kcal quando existir
+- [x] `avg_hr` ou `max_hr` nulo omite só o valor que falta, sem "null" nem "NaN"; sem atividade não renderiza
+- [x] Gate (quick): `npx jest <arquivos de teste da task> && npm run typecheck && npx eslint <arquivos da task>`
+- [x] Commit atômico feito, sem push
 
 **Tests**: component
 **Gate**: quick
 **Commit**: `feat(diary): add the heart-rate block`
-**Status**: Pending
+**Status**: Done
 
 ---
 
