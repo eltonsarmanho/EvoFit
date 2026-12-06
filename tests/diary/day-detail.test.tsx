@@ -2,7 +2,9 @@ import fs from 'fs';
 import path from 'path';
 
 import { fireEvent, render, screen } from '@testing-library/react-native';
+import { StyleSheet } from 'react-native';
 
+import { palette } from '@/theme/tokens';
 import { DayDetail } from '@/features/diary/components/day-detail';
 import type { DayDetail as DayDetailState, DayRow } from '@/features/diary/use-day-detail';
 
@@ -43,8 +45,18 @@ const ready = (extra: Partial<Ready> = {}): Ready => ({
   ...extra,
 });
 
-const show = (detail: Parameters<typeof DayDetail>[0]['detail'], date = '2026-12-02', onOpenTraining = jest.fn()) =>
-  render(<DayDetail date={date} detail={detail} onOpenTraining={onOpenTraining} />);
+type Props = Parameters<typeof DayDetail>[0];
+const show = (detail: Props['detail'], date = '2026-12-02', onOpenTraining = jest.fn(), removal?: Props['removal']) =>
+  render(<DayDetail date={date} detail={detail} onOpenTraining={onOpenTraining} removal={removal} />);
+const removalOf = (extra: Partial<NonNullable<Props['removal']>> = {}): NonNullable<Props['removal']> => ({
+  state: 'removable',
+  online: true,
+  busy: false,
+  message: null,
+  onRemove: jest.fn(),
+  ...extra,
+});
+const colorOf = (node: { props: { style?: unknown } }) => StyleSheet.flatten(node.props.style as never).color;
 
 describe('DIARY-15..18: workout and loads', () => {
   it('shows the long date, the training type and the exercises in the given order with their loads', async () => {
@@ -141,6 +153,88 @@ describe('DIARY-36: stored copy', () => {
     await show(ready());
 
     expect(screen.queryByText('Atualizado há', { exact: false })).toBeNull();
+  });
+});
+
+describe('DUNS-02..05: remove action', () => {
+  const colors = palette.light;
+
+  it('removable: the destructive button comes after "Abrir treino" and calls onRemove', async () => {
+    const removal = removalOf();
+    await show(ready(), '2026-12-02', jest.fn(), removal);
+
+    const labels = screen.getAllByRole('button').map((node) => node.props.accessibilityLabel);
+    expect(labels.indexOf('Remover agendamento')).toBe(labels.indexOf('Abrir treino') + 1);
+    const button = screen.getByRole('button', { name: 'Remover agendamento' });
+    expect(StyleSheet.flatten(button.props.style).borderColor).toBe(colors.danger);
+    expect(StyleSheet.flatten(screen.getByRole('button', { name: 'Abrir treino' }).props.style).backgroundColor).toBe(colors.primary);
+    await fireEvent.press(button);
+    expect(removal.onRemove).toHaveBeenCalledTimes(1);
+  });
+
+  it('hidden and no removal prop show neither the button nor the notice', async () => {
+    await show(ready(), '2026-12-02', jest.fn(), removalOf({ state: 'hidden' }));
+    expect(screen.queryByRole('button', { name: 'Remover agendamento' })).toBeNull();
+    expect(screen.queryByText('Treino concluído. Não pode ser desagendado.')).toBeNull();
+  });
+
+  it('no removal prop shows no action', async () => {
+    await show(ready());
+    expect(screen.queryByRole('button', { name: 'Remover agendamento' })).toBeNull();
+  });
+
+  it('concluded: a muted notice instead of the button', async () => {
+    await show(ready(), '2026-12-02', jest.fn(), removalOf({ state: 'concluded' }));
+
+    expect(screen.queryByRole('button', { name: 'Remover agendamento' })).toBeNull();
+    expect(colorOf(screen.getByText('Treino concluído. Não pode ser desagendado.'))).toBe(colors.textMuted);
+  });
+
+  it('busy: the button is loading and blocks the tap (DUNS-09)', async () => {
+    const removal = removalOf({ busy: true });
+    await show(ready(), '2026-12-02', jest.fn(), removal);
+
+    const button = screen.getByRole('button', { name: 'Remover agendamento' });
+    expect(button.props.accessibilityState).toMatchObject({ busy: true, disabled: true });
+    await fireEvent.press(button);
+    expect(removal.onRemove).not.toHaveBeenCalled();
+  });
+
+  it('offline: the button is disabled and the text is visible without tapping (DUNS-10)', async () => {
+    const removal = removalOf({ online: false });
+    await show(ready(), '2026-12-02', jest.fn(), removal);
+
+    expect(screen.getByText('Remover precisa de internet.')).toBeTruthy();
+    const button = screen.getByRole('button', { name: 'Remover agendamento' });
+    expect(button.props.accessibilityState).toMatchObject({ disabled: true });
+    await fireEvent.press(button);
+    expect(removal.onRemove).not.toHaveBeenCalled();
+  });
+
+  it('online shows no offline text', async () => {
+    await show(ready(), '2026-12-02', jest.fn(), removalOf());
+    expect(screen.queryByText('Remover precisa de internet.')).toBeNull();
+  });
+});
+
+describe('DUNS-11, DUNS-14: result message', () => {
+  const colors = palette.light;
+  const none = { status: 'none', heartRate: null, refetch: jest.fn() } as const;
+
+  it('success shows an alert in the success color, also when the day is already empty', async () => {
+    await show(none, '2026-12-02', jest.fn(), removalOf({ state: 'hidden', message: { ok: true, text: 'Agendamento removido.' } }));
+
+    const message = screen.getByRole('alert');
+    expect(message).toHaveTextContent('Agendamento removido.');
+    expect(colorOf(message)).toBe(colors.success);
+    expect(screen.getByText('Nenhum treino agendado para este dia.')).toBeTruthy();
+  });
+
+  it('failure shows an alert in the danger color and keeps the button', async () => {
+    await show(ready(), '2026-12-02', jest.fn(), removalOf({ message: { ok: false, text: 'Não foi possível remover o agendamento. Tente de novo.' } }));
+
+    expect(colorOf(screen.getByRole('alert'))).toBe(colors.danger);
+    expect(screen.getByRole('button', { name: 'Remover agendamento' })).toBeTruthy();
   });
 });
 

@@ -109,14 +109,14 @@ T1 → T2 → T3 → T4 → T5
 
 **Done when**:
 
-- [ ] Botão destrutivo abaixo de "Abrir treino"; `loading`; desabilitado offline com o texto
-- [ ] Aviso "Treino concluído..." em `textMuted`; mensagem com papel `alert` e cor do tema, também no estado `none`
-- [ ] Gate (quick) e commit atômico, sem push
+- [x] Botão destrutivo abaixo de "Abrir treino"; `loading`; desabilitado offline com o texto
+- [x] Aviso "Treino concluído..." em `textMuted`; mensagem com papel `alert` e cor do tema, também no estado `none`
+- [x] Gate (quick) e commit atômico, sem push
 
 **Tests**: component
 **Gate**: quick
 **Commit**: `feat(diary): show the remove-schedule action on the day`
-**Status**: Pending
+**Status**: Done
 
 ---
 

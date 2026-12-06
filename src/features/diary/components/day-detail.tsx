@@ -5,6 +5,7 @@ import { ExerciseLoadRow } from '@/features/diary/components/exercise-load-row';
 import { HeartRateBlock } from '@/features/diary/components/heart-rate-block';
 import { StaleLabel } from '@/features/diary/components/stale-label';
 import { longDate } from '@/features/diary/domain/calendar';
+import type { RemovalState } from '@/features/diary/domain/removal';
 import type { DayDetail as DayDetailState } from '@/features/diary/use-day-detail';
 import { useTheme } from '@/theme/use-theme';
 
@@ -13,10 +14,20 @@ type DayDetailProps = {
   /** The loaded states only; `invalid` and `loading` belong to the route. */
   detail: Exclude<DayDetailState, { status: 'invalid' | 'loading' }>;
   onOpenTraining: (date: string) => void;
+  /** Removing the schedule of the day (DUNS-02..14); absent means the day offers no removal. */
+  removal?: DayRemoval;
+};
+
+export type DayRemoval = {
+  state: RemovalState;
+  online: boolean;
+  busy: boolean;
+  message: { ok: boolean; text: string } | null;
+  onRemove: () => void;
 };
 
 /** The day of the diary: workout with registered loads, heart-rate block and "Abrir treino" (DIARY-15..25). */
-export function DayDetail({ date, detail, onOpenTraining }: DayDetailProps) {
+export function DayDetail({ date, detail, onOpenTraining, removal }: DayDetailProps) {
   const { colors, spacing, typography } = useTheme();
   const header = (
     <Text accessibilityRole="header" style={[typography.heading, { color: colors.text }]}>
@@ -36,10 +47,17 @@ export function DayDetail({ date, detail, onOpenTraining }: DayDetailProps) {
     );
   }
 
+  const message = removal?.message ? (
+    <Text accessibilityRole="alert" style={[typography.body, { color: removal.message.ok ? colors.success : colors.danger }]}>
+      {removal.message.text}
+    </Text>
+  ) : null;
+
   if (detail.status === 'none') {
     return (
       <View style={{ gap: spacing.lg }}>
         {header}
+        {message}
         <Text style={[typography.body, { color: colors.textMuted }]}>Nenhum treino agendado para este dia.</Text>
         <HeartRateBlock day={detail.heartRate} />
       </View>
@@ -67,6 +85,24 @@ export function DayDetail({ date, detail, onOpenTraining }: DayDetailProps) {
       </View>
       <HeartRateBlock day={detail.heartRate} />
       <Button label="Abrir treino" onPress={() => onOpenTraining(date)} />
+      {removal?.state === 'removable' ? (
+        <View style={{ gap: spacing.sm }}>
+          <Button
+            label="Remover agendamento"
+            variant="destructive"
+            onPress={removal.onRemove}
+            loading={removal.busy}
+            disabled={!removal.online}
+          />
+          {removal.online ? null : (
+            <Text style={[typography.body, { color: colors.textMuted }]}>Remover precisa de internet.</Text>
+          )}
+        </View>
+      ) : null}
+      {removal?.state === 'concluded' ? (
+        <Text style={[typography.body, { color: colors.textMuted }]}>Treino concluído. Não pode ser desagendado.</Text>
+      ) : null}
+      {message}
     </View>
   );
 }
