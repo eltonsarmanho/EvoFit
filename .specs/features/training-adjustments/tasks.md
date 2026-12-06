@@ -739,10 +739,83 @@ Achados do Verifier independente (menores, segurança).
 
 ---
 
+## Phase 9: Identificação do app e diagnóstico do player (T25-T28)
+
+O player de T21 (`baseUrl` `https://www.youtube.com`) também não tocou no aparelho (Expo Go). Hipóteses de uma pesquisa por documentação, código do pacote e issues, sem teste no aparelho: (D1) o YouTube exige que o incorporador se identifique pelo Referer/origem com um identificador do app (reverse-DNS), não por `www.youtube.com`; erro 153 sem identificação, e 152/153 chegam ao `onError` do pacote como `undefined`; (D2) o filtro bloqueia o embed porque o Android entrega `isTopFrame` sempre `true` (react-native-webview 14.0.1, `TopShouldStartLoadWithRequestEvent.kt:18`). Esta fase aplica as duas correções e deixa o motivo da falha visível para a próxima volta de teste.
+
+### T25: Registrar a origem do app e o diagnóstico
+
+**What**: Spec (suposições, VID-07, VID-10, rastreabilidade) e design (contrato de `domain/video` e do `VideoPlayer`, riscos, decisão pendente do identificador do app) da fase 9.
+**Where**: `.specs/features/training-adjustments/spec.md`, `design.md`, `tasks.md`
+**Depends on**: T24
+**Requirement**: VID-07, VID-10
+**Tests**: none
+**Gate**: quick
+**Commit**: `docs(training): record the app origin and the player diagnostics`
+**Status**: Done
+
+---
+
+### T26: Origem do app e embed aceito em qualquer quadro
+
+**What**: `PLAYER_BASE_URL` passa a `https://com.evofit.app`; `isAllowedPlayerRequest` aceita `about:blank`, `about:srcdoc`, a página do player e o embed do próprio vídeo também com `isTopFrame` `true`, e bloqueia o resto. Tabela de testes atualizada.
+**Where**: `src/features/training/domain/video.ts`, `tests/training/video.test.ts`, `tests/training/video-player.test.tsx`
+**Depends on**: T25
+**Requirement**: VID-10
+**Tests**: unit, component
+
+**Done when**:
+
+- [ ] `baseUrlOverride` é `PLAYER_BASE_URL` (`https://com.evofit.app`), com `useLocalHTML`
+- [ ] Aceita a página (só exata), `about:blank`, `about:srcdoc` e o embed do próprio id em qualquer quadro; rejeita outro id, `http:`, `intent:`, `vnd.youtube:`, `data:`, `blob:`, `javascript:`, outros hosts e caminhos, consulta e fragmento na página
+- [ ] Mutação: bloquear o embed no quadro principal derruba o teste; aceitar `intent:` derruba o teste
+- [ ] Gate (full) e commit atômico, sem push
+
+**Gate**: full
+**Commit**: `fix(training): set the app origin and allow the embed in any frame`
+**Status**: Pending
+
+---
+
+### T27: Motivo da falha visível e fallback imediato
+
+**What**: `VideoPlayer` reporta `PlayerFailure` (motivo e código); em `__DEV__` registra `[video] erro <...>`; o erro do player (inclusive `undefined` e 101/150) vai ao "Abrir vídeo" na hora; `VideoLinks` mostra "Não foi possível carregar o vídeo (código N)." ou "(sem código)."
+**Where**: `src/features/training/domain/video.ts`, `src/features/training/components/video-player.tsx`, `src/features/training/components/video-links.tsx`, `tests/training/video.test.ts`, `tests/training/video-player.test.tsx`, `tests/training/video-links.test.tsx`, `tests/integration/training-adjustments.test.tsx`
+**Depends on**: T26
+**Requirement**: VID-07
+**Tests**: unit, component, integration
+
+**Done when**:
+
+- [ ] Cada motivo (`undefined`, nomes do pacote, `timeout`, `http <status>`, `webview`) vira a linha esperada em `__DEV__`, sem endereço, id, token nem carga; fora de `__DEV__` nada é registrado
+- [ ] Erro do player sem nome e 101/150 chamam `onFailure` na hora, sem os 20 s
+- [ ] A mensagem mostra o código ou "sem código"
+- [ ] Mutação: o erro sem nome esperar o tempo limite derruba o teste
+- [ ] Gate (full) e commit atômico, sem push
+
+**Gate**: full
+**Commit**: `feat(training): show why the video failed and fall back at once`
+**Status**: Pending
+
+---
+
+### T28: Documentar a origem e o diagnóstico
+
+**What**: Reescrever a linha "Exercise video" do `CLAUDE.md`.
+**Where**: `CLAUDE.md`
+**Depends on**: T27
+**Requirement**: VID-07, VID-10
+**Tests**: none
+**Gate**: build
+**Commit**: `docs(training): describe the app origin and the failure code`
+**Status**: Pending
+
+---
+
 ## Phase Execution Map
 
 ```
-Phase 1 → Phase 2 → Phase 3 → Phase 4 → Phase 5 → Phase 6 → Phase 7
+Phase 1 → Phase 2 → Phase 3 → Phase 4 → Phase 5 → Phase 6 → Phase 7 → Phase 8 → Phase 9
 
 Phase 1:  T1 ------→ T2
 Phase 2:  T3 ------→ T4 ------→ T5 ------→ T6 ------→ T7
@@ -752,6 +825,7 @@ Phase 5:  T14 ------→ T15 ------→ T16 ------→ T17
 Phase 6:  T18 ------→ T19
 Phase 7:  T20 ------→ T21 ------→ T22
 Phase 8:  T23 ------→ T24
+Phase 9:  T25 ------→ T26 ------→ T27 ------→ T28
 ```
 
 Execution is strictly sequential: one worker, one task at a time, in order. Batches for sub-agents (whole phases, about 7 tasks): B1 = Phases 1 and 2 (T1-T7), B2 = Phases 3 and 4 (T8-T13), B3 = Phases 5 and 6 (T14-T19).
