@@ -16,6 +16,8 @@ const CONCURRENCY = 3;
 type Session = {
   date: string;
   source: 'network' | 'cache';
+  /** Oldest read of the session, for "Atualizado há" when it came from the stored copy (DIARY-36). */
+  fetchedAt: number;
   exercises: { id: number; name: string; order: number }[];
   loads: Map<number, string | null>;
 };
@@ -33,6 +35,8 @@ export type Progression = {
   /** Dates that failed to load (DIARY-33). */
   failed: string[];
   source: 'network' | 'cache';
+  /** Oldest read among the sessions that came from the stored copy; 0 when none did. */
+  fetchedAt: number;
   retryFailed: () => void;
 };
 
@@ -45,6 +49,7 @@ async function loadSession(date: string): Promise<Session> {
   return {
     date,
     source: day.source === 'cache' || executions.source === 'cache' ? 'cache' : 'network',
+    fetchedAt: Math.min(day.fetchedAt, executions.fetchedAt),
     exercises: day.data.exercises.map((exercise) => ({ id: exercise.id, name: exercise.exercise_name, order: exercise.order })),
     loads: new Map(executions.data.map((execution) => [execution.exercise_id, execution.actual_weight ?? ''])),
   };
@@ -131,13 +136,15 @@ export function useProgression(dates: readonly string[]): Progression {
   }, [run, key, state]);
 
   const exercises = useMemo(() => buildExercises(state.sessions), [state.sessions]);
+  const cached = state.sessions.filter((session) => session.source === 'cache');
   return {
     done: state.done,
     total: list.length,
     loading: state.loading,
     exercises,
     failed: state.failed,
-    source: state.sessions.some((session) => session.source === 'cache') ? 'cache' : 'network',
+    source: cached.length > 0 ? 'cache' : 'network',
+    fetchedAt: cached.length > 0 ? Math.min(...cached.map((session) => session.fetchedAt)) : 0,
     retryFailed,
   };
 }

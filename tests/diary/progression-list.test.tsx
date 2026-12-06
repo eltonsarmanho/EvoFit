@@ -1,0 +1,184 @@
+import { fireEvent, render, screen } from '@testing-library/react-native';
+
+import { ProgressionList } from '@/features/diary/components/progression-list';
+import type { Progression } from '@/features/diary/use-progression';
+import type { CycleTrainings } from '@/services/endpoints/diary';
+
+let mockLocal: ReadonlySet<string> = new Set();
+let mockProgression: Progression;
+const mockUseProgression = jest.fn((dates: readonly string[]) => {
+  void dates;
+  return mockProgression;
+});
+
+jest.mock('@/features/training/use-local-concluded-dates', () => ({ useLocalConcludedDates: () => mockLocal }));
+jest.mock('@/features/diary/use-progression', () => ({ useProgression: (dates: readonly string[]) => mockUseProgression(dates) }));
+
+const progressionOf = (overrides: Partial<Progression> = {}): Progression => ({
+  done: 0,
+  total: 0,
+  loading: false,
+  exercises: [],
+  failed: [],
+  source: 'network',
+  fetchedAt: 0,
+  retryFailed: jest.fn(),
+  ...overrides,
+});
+
+const cycles: CycleTrainings = [
+  {
+    cycle_id: 3,
+    cycle_name: 'Ciclo Força',
+    start_date: '2026-12-01',
+    end_date: '2026-12-31',
+    trainings: [
+      {
+        template_id: 5,
+        name: 'Treino A',
+        level: 2,
+        frequency: null,
+        exercise_count: 8,
+        scheduled_count: 3,
+        scheduled_dates: [
+          { date: '2026-12-02', has_executions: true },
+          { date: '2026-12-09', has_executions: true },
+          { date: '2026-12-16', has_executions: false },
+        ],
+      },
+      {
+        template_id: 6,
+        name: 'Treino B',
+        level: 1,
+        frequency: null,
+        exercise_count: 6,
+        scheduled_count: 2,
+        scheduled_dates: [
+          { date: '2026-12-03', has_executions: false },
+          { date: '2026-12-10', has_executions: false },
+        ],
+      },
+    ],
+  },
+];
+
+beforeEach(() => {
+  mockLocal = new Set();
+  mockProgression = progressionOf();
+  mockUseProgression.mockClear();
+});
+
+describe('DIARY-28: cycles and adherence', () => {
+  it('shows the cycle with its period and "<treino> — C de A concluídos"', async () => {
+    await render(<ProgressionList cycles={cycles} />);
+
+    expect(screen.getByText('Ciclo Força')).toBeTruthy();
+    expect(screen.getByText('01/12/2026 a 31/12/2026')).toBeTruthy();
+    expect(screen.getByText('Treino A — 2 de 3 concluídos')).toBeTruthy();
+  });
+
+  it('counts a date concluded only on this device', async () => {
+    mockLocal = new Set(['2026-12-16']);
+    await render(<ProgressionList cycles={cycles} />);
+
+    expect(screen.getByText('Treino A — 3 de 3 concluídos')).toBeTruthy();
+  });
+});
+
+describe('DIARY-29, DIARY-30: empty states', () => {
+  it('without scheduled_dates shows the server-update message and no list', async () => {
+    const old: CycleTrainings = [{ ...cycles[0], trainings: [{ ...cycles[0].trainings[0], scheduled_dates: undefined }] }];
+    await render(<ProgressionList cycles={old} />);
+
+    expect(screen.getByText('Disponível depois da atualização do servidor.')).toBeTruthy();
+    expect(screen.queryByText('Ciclo Força')).toBeNull();
+    expect(screen.queryByRole('alert')).toBeNull();
+  });
+
+  it('without any cycle shows "Nenhum ciclo ativo."', async () => {
+    await render(<ProgressionList cycles={[]} />);
+
+    expect(screen.getByText('Nenhum ciclo ativo.')).toBeTruthy();
+  });
+
+  it('a training without a concluded date shows "Nenhuma carga registrada neste ciclo ainda." and loads nothing', async () => {
+    await render(<ProgressionList cycles={cycles} />);
+
+    expect(screen.getByText('Treino B — 0 de 2 concluídos')).toBeTruthy();
+    expect(screen.getAllByText('Nenhuma carga registrada neste ciclo ainda.')).toHaveLength(1);
+    expect(mockUseProgression).not.toHaveBeenCalled();
+  });
+});
+
+describe('DIARY-31, DIARY-34: opening a training', () => {
+  it('loads nothing until the training is tapped, then only its concluded dates', async () => {
+    await render(<ProgressionList cycles={cycles} />);
+    expect(mockUseProgression).not.toHaveBeenCalled();
+
+    await fireEvent.press(screen.getByRole('button', { name: 'Treino A — 2 de 3 concluídos' }));
+
+    expect(mockUseProgression).toHaveBeenCalledWith(['2026-12-02', '2026-12-09']);
+  });
+
+  it('shows the loads of the loaded sessions', async () => {
+    mockProgression = progressionOf({
+      total: 2,
+      done: 2,
+      exercises: [{ id: 1, name: 'Supino', entries: [{ date: '2026-12-02', text: '40kg', variation: null }, { date: '2026-12-09', text: '42,5kg', variation: '+2,5 kg' }] }],
+    });
+    await render(<ProgressionList cycles={cycles} />);
+    await fireEvent.press(screen.getByRole('button', { name: 'Treino A — 2 de 3 concluídos' }));
+
+    expect(screen.getByText('Supino')).toBeTruthy();
+    expect(screen.getByText('09/12 — 42,5kg')).toBeTruthy();
+    expect(screen.getByText('+2,5 kg')).toBeTruthy();
+  });
+
+  it('shows the indicator and "Carregando sessão X de Y" while loading', async () => {
+    mockProgression = progressionOf({ loading: true, done: 1, total: 2 });
+    await render(<ProgressionList cycles={cycles} />);
+    await fireEvent.press(screen.getByRole('button', { name: 'Treino A — 2 de 3 concluídos' }));
+
+    expect(screen.getByText('Carregando sessão 2 de 2')).toBeTruthy();
+  });
+
+  it('tapping again closes the training', async () => {
+    mockProgression = progressionOf({ total: 2, done: 2, exercises: [{ id: 1, name: 'Supino', entries: [{ date: '2026-12-02', text: '40kg', variation: null }] }] });
+    await render(<ProgressionList cycles={cycles} />);
+    const open = screen.getByRole('button', { name: 'Treino A — 2 de 3 concluídos' });
+    await fireEvent.press(open);
+    await fireEvent.press(open);
+
+    expect(screen.queryByText('Supino')).toBeNull();
+  });
+});
+
+describe('DIARY-33: partial failure', () => {
+  it('keeps the loaded sessions, shows "Não foi possível carregar N sessões." and retries only the failed ones', async () => {
+    const retryFailed = jest.fn();
+    mockProgression = progressionOf({
+      total: 3,
+      done: 3,
+      failed: ['2026-12-02', '2026-12-09'],
+      retryFailed,
+      exercises: [{ id: 1, name: 'Supino', entries: [{ date: '2026-12-16', text: '40kg', variation: null }] }],
+    });
+    await render(<ProgressionList cycles={cycles} />);
+    await fireEvent.press(screen.getByRole('button', { name: 'Treino A — 2 de 3 concluídos' }));
+
+    expect(screen.getByText('16/12 — 40kg')).toBeTruthy();
+    expect(screen.getByText('Não foi possível carregar 2 sessões.')).toBeTruthy();
+    await fireEvent.press(screen.getByRole('button', { name: 'Tentar de novo' }));
+    expect(retryFailed).toHaveBeenCalledTimes(1);
+  });
+});
+
+describe('DIARY-36: stored copy', () => {
+  it('shows "Atualizado há" when the sessions came from the stored copy', async () => {
+    mockProgression = progressionOf({ total: 2, done: 2, source: 'cache', fetchedAt: Date.now() - 3 * 60_000 });
+    await render(<ProgressionList cycles={cycles} />);
+    await fireEvent.press(screen.getByRole('button', { name: 'Treino A — 2 de 3 concluídos' }));
+
+    expect(screen.getByText('Atualizado há 3 min')).toBeTruthy();
+  });
+});

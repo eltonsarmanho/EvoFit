@@ -1,0 +1,124 @@
+import { useState } from 'react';
+import { ActivityIndicator, Pressable, StyleSheet, Text, View } from 'react-native';
+
+import { Button } from '@/components/ui/button';
+import { SessionLoadList } from '@/features/diary/components/session-load-list';
+import { StaleLabel } from '@/features/diary/components/stale-label';
+import { doneCount, doneDates } from '@/features/diary/domain/done-dates';
+import { useProgression } from '@/features/diary/use-progression';
+import { formatBrDate } from '@/features/training/domain/dates';
+import { useLocalConcludedDates } from '@/features/training/use-local-concluded-dates';
+import type { CycleTraining, CycleTrainings } from '@/services/endpoints/diary';
+import { useTheme } from '@/theme/use-theme';
+
+type ProgressionListProps = { cycles: CycleTrainings };
+
+/** Active cycles with, per training, the concluded count and the loads of its concluded sessions (DIARY-28..34). */
+export function ProgressionList({ cycles }: ProgressionListProps) {
+  const { colors, spacing, typography } = useTheme();
+  const local = useLocalConcludedDates();
+  const message = (text: string) => (
+    <Text style={[typography.body, styles.centered, { color: colors.text }]}>{text}</Text>
+  );
+
+  if (cycles.length === 0) return message('Nenhum ciclo ativo.');
+  if (doneDates(cycles, local) === null) return message('Disponível depois da atualização do servidor.');
+
+  return (
+    <View style={{ gap: spacing.xl }}>
+      {cycles.map((cycle) => (
+        <View key={cycle.cycle_id} style={{ gap: spacing.md }}>
+          <View style={{ gap: spacing.xs }}>
+            <Text accessibilityRole="header" style={[typography.heading, { color: colors.text }]}>
+              {cycle.cycle_name}
+            </Text>
+            <Text style={[typography.caption, { color: colors.textMuted }]}>
+              {`${formatBrDate(cycle.start_date)} a ${formatBrDate(cycle.end_date)}`}
+            </Text>
+          </View>
+          {cycle.trainings.map((training) => (
+            <TrainingProgression key={training.template_id} training={training} local={local} />
+          ))}
+        </View>
+      ))}
+    </View>
+  );
+}
+
+function TrainingProgression({ training, local }: { training: CycleTraining; local: ReadonlySet<string> }) {
+  const { colors, spacing, radius, typography } = useTheme();
+  const [open, setOpen] = useState(false);
+  const [attempt, setAttempt] = useState(0);
+  const concluded = doneCount(training, local);
+  const label = `${training.name} — ${concluded} de ${training.scheduled_count} concluídos`;
+
+  return (
+    <View
+      style={[
+        styles.card,
+        { backgroundColor: colors.surface, borderColor: colors.border, borderRadius: radius.md, padding: spacing.md, gap: spacing.md },
+      ]}>
+      {concluded === 0 ? (
+        <>
+          <Text style={[typography.body, styles.title, { color: colors.text }]}>{label}</Text>
+          <Text style={[typography.body, { color: colors.textMuted }]}>Nenhuma carga registrada neste ciclo ainda.</Text>
+        </>
+      ) : (
+        <>
+          <Pressable
+            accessibilityRole="button"
+            accessibilityLabel={label}
+            accessibilityState={{ expanded: open }}
+            onPress={() => setOpen((previous) => !previous)}>
+            <Text style={[typography.body, styles.title, { color: colors.text }]}>{label}</Text>
+          </Pressable>
+          {open ? (
+            <Sessions key={attempt} training={training} local={local} onReload={() => setAttempt((previous) => previous + 1)} />
+          ) : null}
+        </>
+      )}
+    </View>
+  );
+}
+
+/** Mounted only when the training is open, so only then are its concluded dates loaded (DIARY-31); a new `key` reloads all. */
+function Sessions({ training, local, onReload }: { training: CycleTraining; local: ReadonlySet<string>; onReload: () => void }) {
+  const { colors, spacing, typography } = useTheme();
+  const dates = (training.scheduled_dates ?? [])
+    .filter((entry) => entry.has_executions || local.has(entry.date))
+    .map((entry) => entry.date);
+  const progression = useProgression(dates);
+  const failedCount = progression.failed.length;
+
+  return (
+    <View style={{ gap: spacing.md }}>
+      {progression.source === 'cache' && !progression.loading ? (
+        <StaleLabel fetchedAt={progression.fetchedAt} onRetry={onReload} />
+      ) : null}
+      {progression.loading ? (
+        <View style={[styles.loading, { gap: spacing.sm }]}>
+          <ActivityIndicator color={colors.primary} />
+          <Text style={[typography.caption, { color: colors.textMuted }]}>
+            {`Carregando sessão ${Math.min(progression.done + 1, progression.total)} de ${progression.total}`}
+          </Text>
+        </View>
+      ) : null}
+      <SessionLoadList exercises={progression.exercises} />
+      {failedCount > 0 ? (
+        <View style={{ gap: spacing.md }}>
+          <Text accessibilityRole="alert" style={[typography.body, { color: colors.text }]}>
+            {failedCount === 1 ? 'Não foi possível carregar 1 sessão.' : `Não foi possível carregar ${failedCount} sessões.`}
+          </Text>
+          <Button label="Tentar de novo" onPress={progression.retryFailed} />
+        </View>
+      ) : null}
+    </View>
+  );
+}
+
+const styles = StyleSheet.create({
+  centered: { textAlign: 'center' },
+  card: { borderWidth: 1 },
+  title: { fontWeight: '600' },
+  loading: { flexDirection: 'row', alignItems: 'center' },
+});

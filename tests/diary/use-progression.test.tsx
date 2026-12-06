@@ -282,6 +282,7 @@ describe('DIARY-36: stored copies', () => {
     await waitFor(() => expect(result.current.loading).toBe(false));
     expect(result.current.failed).toEqual([]);
     expect(result.current.source).toBe('cache');
+    expect(result.current.fetchedAt).toBe(1000);
     expect(result.current.exercises[0].entries).toHaveLength(2);
   });
 

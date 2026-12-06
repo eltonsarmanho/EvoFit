@@ -857,16 +857,16 @@ T28 → T29 → T30
 
 **Done when**:
 
-- [ ] Ciclo com nome e período `dd/mm/aaaa a dd/mm/aaaa`; "Treino A — 2 de 3 concluídos"
-- [ ] Sem `scheduled_dates`: "Disponível depois da atualização do servidor."; sem ciclo: "Nenhum ciclo ativo."; sem concluídas: "Nenhuma carga registrada neste ciclo ainda."
-- [ ] Tocar no treino carrega só as datas concluídas e mostra "Carregando sessão X de Y"; falhas: "Não foi possível carregar N sessões." e retry parcial
-- [ ] Gate (quick): `npx jest <arquivos de teste da task> && npm run typecheck && npx eslint <arquivos da task>`
-- [ ] Commit atômico feito, sem push
+- [x] Ciclo com nome e período `dd/mm/aaaa a dd/mm/aaaa`; "Treino A — 2 de 3 concluídos"
+- [x] Sem `scheduled_dates`: "Disponível depois da atualização do servidor."; sem ciclo: "Nenhum ciclo ativo."; sem concluídas: "Nenhuma carga registrada neste ciclo ainda."
+- [x] Tocar no treino carrega só as datas concluídas e mostra "Carregando sessão X de Y"; falhas: "Não foi possível carregar N sessões." e retry parcial
+- [x] Gate (quick): `npx jest <arquivos de teste da task> && npm run typecheck && npx eslint <arquivos da task>`
+- [x] Commit atômico feito, sem push
 
 **Tests**: component
 **Gate**: quick
 **Commit**: `feat(diary): add the progression list`
-**Status**: Pending
+**Status**: Done
 
 ---
 
