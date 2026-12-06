@@ -1,6 +1,7 @@
 import { useQuery } from '@tanstack/react-query';
 
 import { readThrough, shouldRetry } from '@/features/training/queries';
+import { bodyHistorySchema, getBodyHistory } from '@/services/endpoints/body-composition';
 import {
   getIntensity,
   getLoadSeries,
@@ -19,7 +20,11 @@ export const evolutionKeys = {
   load: (days: number) => ['charts', 'load', days] as const,
   intensity: (days: number) => ['charts', 'intensity', days] as const,
   weekly: (days: number) => ['charts', 'weekly', days] as const,
+  body: ['body-composition', 'history'] as const,
 };
+
+/** Key of the stored copy of the body composition history (EVO-18). */
+export const BODY_CACHE_KEY = 'body-composition:history';
 
 /** Key of the stored copy, `charts:<endpoint>:<days>` (EVO-18). */
 export function chartCacheKey(endpoint: 'calories-over-time' | 'intensity-distribution' | 'training-load', days: number): string {
@@ -57,6 +62,16 @@ export function useWeeklyLoad(days: number) {
   return useQuery({
     queryKey: evolutionKeys.weekly(days),
     queryFn: () => readThrough(chartCacheKey('training-load', days), weeklyLoadSchema, () => getWeeklyLoad(days)),
+    networkMode: 'always',
+    retry: shouldRetry,
+  });
+}
+
+/** Body composition measurements, with the trend and change of the server (EVO-08). Values never reach the key. */
+export function useBodyHistory() {
+  return useQuery({
+    queryKey: evolutionKeys.body,
+    queryFn: () => readThrough(BODY_CACHE_KEY, bodyHistorySchema, () => getBodyHistory()),
     networkMode: 'always',
     retry: shouldRetry,
   });

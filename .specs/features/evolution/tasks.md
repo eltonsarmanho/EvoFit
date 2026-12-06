@@ -228,16 +228,16 @@ T12 → T13
 
 **Done when**:
 
-- [ ] Sucesso: uma única chamada, "Medição registrada." só depois do 2xx, histórico recarregado
-- [ ] 404, 422 e rede com as mensagens exatas; formulário não é limpo
-- [ ] Toque duplo ignorado; sem conexão nenhuma chamada
-- [ ] Nada do payload em chave de consulta ou log
-- [ ] Gate (quick) e commit atômico, sem push
+- [x] Sucesso: uma única chamada, "Medição registrada." só depois do 2xx, histórico recarregado
+- [x] 404, 422 e rede com as mensagens exatas; formulário não é limpo
+- [x] Toque duplo ignorado; sem conexão nenhuma chamada
+- [x] Nada do payload em chave de consulta ou log
+- [x] Gate (quick) e commit atômico, sem push
 
 **Tests**: unit
 **Gate**: quick
 **Commit**: `feat(evolution): read and register body measurements`
-**Status**: Pending
+**Status**: Done
 
 ---
 
