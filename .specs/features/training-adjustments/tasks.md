@@ -889,12 +889,12 @@ Evidência de campo: o `react-native-youtube-iframe` não reproduziu no aparelho
 **Tests**: component
 **Done when**:
 
-- [ ] `player.config` é `{ autoplay: false, controls: true, playsinline: true, rel: false, muted: false }` e o teste falha se voltar a `false`
-- [ ] O comentário de `PLAYER_VARS` explica a escolha
+- [x] `player.config` é `{ autoplay: false, controls: true, playsinline: true, rel: false, muted: false }` e o teste falha se voltar a `false`
+- [x] O comentário de `PLAYER_VARS` explica a escolha
 
 **Gate**: quick (`npx jest tests/training/video-player.test.tsx`) + typecheck + lint
 **Commit**: `feat(training): play exercise videos inside the card on iOS`
-**Status**: Pending
+**Status**: Done
 
 ---
 

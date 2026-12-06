@@ -17,8 +17,10 @@ export const PLAYER_READY_TIMEOUT_MS = 20_000;
 /**
  * The student taps play inside the player (VID-02): no autoplay and no forced mute. The owner's device test
  * used `autoplay: true, muted: true`; if playing without autoplay misbehaves on a device, change it here.
+ * `playsinline: true` plays inside the card on iOS (with `false` it opened full screen); the student can still
+ * enlarge it with YouTube's own full-screen button.
  */
-const PLAYER_VARS: YoutubePlayerVars = { autoplay: false, controls: true, playsinline: false, rel: false, muted: false };
+const PLAYER_VARS: YoutubePlayerVars = { autoplay: false, controls: true, playsinline: true, rel: false, muted: false };
 
 type VideoPlayerProps = {
   /** YouTube id already validated by `classifyVideoUrl`; the only thing the player receives. */

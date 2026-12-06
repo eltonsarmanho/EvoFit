@@ -24,7 +24,7 @@ describe('VID-02: the player receives the validated id', () => {
     expect(player.videoId).toBe(ID);
     expect(props.useInlineHtml).toBe(true);
     expect(props.webViewUrl).toBeUndefined();
-    expect(player.config).toEqual({ autoplay: false, controls: true, playsinline: false, rel: false, muted: false });
+    expect(player.config).toEqual({ autoplay: false, controls: true, playsinline: true, rel: false, muted: false });
   });
 
   it('the id it gets is the one classifyVideoUrl validated, never the raw address', async () => {
