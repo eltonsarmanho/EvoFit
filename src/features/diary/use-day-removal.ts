@@ -1,0 +1,58 @@
+import { useCallback, useEffect, useRef, useState } from 'react';
+import { Alert } from 'react-native';
+
+import type { DayRemoval } from '@/features/diary/components/day-detail';
+import { longDate } from '@/features/diary/domain/calendar';
+import { removalState } from '@/features/diary/domain/removal';
+import type { DayDetail } from '@/features/diary/use-day-detail';
+import { useIsOnline } from '@/features/training/connectivity';
+import { useCycleTrainings } from '@/features/training/queries';
+import { useLocalConcludedDates } from '@/features/training/use-local-concluded-dates';
+import { REMOVE_MESSAGES, useUnscheduleTraining } from '@/features/training/use-unschedule';
+
+/**
+ * Removing the schedule of the day from the diary (DUNS-02..15). The rule and the calls are those of
+ * `useUnscheduleTraining`; this only decides the visibility, asks for confirmation and keeps the message.
+ * `undefined` while the day is not loaded.
+ */
+export function useDayRemoval(date: string, detail: DayDetail): DayRemoval | undefined {
+  const online = useIsOnline();
+  const cycles = useCycleTrainings();
+  const localConcluded = useLocalConcludedDates();
+  const { unschedule, pendingDate } = useUnscheduleTraining();
+  const [message, setMessage] = useState<DayRemoval['message']>(null);
+  const reload = useRef<() => void>(() => undefined);
+  const trainingType = detail.status === 'ready' ? detail.trainingType : '';
+  useEffect(() => {
+    reload.current = detail.status === 'ready' || detail.status === 'none' ? detail.refetch : () => undefined;
+  });
+
+  const remove = useCallback(async () => {
+    setMessage(null);
+    const outcome = await unschedule(date);
+    if (outcome.ok) setMessage({ ok: true, text: REMOVE_MESSAGES.success });
+    else if (outcome.reason !== 'busy') {
+      setMessage({ ok: false, text: outcome.message });
+      if (outcome.reason === 'conflict' || outcome.reason === 'gone') reload.current();
+    }
+  }, [date, unschedule]);
+
+  const ask = useCallback(
+    () =>
+      Alert.alert(
+        'Remover agendamento?',
+        `O treino ${trainingType} de ${longDate(date)} deixa de estar agendado. Você pode agendar de novo depois.`,
+        [
+          { text: 'Cancelar', style: 'cancel' },
+          { text: 'Remover', style: 'destructive', onPress: () => void remove() },
+        ],
+        { cancelable: true },
+      ),
+    [date, trainingType, remove],
+  );
+
+  if (detail.status !== 'ready' && detail.status !== 'none') return undefined;
+  const state =
+    detail.status === 'ready' ? removalState(date, detail.rows, cycles.data?.data, localConcluded) : 'hidden';
+  return { state, online, busy: pendingDate === date, message, onRemove: ask };
+}

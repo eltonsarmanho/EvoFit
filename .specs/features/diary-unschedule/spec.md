@@ -102,21 +102,21 @@ O aluno que agendou um treino e decide não treinar naquele dia só consegue rem
 
 | Requirement ID | Story | Phase | Status |
 | -------------- | ----- | ----- | ------ |
-| DUNS-01 | P1: Remover no Diário | Specify | Pending |
-| DUNS-02 | P1: Remover no Diário | Specify | Pending |
-| DUNS-03 | P1: Remover no Diário | Specify | Pending |
-| DUNS-04 | P1: Remover no Diário | Specify | Pending |
-| DUNS-05 | P1: Remover no Diário | Specify | Pending |
-| DUNS-06 | P1: Remover no Diário | Specify | Pending |
-| DUNS-07 | P1: Remover no Diário | Specify | Pending |
-| DUNS-08 | P1: Remover no Diário | Specify | Pending |
-| DUNS-09 | P1: Remover no Diário | Specify | Pending |
-| DUNS-10 | P1: Remover no Diário | Specify | Pending |
-| DUNS-11 | P1: Remover no Diário | Specify | Pending |
-| DUNS-12 | P1: Remover no Diário | Specify | Pending |
-| DUNS-13 | P1: Remover no Diário | Specify | Pending |
-| DUNS-14 | P1: Remover no Diário | Specify | Pending |
-| DUNS-15 | P1: Remover no Diário | Specify | Pending |
-| DUNS-16 | P1: Remover no Diário | Specify | Pending |
-| DUNS-17 | P1: Remover no Diário | Specify | Pending |
-| DUNS-18 | P1: Remover no Diário | Specify | Pending |
+| DUNS-01 | P1: Remover no Diário | Specify | Implementing |
+| DUNS-02 | P1: Remover no Diário | Specify | Implementing |
+| DUNS-03 | P1: Remover no Diário | Specify | Implementing |
+| DUNS-04 | P1: Remover no Diário | Specify | Implementing |
+| DUNS-05 | P1: Remover no Diário | Specify | Implementing |
+| DUNS-06 | P1: Remover no Diário | Specify | Implementing |
+| DUNS-07 | P1: Remover no Diário | Specify | Implementing |
+| DUNS-08 | P1: Remover no Diário | Specify | Implementing |
+| DUNS-09 | P1: Remover no Diário | Specify | Implementing |
+| DUNS-10 | P1: Remover no Diário | Specify | Implementing |
+| DUNS-11 | P1: Remover no Diário | Specify | Implementing |
+| DUNS-12 | P1: Remover no Diário | Specify | Implementing |
+| DUNS-13 | P1: Remover no Diário | Specify | Implementing |
+| DUNS-14 | P1: Remover no Diário | Specify | Implementing |
+| DUNS-15 | P1: Remover no Diário | Specify | Implementing |
+| DUNS-16 | P1: Remover no Diário | Specify | Implementing |
+| DUNS-17 | P1: Remover no Diário | Specify | Implementing |
+| DUNS-18 | P1: Remover no Diário | Specify | Implementing |

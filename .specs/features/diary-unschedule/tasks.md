@@ -130,10 +130,10 @@ T1 → T2 → T3 → T4 → T5
 
 **Done when**:
 
-- [ ] Rota: alerta com ordem e texto, cancelar sem chamada, sucesso, 409, 404, erro, offline, ocupado, mensagem apagada na nova remoção, volta ao calendário sem a marca, sem dado sensível em logs
-- [ ] Gate (full) e commit atômico, sem push
+- [x] Rota: alerta com ordem e texto, cancelar sem chamada, sucesso, 409, 404, erro, offline, ocupado, mensagem apagada na nova remoção, volta ao calendário sem a marca, sem dado sensível em logs
+- [x] Gate (full) e commit atômico, sem push
 
 **Tests**: integration
 **Gate**: full
 **Commit**: `feat(diary): remove a schedule from the day screen`
-**Status**: Pending
+**Status**: Done

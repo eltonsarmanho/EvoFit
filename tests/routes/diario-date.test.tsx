@@ -3,18 +3,23 @@ import path from 'path';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { Stack, router, useLocalSearchParams } from 'expo-router';
 import { act, fireEvent, renderRouter, screen, waitFor } from 'expo-router/testing-library';
-import { Text } from 'react-native';
+import { Alert, Text } from 'react-native';
 
 import { sessionManager } from '@/features/auth/session';
+import { useIsOnline } from '@/features/training/connectivity';
 import { AppApiError } from '@/services/api/errors';
 import {
   getCalendarMonth,
+  getCycleTrainings,
   getDayExercises,
   getExecutions,
+  unscheduleTraining,
   type CalendarMonth,
+  type CycleTrainings,
   type DayExercises,
   type Execution,
 } from '@/services/endpoints/diary';
+import { upsertDraft } from '@/services/local-store/drafts-repo';
 import { migrate } from '@/services/local-store/migrations';
 
 import { createSqliteDb, type TestDb } from '../support/sqlite-db';
@@ -32,17 +37,22 @@ jest.mock('@/features/training/outbox', () => ({
   getLocalDb: () => mockDb,
   getOutbox: () => ({ kick: jest.fn(), subscribe: () => () => undefined }),
 }));
-jest.mock('@/features/training/connectivity', () => ({ useIsOnline: () => true, isOnline: () => true }));
+jest.mock('@/features/training/connectivity', () => ({ useIsOnline: jest.fn(() => true), isOnline: jest.fn(() => true) }));
 jest.mock('@/services/endpoints/diary', () => ({
   ...jest.requireActual('@/services/endpoints/diary'),
   getCalendarMonth: jest.fn(),
   getDayExercises: jest.fn(),
   getExecutions: jest.fn(),
+  getCycleTrainings: jest.fn(),
+  unscheduleTraining: jest.fn(),
 }));
 
 const getMonth = jest.mocked(getCalendarMonth);
 const getDay = jest.mocked(getDayExercises);
 const getExec = jest.mocked(getExecutions);
+const getCycles = jest.mocked(getCycleTrainings);
+const unschedule = jest.mocked(unscheduleTraining);
+const online = jest.mocked(useIsOnline);
 
 const baseExercise = {
   category: null,
@@ -70,6 +80,18 @@ const month: CalendarMonth = {
 // Stands in for the execution screen (its own tests are separate): shows the params it receives.
 function TrainingStub() {
   return <Text testID="training-params">{JSON.stringify(useLocalSearchParams())}</Text>;
+}
+
+function cyclesOf(scheduled: { date: string; has_executions: boolean }[] | undefined): CycleTrainings {
+  return [
+    {
+      cycle_id: 3,
+      cycle_name: 'Ciclo 1',
+      start_date: '2026-12-01',
+      end_date: '2026-12-31',
+      trainings: [{ template_id: 5, name: 'Treino A', level: 1, frequency: null, exercise_count: 2, scheduled_count: 1, scheduled_dates: scheduled }],
+    },
+  ] as CycleTrainings;
 }
 
 let client: QueryClient;
@@ -102,6 +124,10 @@ beforeEach(async () => {
   getMonth.mockReset();
   getDay.mockReset();
   getExec.mockReset();
+  getCycles.mockReset();
+  unschedule.mockReset();
+  online.mockReturnValue(true);
+  getCycles.mockResolvedValue(cyclesOf(undefined));
   getMonth.mockResolvedValue(month);
   getDay.mockResolvedValue(workout);
   getExec.mockResolvedValue(executions);
@@ -280,5 +306,194 @@ describe('DIARY-26, edge: coming back from the training reloads the day', () => 
     expect(screen).toHavePathname('/diario/2026-12-02');
     const keys = JSON.stringify(client.getQueryCache().getAll().map((query) => query.queryKey));
     expect(keys).not.toMatch(/a\.b\.c|40-45|88kg|77kg/);
+  });
+});
+
+describe('DUNS-02..15: removing the schedule from the day', () => {
+  const REMOVE = { name: 'Remover agendamento' };
+  const DATE = '2026-12-02';
+  let alertSpy: jest.SpyInstance;
+  const scheduled = (hasExecutions = false) => cyclesOf([{ date: DATE, has_executions: hasExecutions }]);
+
+  beforeEach(() => {
+    alertSpy = jest.spyOn(Alert, 'alert').mockImplementation(() => undefined);
+    getExec.mockResolvedValue([]);
+    getCycles.mockResolvedValue(scheduled());
+  });
+  afterEach(() => alertSpy.mockRestore());
+
+  async function confirm() {
+    const buttons = alertSpy.mock.calls[alertSpy.mock.calls.length - 1][2] as { text: string; onPress?: () => void }[];
+    await act(async () => buttons[1].onPress?.());
+  }
+  async function press() {
+    await fireEvent.press(await screen.findByRole('button', REMOVE));
+  }
+
+  it('shows the button after "Abrir treino" and asks with the specified alert', async () => {
+    await open(DATE);
+    await press();
+
+    const labels = screen.getAllByRole('button').map((node) => node.props.accessibilityLabel);
+    expect(labels.indexOf('Remover agendamento')).toBe(labels.indexOf('Abrir treino') + 1);
+    expect(alertSpy).toHaveBeenCalledWith(
+      'Remover agendamento?',
+      'O treino Treino A de quarta-feira, 2 de dezembro de 2026 deixa de estar agendado. Você pode agendar de novo depois.',
+      [
+        { text: 'Cancelar', style: 'cancel' },
+        { text: 'Remover', style: 'destructive', onPress: expect.any(Function) },
+      ],
+      { cancelable: true },
+    );
+  });
+
+  it('cancelling calls no API', async () => {
+    await open(DATE);
+    await press();
+
+    expect(unschedule).not.toHaveBeenCalled();
+    expect(screen.queryByText('Agendamento removido.')).toBeNull();
+  });
+
+  it('success: one call, message, empty day, month reloaded, keys without sensitive data', async () => {
+    unschedule.mockResolvedValue(undefined);
+    await open(DATE);
+    await press();
+    await screen.findByText('Treino A');
+    expect(getMonth).toHaveBeenCalledTimes(1);
+    getDay.mockRejectedValue(new AppApiError('http', { status: 404 }));
+    getCycles.mockResolvedValue(cyclesOf([]));
+    await confirm();
+
+    expect(unschedule).toHaveBeenCalledTimes(1);
+    expect(unschedule).toHaveBeenCalledWith(DATE);
+    expect(await screen.findByText('Nenhum treino agendado para este dia.')).toBeTruthy();
+    expect(screen.getByRole('alert')).toHaveTextContent('Agendamento removido.');
+    expect(screen.queryByRole('button', REMOVE)).toBeNull();
+    expect(getMonth.mock.calls.length).toBeGreaterThanOrEqual(2);
+    expect(JSON.stringify(client.getQueryCache().getAll().map((query) => query.queryKey))).not.toMatch(/a\.b\.c|40-45/);
+  });
+
+  it('409: conflict message, day and cycles reloaded, then "Treino concluído..." without the button', async () => {
+    unschedule.mockRejectedValue(new AppApiError('http', { status: 409 }));
+    await open(DATE);
+    await press();
+    await screen.findByText('Treino A');
+    getCycles.mockResolvedValue(scheduled(true));
+    const dayCalls = getDay.mock.calls.length;
+    await confirm();
+
+    expect(await screen.findByText('Este treino já tem cargas registradas e não pode ser desagendado.')).toBeTruthy();
+    expect(await screen.findByText('Treino concluído. Não pode ser desagendado.')).toBeTruthy();
+    expect(screen.queryByRole('button', REMOVE)).toBeNull();
+    expect(getDay.mock.calls.length).toBeGreaterThan(dayCalls);
+  });
+
+  it('404: gone message and the day reloaded', async () => {
+    unschedule.mockRejectedValue(new AppApiError('http', { status: 404 }));
+    await open(DATE);
+    await press();
+    await screen.findByText('Treino A');
+    getDay.mockRejectedValue(new AppApiError('http', { status: 404 }));
+    await confirm();
+
+    expect(await screen.findByText('Este dia já não tem treino agendado.')).toBeTruthy();
+    expect(await screen.findByText('Nenhum treino agendado para este dia.')).toBeTruthy();
+  });
+
+  it('network or 5xx: generic message in an alert, the button stays and nothing is reloaded', async () => {
+    unschedule.mockRejectedValue(new AppApiError('http', { status: 500 }));
+    await open(DATE);
+    await press();
+    await screen.findByText('Treino A');
+    const dayCalls = getDay.mock.calls.length;
+    await confirm();
+
+    expect(await screen.findByText('Não foi possível remover o agendamento. Tente de novo.')).toBeTruthy();
+    expect(screen.getByRole('button', REMOVE)).toBeTruthy();
+    expect(getDay.mock.calls.length).toBe(dayCalls);
+  });
+
+  it('busy: loading button, repeated taps ignored; a new removal clears the previous message', async () => {
+    unschedule.mockRejectedValueOnce(new AppApiError('network'));
+    await open(DATE);
+    await press();
+    await confirm();
+    await screen.findByText('Não foi possível remover o agendamento. Tente de novo.');
+
+    let finish!: () => void;
+    unschedule.mockReturnValue(new Promise<void>((resolve) => (finish = resolve)));
+    await press();
+    await confirm();
+    expect(screen.queryByText('Não foi possível remover o agendamento. Tente de novo.')).toBeNull();
+    expect(screen.getByRole('button', REMOVE).props.accessibilityState).toMatchObject({ busy: true, disabled: true });
+    await confirm();
+    expect(unschedule).toHaveBeenCalledTimes(2);
+    await act(async () => finish());
+  });
+
+  it('offline: disabled button and the text without tapping, no alert', async () => {
+    online.mockReturnValue(false);
+    await open(DATE);
+
+    const button = await screen.findByRole('button', REMOVE);
+    expect(screen.getByText('Remover precisa de internet.')).toBeTruthy();
+    expect(button.props.accessibilityState).toMatchObject({ disabled: true });
+    await fireEvent.press(button);
+    expect(alertSpy).not.toHaveBeenCalled();
+  });
+
+  it.each([
+    ['an older backend without scheduled_dates', cyclesOf(undefined), []],
+    ['a date outside every list', cyclesOf([{ date: '2026-12-09', has_executions: false }]), []],
+    ['cycles that failed to load', null, []],
+  ])('%s: no button and no notice', async (_name, cycles, executionList) => {
+    if (cycles === null) getCycles.mockRejectedValue(new AppApiError('network'));
+    else getCycles.mockResolvedValue(cycles);
+    getExec.mockResolvedValue(executionList);
+    await open(DATE);
+    await screen.findByText('Treino A');
+
+    expect(screen.queryByRole('button', REMOVE)).toBeNull();
+    expect(screen.queryByText('Treino concluído. Não pode ser desagendado.')).toBeNull();
+  });
+
+  it('unreadable loads: no button and no notice', async () => {
+    getExec.mockRejectedValue(new AppApiError('http', { status: 400 }));
+    await open(DATE);
+    await screen.findByText('Não foi possível carregar as cargas registradas.');
+
+    expect(screen.queryByRole('button', REMOVE)).toBeNull();
+    expect(screen.queryByText('Treino concluído. Não pode ser desagendado.')).toBeNull();
+  });
+
+  it.each([
+    ['has_executions', scheduled(true), []],
+    ['a registered load', scheduled(), executions],
+  ])('%s: the notice replaces the button', async (_name, cycles, executionList) => {
+    getCycles.mockResolvedValue(cycles);
+    getExec.mockResolvedValue(executionList);
+    await open(DATE);
+
+    expect(await screen.findByText('Treino concluído. Não pode ser desagendado.')).toBeTruthy();
+    expect(screen.queryByRole('button', REMOVE)).toBeNull();
+  });
+
+  it('a concluded draft not yet sent shows the notice and no button', async () => {
+    await upsertDraft(mockDb, '7', {
+      schedule_id: 10,
+      exercise_id: 1,
+      workout_date: DATE,
+      loads: '["40"]',
+      checked: '[true]',
+      concluded_version: 1,
+      saved_version: 0,
+      dirty: 0,
+      updated_at: 1,
+    });
+    await open(DATE);
+
+    expect(await screen.findByText('Treino concluído. Não pode ser desagendado.')).toBeTruthy();
+    expect(screen.queryByRole('button', REMOVE)).toBeNull();
   });
 });
