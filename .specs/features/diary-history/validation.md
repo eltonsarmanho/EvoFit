@@ -1,223 +1,203 @@
 # diary-history Validation
 
-## Validation: diary-history - PASS-WITH-GAPS (39/39 requirements cite evidence; 36 pinned to the exact spec outcome, 3 partial; 19/20 mutants killed)
+## Validação: diary-history - PASS-WITH-GAPS (iteração 2 de re-verificação; 39/39 ACs com evidência exata; 7/7 lacunas anteriores fechadas; 16/17 mutantes mortos)
 
-**Date**: 2026-12-05
+**Data**: 2026-12-05
 **Spec**: `.specs/features/diary-history/spec.md` (DIARY-01..39)
-**Diff range**: `ca0f732^..5c50885` (32 commits: spec, design/tasks, T1-T30; 58 files, +6118/-9). Only app repo; the feature does not touch the backend.
-**Verifier**: independent sub-agent (author != verifier). Sensor ran in scratch `git worktree`s (removed, `git worktree prune` run). Real tree `git status --porcelain` empty before and after. No code or test was modified.
+**Faixa do diff re-verificado**: `f8509f6..84d401c` (T31-T37: `2e5d1c4..84d401c`, 8 commits; 16 arquivos, +437/-12: `src/features/diary/domain/loads.ts`, `src/features/diary/components/progression-list.tsx`, spec, tasks e testes). Feature completa: `ca0f732^..84d401c`.
+**Verifier**: sub-agente independente (autor != verificador). Sensor em `git worktree` descartável (removido, `git worktree prune`). `git status --porcelain` real igual antes e depois (só `.specs/LESSONS.md` e `.specs/lessons.json`, não tocados). Nenhum código ou teste alterado.
 
-Verdict in one line: every AC has a test whose asserted value matches the spec outcome or is close to it, the data rules (suggested `weight` never registered, fallback only on network/5xx, per-user copies, limit of 3, `scheduled_dates` absent) are discriminating, and the gates are green. The gaps are small: one spec edge case is not implemented ("unknown `actual_weight` format has no variation"), heart-rate rounding is not pinned, "Treino agendado" never appears as text or label, and a scheduling-dependent Jest worker warning appeared with this feature.
+Veredito em uma linha: todas as lacunas da iteração 1 foram fechadas com teste que discrimina (comprovado por mutante); os gates estão verdes e sem aviso de worker. Resta um mutante sobrevivente menor (selo "Atualizado há" durante o carregamento da progressão) e uma pergunta ao usuário já registrada no spec (DIARY-22).
 
 ---
 
 ## Task Completion
 
-tasks.md: T1-T30, all `**Status**: Done`, one commit each (`git log --oneline ca0f732^..HEAD`). Branch `main`, tree clean at start, no stash.
+tasks.md: T1-T37, todos `**Status**: Done` (`tasks.md:966-1165` para T31-T37), um commit cada. Branch `main`, sem stash.
+
+---
+
+## Lacunas da iteração 1: re-verificação
+
+| # | Lacuna anterior | Evidência agora (`file:line`) | Mutante | Situação |
+| - | --------------- | ----------------------------- | ------- | -------- |
+| Fix 1 | `topLoad` aceitava qualquer texto com dígito (`"3x12"` -> 12) | `src/features/diary/domain/loads.ts:3,10-12` só aceita `n`, `n-n[-n]`, decimal `,`/`.`, com ou sem `kg`, após `trim`; `tests/diary/loads.test.ts:15-23` (`'40'`, `'42,5'`, `'42.5'`, `'40 kg'`, `'40KG'`, `' 10-20-30kg '`, `'10-20-30'`), `:31-37` `null` para `'3x12'`, `'3 x 12'`, `'12 reps'`, `'elástico 2'`, `'40kg 3x12'`, `'-40kg'`, `'40-kg'`; `tests/diary/use-progression.test.tsx:188-202` sessão `'3x12'` exibida como veio, `variation: null` nas duas | N2, N3, N4, N5, N6, N7 mortos | Fechada |
+| Fix 2 | FC sem arredondamento fixado (M16) | `tests/diary/heart-rate-block.test.tsx:21-25` `142.6/170.4` -> `'FC média 143 bpm · máxima 170 bpm'`; spec DIARY-21 cita o arredondamento | M16, N1 mortos | Fechada |
+| Fix 3 | "Treino agendado" ausente (DIARY-05) | Spec DIARY-05 reescrito (ponto decorativo; o rótulo da célula anuncia o treino); `tests/diary/day-cell.test.tsx:31-38` ponto sem `accessibilityLabel`, sem texto "Treino agendado", rótulo `${LONG}, Treino A` | N15, N16 mortos | Fechada |
+| Fix 4 | Dois "Tentar de novo" na progressão | `progression-list.tsx:92,113`: com selo, só o botão do selo (recarrega tudo); sem selo, o botão de falha parcial (`retryFailed`). `tests/diary/progression-list.test.tsx:187-206` (selo + falha: 1 botão, `retryFailed` não chamado, recarga); `:166-183` (falha sem selo: botão presente, `retryFailed` 1x) | N8, N9, N10 mortos | Fechada (ver combinações abaixo) |
+| Fix 5a | DIARY-34 sem o indicador | `progression-list.tsx:101` `testID="progression-loading"`; `progression-list.test.tsx:143` presente ao carregar, `:146-153` ausente ao terminar | N12 morto | Fechada |
+| Fix 5b | DIARY-26 só por inspeção | `tests/routes/diario-date.test.tsx:187-219`: espiões em `console.log/info/warn/error/debug` durante falha, retry e recarga com `AppApiError` cuja mensagem tem carga e token; nada casa `/40-45|a\.b\.c|88kg|77kg/`; tela sem o texto do erro (`:212-218`). `grep console.` em `src/features/diary` e `src/app/(tabs)/diario`: nada | N14 morto | Fechada |
+| Fix 5c | "Voltar" sem teste | `diario-date.test.tsx:222-246` com histórico -> `back` 1x, sem `replace`; sem histórico -> `replace('/diario')`, sem `back` | N13 morto | Fechada |
+| Fix 6 | Aviso "worker failed to exit gracefully" | `client.clear()` em `afterEach` (`diario-index`, `diario-date`, `use-progression`, `use-diary-queries`) + `tests/support/unref-query-timers.ts` em 7 arquivos; 3 rodadas completas sem aviso (abaixo) | - | Fechada |
+| Fix 7 | Decisões omissas fora do spec | `spec.md:58-67` (resumo do mês, idade do selo, atividade sem FC, zona fora de 0-5, ordem das mensagens, Voltar, erro da progressão, FC arredondada); DIARY-30 por treino (`spec.md:136`); Open questions (`spec.md:67`) mantém só DIARY-22 | - | Fechada |
+
+**`topLoad`, entradas pedidas** (sonda com o regex de `loads.ts:3`): `"3x12"`, `"3 x 12"`, `"12 reps"`, `"10x"`, `"40kg 3x"` -> `null`; `"1-2"` -> 2 (aceito como pirâmide pela convenção `n-n`); `"42,5"` -> 42,5; `"10,20"` -> 10,2. `"10x"`, `"1-2"` e `"40kg 3x"` não estão na tabela de testes (cobertos por `'40kg 3x12'` e pelo âncora `$`, N6/N7).
+
+**Progressão, combinações selo x falha** (`progression-list.tsx:92-115`): selo + falha -> 1 botão (selo, recarrega tudo, falhas inclusas); sem selo + falha -> 1 botão (`retryFailed`, continua recuperável); selo sem falha -> 1 botão; carregando (selo oculto) + falha -> 1 botão (`retryFailed`); nada -> 0. Nunca dois.
 
 ---
 
 ## Spec-Anchored Acceptance Criteria
 
-Test paths are under `tests/`. PASS = assertion equals the spec outcome; PARTIAL = part of the outcome is not asserted; SPEC-GAP = spec is imprecise, the test fixes the implementation's choice.
+Caminhos de teste sob `tests/`. As linhas das linhas não re-verificadas são as da iteração 1 (commit `5c50885`); onde o arquivo ganhou linhas, o teste é o mesmo e foi conferido pelo nome. PASS = a asserção é o resultado do spec.
 
-### P1: Calendário do mês
+| ID | Resultado do spec | Evidência | Resultado |
+| -- | ----------------- | --------- | --------- |
+| DIARY-01 | GET do mês local; semanas Dom-Sáb | `diary/calendar.test.ts:6-35`; `diary/month-grid.test.tsx:14-34`; `routes/diario-index.test.tsx` `getMonth toHaveBeenCalledWith(2026, 12)` | PASS |
+| DIARY-02 | "Dezembro de 2026", botões | `diary/calendar.test.ts:38-58`; `diary/month-header.test.tsx:12-18` | PASS |
+| DIARY-03 | limites 24 antes / 12 depois | `diary/calendar.test.ts:75-87`; `diary/month-header.test.tsx:33-63` | PASS |
+| DIARY-04 | só o último mês escolhido | `routes/diario-index.test.tsx` (resposta atrasada de novembro); `diary/use-diary-queries.test.tsx` | PASS |
+| DIARY-05 | ponto decorativo; nome do treino no rótulo | `diary/day-cell.test.tsx:31-38` | PASS (era PARTIAL) |
+| DIARY-06 | check + "Treino concluído" | `diary/day-cell.test.tsx`; `diary/done-dates.test.ts:25` | PASS |
+| DIARY-07 | Z0..Z5, S/FC | `diary/zones.test.ts:7-25`; `diary/zone-chip.test.tsx:10-28` | PASS |
+| DIARY-08 | só tokens, sem `zone_color` | `diary/zone-chip.test.tsx:31-45`; `api/diary-calendar-endpoints.test.ts:68` | PASS |
+| DIARY-09 | hoje destacado; rótulo completo | `diary/day-cell.test.tsx` (rótulo `..., Treino A, Treino concluído, Zona 3`) | PASS |
+| DIARY-10 | "Treinos agendados: N", "Atividades: M" | `diary/month-summary.test.tsx:6-32` | PASS (zeros registrados no spec) |
+| DIARY-11 | rota `diario/<data>` | `diary/day-cell.test.tsx`; `routes/diario-index.test.tsx` params `{date}` | PASS |
+| DIARY-12 | erro sem cópia + "Tentar de novo" | `routes/diario-index.test.tsx`; `integration/diary-offline.test.tsx` | PASS |
+| DIARY-13 | sem `scheduled_dates`: sem checks, sem erro | `routes/diario-index.test.tsx`; `diary/done-dates.test.ts:45-66` | PASS |
+| DIARY-14 | "Data inválida.", sem chamada | `routes/diario-date.test.tsx` (`2026-13-45`, `abc`, `2026-02-30`) | PASS |
+| DIARY-15 | dois GETs, ordem por `order` | `routes/diario-date.test.tsx`; `diary/use-day-detail.test.tsx` | PASS |
+| DIARY-16 | "Carga registrada: <w>", séries, "Peso corporal" | `diary/exercise-load-row.test.tsx:9-29`; `diary/loads.test.ts` | PASS |
+| DIARY-17 | "Sem carga registrada" | `diary/exercise-load-row.test.tsx:44-49` | PASS |
+| DIARY-18 | `weight` sugerido nunca como registrado | `diary/use-day-detail.test.tsx`; `routes/diario-date.test.tsx` (`88kg`/`77kg` ausentes) | PASS |
+| DIARY-19 | rascunho pendente + "Pendente de envio" | `diary/use-day-detail.test.tsx` (8 casos) | PASS |
+| DIARY-20 | 404/vazio: "Nenhum treino agendado para este dia." | `diary/use-day-detail.test.tsx`; `routes/diario-date.test.tsx` | PASS |
+| DIARY-21 | FC média/máxima arredondadas, zona, kcal | `diary/heart-rate-block.test.tsx:11-25` | PASS (era PASS com M16 vivo) |
+| DIARY-22 | "Atividade registrada sem frequência cardíaca" | `diary/heart-rate-block.test.tsx` | PASS (definição de "atividade" a confirmar com o usuário, `spec.md:60,67`) |
+| DIARY-23 | "Abrir treino" -> `training/<date>` | `routes/diario-date.test.tsx` (`/training/2025-01-05`) | PASS |
+| DIARY-24 | cargas falham: mensagem + retry | `routes/diario-date.test.tsx`; `diary/day-detail.test.tsx` | PASS |
+| DIARY-25 | dia falha sem cópia | `routes/diario-date.test.tsx`; `diary/day-detail.test.tsx` | PASS |
+| DIARY-26 | nada sensível em rota, chave, log, erro | `routes/diario-date.test.tsx:187-219` + chaves e pathname (teste da iteração 1) | PASS (era PARTIAL) |
+| DIARY-27 | alternância Calendário/Progressão | `routes/diario-index.test.tsx` | PASS |
+| DIARY-28 | ciclo, período, "<nome> — C de A concluídos" | `diary/progression-list.test.tsx:72-86` | PASS |
+| DIARY-29 | "Disponível depois da atualização do servidor." | `diary/progression-list.test.tsx:89-96` | PASS |
+| DIARY-30 | "Nenhum ciclo ativo."; por treino "Nenhuma carga registrada neste ciclo ainda." | `diary/progression-list.test.tsx:98-111` (`:108` 1 ocorrência, só no treino sem data) | PASS (spec agora diz "por treino") |
+| DIARY-31 | só datas concluídas, no máximo 3; "dd/mm — w" | `diary/use-progression.test.tsx` (`peak toBe(3)`); `diary/progression-list.test.tsx` | PASS |
+| DIARY-32 | "+2,5 kg", "−5 kg", "igual"; sem número/formato desconhecido sem variação | `diary/loads.test.ts:3-40`; `diary/use-progression.test.tsx:188-202` | PASS (caso de borda agora atendido) |
+| DIARY-33 | mantém carregadas, "Não foi possível carregar N sessões.", retry só das falhas | `diary/progression-list.test.tsx:166-206`; `diary/use-progression.test.tsx` (`getDay.mock.calls toEqual([['2026-12-09']])`) | PASS |
+| DIARY-34 | indicador + "Carregando sessão X de Y" | `diary/progression-list.test.tsx:137-153` | PASS (era PARTIAL) |
+| DIARY-35 | cópia por usuário e chave | `diary/use-diary-queries.test.tsx`; `integration/diary-offline.test.tsx` | PASS |
+| DIARY-36 | rede/5xx com cópia: cópia + "Atualizado há" + retry | `integration/diary-offline.test.tsx`; `diary/stale-label.test.tsx:16-36` | PASS |
+| DIARY-37 | 4xx nunca usa a cópia | `integration/diary-offline.test.tsx`; M8 (iteração 1) morto | PASS |
+| DIARY-38 | cópia inválida ignorada | `integration/diary-offline.test.tsx`; `diary/use-diary-queries.test.tsx` | PASS |
+| DIARY-39 | outro usuário nunca vê a cópia | `integration/diary-offline.test.tsx`; `diary/use-day-detail.test.tsx` | PASS |
 
-| ID | Spec-defined outcome | Test `file:line` + assertion | Result |
-| -- | -------------------- | ---------------------------- | ------ |
-| DIARY-01 | GET month with local year/month; Sun-Sat weeks, all days | `routes/diario-index.test.tsx:129` `getMonth toHaveBeenCalledWith(2026, 12)`; `diary/calendar.test.ts:6-35` exact week arrays with null padding (Dec 2026 starts Tue; 28/29/31-day months); `diary/month-grid.test.tsx:14-34` header Dom..Sáb, 31/28/29 cells; `api/diary-calendar-endpoints.test.ts:46` params, no `google_id`; `routes/diario-tab.test.tsx:40-58` | PASS |
-| DIARY-02 | "Dezembro de 2026", "Mês anterior", "Próximo mês" | `diary/calendar.test.ts:38-58`; `diary/month-header.test.tsx:12-18`; `routes/diario-index.test.tsx:127,133-134` | PASS |
-| DIARY-03 | disabled at 24 before / 12 after | `diary/calendar.test.ts:75-87` (25th blocked, 24th free; 13th/12th); `diary/month-header.test.tsx:33-63` | PASS |
-| DIARY-04 | only the last chosen month is shown | `routes/diario-index.test.tsx:161-179` late November answer after choosing October: `getByText('Outubro de 2026')`, `queryByText('Treinos agendados: 3') toBeNull`; `diary/use-diary-queries.test.tsx:189` | PASS |
-| DIARY-05 | dot "Treino agendado" + training name in label | `diary/day-cell.test.tsx:24-29` `getByTestId('day-dot')`; `:60-63` label `${LONG}, Treino A` | PARTIAL: the text "Treino agendado" appears nowhere (no label on the dot, not in the cell label); SPEC-GAP on whether it is required |
-| DIARY-06 | check icon + label "Treino concluído" | `diary/day-cell.test.tsx:31-35,52-58`; `routes/diario-index.test.tsx:239-245`; `diary/done-dates.test.ts:25`; `diary/use-done-dates.test.tsx:82-107` | PASS |
-| DIARY-07 | Z0..Z5, S/FC, nothing otherwise | `diary/zones.test.ts:7-25` (`toEqual({label:'Z3',token:'zone3'})`, `'Zona 6'`, `'zona 3'`, `'Zona 3 '` -> null); `diary/zone-chip.test.tsx:10-28`; `diary/day-cell.test.tsx:37-49` | PASS |
-| DIARY-08 | chip colored only by tokens; `zone_color` unused | `diary/zone-chip.test.tsx:31-45` border `palette.light.zone3`; `api/diary-calendar-endpoints.test.ts:68` `zone_color` dropped; `ui/theme.test.ts:5-18`; `diary/zones.test.ts:27` no hex | PASS |
-| DIARY-09 | today highlighted; label with long date, training, concluído, zone | `diary/day-cell.test.tsx:52-80` exact label `..., Treino A, Treino concluído, Zona 3`, border `primary`, `selected: true`; `diary/month-grid.test.tsx:76`; `routes/diario-index.test.tsx:135` | PASS |
-| DIARY-10 | "Treinos agendados: N", "Atividades: M"; never logged/rate | `diary/month-summary.test.tsx:6-32` (777 and 0.8123 absent); `routes/diario-index.test.tsx:128,130` | PASS (missing field shows 0, missing `summary` shows nothing: SPEC-GAP, see decisions) |
-| DIARY-11 | route `diario/<YYYY-MM-DD>`, date only param | `routes/diario-index.test.tsx:183-189` pathname and params `toEqual({date:'2026-12-02'})`; `diary/day-cell.test.tsx:84` | PASS |
-| DIARY-12 | server/network failure, no copy: message + "Tentar de novo" in place of grid, header and buttons kept | `routes/diario-index.test.tsx:193-223` (exact text, `queryByText('Dom') toBeNull`, buttons present; retry and month change work); `integration/diary-offline.test.tsx:279-302` (network, never-opened month) | PASS (route test uses 400; network covered by the journey) |
-| DIARY-13 | cycle-trainings failed or no `scheduled_dates`: no checks, no error, dot/chip/summary kept | `routes/diario-index.test.tsx:247-268` `checks() toHaveLength(0)`, `queryByRole('alert') toBeNull`, dots 2, `Z3`; `diary/done-dates.test.ts:45-66`; `diary/use-done-dates.test.tsx:110-128` | PASS |
-
-### P1: Detalhe do dia
-
-| ID | Spec-defined outcome | Test `file:line` + assertion | Result |
-| -- | -------------------- | ---------------------------- | ------ |
-| DIARY-14 | "Data inválida." and no API call | `routes/diario-date.test.tsx:113-120` (`2026-13-45`, `abc`, `2026-02-30`; `getDay`, `getExec`, `getMonth` not called); `diary/use-day-detail.test.tsx:116` | PASS |
-| DIARY-15 | both GETs with schedule_id; long date, training_type, exercises by `order` | `routes/diario-date.test.tsx:124-136` long date, `getExec toHaveBeenCalledWith(10)`, order `['Supino','Remada']`; `diary/use-day-detail.test.tsx:127-147`; `api/diary-calendar-endpoints.test.ts:127` | PASS |
-| DIARY-16 | "Carga registrada: <w>", "<n> séries", "" -> "Peso corporal" | `diary/exercise-load-row.test.tsx:9-29`; `diary/loads.test.ts:47-55`; `routes/diario-date.test.tsx:128` | PASS |
-| DIARY-17 | "Sem carga registrada" | `diary/exercise-load-row.test.tsx:44-49`; `routes/diario-date.test.tsx:130` | PASS |
-| DIARY-18 | suggested `weight` never shown as registered | `diary/use-day-detail.test.tsx:150-159` (weight filled, no execution -> `none`); `routes/diario-date.test.tsx:132-133` `88kg`/`77kg` absent; `diary/use-progression.test.tsx:190`; `diary/exercise-load-row.test.tsx:59` | PASS |
-| DIARY-19 | unconfirmed concluded draft: draft load + "Pendente de envio" | `diary/use-day-detail.test.tsx:162-219` (pending, confirmed not pending, never concluded, newer conclusion, bodyweight, malformed, other user, server wins); `diary/exercise-load-row.test.tsx:33-40` | PASS |
-| DIARY-20 | 404/empty/invalid: "Nenhum treino agendado para este dia.", no "Abrir treino" | `diary/use-day-detail.test.tsx:223-245`; `routes/diario-date.test.tsx:148-155`; `diary/day-detail.test.tsx:78` | PASS |
-| DIARY-21 | "FC média X bpm · máxima Y bpm", zone, "<kcal> kcal" rounded | `diary/heart-rate-block.test.tsx:11-42` (`419.6` -> `'420 kcal'`, null value omitted, no "null"/"NaN"); `routes/diario-date.test.tsx:134-135` | PASS (FC rounding not pinned: mutant M16 survived; spec does not ask for it) |
-| DIARY-22 | "Atividade registrada sem frequência cardíaca" + kcal | `diary/heart-rate-block.test.tsx:46-60` | PASS (what counts as "atividade" is not defined: SPEC-GAP) |
-| DIARY-23 | "Abrir treino" -> `training/<date>`, past dates too | `routes/diario-date.test.tsx:139-146` pathname `/training/2025-01-05`, params `{date}`; `diary/day-detail.test.tsx:68` | PASS |
-| DIARY-24 | loads failed: exercises, message, "Tentar de novo", never "Sem carga registrada" | `routes/diario-date.test.tsx:159-171` (retry then loads appear); `diary/use-day-detail.test.tsx:248-268`; `diary/day-detail.test.tsx:98` | PASS |
-| DIARY-25 | day failure, no copy: "Não foi possível carregar o dia. Tente de novo." + retry | `routes/diario-date.test.tsx:173-180`; `diary/use-day-detail.test.tsx:271-280`; `diary/day-detail.test.tsx:121` | PASS |
-| DIARY-26 | no token/password/load in route, key, log, error | `routes/diario-date.test.tsx:210-217` keys without `a.b.c`/loads, pathname date only; `diary/use-diary-queries.test.tsx:226`; no `console.` in `src/features/diary` or `src/app/(tabs)/diario` (grep) | PARTIAL: logs and error messages checked by inspection only |
-
-### P2: Progressão por ciclo
-
-| ID | Spec-defined outcome | Test `file:line` + assertion | Result |
-| -- | -------------------- | ---------------------------- | ------ |
-| DIARY-27 | "Calendário" / "Progressão" toggle | `routes/diario-index.test.tsx:290-306` (tabs, `selected`, month kept) | PASS |
-| DIARY-28 | cycle name, `dd/mm/aaaa a dd/mm/aaaa`, "<nome> — C de A concluídos" | `diary/progression-list.test.tsx:72-86` (`'Treino A — 2 de 3 concluídos'`, device date -> 3 de 3); `diary/done-dates.test.ts:77-91`; `routes/diario-index.test.tsx:297-299` | PASS |
-| DIARY-29 | no `scheduled_dates`: "Disponível depois da atualização do servidor." | `diary/progression-list.test.tsx:89-96` | PASS |
-| DIARY-30 | "Nenhum ciclo ativo."; "Nenhuma carga registrada neste ciclo ainda." | `diary/progression-list.test.tsx:98-111` (per training, nothing loaded) | PASS (spec says "o ciclo", impl is per training: SPEC-GAP) |
-| DIARY-31 | load only concluded dates, at most 3 at a time; per exercise oldest first "dd/mm — w" | `diary/use-progression.test.tsx:93-126` (`peak toBe(3)` with 8 dates); `diary/concurrency.test.ts:6`; `diary/progression-list.test.tsx:114-121` `toHaveBeenCalledWith(['2026-12-02','2026-12-09'])`; `diary/session-load-list.test.tsx:28-44` | PASS |
-| DIARY-32 | "+2,5 kg", "−5 kg", "igual", comma; no number: "Peso corporal", no variation | `diary/loads.test.ts:3-43` (U+2212 code point, `0.1->0.3` = `+0,2 kg`); `diary/use-progression.test.tsx:130-177`; `diary/session-load-list.test.tsx:48-68` | PASS (edge case "unknown format" not met, see Edge Cases) |
-| DIARY-33 | keep loaded, "Não foi possível carregar N sessões.", retry only failed | `diary/use-progression.test.tsx:220-264` (`getDay.mock.calls toEqual([['2026-12-09']])`); `diary/progression-list.test.tsx:157-173` | PASS |
-| DIARY-34 | indicator + "Carregando sessão X de Y" | `diary/progression-list.test.tsx:137-143` `'Carregando sessão 2 de 2'`; `diary/use-progression.test.tsx:201-216` | PARTIAL: the ActivityIndicator itself is not asserted |
-
-### P2: Leitura offline
-
-| ID | Spec-defined outcome | Test `file:line` + assertion | Result |
-| -- | -------------------- | ---------------------------- | ------ |
-| DIARY-35 | success stored per user under `calendar:YYYY-MM`, `executions:<id>`, day, cycles | `diary/use-diary-queries.test.tsx:68-95` (padding `calendar:2026-03`); `integration/diary-offline.test.tsx:194-208` `storedWith('calendar:2026-12','executions:10','exercises:<date>')`; `diary/use-progression.test.tsx:289` | PASS |
-| DIARY-36 | network/5xx with copy: copy + "Atualizado há <tempo>" + "Tentar de novo" | `integration/diary-offline.test.tsx:177-222` (offline and 503); `routes/diario-index.test.tsx:225-235` `'Atualizado há 3 min'`; `diary/stale-label.test.tsx:16-36`; `diary/use-diary-queries.test.tsx:97-129` | PASS |
-| DIARY-37 | 4xx never uses the copy | `integration/diary-offline.test.tsx:226-234`; `diary/use-diary-queries.test.tsx:131-152`; mutant M8 killed | PASS |
-| DIARY-38 | invalid copy ignored | `integration/diary-offline.test.tsx:238-246`; `diary/use-diary-queries.test.tsx:155-174` | PASS |
-| DIARY-39 | other user never sees previous user's copies | `integration/diary-offline.test.tsx:250-276` (A's `calendar:`/`executions:` erased when B signs in, B sees the error); `diary/use-diary-queries.test.tsx:177`; `diary/use-day-detail.test.tsx:206` (drafts of user 8 ignored) | PASS |
-
-**Status**: all 39 ACs cited; 3 PARTIAL (DIARY-05, DIARY-26, DIARY-34); SPEC-GAPs flagged on DIARY-05, 10, 21, 22, 30.
+**Status**: 39/39 com resultado exato do spec. Lacuna de precisão restante: DIARY-22 (definição de "atividade", registrada como pergunta ao usuário).
 
 ---
 
 ## Edge Cases
 
-- [x] 28/29/30/31-day months with leading empty cells: `diary/calendar.test.ts:6-35`, `diary/month-grid.test.tsx:20-34`
-- [x] Day missing from `days[]` renders without marks: `diary/month-grid.test.tsx:47`, `diary/day-cell.test.tsx:14`
-- [x] "Today" by local date: `routes/diario-index.test.tsx:135` (uses `localIsoDate`)
-- [x] `avg_hr`/`max_hr` null: `diary/heart-rate-block.test.tsx:21-36`
-- [ ] **Unknown `actual_weight` format: shown as it came (yes, `diary/loads.test.ts:52`) but variation is still computed when the text has any digit.** `topLoad` (`src/features/diary/domain/loads.ts:1,6`) takes the largest number of any text: `"3x12"` -> 12, `"elástico 2"` -> 2, so a variation such as `+10 kg` can be shown. Only digit-free texts (`'peso livre'`) are tested. Defect against the spec edge case.
-- [x] Back from `training/<date>` reloads the day: `routes/diario-date.test.tsx:184-208`
+- [x] Meses de 28/29/30/31 dias: `diary/calendar.test.ts:6-35`
+- [x] Dia ausente de `days[]`: `diary/month-grid.test.tsx:47`
+- [x] "Hoje" pela data local: `routes/diario-index.test.tsx` (`localIsoDate`)
+- [x] `avg_hr`/`max_hr` nulos: `diary/heart-rate-block.test.tsx`
+- [x] Formato desconhecido de `actual_weight`: exibido como veio e sem variação (`loads.test.ts:31-37`, `use-progression.test.tsx:188-202`). Observação: `"1-2"` é lido como pirâmide (2) e `"10 - 20kg"` (com espaços) vira desconhecido; ambos seguem a convenção `"10-20-30kg"` do CLAUDE.md
+- [x] Voltar do treino recarrega o dia: `routes/diario-date.test.tsx` (teste da iteração 1)
 
 ---
 
 ## Discrimination Sensor
 
-Scratch: `git worktree` of HEAD, `node_modules` symlinked; each mutant applied, its tests run, file restored with `git checkout`. Depth: expanded (20 mutants).
+Scratch: `git worktree` de `84d401c` em scratchpad, `node_modules` por symlink; cada mutante aplicado, testes do alvo rodados, arquivo restaurado com `git checkout`. Profundidade: expandida (17 mutantes nas áreas corrigidas e vizinhas).
 
-| # | File:line | Mutation | Killed? |
-| - | --------- | -------- | ------- |
-| M1 | `src/features/diary/domain/calendar.ts:25` | week starts on Monday | ✅ (3 failed) |
-| M2 | `calendar.ts:58` | `>= min` -> `> min` (24th month blocked) | ✅ |
-| M3 | `domain/zones.ts:6` | zone regex `[0-5]` -> `[0-6]` | ✅ |
-| M4 | `domain/loads.ts:15` | minus U+2212 -> hyphen | ✅ |
-| M5 | `loads.ts:13` | remove `'igual'` | ✅ |
-| M6 | `loads.ts:6` | top load = first number instead of max | ✅ |
-| M7 | `components/exercise-load-row.tsx:20` | drop "Carga registrada:" prefix | ✅ (9 failed) |
-| M8 | `src/features/training/queries.ts:56` | fallback also on 4xx (`>= 400`) | ✅ (6 failed) |
-| M9 | `domain/done-dates.ts:13` | missing `scheduled_dates` no longer `null` | ✅ |
-| M10 | `done-dates.ts:26` | device-concluded date not counted | ✅ |
-| M11 | `use-day-detail.ts:56` | confirmed draft still pending (`>=` -> `>`) | ✅ |
-| M12 | `use-day-detail.ts:81` | drafts of another user (`'8'`) | ✅ (5 failed) |
-| M13 | `use-progression.ts:14` | concurrency 3 -> 4 | ✅ |
-| M14 | `components/progression-list.tsx:24-25` | swap order of empty-state messages | ✅ |
-| M15 | `components/heart-rate-block.tsx:20` | kcal not rounded | ✅ |
-| M16 | `heart-rate-block.tsx:23` | average HR not rounded | ❌ Survived (fixtures use integer HR; spec does not require rounding) |
-| M17 | `use-day-detail.ts:136` | suggested `weight` becomes a registered load | ✅ |
-| M18 | `src/features/diary/queries.ts` (`diaryKeys.calendar`) | month removed from the query key | ✅ (6 failed) |
-| M19 | `use-day-detail.ts:126` | exercises in reverse `order` | ✅ |
-| M20 | `use-day-detail.ts:136` | loads failure shows "Sem carga registrada" | ✅ |
+| # | Arquivo | Mutação | Morto? |
+| - | ------- | ------- | ------ |
+| M16 | `components/heart-rate-block.tsx:23` | FC média sem `Math.round` (reinjetado) | ✅ (1 falha) |
+| N1 | `heart-rate-block.tsx:24` | FC máxima sem `Math.round` | ✅ |
+| N2 | `domain/loads.ts:3` | aceita `\s*x\s*\d+` no fim (`"3x12"` vira carga) | ✅ (3) |
+| N3 | `loads.ts:3` | decimal só com ponto (vírgula quebrada) | ✅ (4) |
+| N4 | `loads.ts:12` | sem `replace(',', '.')` (`42,5` -> NaN) | ✅ (4) |
+| N5 | `loads.ts:10` | sem `trim` | ✅ (1) |
+| N6 | `loads.ts:3` | sem âncora `^` | ✅ (6) |
+| N7 | `loads.ts:3` | separador da pirâmide aceita `x` e espaço | ✅ (2) |
+| N8 | `components/progression-list.tsx:113` | botão da falha parcial sempre (dois "Tentar de novo") | ✅ |
+| N9 | `progression-list.tsx:113` | botão da falha parcial nunca (falha sem selo irrecuperável) | ✅ |
+| N10 | `progression-list.tsx:97` | botão do selo não recarrega | ✅ |
+| N11 | `progression-list.tsx:92` | selo exibido também durante o carregamento (`&& !loading` removido) | ❌ Sobreviveu |
+| N12 | `progression-list.tsx:99` | indicador sempre visível | ✅ |
+| N13 | `src/app/(tabs)/diario/[date].tsx:13` | `canGoBack` invertido | ✅ (2) |
+| N14 | `components/exercise-load-row.tsx:12` | `console.log` da carga | ✅ |
+| N15 | `components/day-cell.tsx:46` | ponto com rótulo "Treino agendado" | ✅ |
+| N16 | `day-cell.tsx:26` | nome do treino fora do rótulo | ✅ (5) |
 
-**Result**: 19/20 killed. Real tree `git status --porcelain` identical (empty) before and after; worktrees removed and pruned.
+**Resultado**: 16/17 mortos. Iteração 1: 19/20 (M16 vivo, agora morto). Worktree removido e `git worktree prune`; `git status --porcelain` real idêntico ao inicial. (Um worktree alheio, `verifier-wt2`, de outra sessão, já existia e não foi tocado.)
 
 ---
 
 ## Gate Check
 
-- **Commands** (real tree, no pipes, no `;`): `npm run typecheck` exit 0; `npm run lint` exit 0; `npm test` exit 0.
-- **Result**: 109 suites, 1650 passed, 0 failed, 0 skipped.
-- **Test count before feature** (`ca0f732`, scratch worktree): 83 suites, 1371 tests. **After**: 1650. **Delta**: +279 (26 new files, all in the diff). No existing test deleted or weakened (`training/queries.ts` only gained two `export`s).
-- `npx expo-doctor` not re-run by the Verifier (network-dependent; reported green by the author in T30).
+- **Comandos** (árvore real, sem pipes, sem `;`): `npm run typecheck` exit 0; `npm run lint` exit 0; `npm test` 3 vezes, exit 0 nas 3.
+- **Resultado**: 109 suítes, 1673 passaram, 0 falharam, 0 pulados, em cada rodada.
+- **Aviso de worker** ("failed to exit gracefully"/open handles): 0 ocorrências em 3/3 rodadas (antes: 7/7).
+- **Contagem**: antes da feature 1371; iteração 1: 1650; agora 1673 (+23 em T31-T36). Nenhum teste removido ou enfraquecido (diff só adiciona asserções e `client.clear()`).
+- `npx expo-doctor`: 20/20 checks passed.
 
-### Worker warning ("A worker process has failed to exit gracefully")
+### Parecer sobre `tests/support/unref-query-timers.ts`
 
-- At HEAD it appears in every full run (7/7: default workers, `--maxWorkers=4`, `--maxWorkers=8`). At `ca0f732` (before the feature) it never appears (0/7: default, 2, 4, 8, 12 workers). So it **arrived with this feature's diff**; it is not pre-existing.
-- It is **not traceable to one diary test**: the diary files alone (26 suites) never warn; `--runInBand --detectOpenHandles` over the full suite reports no open handle; a per-file `afterAll` probe of `process._getActiveHandles()` found no live timer in any file; and excluding almost any single diary file (even pure ones like `zones.test.ts`, `loads.test.ts` at default workers; any of 8 diary files at 4 workers) makes it go away. It depends on which suite lands last on a worker.
-- Candidate cause (not proven): diary route and hook tests that create a `QueryClient` and never `clear()` it while keeping real `setTimeout` (`routes/diario-index.test.tsx:108,116`, `routes/diario-date.test.tsx:96,105`, `diary/use-progression.test.tsx:76`, `diary/use-diary-queries.test.tsx:57`), leaving TanStack gc/retry timers after unmount. `integration/diary-offline.test.tsx:168` and `diary/use-day-detail.test.tsx:112` already do `client.clear()`. The gate is not affected (exit 0).
+Troca, por arquivo de teste (registro de módulos do Jest é por arquivo), o provider do `timeoutManager` do TanStack (5.108.4) por um idêntico ao padrão (`node_modules/@tanstack/query-core/build/modern/timeoutManager.js:2-7`, que também resolve `setTimeout` global na chamada) mais `unref()`. É chamado no topo do módulo, antes de qualquer timer, então o aviso de troca de provider (`timeoutManager.js:49`) não dispara.
 
----
-
-## Decisions where the spec is silent
-
-| Decision | Where | Classification |
-| -------- | ----- | -------------- |
-| `MonthSummary` shows 0 when a field is missing and nothing when `summary` is missing | `month-summary.tsx:9,17-18`; tested `month-summary.test.tsx:13,29` | Aceitável (0 is what the backend means; no summary means nothing to state). Note: a missing field and a real 0 look the same. |
-| `StaleLabel` computes the age only at mount | `stale-label.tsx:18-19` | Aceitável (coarse label; the screen remounts it on each reopen). Can show a stale "há 1 min" on a screen left open; not a data error. |
-| Activity without HR = `intensity_zone === 'Sem FC'` or calories present | `heart-rate-block.tsx:28-29` | Precisa de decisão do usuário (spec does not define "atividade"; reasonable default, record it in the spec). |
-| HR values rounded (`Math.round`) | `heart-rate-block.tsx:23-24` | Aceitável, but unpinned (M16). Record in spec and add a fractional fixture. |
-| Zone outside 0-5 hidden (chip and line) | `zones.ts:6`, `heart-rate-block.tsx:6,27` | Aceitável (follows DIARY-07 literally). |
-| Possible duplicate "Tentar de novo" in Progressão (StaleLabel retry reloads all + partial retry button) | `progression-list.tsx:95-97,112` | Defeito menor (a11y/UX): two buttons with the same name and different effects. `day-detail.tsx:60` already avoids this duplication, so the codebase has a pattern for it. |
-| Order of empty messages: no cycle -> "Nenhum ciclo ativo." wins over "Disponível depois..." | `progression-list.tsx:24-25`; pinned by `progression-list.test.tsx:98` (M14 killed) | Aceitável (with no cycles the backend version cannot be told; record in spec). |
-| "Voltar" button on `diario/[date]` (stack without header) | `src/app/(tabs)/diario/[date].tsx:12-15,59` | Aceitável and needed (header hidden), but untested: no test presses "Voltar" nor checks the `replace('/diario')` fallback. |
-| Extra copy "Não foi possível carregar a progressão. Tente de novo." | `src/app/(tabs)/diario/index.tsx:93`; tested `diario-index.test.tsx:308` | Aceitável; not in spec, record it. |
+- **Não mascara asserções**: `unref` só decide se o timer segura o processo; durante um teste o loop está vivo (timeout do teste, `waitFor`), então gc/retry disparam como antes. Um teste que não espera o retry passa ou falha igual com ou sem `unref`.
+- **Timers falsos**: o provider lê o `setTimeout` global na hora da chamada, como o padrão; com `jest.useFakeTimers` os timers continuam falsos (`unref?.()` é opcional). Os arquivos com timers falsos passaram 3/3.
+- **Risco residual**: esconde o sintoma de um timer do TanStack que sobra depois do teste (por exemplo, o sono de retry que `client.clear()` não cancela) e que poderia disparar no teste seguinte do mesmo arquivo. Mitigado pelo `client.clear()` em `afterEach` e por clientes com `retry: false` nas rotas. Timers do app (fora do TanStack) não são afetados, então vazamentos do código de produção continuam visíveis. Não toca código de produção.
+- **Julgamento**: aceitável. Alternativa mais estrita (não exigida): `retry: false` também em `use-diary-queries`/`use-progression` quando o teste não testa retry.
 
 ---
 
 ## Code Quality
 
-| Principle | Status |
+| Princípio | Status |
 | --------- | ------ |
-| Minimum code / no scope creep | ✅ (read-only feature, no new dependency) |
-| Surgical changes | ✅ (`training/queries.ts` only exports two helpers) |
-| Matches patterns (readThrough, tokens, `AppApiError`, user-scoped SQLite) | ✅ |
-| Colors only from tokens | ✅ (hex checks in component tests; zone tokens in `tokens.ts`) |
-| Spec-anchored outcome check | ⚠️ 3 partial, 5 spec-precision gaps |
-| Per-layer coverage (domain 1:1; routes happy + edge + error) | ✅ |
-| Every test maps to an AC/edge/Done-when | ✅ |
-| Documented guidelines followed: `CLAUDE.md`, `AGENTS.md` | ✅ |
+| Mudança mínima e cirúrgica (2 arquivos de `src`, +13/-4) | ✅ |
+| Segue padrões (`day-detail.tsx:60` já escondia o retry duplicado com selo) | ✅ |
+| Cores só por tokens | ✅ |
+| Resultado do spec nas asserções | ✅ (1 lacuna de precisão: DIARY-22) |
+| Todo teste novo mapeia AC/caso de borda/Done-when | ✅ |
+| `CLAUDE.md`, `AGENTS.md` | ✅ |
 
 ---
 
-## Fix Plans (proposed; not applied by the Verifier)
+## Fix Plans (propostos; não aplicados pelo Verifier)
 
-### Fix 1: Unknown `actual_weight` formats must not get a variation (Major)
-- **Root cause**: `topLoad` accepts any text with digits (`loads.ts:1,6`).
-- **Fix task**: accept only the known formats (`<n>kg`, `<n>-<n>[-<n>]kg`, decimal comma or point; empty = bodyweight) and return `null` otherwise; tests `topLoad('3x12')`, `topLoad('elástico 2')` -> `null`, and `useProgression` with such a load shows no variation.
-- **Done when**: spec edge case "formato que o app não entende" covered by a failing-then-passing test.
+### Fix A: Fixar o selo oculto durante o carregamento da progressão (Minor; mata N11)
+- **What**: teste em `tests/diary/progression-list.test.tsx` com `progressionOf({ loading: true, source: 'cache', failed: ['2026-12-02'] })` afirmando `queryByText(/Atualizado há/)` nulo, indicador presente e exatamente um "Tentar de novo" (`retryFailed`).
+- **Where**: só teste; `progression-list.tsx:92` já se comporta assim.
+- **Done when**: N11 morre.
 
-### Fix 2: Pin heart-rate rounding (Minor)
-- Record "FC arredondada" in the spec (DIARY-21) and add a fixture with `avg_hr: 131.6`, `max_hr: 170.4` asserting `'FC média 132 bpm · máxima 170 bpm'` (kills M16).
+### Fix B: Confirmar a definição de "atividade sem FC" (DIARY-22; decisão do usuário)
+- Já registrada em `spec.md:60,67`; depois da resposta, ajustar o spec e, se mudar, `heart-rate-block.tsx:28` com teste.
 
-### Fix 3: "Treino agendado" in the cell (Minor, needs decision)
-- Decide whether DIARY-05 requires the words: either add "Treino agendado" to the cell label (e.g. `..., Treino agendado: Treino A, ...`) with a test, or reword DIARY-05 to "nome do treino no rótulo".
-
-### Fix 4: Single "Tentar de novo" in Progressão (Minor)
-- When the progression has failed sessions, hide the StaleLabel's button or give the two buttons distinct labels; test that only one button named "Tentar de novo" exists in that state.
-
-### Fix 5: Test the remaining partials (Minor)
-- DIARY-34: assert the `ActivityIndicator` while loading. DIARY-26: assert no `console` call with a load during the day flow (spy). `[date]`: press "Voltar" with and without history.
-
-### Fix 6: Worker warning (Minor, test hygiene)
-- Add `client.clear()` in `afterEach` of `routes/diario-index.test.tsx`, `routes/diario-date.test.tsx`, and clear the clients created in `diary/use-progression.test.tsx` and `diary/use-diary-queries.test.tsx`; done when three full `npm test` runs print no worker warning.
-
-### Fix 7: Spec text (Cosmetic)
-- Record the silent decisions above (activity definition, empty-message order, progression error copy, per-training "Nenhuma carga registrada", MonthSummary zeros).
+### Fix C (opcional, Cosmetic): completar a tabela de `topLoad`
+- Adicionar `'10x'`, `'40kg 3x'` (nulos) e `'1-2'` (2, pirâmide) a `tests/diary/loads.test.ts` para documentar as entradas discutidas.
 
 ---
 
 ## Requirement Traceability Update
 
-| Requirement | Previous | New |
-| ----------- | -------- | --- |
-| DIARY-01..04, 06..20, 23..25, 27..33, 35..39 | Implementing | ✅ Verified |
-| DIARY-05, DIARY-26, DIARY-34 | Implementing | ⚠️ Verified with partial evidence (Fix 3, Fix 5) |
-| DIARY-21, DIARY-22 | Implementing | ✅ Verified (spec gaps, Fix 2, Fix 7) |
-| DIARY-32 edge case | Implementing | ❌ Needs fix (Fix 1) |
+| Requisito | Antes (iteração 1) | Agora |
+| --------- | ------------------ | ----- |
+| DIARY-01..04, 06..20, 23..25, 27..31, 33, 35..39 | ✅ Verified | ✅ Verified |
+| DIARY-05, DIARY-26, DIARY-34 | ⚠️ Evidência parcial | ✅ Verified |
+| DIARY-21 | ✅ (M16 vivo) | ✅ Verified (M16 morto) |
+| DIARY-32 (caso de borda) | ❌ Needs fix | ✅ Verified |
+| DIARY-22 | ✅ (lacuna de spec) | ✅ Verified; definição a confirmar (Fix B) |
+
+---
+
+## Histórico
+
+- **Iteração 1** (commit `f8509f6`, faixa `ca0f732^..5c50885`, T1-T30): PASS-WITH-GAPS. 39/39 citados, 3 PARTIAL (DIARY-05, 26, 34); `topLoad` aceitava qualquer texto com dígito (defeito do caso de borda DIARY-32); M16 (FC sem arredondamento) sobreviveu (19/20); dois "Tentar de novo" na progressão; "Voltar" sem teste; aviso de worker em 7/7 rodadas; decisões omissas fora do spec. Gate 1650/1650. Viraram as fix tasks T31-T37.
+- **Iteração 2** (este relatório, faixa `f8509f6..84d401c`): todas as 7 lacunas fechadas; 16/17 mutantes mortos; gate 1673/1673 x3 sem aviso.
 
 ---
 
 ## Summary
 
-**Overall**: ⚠️ PASS-WITH-GAPS
+**Overall**: ⚠️ PASS-WITH-GAPS (gaps menores, sem defeito funcional aberto)
 
-**Spec-anchored check**: 39/39 cited, 36 exact, 3 partial; 5 spec-precision gaps
-**Sensor**: 19/20 mutations killed (M16 survived)
-**Gate**: typecheck, lint and 1650/1650 tests green
+**Spec-anchored check**: 39/39 exatos; 1 lacuna de precisão (DIARY-22, pergunta ao usuário)
+**Sensor**: 16/17 mortos (N11 sobreviveu: selo durante o carregamento não fixado)
+**Gate**: typecheck, lint, 1673/1673 testes x3, 0 avisos de worker, expo-doctor 20/20
 
-**What works**: calendar grid and navigation window, zone chip from tokens, concluded marks with safe fallback, day detail that never shows the suggested load, pending drafts per user, partial progression retry with limit 3, offline copies only on network/5xx, user isolation.
-
-**Next steps**: route Fix 1 (and optionally Fixes 2-6) to an implementer, decide Fix 3; then re-verify.
+**Next steps**: Fix A (um teste) e resposta do usuário sobre DIARY-22 (Fix B); Fix C opcional. Depois disso o veredito pode subir para PASS.
