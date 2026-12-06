@@ -3,7 +3,10 @@ import path from 'path';
 
 import { fireEvent, render, screen } from '@testing-library/react-native';
 
+import { StyleSheet } from 'react-native';
+
 import { Button } from '@/components/ui/button';
+import { palette } from '@/theme/tokens';
 
 describe('Button', () => {
   it('renders the label, has the button role and fires onPress on tap', async () => {
@@ -52,6 +55,33 @@ describe('Button', () => {
     expect(button.props.accessibilityState.busy).toBeFalsy();
     expect(button.props.accessibilityState.disabled).toBeFalsy();
     expect(screen.queryByTestId('button-loading')).toBeNull();
+  });
+
+  it('destructive is transparent with danger border and text; primary stays filled', async () => {
+    const colors = palette.light;
+    await render(
+      <>
+        <Button label="Remover" onPress={jest.fn()} variant="destructive" />
+        <Button label="Abrir" onPress={jest.fn()} />
+      </>,
+    );
+    const flat = (name: string) => StyleSheet.flatten(screen.getByRole('button', { name }).props.style);
+    const destructive = flat('Remover');
+    expect(destructive.backgroundColor).toBe('transparent');
+    expect(destructive.borderColor).toBe(colors.danger);
+    expect(destructive.borderWidth).toBeGreaterThan(0);
+    expect(StyleSheet.flatten(screen.getByText('Remover').props.style).color).toBe(colors.danger);
+    expect(flat('Abrir').backgroundColor).toBe(colors.primary);
+  });
+
+  it('destructive keeps role, loading, busy and the blocked tap', async () => {
+    const onPress = jest.fn();
+    await render(<Button label="Remover" onPress={onPress} variant="destructive" loading />);
+    const button = screen.getByRole('button', { name: 'Remover' });
+    expect(screen.getByTestId('button-loading')).toBeTruthy();
+    expect(button.props.accessibilityState).toMatchObject({ busy: true, disabled: true });
+    await fireEvent.press(button);
+    expect(onPress).not.toHaveBeenCalled();
   });
 
   it('takes colors and radius from the theme tokens: no literal color in the source file', () => {

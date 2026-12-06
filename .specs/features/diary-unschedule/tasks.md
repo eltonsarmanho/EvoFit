@@ -47,14 +47,14 @@ T1 → T2 → T3 → T4 → T5
 
 **Done when**:
 
-- [ ] `destructive` tem fundo transparente, borda e texto `colors.danger`; `primary` segue igual
-- [ ] Mesmo role, estado `disabled`/`busy` e `loading` nas duas variantes
-- [ ] Gate (quick) e commit atômico, sem push
+- [x] `destructive` tem fundo transparente, borda e texto `colors.danger`; `primary` segue igual
+- [x] Mesmo role, estado `disabled`/`busy` e `loading` nas duas variantes
+- [x] Gate (quick) e commit atômico, sem push
 
 **Tests**: component
 **Gate**: quick
 **Commit**: `feat(ui): add a destructive button variant`
-**Status**: Pending
+**Status**: Done
 
 ---
 
