@@ -943,12 +943,12 @@ Evidência de campo: o `react-native-youtube-iframe` não reproduziu no aparelho
 **Tests**: unit
 **Done when**:
 
-- [ ] Exports, props, eventos e opções usados existem com a forma esperada; `webViewUrl` não é passado
-- [ ] `package.json` sem `^`; lockfile coerente; `npx expo-doctor` verde
+- [x] Exports, props, eventos e opções usados existem com a forma esperada; `webViewUrl` não é passado
+- [x] `package.json` sem `^`; lockfile coerente; `npx expo-doctor` verde
 
 **Gate**: quick + `npx expo-doctor`
 **Commit**: `test(training): pin the youtube bridge contract and version`
-**Status**: Pending
+**Status**: Done
 
 ---
 
