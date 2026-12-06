@@ -2,8 +2,8 @@ import { router } from 'expo-router';
 import { ActivityIndicator, StyleSheet, Text, View } from 'react-native';
 
 import { Button } from '@/components/ui/button';
-import { longDate } from '@/features/diary/domain/calendar';
 import type { ReadStatus, TodayState } from '@/features/home/domain/today';
+import { shortDate } from '@/features/home/domain/week';
 import { useTheme } from '@/theme/use-theme';
 
 type TodayCardProps = {
@@ -15,9 +15,6 @@ type TodayCardProps = {
   next: { date: string; name: string } | null;
   onRetry: () => void;
 };
-
-/** "sexta-feira, 11 de dezembro": the long date without the year. */
-const shortDate = (iso: string) => longDate(iso).replace(/ de \d{4}$/, '');
 
 /** Card of the day: the workout of today to start or resume, the concluded one, or rest with the next workout (HOME-02..06). */
 export function TodayCard({ status, card, today, next, onRetry }: TodayCardProps) {

@@ -1,4 +1,4 @@
-import type { MonthRef } from '@/features/diary/domain/calendar';
+import { longDate, type MonthRef } from '@/features/diary/domain/calendar';
 import { addDaysIso } from '@/features/training/domain/dates';
 
 /** `done` concluded, `scheduled` still to come, `missed` past and not concluded, `today`, `free` nothing scheduled. */
@@ -59,3 +59,6 @@ export function weekSummary({
   const scheduledCount = week.filter((day) => day.state === 'done' || planned.has(day.date)).length;
   return { days: week, scheduledCount, doneCount };
 }
+
+/** "sexta-feira, 11 de dezembro": the long date without the year. */
+export const shortDate = (iso: string) => longDate(iso).replace(/ de \d{4}$/, '');

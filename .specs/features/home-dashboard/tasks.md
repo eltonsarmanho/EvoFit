@@ -174,14 +174,14 @@ T8 → T9
 
 **Done when**:
 
-- [ ] Sete marcadores na ordem D S T Q Q S S com rótulo "domingo, 6 de dezembro: treino concluído" e equivalentes
-- [ ] Textos de resumo dos três casos; carregando e erro sem números
-- [ ] Gate (quick) e commit atômico, sem push
+- [x] Sete marcadores na ordem D S T Q Q S S com rótulo "domingo, 6 de dezembro: treino concluído" e equivalentes
+- [x] Textos de resumo dos três casos; carregando e erro sem números
+- [x] Gate (quick) e commit atômico, sem push
 
 **Tests**: component
 **Gate**: quick
 **Commit**: `feat(home): add the week card with a marker per day`
-**Status**: Pending
+**Status**: Done
 
 ---
 
