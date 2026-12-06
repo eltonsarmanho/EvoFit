@@ -238,11 +238,11 @@ T8 → T9
 
 **Done when**:
 
-- [ ] Convenção curta da Início no `CLAUDE.md` (fontes, "concluído" igual ao Diário, hoje que acompanha o relógio, "Sair" provisório)
-- [ ] Handoff aponta o Verifier de `home-dashboard`
-- [ ] Gate (full) e commit atômico, sem push
+- [x] Convenção curta da Início no `CLAUDE.md` (fontes, "concluído" igual ao Diário, hoje que acompanha o relógio, "Sair" provisório)
+- [x] Handoff aponta o Verifier de `home-dashboard`
+- [x] Gate (full) e commit atômico, sem push
 
 **Tests**: none
 **Gate**: full
 **Commit**: `docs(home): record the home dashboard`
-**Status**: Pending
+**Status**: Done

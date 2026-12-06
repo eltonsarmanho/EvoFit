@@ -44,11 +44,11 @@
 
 ## Handoff
 
-- **Feature**: `.specs/features/navigation-ux`
-- **Phase / Task**: Execute concluído (T1-T6 de `navigation-ux`, um commit por task); aguarda o Verifier independente
-- **Completed**: `mobile-auth` (PASS); `training-execution` (PASS, TRAIN-01..65); `training-adjustments` (PASS-WITH-GAPS com as lacunas fechadas, UNSCH-01..14, VID-01..11); `diary-history` (Execute concluído, DIARY-01..39); `diary-unschedule` (Execute concluído, DUNS-01..20, sem verificação independente); `navigation-ux` (Execute concluído, NAV-01..24 em `Implementing`; NAV-24 e o gesto de NAV-21 só com verificação manual)
+- **Feature**: `.specs/features/home-dashboard`
+- **Phase / Task**: Execute concluído (T1-T9 de `home-dashboard`, um commit por task); aguarda o Verifier independente
+- **Completed**: `mobile-auth` (PASS); `training-execution` (PASS, TRAIN-01..65); `training-adjustments` (PASS-WITH-GAPS com as lacunas fechadas, UNSCH-01..14, VID-01..11); `diary-history` (Execute concluído, DIARY-01..39); `diary-unschedule` (Execute concluído, DUNS-01..20, sem verificação independente); `navigation-ux` (Execute concluído, NAV-01..24; sem verificação independente); `home-dashboard` (Execute concluído, HOME-01..19 em `Implementing`)
 - **In-progress** (file:line): none
-- **Next step**: despachar o Verifier independente de `navigation-ux` (autor != verificador; produz `validation.md`), depois o de `diary-unschedule`; em seguida `home-dashboard`. Fora do código, com o responsável: teste manual da barra no iOS e no Android (voltar, gesto de borda x pager de exercícios, deep link, tema escuro) e `git push`
-- **Blockers**: verificação em aparelho da barra de navegação e da remoção no Diário; M5 do `mobile-auth` no aparelho
+- **Next step**: despachar o Verifier independente de `home-dashboard` (autor != verificador; produz `validation.md`), depois os de `navigation-ux` e `diary-unschedule`. Fora do código, com o responsável: teste manual da Início no iOS e no Android (rótulo offline, puxar para atualizar, virada de dia, cartões de hoje, marcadores da semana, lista recente, portão do Sair, tema escuro) e `git push`
+- **Blockers**: verificação em aparelho da Início, da barra de navegação e da remoção no Diário; M5 do `mobile-auth` no aparelho
 - **Uncommitted files**: none
 - **Branch**: main (local, sem push)

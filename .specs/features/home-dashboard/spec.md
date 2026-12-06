@@ -147,24 +147,24 @@ A aba Início ainda é um placeholder provisório (saudação e "Sair"). O aluno
 
 | Requirement ID | Story | Phase | Status |
 | -------------- | ----- | ----- | ------ |
-| HOME-01 | P1: Treino de hoje | Specify | Pending |
-| HOME-02 | P1: Treino de hoje | Specify | Pending |
-| HOME-03 | P1: Treino de hoje | Specify | Pending |
-| HOME-04 | P1: Treino de hoje | Specify | Pending |
-| HOME-05 | P1: Treino de hoje | Specify | Pending |
-| HOME-06 | P1: Treino de hoje | Specify | Pending |
-| HOME-07 | P1: Semana | Specify | Pending |
-| HOME-08 | P1: Semana | Specify | Pending |
-| HOME-09 | P1: Semana | Specify | Pending |
-| HOME-10 | P1: Semana | Specify | Pending |
-| HOME-11 | P1: Semana | Specify | Pending |
-| HOME-12 | P2: Histórico recente | Specify | Pending |
-| HOME-13 | P2: Histórico recente | Specify | Pending |
-| HOME-14 | P1: Estado, offline e atualização | Specify | Pending |
-| HOME-15 | P1: Estado, offline e atualização | Specify | Pending |
-| HOME-16 | P1: Estado, offline e atualização | Specify | Pending |
-| HOME-17 | P1: Estado, offline e atualização | Specify | Pending |
-| HOME-18 | P1: Estado, offline e atualização | Specify | Pending |
-| HOME-19 | P1: Estado, offline e atualização | Specify | Pending |
+| HOME-01 | P1: Treino de hoje | Specify | Implementing |
+| HOME-02 | P1: Treino de hoje | Specify | Implementing |
+| HOME-03 | P1: Treino de hoje | Specify | Implementing |
+| HOME-04 | P1: Treino de hoje | Specify | Implementing |
+| HOME-05 | P1: Treino de hoje | Specify | Implementing |
+| HOME-06 | P1: Treino de hoje | Specify | Implementing |
+| HOME-07 | P1: Semana | Specify | Implementing |
+| HOME-08 | P1: Semana | Specify | Implementing |
+| HOME-09 | P1: Semana | Specify | Implementing |
+| HOME-10 | P1: Semana | Specify | Implementing |
+| HOME-11 | P1: Semana | Specify | Implementing |
+| HOME-12 | P2: Histórico recente | Specify | Implementing |
+| HOME-13 | P2: Histórico recente | Specify | Implementing |
+| HOME-14 | P1: Estado, offline e atualização | Specify | Implementing |
+| HOME-15 | P1: Estado, offline e atualização | Specify | Implementing |
+| HOME-16 | P1: Estado, offline e atualização | Specify | Implementing |
+| HOME-17 | P1: Estado, offline e atualização | Specify | Implementing |
+| HOME-18 | P1: Estado, offline e atualização | Specify | Implementing |
+| HOME-19 | P1: Estado, offline e atualização | Specify | Implementing |
 
-**Coverage:** 19 total, 0 mapped to tasks, 19 unmapped.
+**Coverage:** 19 total, 19 mapped to tasks (T1-T9), 0 unmapped.
