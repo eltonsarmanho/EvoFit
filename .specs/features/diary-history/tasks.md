@@ -454,17 +454,17 @@ T28 → T29 → T30
 
 **Done when**:
 
-- [ ] Lê só as datas recebidas, no máximo 3 sessões ao mesmo tempo; expõe `loaded/total` para "Carregando sessão X de Y"
-- [ ] Por exercício (ordem da sessão mais recente), sessões da mais antiga à mais recente com `describeLoad` e variação de `topLoad`
-- [ ] Sessões que falham ficam em `failed`; `retryFailed()` repete só elas e mantém as carregadas
-- [ ] `source` é `cache` se alguma sessão veio da cópia; sem datas não faz chamadas
-- [ ] Gate (quick): `npx jest <arquivos de teste da task> && npm run typecheck && npx eslint <arquivos da task>`
-- [ ] Commit atômico feito, sem push
+- [x] Lê só as datas recebidas, no máximo 3 sessões ao mesmo tempo; expõe `loaded/total` para "Carregando sessão X de Y"
+- [x] Por exercício (ordem da sessão mais recente), sessões da mais antiga à mais recente com `describeLoad` e variação de `topLoad`
+- [x] Sessões que falham ficam em `failed`; `retryFailed()` repete só elas e mantém as carregadas
+- [x] `source` é `cache` se alguma sessão veio da cópia; sem datas não faz chamadas
+- [x] Gate (quick): `npx jest <arquivos de teste da task> && npm run typecheck && npx eslint <arquivos da task>`
+- [x] Commit atômico feito, sem push
 
 **Tests**: unit
 **Gate**: quick
 **Commit**: `feat(diary): load the cycle progression on demand`
-**Status**: Pending
+**Status**: Done
 
 ---
 
