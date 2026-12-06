@@ -195,14 +195,14 @@ T8 → T9
 
 **Done when**:
 
-- [ ] Itens em ordem, alvo de toque de 44 pt, destino `diario/<data>`
-- [ ] Vazio e oculto (nulo)
-- [ ] Gate (quick) e commit atômico, sem push
+- [x] Itens em ordem, alvo de toque de 44 pt, destino `diario/<data>`
+- [x] Vazio e oculto (nulo)
+- [x] Gate (quick) e commit atômico, sem push
 
 **Tests**: component
 **Gate**: quick
 **Commit**: `feat(home): add the list of recent workouts`
-**Status**: Pending
+**Status**: Done
 
 ---
 
