@@ -5,6 +5,7 @@ import { act, fireEvent, render, screen } from '@testing-library/react-native';
 import * as WebBrowser from 'expo-web-browser';
 
 import { VideoLinks } from '@/features/training/components/video-links';
+import { PLAYER_READY_TIMEOUT_MS } from '@/features/training/components/video-player';
 import { isOnline } from '@/features/training/connectivity';
 
 jest.mock('expo-web-browser', () => ({ openBrowserAsync: jest.fn(() => Promise.resolve({ type: 'opened' })) }));
@@ -33,6 +34,14 @@ describe('TRAIN-64 / VID-08: https links that are not YouTube', () => {
 
     expect(open).toHaveBeenCalledTimes(1);
     expect(open).toHaveBeenCalledWith('https://example.com/b');
+  });
+
+  it('opens the normalized address, not the raw text of the field', async () => {
+    await render(<VideoLinks urls={['  HTTPS://Example.com/a b  ']} />);
+
+    await fireEvent.press(screen.getByRole('button', { name: 'Abrir vídeo' }));
+
+    expect(open).toHaveBeenCalledWith('https://example.com/a%20b');
   });
 
   it('a failure to open does not crash the screen', async () => {
@@ -234,6 +243,25 @@ describe('VID-07: player failure', () => {
 
       expect(screen.getByText('Não foi possível carregar o vídeo (código 153).')).toBeTruthy();
       expect(screen.getByRole('button', { name: 'Abrir vídeo' })).toBeTruthy();
+    } finally {
+      jest.useRealTimers();
+    }
+  });
+
+  it('without "ready" in 20 s the card shows the message without a code and "Abrir vídeo"', async () => {
+    jest.useFakeTimers();
+    try {
+      await render(<VideoLinks urls={[YT]} />);
+      await fireEvent.press(screen.getByRole('button', { name: 'Ver vídeo' }));
+
+      expect(PLAYER_READY_TIMEOUT_MS).toBe(20_000);
+      await act(async () => jest.advanceTimersByTime(19_999));
+      expect(screen.queryByText('Não foi possível carregar o vídeo (sem código).')).toBeNull();
+      await act(async () => jest.advanceTimersByTime(1));
+
+      expect(screen.getByText('Não foi possível carregar o vídeo (sem código).')).toBeTruthy();
+      expect(screen.getByRole('button', { name: 'Abrir vídeo' })).toBeTruthy();
+      expect(player()).toBeNull();
     } finally {
       jest.useRealTimers();
     }

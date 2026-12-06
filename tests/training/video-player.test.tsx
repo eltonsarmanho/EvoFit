@@ -244,6 +244,25 @@ describe('VID-07: load failures are reported', () => {
     }
   });
 
+  it('reports to the latest onFailure when the parent changes it between renders', async () => {
+    jest.useFakeTimers();
+    try {
+      const first = jest.fn();
+      const latest = jest.fn();
+      const view = await render(<VideoPlayer id={ID} onFailure={first} />);
+      await view.rerender(<VideoPlayer id={ID} onFailure={latest} />);
+
+      await act(async () => screen.getByTestId('youtube-player').props.player.emit('error', { code: 101 }));
+      await act(async () => jest.advanceTimersByTime(PLAYER_READY_TIMEOUT_MS));
+
+      expect(first).not.toHaveBeenCalled();
+      expect(latest).toHaveBeenCalledWith(expect.objectContaining({ code: '101' }));
+      expect(latest).toHaveBeenCalledWith({ code: null, log: 'timeout' });
+    } finally {
+      jest.useRealTimers();
+    }
+  });
+
   it('stops waiting when the player is closed', async () => {
     jest.useFakeTimers();
     try {

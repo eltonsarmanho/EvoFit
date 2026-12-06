@@ -961,13 +961,13 @@ Evidência de campo: o `react-native-youtube-iframe` não reproduziu no aparelho
 **Tests**: component
 **Done when**:
 
-- [ ] Sem `ready` em 20 s: "Não foi possível carregar o vídeo." + "Abrir vídeo"; `PLAYER_READY_TIMEOUT_MS` é 20_000
-- [ ] O botão externo abre o endereço normalizado; a troca de `onFailure` entre renders chama o novo
-- [ ] Mutantes M10c, M19b e M30 derrubam algum teste
+- [x] Sem `ready` em 20 s: "Não foi possível carregar o vídeo." + "Abrir vídeo"; `PLAYER_READY_TIMEOUT_MS` é 20_000
+- [x] O botão externo abre o endereço normalizado; a troca de `onFailure` entre renders chama o novo
+- [x] Mutantes M10c, M19b e M30 derrubam algum teste
 
 **Gate**: quick + typecheck + lint
 **Commit**: `test(training): cover the ready timeout, href and latest onFailure`
-**Status**: Pending
+**Status**: Done
 
 ---
 
