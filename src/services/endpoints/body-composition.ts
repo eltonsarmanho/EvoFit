@@ -1,13 +1,13 @@
 import { z } from 'zod';
 
 import { apiClient } from '@/services/api/client';
-import { parse } from '@/services/endpoints/parse';
+import { isoDateSchema, parse } from '@/services/endpoints/parse';
 
 const measureSchema = z.number().nullable().optional();
 
 const measurementSchema = z.object({
   id: z.number().int(),
-  measurement_date: z.string(),
+  measurement_date: isoDateSchema,
   weight: measureSchema,
   body_fat_percentage: measureSchema,
   muscle_mass: measureSchema,

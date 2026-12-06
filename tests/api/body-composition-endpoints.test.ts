@@ -105,6 +105,13 @@ describe('getBodyHistory (EVO-08, EVO-09)', () => {
     expect(error.kind).toBe('invalid_response');
   });
 
+  it('a measurement date outside YYYY-MM-DD becomes invalid_response (EVO-22)', async () => {
+    fake.on('GET', '/body-composition/history', {
+      data: { total: 1, measurements: [{ id: 1, measurement_date: 'abc', weight: 70 }], weight_trend: null },
+    });
+    expect(((await rejection(getBodyHistory())) as AppApiError).kind).toBe('invalid_response');
+  });
+
   it('a 404 arrives as AppApiError http with status 404 (AD-003)', async () => {
     fake.on('GET', '/body-composition/history', { status: 404, data: { detail: 'Usuário não encontrado' } });
     expect(await rejection(getBodyHistory())).toMatchObject({ kind: 'http', status: 404 });

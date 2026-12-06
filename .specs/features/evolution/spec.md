@@ -181,3 +181,11 @@ O aluno treina, mas o app ainda não mostra se está evoluindo: não há gráfic
 | EVO-23 | P1: Estado, offline e acessibilidade | Execute | Implementing |
 
 **Coverage:** 23 total, 23 mapped to tasks (T1-T13), 23 implemented, pending independent verification.
+
+---
+
+## Delta: verifier gaps
+
+Amendments after the independent verification (`validation.md`, G1-G11); fix tasks T14.. in `tasks.md`. **Status**: Done
+
+- **EVO-22 (G4)**: the dates of the three chart responses and of the body history must start with `AAAA-MM-DD`; any other text is an `invalid_response`.

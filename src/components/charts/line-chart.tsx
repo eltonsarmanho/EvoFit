@@ -34,7 +34,7 @@ const PAD = { top: 12, right: 12, bottom: 28, left: 48 };
 
 /** Line chart drawn with `react-native-svg`: a point per value, a line only from two points on (EVO-02, EVO-08). */
 export function LineChart({
-  series,
+  series: given,
   accessibilityLabel,
   formatValue,
   formatDate,
@@ -46,6 +46,8 @@ export function LineChart({
   const onLayout = (event: LayoutChangeEvent) =>
     setWidth(Math.round(event.nativeEvent.layout.width) || DEFAULT_WIDTH);
 
+  // A point whose date cannot be read has no place on the axis: it is left out instead of breaking the screen.
+  const series = given.map((s) => ({ ...s, points: s.points.filter((p) => Number.isFinite(dayNumber(p.x))) }));
   const all = series.flatMap((s) => s.points);
   if (all.length === 0) return null;
   const days = all.map((p) => dayNumber(p.x));

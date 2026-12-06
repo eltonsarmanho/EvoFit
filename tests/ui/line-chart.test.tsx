@@ -81,6 +81,13 @@ describe('LineChart', () => {
     expect(screen.getByText('Peso')).toBeTruthy();
   });
 
+  it('leaves out a point whose date cannot be read instead of throwing', async () => {
+    await chart([{ name: 'Peso', color: 'primary', points: [{ x: 'abc', y: 1 }, { x: '2026-12-01', y: 72 }, { x: '2026-12-02', y: 73 }] }]);
+
+    expect(points()).toHaveLength(2);
+    expect(labels('x-label')).toEqual(['01/12', '02/12']);
+  });
+
   it('labels the first and last date and the axis values in the given format', async () => {
     await chart([aguda]);
 

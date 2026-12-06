@@ -1,13 +1,13 @@
 import { z } from 'zod';
 
 import { apiClient } from '@/services/api/client';
-import { parse } from '@/services/endpoints/parse';
+import { isoDateSchema, parse } from '@/services/endpoints/parse';
 
 /** Status of the ACWR computed by the server; any other value reads as `unknown` (EVO-02). */
 export const loadStatusSchema = z.enum(['optimal', 'low', 'moderate', 'high', 'unknown']).catch('unknown');
 
 const loadPointSchema = z.object({
-  date: z.string(),
+  date: isoDateSchema,
   trimp_diario: z.number(),
   carga_aguda: z.number(),
   carga_cronica: z.number(),
@@ -27,7 +27,7 @@ export const intensitySchema = z.object({
 export const weeklyLoadSchema = z.object({
   data: z.array(
     z.object({
-      date: z.string(),
+      date: isoDateSchema,
       zones: z.array(z.object({ zona: z.string(), trimp: z.number() })),
     }),
   ),

@@ -94,6 +94,13 @@ describe('getLoadSeries (EVO-02)', () => {
     expect((await getLoadSeries(30)).data[0].status).toBe('unknown');
   });
 
+  it('a date outside YYYY-MM-DD becomes invalid_response (EVO-22)', async () => {
+    fake.on('GET', '/charts/calories-over-time', {
+      data: { data: [{ date: 'abc', trimp_diario: 1, carga_aguda: 1, carga_cronica: 1, acwr: null, status: 'low' }] },
+    });
+    expect(((await rejection(getLoadSeries(30))) as AppApiError).kind).toBe('invalid_response');
+  });
+
   it('an invalid body becomes invalid_response without exposing the body (EVO-22)', async () => {
     fake.on('GET', '/charts/calories-over-time', {
       data: { data: [{ date: '2026-12-01', trimp_diario: 'segredo-123', carga_aguda: 1, carga_cronica: 1, acwr: null, status: 'low' }] },
@@ -141,6 +148,11 @@ describe('getWeeklyLoad (EVO-04)', () => {
   it('accepts an empty list', async () => {
     fake.on('GET', '/charts/training-load', { data: { period_days: 7, group_by: 'week', data: [] } });
     expect((await getWeeklyLoad(7)).data).toEqual([]);
+  });
+
+  it('a week date outside YYYY-MM-DD becomes invalid_response (EVO-22)', async () => {
+    fake.on('GET', '/charts/training-load', { data: { data: [{ date: 'abc', zones: [] }] } });
+    expect(((await rejection(getWeeklyLoad(30))) as AppApiError).kind).toBe('invalid_response');
   });
 
   it('an invalid body becomes invalid_response (EVO-22)', async () => {
