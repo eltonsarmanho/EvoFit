@@ -1,0 +1,316 @@
+import fs from 'fs';
+import path from 'path';
+
+import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
+import { Slot } from 'expo-router';
+import { act, fireEvent, renderRouter, screen, waitFor } from 'expo-router/testing-library';
+
+import { sessionManager } from '@/features/auth/session';
+import { AppApiError } from '@/services/api/errors';
+import { createMeasurement, getBodyHistory, type BodyHistory } from '@/services/endpoints/body-composition';
+import { getIntensity, getLoadSeries, getWeeklyLoad } from '@/services/endpoints/charts';
+import { migrate } from '@/services/local-store/migrations';
+import { putResponse } from '@/services/local-store/response-cache-repo';
+
+import { shownTitles } from '../support/stack-header';
+import { createSqliteDb, type TestDb } from '../support/sqlite-db';
+import { unrefQueryTimers } from '../support/unref-query-timers';
+
+unrefQueryTimers();
+
+const APP_DIR = path.resolve(__dirname, '../../src/app');
+const NOW = new Date(2026, 11, 4, 12, 0, 0);
+
+let mockDb: TestDb;
+let mockOnline = true;
+
+jest.mock('@/features/training/use-training-sync', () => ({ useTrainingSync: jest.fn() }));
+jest.mock('@/features/training/outbox', () => ({
+  getLocalDb: () => mockDb,
+  getOutbox: () => ({ kick: jest.fn(), subscribe: () => () => undefined }),
+}));
+jest.mock('@/features/training/connectivity', () => ({ useIsOnline: () => mockOnline, isOnline: () => mockOnline }));
+jest.mock('@/services/endpoints/charts', () => ({
+  ...jest.requireActual('@/services/endpoints/charts'),
+  getLoadSeries: jest.fn(),
+  getIntensity: jest.fn(),
+  getWeeklyLoad: jest.fn(),
+}));
+jest.mock('@/services/endpoints/body-composition', () => ({
+  ...jest.requireActual('@/services/endpoints/body-composition'),
+  getBodyHistory: jest.fn(),
+  createMeasurement: jest.fn(),
+}));
+
+const loadMock = jest.mocked(getLoadSeries);
+const intensityMock = jest.mocked(getIntensity);
+const weeklyMock = jest.mocked(getWeeklyLoad);
+const historyMock = jest.mocked(getBodyHistory);
+const createMock = jest.mocked(createMeasurement);
+
+const load = {
+  data: [{ date: '2026-12-01', trimp_diario: 10, carga_aguda: 5, carga_cronica: 4, acwr: 1.2, status: 'optimal' as const }],
+};
+const intensity = { distribution: [{ zona: 'Aeróbico Leve (Zona 2)', quantidade: 4 }] };
+const weekly = { data: [{ date: '2026-11-30', zones: [{ zona: 'Aeróbico Leve (Zona 2)', trimp: 12 }] }] };
+const emptyHistory: BodyHistory = { total: 0, measurements: [], weight_trend: null, latest_weight: null, weight_change: null };
+const oneMeasurement: BodyHistory = {
+  total: 1,
+  measurements: [{ id: 1, measurement_date: '2026-12-04', weight: 72.5, body_fat_percentage: null, muscle_mass: null, waist_circumference: null }],
+  weight_trend: null,
+  latest_weight: 72.5,
+  weight_change: null,
+};
+
+let client: QueryClient;
+function Layout() {
+  return (
+    <QueryClientProvider client={client}>
+      <Slot />
+    </QueryClientProvider>
+  );
+}
+
+async function open(initialUrl = '/evolucao', userId = 7) {
+  sessionManager.store.setState(
+    {
+      status: 'authenticated',
+      generation: 1,
+      session: { accessToken: 'a.b.c', refreshToken: 'r', user: { id: userId, name: 'Maria da Silva', email: 'm@example.com', admin: false, super_admin: false } },
+      endReason: null,
+    },
+    true,
+  );
+  return renderRouter({ appDir: APP_DIR, overrides: { _layout: Layout } }, { initialUrl });
+}
+
+const control = () => screen.getByTestId('evolution-scroll').props.refreshControl;
+
+beforeEach(async () => {
+  jest.useFakeTimers({ now: NOW, doNotFake: ['nextTick', 'setImmediate', 'queueMicrotask', 'setTimeout', 'clearTimeout'] });
+  mockDb = await createSqliteDb();
+  await migrate(mockDb);
+  mockOnline = true;
+  for (const mock of [loadMock, intensityMock, weeklyMock, historyMock, createMock]) mock.mockReset();
+  loadMock.mockResolvedValue(load);
+  intensityMock.mockResolvedValue(intensity);
+  weeklyMock.mockResolvedValue(weekly);
+  historyMock.mockResolvedValue(emptyHistory);
+  client = new QueryClient({ defaultOptions: { queries: { retryDelay: 0 } } });
+});
+afterEach(() => {
+  client.clear();
+  jest.restoreAllMocks();
+  jest.useRealTimers();
+  mockDb.close();
+});
+
+describe('EVO-01, EVO-21: the tab and its selector', () => {
+  it('adds Evolução after Diário in the tab bar', async () => {
+    await open('/');
+    await screen.findByText('Olá, Maria!');
+
+    const labels = screen.getAllByText(/^(Início|Treinos|Diário|Evolução)$/).map((node) => node.props.children);
+
+    expect(labels).toEqual(['Início', 'Treinos', 'Diário', 'Evolução']);
+  });
+
+  it('opens on Treino with 30 days, the tab selector and no native bar', async () => {
+    await open();
+
+    expect(await screen.findByText('Zona ótima')).toBeTruthy();
+    expect(screen).toHavePathname('/evolucao');
+    expect(screen.getByRole('header', { name: 'Evolução' })).toBeTruthy();
+    expect(screen.getByRole('tab', { name: 'Treino' }).props.accessibilityState.selected).toBe(true);
+    expect(screen.getByRole('tab', { name: 'Corpo' }).props.accessibilityState.selected).toBe(false);
+    expect(screen.getByRole('tab', { name: '30 dias' }).props.accessibilityState.selected).toBe(true);
+    expect(loadMock).toHaveBeenCalledWith(30);
+    expect(shownTitles()).toEqual([]);
+  });
+
+  it('"Corpo" shows the measurements and hides the training blocks', async () => {
+    historyMock.mockResolvedValue(oneMeasurement);
+    await open();
+    await screen.findByText('Zona ótima');
+
+    await fireEvent.press(screen.getByRole('tab', { name: 'Corpo' }));
+
+    expect(await screen.findByText('Peso atual')).toBeTruthy();
+    expect(screen.queryByText('Zona ótima')).toBeNull();
+    expect(screen.getByRole('tab', { name: 'Corpo' }).props.accessibilityState.selected).toBe(true);
+  });
+
+  it('takes colors from the theme tokens: no literal color in the screen or the layout', () => {
+    for (const file of ['src/features/evolution/components/evolution-screen.tsx', 'src/app/(tabs)/evolucao.tsx', 'src/app/(tabs)/_layout.tsx']) {
+      const source = fs.readFileSync(path.join(__dirname, '../..', file), 'utf8');
+      expect(source).not.toMatch(/#[0-9a-fA-F]{3,8}\b/);
+      expect(source).not.toMatch(/rgba?\(/);
+    }
+  });
+});
+
+describe('EVO-18: offline and stored copies', () => {
+  it('reads the stored copy, shows "Atualizado há" once and the offline banner, and both go away after a reload', async () => {
+    mockOnline = false;
+    const at = NOW.getTime() - 5 * 60_000;
+    await putResponse(mockDb, '7', 'charts:calories-over-time:30', load, at);
+    await putResponse(mockDb, '7', 'charts:intensity-distribution:30', intensity, at);
+    await putResponse(mockDb, '7', 'charts:training-load:30', weekly, at);
+    for (const mock of [loadMock, intensityMock, weeklyMock]) mock.mockRejectedValue(new AppApiError('network'));
+    await open();
+
+    expect(await screen.findByText('Atualizado há 5 min')).toBeTruthy();
+    expect(screen.getAllByText('Atualizado há 5 min')).toHaveLength(1);
+    expect(screen.getByText(/^Sem conexão\. Seus registros/)).toBeTruthy();
+    expect(screen.getByText('Zona ótima')).toBeTruthy();
+
+    mockOnline = true;
+    loadMock.mockResolvedValue(load);
+    intensityMock.mockResolvedValue(intensity);
+    weeklyMock.mockResolvedValue(weekly);
+    await fireEvent.press(screen.getByRole('button', { name: 'Tentar de novo' }));
+
+    await waitFor(() => expect(screen.queryByText('Atualizado há', { exact: false })).toBeNull());
+    expect(screen.queryByText(/^Sem conexão/)).toBeNull();
+  });
+
+  it('online with fresh data shows neither the label nor the banner', async () => {
+    await open();
+    await screen.findByText('Zona ótima');
+
+    expect(screen.queryByText('Atualizado há', { exact: false })).toBeNull();
+    expect(screen.queryByText(/^Sem conexão/)).toBeNull();
+  });
+
+  it('the label of Corpo follows the stored copy of the history', async () => {
+    mockOnline = false;
+    await putResponse(mockDb, '7', 'body-composition:history', oneMeasurement, NOW.getTime() - 2 * 3_600_000);
+    historyMock.mockRejectedValue(new AppApiError('network'));
+    await open();
+    await screen.findByText('Zona ótima');
+    expect(screen.queryByText('Atualizado há', { exact: false })).toBeNull();
+
+    await fireEvent.press(screen.getByRole('tab', { name: 'Corpo' }));
+
+    expect(await screen.findByText('Atualizado há 2 h')).toBeTruthy();
+  });
+});
+
+describe('EVO-19: pull to refresh', () => {
+  it('reloads only the three charts of Treino, shows the indicator while it runs and clears it after', async () => {
+    await open();
+    await screen.findByText('Zona ótima');
+    loadMock.mockClear();
+    intensityMock.mockClear();
+    weeklyMock.mockClear();
+    historyMock.mockClear();
+    let release!: () => void;
+    loadMock.mockReturnValue(new Promise((resolve) => (release = () => resolve(load))));
+
+    await act(async () => control().props.onRefresh());
+
+    expect(control().props.refreshing).toBe(true);
+    await act(async () => release());
+    await waitFor(() => expect(control().props.refreshing).toBe(false));
+    expect(loadMock).toHaveBeenCalledTimes(1);
+    expect(intensityMock).toHaveBeenCalledTimes(1);
+    expect(weeklyMock).toHaveBeenCalledTimes(1);
+    expect(historyMock).not.toHaveBeenCalled();
+  });
+
+  it('on Corpo reloads only the history', async () => {
+    await open();
+    await screen.findByText('Zona ótima');
+    await fireEvent.press(screen.getByRole('tab', { name: 'Corpo' }));
+    await screen.findByText('Nenhuma medição registrada ainda.');
+    loadMock.mockClear();
+    historyMock.mockClear();
+
+    await act(async () => control().props.onRefresh());
+
+    await waitFor(() => expect(control().props.refreshing).toBe(false));
+    expect(historyMock).toHaveBeenCalledTimes(1);
+    expect(loadMock).not.toHaveBeenCalled();
+  });
+
+  it('clears the indicator when the reload fails', async () => {
+    await open();
+    await screen.findByText('Zona ótima');
+    for (const mock of [loadMock, intensityMock, weeklyMock]) mock.mockRejectedValue(new AppApiError('http', { status: 403 }));
+
+    await act(async () => control().props.onRefresh());
+
+    await waitFor(() => expect(control().props.refreshing).toBe(false));
+  });
+});
+
+describe('EVO-20: another user', () => {
+  it('never shows the stored copy of another user', async () => {
+    const at = NOW.getTime() - 60_000;
+    await putResponse(mockDb, '8', 'charts:calories-over-time:30', load, at);
+    await putResponse(mockDb, '8', 'charts:intensity-distribution:30', intensity, at);
+    await putResponse(mockDb, '8', 'charts:training-load:30', weekly, at);
+    for (const mock of [loadMock, intensityMock, weeklyMock]) mock.mockRejectedValue(new AppApiError('network'));
+    await open('/evolucao', 7);
+
+    expect(await screen.findAllByText('Não foi possível carregar este gráfico.')).toHaveLength(3);
+    expect(screen.queryByText('Zona ótima')).toBeNull();
+    expect(screen.queryByText('Atualizado há', { exact: false })).toBeNull();
+  });
+});
+
+describe('EVO-12, EVO-14, EVO-15: registering from Corpo', () => {
+  const openForm = async () => {
+    await open();
+    await screen.findByText('Zona ótima');
+    await fireEvent.press(screen.getByRole('tab', { name: 'Corpo' }));
+    await fireEvent.press(await screen.findByRole('button', { name: 'Registrar medição' }));
+  };
+
+  it('opens the form with today, sends once, closes with "Medição registrada." and reloads the history', async () => {
+    createMock.mockResolvedValue(undefined);
+    await openForm();
+    expect(screen.getByLabelText('Data (AAAA-MM-DD)').props.value).toBe('2026-12-04');
+    historyMock.mockClear();
+    historyMock.mockResolvedValue(oneMeasurement);
+
+    await fireEvent.changeText(screen.getByLabelText('Peso (kg)'), '72,5');
+    await fireEvent.press(screen.getByRole('button', { name: 'Salvar medição' }));
+
+    expect(await screen.findByText('Medição registrada.')).toBeTruthy();
+    expect(createMock).toHaveBeenCalledTimes(1);
+    expect(createMock).toHaveBeenCalledWith({ measurement_date: '2026-12-04', weight: 72.5 });
+    expect(screen.queryByLabelText('Peso (kg)')).toBeNull();
+    expect(await screen.findByText('Peso atual')).toBeTruthy();
+    expect(historyMock).toHaveBeenCalledTimes(1);
+  });
+
+  it('an invalid value shows the error and sends nothing', async () => {
+    await openForm();
+
+    await fireEvent.changeText(screen.getByLabelText('Peso (kg)'), '0');
+    await fireEvent.press(screen.getByRole('button', { name: 'Salvar medição' }));
+
+    expect(screen.getByText('O peso deve ser maior que 0 e até 500 kg.')).toBeTruthy();
+    expect(createMock).not.toHaveBeenCalled();
+  });
+
+  it('offline the save button is disabled and says why', async () => {
+    await openForm();
+    mockOnline = false;
+    await fireEvent.press(screen.getByRole('tab', { name: 'Corpo' })); // forces a render with the new connection state
+    await fireEvent.press(await screen.findByRole('button', { name: 'Registrar medição' }));
+
+    expect(screen.getByText('Registrar precisa de internet.')).toBeTruthy();
+    expect(screen.getByRole('button', { name: 'Salvar medição' }).props.accessibilityState.disabled).toBe(true);
+  });
+
+  it('"Cancelar" returns to Corpo without a call', async () => {
+    await openForm();
+
+    await fireEvent.press(screen.getByRole('button', { name: 'Cancelar' }));
+
+    expect(await screen.findByText('Nenhuma medição registrada ainda.')).toBeTruthy();
+    expect(createMock).not.toHaveBeenCalled();
+  });
+});

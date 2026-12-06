@@ -319,16 +319,16 @@ T12 → T13
 
 **Done when**:
 
-- [ ] Aba na barra, seletor com `tab` e padrão "Treino"
-- [ ] Offline com cópia: rótulo e banner; refresh termina em sucesso e em falha
-- [ ] Troca de usuário nunca mostra dados do anterior
-- [ ] Sem barra nativa e sem cor literal
-- [ ] Gate (full) e commit atômico, sem push
+- [x] Aba na barra, seletor com `tab` e padrão "Treino"
+- [x] Offline com cópia: rótulo e banner; refresh termina em sucesso e em falha
+- [x] Troca de usuário nunca mostra dados do anterior
+- [x] Sem barra nativa e sem cor literal
+- [x] Gate (full) e commit atômico, sem push
 
 **Tests**: integration
 **Gate**: full
 **Commit**: `feat(evolution): add the Evolução tab`
-**Status**: Pending
+**Status**: Done
 
 ---
 

@@ -1,5 +1,5 @@
 import { Tabs } from 'expo-router';
-import { CalendarDays, Dumbbell, House } from 'lucide-react-native';
+import { CalendarDays, Dumbbell, House, TrendingUp } from 'lucide-react-native';
 
 import { useTrainingSync } from '@/features/training/use-training-sync';
 import { useTheme } from '@/theme/use-theme';
@@ -27,6 +27,10 @@ export default function TabsLayout() {
       <Tabs.Screen
         name="diario"
         options={{ title: 'Diário', tabBarIcon: ({ color, size }) => <CalendarDays color={color} size={size} /> }}
+      />
+      <Tabs.Screen
+        name="evolucao"
+        options={{ title: 'Evolução', tabBarIcon: ({ color, size }) => <TrendingUp color={color} size={size} /> }}
       />
     </Tabs>
   );

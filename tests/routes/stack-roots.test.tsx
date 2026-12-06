@@ -45,6 +45,15 @@ jest.mock('@/services/endpoints/diary', () => {
     getDayExercises: jest.fn(pending),
   };
 });
+jest.mock('@/services/endpoints/charts', () => {
+  const pending = () => new Promise(() => undefined);
+  return {
+    ...jest.requireActual('@/services/endpoints/charts'),
+    getLoadSeries: jest.fn(pending),
+    getIntensity: jest.fn(pending),
+    getWeeklyLoad: jest.fn(pending),
+  };
+});
 
 beforeEach(async () => {
   resetFakeSecureStore();
@@ -63,6 +72,7 @@ describe('NAV-04: the tab roots and the login have no stack bar', () => {
     ['Início', '/', 'Olá, Maria!'],
     ['Treinos', '/treinos', 'Treinos'],
     ['Diário', '/diario', 'Diário'],
+    ['Evolução', '/evolucao', 'Evolução'],
   ])('%s', async (_name, url, text) => {
     await open(url, true);
     expect(await screen.findAllByText(text)).not.toHaveLength(0);
