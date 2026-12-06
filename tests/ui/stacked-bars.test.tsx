@@ -32,6 +32,15 @@ const columns: StackColumn[] = stacks.map((stack) => ({
   })),
 }));
 const format = (value: number) => formatNumber(value);
+/** `count` weeks, the week `i` with total `i + 1`, labelled `dd/mm` from 01/01 in steps of 7 days. */
+const weekLabel = (i: number) => formatDate(new Date(Date.UTC(2026, 0, 1 + i * 7)).toISOString().slice(0, 10));
+const weeks = (count: number): StackColumn[] =>
+  Array.from({ length: count }, (_, i) => ({
+    key: `w${i}`,
+    label: weekLabel(i),
+    total: i + 1,
+    segments: [{ key: 'z2', label: 'Zona 2', value: i + 1, color: 'zone2' }],
+  }));
 const style = (testID: string) => StyleSheet.flatten(screen.getByTestId(testID).props.style);
 
 describe('StackedBars (EVO-04, EVO-07)', () => {
@@ -79,6 +88,25 @@ describe('StackedBars (EVO-04, EVO-07)', () => {
 
     expect(screen.getByLabelText('07/12: 40,0. Zona 1: 10,0; Zona 2: 30,0')).toBeTruthy();
     expect(screen.getByLabelText('30/11: 20,0. Zona 2: 20,0')).toBeTruthy();
+  });
+
+  it('writes the label and total of every column up to 6 columns', async () => {
+    await render(<StackedBars columns={weeks(6)} formatValue={format} />);
+
+    for (let i = 0; i < 6; i += 1) expect(screen.getByText(weekLabel(i))).toBeTruthy();
+    expect(screen.getAllByText(/^\d+,0$/)).toHaveLength(6);
+  });
+
+  it('with more columns only every Nth writes its label and total, none is cut and the screen reader keeps all', async () => {
+    await render(<StackedBars columns={weeks(14)} formatValue={format} />);
+
+    // 14 columns: every 3rd (0, 3, 6, 9, 12)
+    for (const i of [0, 3, 6, 9, 12]) expect(screen.getByText(weekLabel(i))).toBeTruthy();
+    for (const i of [1, 2, 4, 5, 7, 8, 10, 11, 13]) expect(screen.queryByText(weekLabel(i))).toBeNull();
+    expect(screen.getAllByText(/^\d+,0$/)).toHaveLength(5);
+    for (let i = 0; i < 14; i += 1) expect(screen.getByLabelText(`${weekLabel(i)}: ${i + 1},0. Zona 2: ${i + 1},0`)).toBeTruthy();
+    expect(screen.getByText(weekLabel(0)).props.numberOfLines).toBe(1);
+    expect(StyleSheet.flatten(screen.getByText(weekLabel(0)).props.style).width).toBeGreaterThanOrEqual(48);
   });
 
   it('does not break when every total is 0 (the caller shows the empty state)', async () => {

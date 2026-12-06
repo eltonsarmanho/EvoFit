@@ -367,3 +367,4 @@ Fix tasks from the independent verification (`validation.md`, G1-G11). One atomi
 - **T18** (G8, EVO-02): the load status shows the date of the last day with data ("em dd/mm") beside it. **Status**: Done
 - **T19** (G9a, EVO-05): each training block shows "Últimos N dias" for the period of its own content. **Status**: Done
 - **T20** (G9b, EVO-18): the "Atualizado há" label of Treino is drawn by `TrainingView` from the content actually shown (held content included) and stays while any of it comes from the stored copy. **Status**: Done
+- **T21** (G9c, EVO-04/18): with more than 6 weekly columns (90 days) only every Nth writes its label and total, at a width wider than the column so none is cut; every column keeps its full text for the screen reader. **Status**: Done
