@@ -202,14 +202,40 @@ Profundidade: expandida (40 mutantes manuais de comportamento, em worktree desca
 
 ---
 
+## Re-verificação das lacunas
+
+**Data**: 2026-12-06. Autor das correções: worker de correção (não é o Verifier); os mutantes sobreviventes foram reexecutados pelo próprio worker, em edição direta e revertida (sem `git stash`), e todos morreram. Tarefas T14-T22 em `tasks.md` (`## Delta: verifier gaps`), um commit atômico cada, gate verde a cada uma. Gate final: 137 suítes, 2266 testes (antes 136 e 2248), typecheck e lint limpos.
+
+| Lacuna | Fechada por | Mutante / sonda | Resultado |
+| ------ | ----------- | --------------- | --------- |
+| G1 | T17: cor de cada barra de intensidade (`bar-1`, `bar-2`) = token `zone1`, `zone2` | M29 | morto |
+| G2 | T16: `tests/ui/segmented-control.test.tsx` (`tablist`, `tab`, `minHeight: 44`) e alvo de "Cancelar" (44 pt já estava no código) | M33 (32 pt no controle e no "Cancelar") | morto |
+| G3 | T17: 200 pontos na carga e no peso na tela: 120 pontos, primeiro e último dia mantidos; `downsample` já estava ligado nas duas telas, sem mudança de código; spec registra o corte como preventivo | M30, M31 | mortos |
+| G4 | T14: `isoDateSchema` (`^\d{4}-\d{2}-\d{2}`) nos três gráficos e no histórico (`invalid_response`); `LineChart` ignora ponto com data ilegível | sonda `x: 'abc'` | não quebra mais; 4 testes novos |
+| G5 | T17: cintura `-1` rejeitada, total semanal `0,1 + 0,2 = 0,3` | M22, M40 | mortos |
+| G6 | T17: `latest_weight` nulo cai no último peso do cliente | M32 | morto |
+| G7 | T17 (junto de G5): arredondamento do total semanal | M40 | morto |
+| G8 | T18: "em dd/mm" ao lado do status; EVO-02 emendado | teste de tela | coberto |
+| G9a | T19: "Últimos N dias" por bloco, com o período do próprio conteúdo | teste de troca com um bloco respondido e dois não | coberto |
+| G9b | T20: `TrainingView` desenha "Atualizado há" a partir do conteúdo mostrado (retido incluído); fica no topo da visão Treino, abaixo do seletor Treino/Corpo | leitura da cópia nas telas por período pedido | morto |
+| G9c | T21: acima de 6 colunas só cada N-ésima escreve data e total (largura 56 pt, alinhada à esquerda, sem corte); textos de acessibilidade de todas as colunas intactos | `MAX_LABELED` alto | morto |
+| G10 | T22: A com dados, `sessionManager.end('user')`, B entra: nada de A, B não recebe a cópia de A, cache do singleton vazio | cópia sem separar usuário; `resetCache` desligado | ambos mortos |
+| G11 | T15: `register` responde no 2xx; recarga sem `await`; teste com recarga lenta | `await` de volta | morto (timeout) |
+
+**Fora do código, ainda aberto**: G9c e as demais telas pedem teste manual em aparelho (iOS e Android, 90 dias, tema escuro, leitor de tela); o corte de rótulos foi decidido pela largura estimada das colunas, não medido. Nenhuma lacuna foi pulada.
+
+**Veredito pós-correção**: as 11 lacunas estão fechadas e EVO-03, EVO-21 e EVO-23 passam de parcial a verificado; reverificação independente das mudanças (T18-T21 são comportamento novo) fica a critério do Verifier.
+
+---
+
 ## Requirement Traceability Update
 
 | Requirement | Previous Status | New Status |
 | ----------- | --------------- | ---------- |
 | EVO-01, 02, 04, 05, 06, 07, 08, 09, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 22 | Implementing | ✅ Verified |
-| EVO-03 | Implementing | ⚠️ Verified com lacuna (G1) |
-| EVO-21 | Implementing | ⚠️ Verified com lacuna (G2) |
-| EVO-23 | Implementing | ⚠️ Verified com lacuna (G3) |
+| EVO-03 | Implementing | ✅ Verified (lacuna G1 fechada, ver Re-verificação) |
+| EVO-21 | Implementing | ✅ Verified (lacuna G2 fechada, ver Re-verificação) |
+| EVO-23 | Implementing | ✅ Verified (lacuna G3 fechada, ver Re-verificação) |
 
 ---
 
