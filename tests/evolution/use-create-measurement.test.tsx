@@ -106,6 +106,28 @@ describe('useCreateMeasurement (EVO-14..17)', () => {
     expect(reader.result.current.data?.source).toBe('network');
   });
 
+  it('reports success at the 2xx while the history reload is still running (EVO-14)', async () => {
+    create.mockResolvedValue(undefined);
+    const reader = await renderHook(() => useBodyHistory(), { wrapper });
+    await waitFor(() => expect(reader.result.current.data?.data).toEqual(before));
+    const { result } = await renderHook(() => useCreateMeasurement(), { wrapper });
+    const reload = deferred<BodyHistory>();
+    history.mockReturnValue(reload.promise);
+
+    let outcome: Awaited<ReturnType<typeof result.current.register>> | undefined;
+    await act(async () => {
+      outcome = await result.current.register(REQUEST);
+    });
+
+    expect(outcome).toEqual({ ok: true, message: 'Medição registrada.' });
+    expect(result.current.pending).toBe(false);
+    expect(history).toHaveBeenCalledTimes(2);
+    await act(async () => {
+      reload.resolve(after);
+    });
+    await waitFor(() => expect(reader.result.current.data?.data).toEqual(after));
+  });
+
   it('success drops the stored copy: a failed reload never shows the old history (EVO-14)', async () => {
     create.mockResolvedValue(undefined);
     await putResponse(mockDb, '7', 'body-composition:history', before, 1);

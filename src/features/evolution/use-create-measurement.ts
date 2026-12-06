@@ -26,7 +26,7 @@ export type MeasurementOutcome =
  * Registers a measurement (EVO-14..17). A plain async function with local state, never `useMutation`: the
  * body values stay out of the query cache (AD-002 by analogy). It needs the connection and never queues; a tap
  * during a call is ignored. The success message is returned only after the 2xx; then the stored copy of the
- * history is dropped (best effort) and the history reloaded.
+ * history is dropped (best effort) and the history reloaded without waiting for it.
  */
 export function useCreateMeasurement() {
   const client = useQueryClient();
@@ -51,7 +51,8 @@ export function useCreateMeasurement() {
           return { ok: false, reason: 'error', message: MEASUREMENT_MESSAGES.generic };
         }
         if (userId !== null) await deleteResponse(getLocalDb(), userId, BODY_CACHE_KEY).catch(() => undefined);
-        await client.invalidateQueries({ queryKey: evolutionKeys.body, refetchType: 'all' });
+        // The 2xx already confirmed the save: the reload runs on its own and never holds the button or turns into an error.
+        void client.invalidateQueries({ queryKey: evolutionKeys.body, refetchType: 'all' }).catch(() => undefined);
         return { ok: true, message: MEASUREMENT_MESSAGES.success };
       } finally {
         inFlight.current = false;

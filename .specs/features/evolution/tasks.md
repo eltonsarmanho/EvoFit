@@ -361,3 +361,4 @@ T12 → T13
 Fix tasks from the independent verification (`validation.md`, G1-G11). One atomic commit each, gate green after each.
 
 - **T14** (G4, EVO-22): `date` and `measurement_date` must look like `YYYY-MM-DD` (otherwise `invalid_response`); `LineChart` leaves out a point whose date cannot be read. **Status**: Done
+- **T15** (G11, EVO-14): `register` returns the success at the 2xx; the history reload runs afterwards without holding `pending`, and a reload failure never turns a confirmed save into an error. **Status**: Done
