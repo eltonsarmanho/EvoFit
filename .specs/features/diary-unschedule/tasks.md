@@ -426,10 +426,10 @@ Lacunas Minor da validação, com decisões do responsável. Onde o spec era omi
 
 **Done when**:
 
-- [ ] `CLAUDE.md` descreve em uma linha a regra revista, sem infraestrutura
-- [ ] Gate (full) e commit atômico, sem push
+- [x] `CLAUDE.md` descreve em uma linha a regra revista, sem infraestrutura
+- [x] Gate (full) e commit atômico, sem push
 
 **Tests**: none (documentação)
 **Gate**: full
 **Commit**: `docs(diary): record the minor corrections`
-**Status**: Pending
+**Status**: Done
