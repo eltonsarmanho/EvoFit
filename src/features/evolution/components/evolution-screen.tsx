@@ -22,8 +22,8 @@ const MODES = [
 type Mode = (typeof MODES)[number]["id"];
 
 /**
- * The Evolução tab: Treino and Corpo views, the offline notice and the "Atualizado há" label of the active
- * view, pull to refresh that reloads only that view, and the measurement form opened from Corpo (EVO-01, EVO-18, EVO-19).
+ * The Evolução tab: Treino and Corpo views, the offline notice and the "Atualizado há" label of Corpo
+ * (Treino draws its own), pull to refresh that reloads only that view, and the measurement form opened from Corpo (EVO-01, EVO-18, EVO-19).
  */
 export function EvolutionScreen() {
   const { colors, spacing, typography } = useTheme();
@@ -37,10 +37,11 @@ export function EvolutionScreen() {
 
   const active =
     mode === "training" ? [reads.load, reads.intensity, reads.weekly] : [body];
-  const copies = active.flatMap((read) =>
-    read.data?.source === "cache" ? [read.data.fetchedAt] : [],
-  );
-  const stale = copies.length > 0 ? Math.min(...copies) : null;
+  // Treino draws its own label, since it knows what content it holds while a period changes (EVO-18).
+  const stale =
+    mode === "body" && body.data?.source === "cache"
+      ? body.data.fetchedAt
+      : null;
 
   /** Reloads the blocks of the active view; settles when all end, failed ones included (EVO-19). */
   const reload = async () => {

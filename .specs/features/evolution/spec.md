@@ -194,3 +194,4 @@ Amendments after the independent verification (`validation.md`, G1-G11); fix tas
 - **EVO-23 (G3)**: the 120-point cap is preventive (periods up to 90 days and `limit=50` stay below it today); it is asserted at screen level with 200 points.
 - **EVO-02 (G8)**: text amended above: the status is of the last day with data and carries its date.
 - **EVO-05 (G9a)**: while a period switch is under way each block shows "Últimos N dias" with the period of the content it draws, so blocks that answered at different times are never ambiguous.
+- **EVO-18 (G9b)**: the label of Treino follows the content on screen: it stays while any block still shows content from the stored copy, including during a period switch, and sits at the top of the Treino view.

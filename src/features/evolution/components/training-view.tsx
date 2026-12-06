@@ -7,6 +7,7 @@ import { LineChart } from "@/components/charts/line-chart";
 import { StackedBars } from "@/components/charts/stacked-bars";
 import { Button } from "@/components/ui/button";
 import { SegmentedControl } from "@/components/ui/segmented-control";
+import { StaleLabel } from "@/features/diary/components/stale-label";
 import {
   downsample,
   intensityRows,
@@ -20,12 +21,12 @@ import {
 import { formatDate, formatNumber } from "@/features/evolution/domain/format";
 import { PERIODS, type TrainingReads } from "@/features/evolution/queries";
 import type { Sourced } from "@/features/training/queries";
-import { useTheme } from "@/theme/use-theme";
 import type { ThemeColors } from "@/theme/tokens";
+import { useTheme } from "@/theme/use-theme";
 
 export const EMPTY_TEXT =
   "Sem atividades de dispositivo neste período. Conecte seu relógio pelo site para ver sua carga.";
-export const ADVICE_TEXT = "Orientação geral; fale com seu treinador.";
+export const ADVICE_TEXT = "Orientação geral: fale com seu treinador.";
 
 const zoneColor = (zone: number) => `zone${zone}` as keyof ThemeColors;
 
@@ -49,7 +50,7 @@ function useShown<T>(
 type BlockProps<T> = {
   title: string;
   query: UseQueryResult<Sourced<T>, unknown>;
-  days: number;
+  shown: Shown<T> | null;
   /**
    * The content for the data and the period it belongs to, or `null` when there is nothing to draw. `summary`
    * is the text alternative read with the title when the drawing has no label of its own (EVO-07).
@@ -61,9 +62,8 @@ type BlockProps<T> = {
 };
 
 /** One chart in its four states, independent of the others, with the period of what it draws (EVO-05, EVO-06). */
-function Block<T>({ title, query, days, render }: BlockProps<T>) {
+function Block<T>({ title, query, shown, render }: BlockProps<T>) {
   const { colors, spacing, radius, typography } = useTheme();
-  const shown = useShown(query, days);
   const content = shown ? render(shown.read.data, shown.days) : null;
   const switching = shown !== null && query.isPending;
 
@@ -154,9 +154,24 @@ type TrainingViewProps = {
 /** The Treino view: period, load (acute x chronic with status), intensity and weekly load (EVO-02..07). */
 export function TrainingView({ days, onChangeDays, reads }: TrainingViewProps) {
   const { colors, spacing, typography } = useTheme();
+  const load = useShown(reads.load, days);
+  const intensity = useShown(reads.intensity, days);
+  const weekly = useShown(reads.weekly, days);
+  // The label follows what is on screen, held content included, not only the reads of the period asked (EVO-18).
+  const copies = [load, intensity, weekly].flatMap((shown) =>
+    shown?.read.source === "cache" ? [shown.read.fetchedAt] : [],
+  );
+  const stale = copies.length > 0 ? Math.min(...copies) : null;
+  const reload = () =>
+    void Promise.allSettled(
+      [reads.load, reads.intensity, reads.weekly].map((read) => read.refetch()),
+    );
 
   return (
     <View style={{ gap: spacing.lg }}>
+      {stale !== null ? (
+        <StaleLabel key={stale} fetchedAt={stale} onRetry={reload} />
+      ) : null}
       <SegmentedControl
         options={PERIODS.map((period) => ({
           id: period,
@@ -168,7 +183,7 @@ export function TrainingView({ days, onChangeDays, reads }: TrainingViewProps) {
       <Block
         title="Carga de treino"
         query={reads.load}
-        days={days}
+        shown={load}
         render={(data, period) => {
           const last = latestLoad(data.data);
           if (last === null) return null;
@@ -239,7 +254,7 @@ export function TrainingView({ days, onChangeDays, reads }: TrainingViewProps) {
       <Block
         title="Intensidade"
         query={reads.intensity}
-        days={days}
+        shown={intensity}
         render={(data, period) => {
           const rows = intensityRows(data.distribution);
           if (rows.length === 0) return null;
@@ -263,7 +278,7 @@ export function TrainingView({ days, onChangeDays, reads }: TrainingViewProps) {
       <Block
         title="Carga por semana"
         query={reads.weekly}
-        days={days}
+        shown={weekly}
         render={(data, period) => {
           const stacks = weeklyStacks(data.data);
           if (stacks.length === 0) return null;

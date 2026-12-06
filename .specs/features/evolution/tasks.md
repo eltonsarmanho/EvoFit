@@ -366,3 +366,4 @@ Fix tasks from the independent verification (`validation.md`, G1-G11). One atomi
 - **T17** (G1, G3, G5, G6, EVO-03/13/09/04/23): tests for the token of each intensity bar, the 120-point cap of the load and weight charts on screen (last day kept), a negative waist, `latest_weight` null falling back to the client's latest weight, and the rounded weekly total; the screens already applied `downsample`, so no source change. **Status**: Done
 - **T18** (G8, EVO-02): the load status shows the date of the last day with data ("em dd/mm") beside it. **Status**: Done
 - **T19** (G9a, EVO-05): each training block shows "Últimos N dias" for the period of its own content. **Status**: Done
+- **T20** (G9b, EVO-18): the "Atualizado há" label of Treino is drawn by `TrainingView` from the content actually shown (held content included) and stays while any of it comes from the stored copy. **Status**: Done
