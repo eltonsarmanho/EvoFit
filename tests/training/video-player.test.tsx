@@ -93,7 +93,7 @@ describe('VID-10: the player is locked down', () => {
       const loadRequest = jest.fn();
       createOnShouldStartLoadWithRequest(loadRequest, web.originWhitelist, web.onShouldStartLoadWithRequest)({
         nativeEvent: { url, isTopFrame, lockIdentifier: 1 },
-      });
+      } as never);
       await act(async () => undefined);
       return loadRequest.mock.calls[0][0] as boolean;
     }
