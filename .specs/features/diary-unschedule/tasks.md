@@ -269,14 +269,14 @@ Revisão deliberada do DUNS-01..04 (decisão do responsável): o botão sumia em
 
 **Done when**:
 
-- [ ] Componente: um texto por estado, cor `textMuted`, sem botão; `loading` sem texto
-- [ ] Rota: dia agendado sem cargas com `scheduled_dates` que não lista o dia mostra o botão; sem `scheduled_dates` mostra o texto de indisponível sem botão; falha da consulta idem; cargas ilegíveis mostram o texto de cargas
-- [ ] Gate (full) e commit atômico, sem push
+- [x] Componente: um texto por estado, cor `textMuted`, sem botão; `loading` sem texto
+- [x] Rota: dia agendado sem cargas com `scheduled_dates` que não lista o dia mostra o botão; sem `scheduled_dates` mostra o texto de indisponível sem botão; falha da consulta idem; cargas ilegíveis mostram o texto de cargas
+- [x] Gate (full) e commit atômico, sem push
 
 **Tests**: component, integration
 **Gate**: full
 **Commit**: `feat(diary): say why removing a schedule is unavailable`
-**Status**: Pending
+**Status**: Done
 
 ---
 

@@ -503,13 +503,13 @@ describe('DUNS-02..15: removing the schedule from the day', () => {
   it.each([
     ['an older backend without scheduled_dates', cyclesOf(undefined)],
     ['cycles that failed to load', null],
-  ])('%s: no button', async (_name, cycles) => {
-    if (cycles === null) getCycles.mockRejectedValue(new AppApiError('network'));
+  ])('DUNS-03: %s: no button and the unavailable text', async (_name, cycles) => {
+    // a 4xx is not retried, so the query settles as failed at once (a network failure retries first)
+    if (cycles === null) getCycles.mockRejectedValue(new AppApiError('http', { status: 400 }));
     else getCycles.mockResolvedValue(cycles);
     await open(DATE);
-    await screen.findByText('Treino A');
-    await screen.findByText('Abrir treino');
 
+    expect(await screen.findByText('Remover agendamento ainda não está disponível.')).toBeTruthy();
     expect(screen.queryByRole('button', REMOVE)).toBeNull();
     expect(screen.queryByText('Treino concluído. Não pode ser desagendado.')).toBeNull();
   });
@@ -524,11 +524,31 @@ describe('DUNS-02..15: removing the schedule from the day', () => {
     expect(await screen.findByRole('button', REMOVE)).toBeTruthy();
   });
 
-  it('unreadable loads: no button and no concluded notice', async () => {
+  it('the reported scenario: scheduled day, no loads, scheduled_dates that does not list it: the button shows and no explanation', async () => {
+    getCycles.mockResolvedValue(cyclesOf([{ date: '2026-12-09', has_executions: false }]));
+    await open(DATE);
+
+    expect(await screen.findByRole('button', REMOVE)).toBeTruthy();
+    expect(screen.queryByText('Remover agendamento ainda não está disponível.')).toBeNull();
+    expect(screen.queryByText('Treino concluído. Não pode ser desagendado.')).toBeNull();
+  });
+
+  it('cycle-trainings still loading: no button and no text', async () => {
+    getCycles.mockReturnValue(new Promise(() => undefined));
+    await open(DATE);
+    await screen.findByText('Abrir treino');
+
+    expect(screen.queryByRole('button', REMOVE)).toBeNull();
+    expect(screen.queryByText('Remover agendamento ainda não está disponível.')).toBeNull();
+    expect(screen.queryByText('Não foi possível confirmar as cargas do dia. Tente de novo mais tarde.')).toBeNull();
+  });
+
+  it('DUNS-19: unreadable loads: no button, the loads text and no concluded notice', async () => {
     getExec.mockRejectedValue(new AppApiError('http', { status: 400 }));
     await open(DATE);
     await screen.findByText('Não foi possível carregar as cargas registradas.');
 
+    expect(await screen.findByText('Não foi possível confirmar as cargas do dia. Tente de novo mais tarde.')).toBeTruthy();
     expect(screen.queryByRole('button', REMOVE)).toBeNull();
     expect(screen.queryByText('Treino concluído. Não pode ser desagendado.')).toBeNull();
   });

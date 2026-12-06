@@ -178,6 +178,30 @@ describe('DUNS-02..05: remove action', () => {
     expect(screen.queryByText('Treino concluído. Não pode ser desagendado.')).toBeNull();
   });
 
+  it('unsupported: a muted explanation instead of the button (DUNS-03)', async () => {
+    await show(ready(), '2026-12-02', jest.fn(), removalOf({ state: 'unsupported' }));
+
+    expect(screen.queryByRole('button', { name: 'Remover agendamento' })).toBeNull();
+    expect(colorOf(screen.getByText('Remover agendamento ainda não está disponível.'))).toBe(colors.textMuted);
+    expect(screen.queryByText('Treino concluído. Não pode ser desagendado.')).toBeNull();
+  });
+
+  it('unknown_loads: a muted explanation instead of the button (DUNS-19)', async () => {
+    await show(ready(), '2026-12-02', jest.fn(), removalOf({ state: 'unknown_loads' }));
+
+    expect(screen.queryByRole('button', { name: 'Remover agendamento' })).toBeNull();
+    expect(colorOf(screen.getByText('Não foi possível confirmar as cargas do dia. Tente de novo mais tarde.'))).toBe(colors.textMuted);
+  });
+
+  it.each(['loading', 'none'] as const)('%s: neither text nor button', async (state) => {
+    await show(ready(), '2026-12-02', jest.fn(), removalOf({ state }));
+
+    expect(screen.queryByRole('button', { name: 'Remover agendamento' })).toBeNull();
+    expect(screen.queryByText('Remover agendamento ainda não está disponível.')).toBeNull();
+    expect(screen.queryByText('Não foi possível confirmar as cargas do dia. Tente de novo mais tarde.')).toBeNull();
+    expect(screen.queryByText('Treino concluído. Não pode ser desagendado.')).toBeNull();
+  });
+
   it('no removal prop shows no action', async () => {
     await show(ready());
     expect(screen.queryByRole('button', { name: 'Remover agendamento' })).toBeNull();

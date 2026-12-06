@@ -27,6 +27,13 @@ export type DayRemoval = {
   onRemove: () => void;
 };
 
+/** Why the day offers no removal (DUNS-03, DUNS-04, DUNS-19); `loading`, `none` and `removable` say nothing. */
+const REMOVAL_NOTICES: Partial<Record<DayRemoval['state'], string>> = {
+  concluded: 'Treino concluído. Não pode ser desagendado.',
+  unsupported: 'Remover agendamento ainda não está disponível.',
+  unknown_loads: 'Não foi possível confirmar as cargas do dia. Tente de novo mais tarde.',
+};
+
 /** The day of the diary: workout with registered loads, heart-rate block and "Abrir treino" (DIARY-15..25). */
 export function DayDetail({ date, detail, onOpenTraining, removal }: DayDetailProps) {
   const { colors, spacing, typography } = useTheme();
@@ -100,8 +107,8 @@ export function DayDetail({ date, detail, onOpenTraining, removal }: DayDetailPr
           )}
         </View>
       ) : null}
-      {removal?.state === 'concluded' ? (
-        <Text style={[typography.body, { color: colors.textMuted }]}>Treino concluído. Não pode ser desagendado.</Text>
+      {removal && REMOVAL_NOTICES[removal.state] ? (
+        <Text style={[typography.body, { color: colors.textMuted }]}>{REMOVAL_NOTICES[removal.state]}</Text>
       ) : null}
       {message}
     </View>
