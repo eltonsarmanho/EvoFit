@@ -19,7 +19,8 @@ type DayDetailProps = {
 };
 
 export type DayRemoval = {
-  state: RemovalState;
+  /** `none` when the day has no workout: only the result message can show. */
+  state: RemovalState | 'none';
   online: boolean;
   busy: boolean;
   message: { ok: boolean; text: string } | null;

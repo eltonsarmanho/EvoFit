@@ -3,7 +3,7 @@ import { Alert } from 'react-native';
 
 import type { DayRemoval } from '@/features/diary/components/day-detail';
 import { longDate } from '@/features/diary/domain/calendar';
-import { removalState } from '@/features/diary/domain/removal';
+import { removalState, type CyclesInput } from '@/features/diary/domain/removal';
 import type { DayDetail } from '@/features/diary/use-day-detail';
 import { useIsOnline } from '@/features/training/connectivity';
 import { useCycleTrainings } from '@/features/training/queries';
@@ -52,7 +52,9 @@ export function useDayRemoval(date: string, detail: DayDetail): DayRemoval | und
   );
 
   if (detail.status !== 'ready' && detail.status !== 'none') return undefined;
-  const state =
-    detail.status === 'ready' ? removalState(date, detail.rows, cycles.data?.data, localConcluded) : 'hidden';
+  const input: CyclesInput = cycles.data
+    ? { status: 'ok', data: cycles.data.data }
+    : { status: cycles.isError ? 'error' : 'loading' };
+  const state = detail.status === 'ready' ? removalState(date, detail.rows, input, localConcluded) : 'none';
   return { state, online, busy: pendingDate === date, message, onRemove: ask };
 }

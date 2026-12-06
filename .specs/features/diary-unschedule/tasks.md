@@ -248,14 +248,14 @@ Revisão deliberada do DUNS-01..04 (decisão do responsável): o botão sumia em
 
 **Done when**:
 
-- [ ] Tabela de domínio vermelha antes: data fora da lista com servidor novo é `removable`; sem o campo, falha e lista vazia são `unsupported`; carregando é `loading`; `unknown` é `unknown_loads`; `has_executions` (em qualquer entrada), carga registrada ou pendente e concluído no aparelho são `concluded`
-- [ ] Testes de rota que afirmavam "data fora da lista, sem botão" atualizados ao spec novo (não é enfraquecer: o spec mudou)
-- [ ] Gate (full) e commit atômico, sem push
+- [x] Tabela de domínio vermelha antes: data fora da lista com servidor novo é `removable`; sem o campo, falha e lista vazia são `unsupported`; carregando é `loading`; `unknown` é `unknown_loads`; `has_executions` (em qualquer entrada), carga registrada ou pendente e concluído no aparelho são `concluded`
+- [x] Testes de rota que afirmavam "data fora da lista, sem botão" atualizados ao spec novo (não é enfraquecer: o spec mudou)
+- [x] Gate (full) e commit atômico, sem push
 
 **Tests**: unit, integration
 **Gate**: full
 **Commit**: `fix(diary): decide removing a schedule by the server rule`
-**Status**: Pending
+**Status**: Done
 
 ---
 

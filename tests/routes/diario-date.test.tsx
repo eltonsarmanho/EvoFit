@@ -501,21 +501,30 @@ describe('DUNS-02..15: removing the schedule from the day', () => {
   });
 
   it.each([
-    ['an older backend without scheduled_dates', cyclesOf(undefined), []],
-    ['a date outside every list', cyclesOf([{ date: '2026-12-09', has_executions: false }]), []],
-    ['cycles that failed to load', null, []],
-  ])('%s: no button and no notice', async (_name, cycles, executionList) => {
+    ['an older backend without scheduled_dates', cyclesOf(undefined)],
+    ['cycles that failed to load', null],
+  ])('%s: no button', async (_name, cycles) => {
     if (cycles === null) getCycles.mockRejectedValue(new AppApiError('network'));
     else getCycles.mockResolvedValue(cycles);
-    getExec.mockResolvedValue(executionList);
     await open(DATE);
     await screen.findByText('Treino A');
+    await screen.findByText('Abrir treino');
 
     expect(screen.queryByRole('button', REMOVE)).toBeNull();
     expect(screen.queryByText('Treino concluído. Não pode ser desagendado.')).toBeNull();
   });
 
-  it('unreadable loads: no button and no notice', async () => {
+  it.each([
+    ['a date outside every list', cyclesOf([{ date: '2026-12-09', has_executions: false }])],
+    ['an empty list of dates', cyclesOf([])],
+  ])('DUNS-02: %s with the server rule still shows the button', async (_name, cycles) => {
+    getCycles.mockResolvedValue(cycles);
+    await open(DATE);
+
+    expect(await screen.findByRole('button', REMOVE)).toBeTruthy();
+  });
+
+  it('unreadable loads: no button and no concluded notice', async () => {
     getExec.mockRejectedValue(new AppApiError('http', { status: 400 }));
     await open(DATE);
     await screen.findByText('Não foi possível carregar as cargas registradas.');

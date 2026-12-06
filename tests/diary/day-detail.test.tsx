@@ -172,8 +172,8 @@ describe('DUNS-02..05: remove action', () => {
     expect(removal.onRemove).toHaveBeenCalledTimes(1);
   });
 
-  it('hidden and no removal prop show neither the button nor the notice', async () => {
-    await show(ready(), '2026-12-02', jest.fn(), removalOf({ state: 'hidden' }));
+  it('loading shows neither the button nor the notice', async () => {
+    await show(ready(), '2026-12-02', jest.fn(), removalOf({ state: 'loading' }));
     expect(screen.queryByRole('button', { name: 'Remover agendamento' })).toBeNull();
     expect(screen.queryByText('Treino concluído. Não pode ser desagendado.')).toBeNull();
   });
@@ -222,7 +222,7 @@ describe('DUNS-11, DUNS-14: result message', () => {
   const none = { status: 'none', heartRate: null, refetch: jest.fn() } as const;
 
   it('success shows an alert in the success color, also when the day is already empty', async () => {
-    await show(none, '2026-12-02', jest.fn(), removalOf({ state: 'hidden', message: { ok: true, text: 'Agendamento removido.' } }));
+    await show(none, '2026-12-02', jest.fn(), removalOf({ state: 'none', message: { ok: true, text: 'Agendamento removido.' } }));
 
     const message = screen.getByRole('alert');
     expect(message).toHaveTextContent('Agendamento removido.');
