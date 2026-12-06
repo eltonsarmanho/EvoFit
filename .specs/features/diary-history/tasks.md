@@ -800,16 +800,16 @@ T28 → T29 → T30
 
 **Done when**:
 
-- [ ] Data inválida mostra "Data inválida." sem nenhuma chamada à API
-- [ ] Ao voltar de `training/<date>` o dia é recarregado
-- [ ] Nenhum parâmetro de rota, chave de consulta ou log contém token ou carga
-- [ ] Gate (full): `npm run typecheck && npm run lint && npm test`
-- [ ] Commit atômico feito, sem push
+- [x] Data inválida mostra "Data inválida." sem nenhuma chamada à API
+- [x] Ao voltar de `training/<date>` o dia é recarregado
+- [x] Nenhum parâmetro de rota, chave de consulta ou log contém token ou carga
+- [x] Gate (full): `npm run typecheck && npm run lint && npm test`
+- [x] Commit atômico feito, sem push
 
 **Tests**: integration
 **Gate**: full
 **Commit**: `feat(diary): add the day route`
-**Status**: Pending
+**Status**: Done
 
 ---
 
