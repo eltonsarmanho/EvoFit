@@ -45,10 +45,10 @@
 ## Handoff
 
 - **Feature**: `.specs/features/diary-history`
-- **Phase / Task**: Tasks aprovado (T1-T30, 6 fases, nenhuma executada); próximo passo: Execute da Fase 1 em lotes
-- **Completed**: `mobile-auth` (PASS); `training-execution` (PASS, TRAIN-01..65); `training-adjustments` (PASS-WITH-GAPS com as lacunas fechadas, UNSCH-01..14, VID-01..11); `diary-history` spec e design aprovados (DIARY-01..39)
+- **Phase / Task**: Execute concluído (T1-T30 de `diary-history`, um commit por task); aguarda o Verifier independente
+- **Completed**: `mobile-auth` (PASS); `training-execution` (PASS, TRAIN-01..65); `training-adjustments` (PASS-WITH-GAPS com as lacunas fechadas, UNSCH-01..14, VID-01..11); `diary-history` spec, design e Execute (DIARY-01..39 em `Implementing`, ainda sem verificação independente)
 - **In-progress** (file:line): none
-- **Next step**: executar T1-T30 de `diary-history` (commit atômico por task) e despachar o Verifier independente. Fora do código, com o responsável: verificação manual em aparelho, deploy do backend (`backend-mobile-auth` e os dois commits de `training-adjustments`, juntos), `git push`
+- **Next step**: despachar o Verifier independente de `diary-history` (autor != verificador; produz `validation.md`). Fora do código, com o responsável: verificação manual em aparelho, deploy do backend (`backend-mobile-auth` e os dois commits de `training-adjustments`, juntos), `git push`
 - **Blockers**: deploy do backend depende de autorização; a marca de "concluído" e a progressão do Diário dependem de `scheduled_dates` (deploy de `training-adjustments`); M5 do `mobile-auth` no aparelho
 - **Uncommitted files**: none
 - **Branch**: main (local, sem push)

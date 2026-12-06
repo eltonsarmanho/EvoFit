@@ -943,16 +943,16 @@ T28 → T29 → T30
 
 **Done when**:
 
-- [ ] `CLAUDE.md` descreve a aba Diário, a regra "carga registrada vem só de `exercise-executions`" e a dependência de `scheduled_dates`; sem detalhes de infraestrutura
-- [ ] `.specs/STATE.md` (Handoff) aponta o Verifier como próximo passo e fecha o status de `training-adjustments`
-- [ ] Traceability do spec: todos os IDs em `Implementing`
-- [ ] Gate Build completo: `npm run typecheck && npm run lint && npm test && npx expo-doctor`
-- [ ] Gate (build): `npm run typecheck && npm run lint && npm test && npx expo-doctor`
-- [ ] Commit atômico feito, sem push
+- [x] `CLAUDE.md` descreve a aba Diário, a regra "carga registrada vem só de `exercise-executions`" e a dependência de `scheduled_dates`; sem detalhes de infraestrutura
+- [x] `.specs/STATE.md` (Handoff) aponta o Verifier como próximo passo e fecha o status de `training-adjustments`
+- [x] Traceability do spec: todos os IDs em `Implementing`
+- [x] Gate Build completo: `npm run typecheck && npm run lint && npm test && npx expo-doctor`
+- [x] Gate (build): `npm run typecheck && npm run lint && npm test && npx expo-doctor`
+- [x] Commit atômico feito, sem push
 
 **Tests**: none
 **Gate**: build
 **Commit**: `docs(diary): record the diary conventions`
-**Status**: Pending
+**Status**: Done
 
 ---
