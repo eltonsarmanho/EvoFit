@@ -838,7 +838,7 @@ Evidência de campo: o `react-native-youtube-iframe` não reproduziu no aparelho
 **Tests**: none
 **Gate**: build
 **Commit**: `build(training): add react-native-youtube-bridge`
-**Status**: Pending
+**Status**: Done
 
 ---
 
