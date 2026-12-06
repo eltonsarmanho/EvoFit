@@ -140,6 +140,16 @@ describe('DIARY-31, DIARY-34: opening a training', () => {
     await fireEvent.press(screen.getByRole('button', { name: 'Treino A — 2 de 3 concluídos' }));
 
     expect(screen.getByText('Carregando sessão 2 de 2')).toBeTruthy();
+    expect(screen.getByTestId('progression-loading')).toBeTruthy();
+  });
+
+  it('shows no indicator once the sessions have loaded', async () => {
+    mockProgression = progressionOf({ loading: false, done: 2, total: 2 });
+    await render(<ProgressionList cycles={cycles} />);
+    await fireEvent.press(screen.getByRole('button', { name: 'Treino A — 2 de 3 concluídos' }));
+
+    expect(screen.queryByTestId('progression-loading')).toBeNull();
+    expect(screen.queryByText('Carregando sessão', { exact: false })).toBeNull();
   });
 
   it('tapping again closes the training', async () => {

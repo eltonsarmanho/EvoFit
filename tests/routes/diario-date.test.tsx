@@ -180,6 +180,68 @@ describe('DIARY-24, DIARY-25: failures', () => {
   });
 });
 
+describe('DIARY-26: nothing sensitive in logs or error messages', () => {
+  // An error whose own message carries a load and a token: the screen must show only its fixed copy.
+  const leaky = () => Object.assign(new AppApiError('http', { status: 400 }), { message: 'carga 40-45kg a.b.c' });
+  const methods = ['log', 'info', 'warn', 'error', 'debug'] as const;
+
+  it('no console call and no error text carries a load, a token or the password', async () => {
+    const spies = methods.map((method) => jest.spyOn(console, method));
+    getExec.mockRejectedValue(leaky());
+    await open('2026-12-02');
+    expect(await screen.findByText('Não foi possível carregar as cargas registradas.')).toBeTruthy();
+
+    getExec.mockResolvedValue(executions);
+    await fireEvent.press(screen.getByRole('button', { name: 'Tentar de novo' }));
+    await screen.findByText('Carga registrada: 40-45kg');
+
+    getExec.mockRejectedValue(leaky());
+    await act(async () => {
+      await client.invalidateQueries();
+    });
+    const logged = JSON.stringify(spies.flatMap((spy) => spy.mock.calls.map((call) => call.map(String))));
+    spies.forEach((spy) => spy.mockRestore());
+
+    expect(logged).not.toMatch(/40-45|a\.b\.c|88kg|77kg/);
+  });
+
+  it('the error shown on screen does not contain the load text of the failure', async () => {
+    getExec.mockRejectedValue(leaky());
+    await open('2026-12-02');
+    await screen.findByText('Não foi possível carregar as cargas registradas.');
+
+    expect(JSON.stringify(screen.toJSON())).not.toMatch(/40-45|a\.b\.c/);
+  });
+});
+
+describe('Voltar on the day screen', () => {
+  it('goes back when there is history', async () => {
+    await open('2026-12-02');
+    const button = await screen.findByRole('button', { name: 'Voltar' });
+    jest.spyOn(router, 'canGoBack').mockReturnValue(true);
+    const back = jest.spyOn(router, 'back').mockImplementation(() => undefined);
+    const replace = jest.spyOn(router, 'replace').mockImplementation(() => undefined);
+    await fireEvent.press(button);
+
+    expect(back).toHaveBeenCalledTimes(1);
+    expect(replace).not.toHaveBeenCalled();
+    jest.restoreAllMocks();
+  });
+
+  it('replaces with /diario when there is no history', async () => {
+    await open('2026-12-02');
+    const button = await screen.findByRole('button', { name: 'Voltar' });
+    jest.spyOn(router, 'canGoBack').mockReturnValue(false);
+    const back = jest.spyOn(router, 'back').mockImplementation(() => undefined);
+    const replace = jest.spyOn(router, 'replace').mockImplementation(() => undefined);
+    await fireEvent.press(button);
+
+    expect(replace).toHaveBeenCalledWith('/diario');
+    expect(back).not.toHaveBeenCalled();
+    jest.restoreAllMocks();
+  });
+});
+
 describe('DIARY-26, edge: coming back from the training reloads the day', () => {
   it('loads the day, goes to training/<date>, comes back and loads it again with the new load', async () => {
     await open('2026-12-02');

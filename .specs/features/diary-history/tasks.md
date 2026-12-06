@@ -1095,16 +1095,16 @@ T30 → T31 → T32 → T33 → T34 → T35 → T36 → T37
 
 **Done when**:
 
-- [ ] O `ActivityIndicator` aparece enquanto as sessões carregam
-- [ ] Espiões de `console.*` não recebem o texto da carga e o erro exibido não o contém
-- [ ] "Voltar" volta quando há histórico e leva a `/diario` quando não há
-- [ ] Gate (quick): `npx jest <test files> && npm run typecheck && npx eslint <files changed>`
-- [ ] Commit atômico feito, sem push
+- [x] O `ActivityIndicator` aparece enquanto as sessões carregam
+- [x] Espiões de `console.*` não recebem o texto da carga e o erro exibido não o contém
+- [x] "Voltar" volta quando há histórico e leva a `/diario` quando não há
+- [x] Gate (quick): `npx jest <test files> && npm run typecheck && npx eslint <files changed>`
+- [x] Commit atômico feito, sem push
 
 **Tests**: component, integration
 **Gate**: quick
 **Commit**: `test(diary): cover loading, log hygiene and back button`
-**Status**: Pending
+**Status**: Done
 
 ---
 

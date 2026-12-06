@@ -98,7 +98,7 @@ function Sessions({ training, local, onReload }: { training: CycleTraining; loca
       ) : null}
       {progression.loading ? (
         <View style={[styles.loading, { gap: spacing.sm }]}>
-          <ActivityIndicator color={colors.primary} />
+          <ActivityIndicator testID="progression-loading" color={colors.primary} />
           <Text style={[typography.caption, { color: colors.textMuted }]}>
             {`Carregando sessão ${Math.min(progression.done + 1, progression.total)} de ${progression.total}`}
           </Text>
