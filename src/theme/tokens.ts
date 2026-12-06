@@ -11,7 +11,7 @@ export const palette = {
     primary: '#2563EB',
     primaryAccent: '#9333EA',
     onPrimary: '#FFFFFF',
-    success: '#16A34A',
+    success: '#15803D',
     warning: '#D97706',
     danger: '#DC2626',
     zone0: '#94A3B8',

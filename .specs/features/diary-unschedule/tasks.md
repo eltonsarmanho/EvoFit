@@ -405,14 +405,14 @@ Lacunas Minor da validação, com decisões do responsável. Onde o spec era omi
 
 **Done when**:
 
-- [ ] Teste calcula a razão de contraste de `success` sobre `background` e `surface` nos dois temas e afirma >= 4,5
-- [ ] Nenhuma cor fixa em componentes
-- [ ] Gate (full) e commit atômico, sem push
+- [x] Teste calcula a razão de contraste de `success` sobre `background` e `surface` nos dois temas e afirma >= 4,5
+- [x] Nenhuma cor fixa em componentes
+- [x] Gate (full) e commit atômico, sem push
 
 **Tests**: unit
 **Gate**: full
 **Commit**: `fix(theme): darken the light success color for contrast`
-**Status**: Pending
+**Status**: Done
 
 ---
 
