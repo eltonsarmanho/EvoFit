@@ -56,6 +56,8 @@ describe('NAV-06/NAV-07..09: opened without a previous screen', () => {
 
     expect(Platform.OS).toBe('ios');
     expect(screen.getByText('Voltar')).toBeTruthy();
+    expect(screen.getByTestId('back-chevron')).toBeTruthy();
+    expect(screen.queryByTestId('back-arrow')).toBeNull();
     expect(button).toHaveStyle({ minWidth: 44, minHeight: 44 });
   });
 
@@ -65,6 +67,8 @@ describe('NAV-06/NAV-07..09: opened without a previous screen', () => {
     const button = await screen.findByRole('button', { name: 'Voltar' });
 
     expect(screen.queryByText('Voltar')).toBeNull();
+    expect(screen.getByTestId('back-arrow')).toBeTruthy();
+    expect(screen.queryByTestId('back-chevron')).toBeNull();
     expect(button).toHaveStyle({ minWidth: 44, minHeight: 44 });
   });
 });

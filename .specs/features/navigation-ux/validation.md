@@ -173,3 +173,7 @@ Testes rodados por mutante: `tests/ui/stack-header.test.tsx`, `tests/routes/{sta
 **Gate**: 1883 passed, 0 failed.
 
 **Next steps**: Fix 1 e Fix 2 como tarefas de teste; teste manual em aparelho de NAV-21 (gesto de borda x pager) e NAV-24.
+
+## Re-verificação das lacunas
+
+G1 (NAV-04), G2 (NAV-16) e G3 (NAV-10) fechadas: o layout raiz real passa a afirmar que Início e login não têm barra (mutante M7 morre), os dois "pushed from" afirmam `backTitle` indefinido (M13 morre) e o ícone por plataforma tem `testID` verificado. Gate: 112 suítes, 1883 testes, typecheck e lint limpos. Teste manual em aparelho (NAV-21, NAV-24): aprovado pelo responsável.

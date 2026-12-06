@@ -1,7 +1,7 @@
 import { Stack, router, type Href } from 'expo-router';
 import { ArrowLeft, ChevronLeft } from 'lucide-react-native';
 import { useMemo } from 'react';
-import { Platform, Pressable, StyleSheet, Text } from 'react-native';
+import { Platform, Pressable, StyleSheet, Text, View } from 'react-native';
 
 import { useTheme } from '@/theme/use-theme';
 
@@ -49,7 +49,9 @@ function UpButton({ parent }: { parent: Href }) {
       accessibilityLabel="Voltar"
       onPress={() => router.replace(parent)}
       style={[styles.target, { gap: spacing.xs }]}>
-      <Icon color={colors.primary} />
+      <View testID={ios ? 'back-chevron' : 'back-arrow'}>
+        <Icon color={colors.primary} />
+      </View>
       {ios ? <Text style={[typography.body, { color: colors.primary }]}>Voltar</Text> : null}
     </Pressable>
   );

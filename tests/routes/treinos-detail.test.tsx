@@ -19,7 +19,7 @@ import { upsertDraft } from '@/services/local-store/drafts-repo';
 import { migrate } from '@/services/local-store/migrations';
 
 import { createSqliteDb, type TestDb } from '../support/sqlite-db';
-import { hiddenHeaderTitles, safeAreaEdges, shownTitles } from '../support/stack-header';
+import { hiddenHeaderTitles, safeAreaEdges, shownHeaders, shownTitles } from '../support/stack-header';
 
 const APP_DIR = path.resolve(__dirname, '../../src/app');
 // Local noon, so the local calendar date is 2026-12-04 in any time zone.
@@ -313,6 +313,7 @@ describe('navigation-ux: the native bar of the training detail', () => {
 
     expect(shownTitles()).toEqual(['Treino A']);
     expect(hiddenHeaderTitles()).toContain('Treinos');
+    expect(shownHeaders()[0].backTitle).toBeUndefined(); // NAV-16: the label comes from the previous screen
     expect(screen.queryByRole('button', { name: 'Voltar' })).toBeNull();
   });
 

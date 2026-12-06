@@ -341,6 +341,7 @@ describe('navigation-ux: the native bar of the day', () => {
 
     expect(shownTitles()).toEqual(['Dia']);
     expect(hiddenHeaderTitles()).toContain('Diário'); // the calendar under it labels the iOS back
+    expect(shownHeaders()[0].backTitle).toBeUndefined(); // NAV-16: the label comes from the previous screen
     expect(shownHeaders()[0].hideBackButton).toBe(false);
     expect(screen.queryByRole('button', { name: 'Voltar' })).toBeNull();
   });

@@ -11,6 +11,7 @@ import { apiClient } from '@/services/api/client';
 import { installFakeAdapter, type FakeAdapter } from '../support/fake-adapter';
 import { peekFakeSecureStore, resetFakeSecureStore, setItemAsync } from '../support/fake-secure-store';
 import { APP_DIR } from '../support/render-routes';
+import { shownTitles } from '../support/stack-header';
 import { resetAppForTest } from '../support/reset-app';
 
 // Mocks that must exist before the real root layout is imported: the splash module is replaced, the
@@ -105,6 +106,7 @@ describe('initial route by stored session (AUTH-15, AUTH-16, AUTH-20)', () => {
     expect(screen).toHavePathname('/login');
     expect(homeVisible()).toBe(false);
     expect(fake.calls).toHaveLength(0);
+    expect(shownTitles()).toEqual([]); // NAV-04: the login has no bar
   });
 
   it('with a stored session, "/" shows the home with no network call to restore (only the background /me)', async () => {
@@ -118,6 +120,7 @@ describe('initial route by stored session (AUTH-15, AUTH-16, AUTH-20)', () => {
     expect(screen).toHavePathname('/');
     expect(screen.getByText('Olá, Ana!')).toBeTruthy();
     expect(loginFormVisible()).toBe(false);
+    expect(shownTitles()).toEqual([]); // NAV-04: the home has no bar
     expect(fake.calls.map((call) => `${call.method} ${call.url}`)).toEqual([`GET http://api.test/api${ME}`]); // /me still unanswered
     gate.resolve();
   });
