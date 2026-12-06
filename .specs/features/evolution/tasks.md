@@ -368,3 +368,4 @@ Fix tasks from the independent verification (`validation.md`, G1-G11). One atomi
 - **T19** (G9a, EVO-05): each training block shows "Últimos N dias" for the period of its own content. **Status**: Done
 - **T20** (G9b, EVO-18): the "Atualizado há" label of Treino is drawn by `TrainingView` from the content actually shown (held content included) and stays while any of it comes from the stored copy. **Status**: Done
 - **T21** (G9c, EVO-04/18): with more than 6 weekly columns (90 days) only every Nth writes its label and total, at a width wider than the column so none is cut; every column keeps its full text for the screen reader. **Status**: Done
+- **T22** (G10, EVO-20): route test with a real user switch (A with data, sign-out through the session manager, B signs in): nothing of A is rendered, B's reads are not served from A's stored copy, and the singleton query cache is empty after the sign-out. **Status**: Done

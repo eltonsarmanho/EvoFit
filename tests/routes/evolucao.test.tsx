@@ -10,7 +10,8 @@ import { AppApiError } from '@/services/api/errors';
 import { createMeasurement, getBodyHistory, type BodyHistory } from '@/services/endpoints/body-composition';
 import { getIntensity, getLoadSeries, getWeeklyLoad } from '@/services/endpoints/charts';
 import { migrate } from '@/services/local-store/migrations';
-import { putResponse } from '@/services/local-store/response-cache-repo';
+import { getResponse, putResponse } from '@/services/local-store/response-cache-repo';
+import { queryClient } from '@/services/query/query-client';
 
 import { shownTitles } from '../support/stack-header';
 import { createSqliteDb, type TestDb } from '../support/sqlite-db';
@@ -256,6 +257,44 @@ describe('EVO-20: another user', () => {
     expect(await screen.findAllByText('Não foi possível carregar este gráfico.')).toHaveLength(3);
     expect(screen.queryByText('Zona ótima')).toBeNull();
     expect(screen.queryByText('Atualizado há', { exact: false })).toBeNull();
+  });
+});
+
+describe('EVO-20: signing in as another user on the same device', () => {
+  it('user A signs out and user B signs in: nothing of A is rendered and B is never served A\'s stored copy', async () => {
+    // the real singleton client, the one the session manager clears when a session ends
+    client = queryClient;
+    queryClient.setDefaultOptions({ queries: { retryDelay: 0 } });
+    try {
+      const risky = { data: [{ ...load.data[0], status: 'high' as const, acwr: 1.9 }] };
+      loadMock.mockResolvedValue(risky);
+      historyMock.mockResolvedValue(oneMeasurement);
+      const first = await open('/evolucao', 7);
+      expect(await screen.findByText('Risco alto')).toBeTruthy();
+      await fireEvent.press(screen.getByRole('tab', { name: 'Corpo' }));
+      expect(await screen.findByText('Peso atual')).toBeTruthy();
+      // A's stored copies exist on the device when B arrives
+      expect(await getResponse(mockDb, '7', 'charts:calories-over-time:30')).not.toBeNull();
+      expect(await getResponse(mockDb, '7', 'body-composition:history')).not.toBeNull();
+
+      sessionManager.end('user');
+      await first.unmount();
+      expect(queryClient.getQueryCache().getAll()).toHaveLength(0);
+
+      for (const mock of [loadMock, intensityMock, weeklyMock, historyMock]) mock.mockRejectedValue(new AppApiError('network'));
+      await open('/evolucao', 8);
+
+      expect(await screen.findAllByText('Não foi possível carregar este gráfico.')).toHaveLength(3);
+      expect(screen.queryByText('Risco alto')).toBeNull();
+      expect(screen.queryByText('Atualizado há', { exact: false })).toBeNull();
+      await fireEvent.press(screen.getByRole('tab', { name: 'Corpo' }));
+      expect(await screen.findByText('Não foi possível carregar as medições.')).toBeTruthy();
+      expect(screen.queryByText('Peso atual')).toBeNull();
+      expect(screen.queryByText('72,5 kg')).toBeNull();
+      expect(screen.queryByText('Atualizado há', { exact: false })).toBeNull();
+    } finally {
+      queryClient.setDefaultOptions({});
+    }
   });
 });
 
