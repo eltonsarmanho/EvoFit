@@ -84,6 +84,12 @@ T25 → T26 → T27 → T28
 T28 → T29 → T30
 ```
 
+### Fase 7: Correções da validação
+
+```
+T30 → T31 → T32 → T33 → T34 → T35 → T36 → T37
+```
+
 ---
 
 ## Task Breakdown
@@ -954,5 +960,207 @@ T28 → T29 → T30
 **Gate**: build
 **Commit**: `docs(diary): record the diary conventions`
 **Status**: Done
+
+---
+
+### T31: topLoad só aceita formatos de carga conhecidos
+
+**What**: `topLoad` devolve número só para pirâmide `"10-20-30kg"` e valor único (`"40"`, `"42,5"`, `"42.5"`), com ou sem `kg`; `"3x12"` (3 séries de 12 repetições) e qualquer outro texto não geram carga nem variação.
+**Where**: `src/features/diary/domain/loads.ts`
+**Depends on**: T30
+**Reuses**: o que já existe na feature
+**Requirement**: DIARY-32, DIARY-16 (edge case de formato desconhecido)
+**Test file**: tests/diary/loads.test.ts, tests/diary/use-progression.test.tsx
+
+**Tools**:
+
+- MCP: NONE
+- Skill: NONE
+
+**Done when**:
+
+- [ ] Teste vermelho primeiro: `"3x12"`, `"3 x 12"`, `"12 reps"`, `"elástico 2"` -> `null`; depois verde
+- [ ] Formatos válidos (pirâmide, valor único com vírgula ou ponto, com ou sem `kg`) seguem com o maior número
+- [ ] Progressão com carga em formato desconhecido mostra o texto como veio e nenhuma variação
+- [ ] Mutação rápida: afrouxar a validação faz o teste cair
+- [ ] Gate (quick): `npx jest <test files> && npm run typecheck && npx eslint <files changed>`
+- [ ] Commit atômico feito, sem push
+
+**Tests**: unit
+**Gate**: quick
+**Commit**: `fix(diary): ignore load text in unknown formats`
+**Status**: Pending
+
+---
+
+### T32: Arredondamento da FC fixado
+
+**What**: Spec DIARY-21 passa a dizer que FC média e máxima são arredondadas ao inteiro mais próximo; teste com dados fracionários.
+**Where**: `.specs/features/diary-history/spec.md`, `tests/diary/heart-rate-block.test.tsx`
+**Depends on**: T31
+**Reuses**: o que já existe na feature
+**Requirement**: DIARY-21
+**Test file**: tests/diary/heart-rate-block.test.tsx
+
+**Tools**:
+
+- MCP: NONE
+- Skill: NONE
+
+**Done when**:
+
+- [ ] DIARY-21 cita o arredondamento ao inteiro mais próximo
+- [ ] Fixture `142.6`/`170.4` exibe `FC média 143 bpm · máxima 170 bpm`
+- [ ] Mutação rápida: remover `Math.round` faz o teste cair
+- [ ] Gate (quick): `npx jest <test files> && npm run typecheck && npx eslint <files changed>`
+- [ ] Commit atômico feito, sem push
+
+**Tests**: component
+**Gate**: quick
+**Commit**: `test(diary): pin the heart-rate rounding`
+**Status**: Pending
+
+---
+
+### T33: DIARY-05 alinhado ao rótulo da célula
+
+**What**: O ponto é decorativo e sem texto; a marca "Treino agendado" é transmitida pelo nome do treino no rótulo de acessibilidade da célula. O spec é ajustado e o rótulo é afirmado em teste.
+**Where**: `.specs/features/diary-history/spec.md`, `tests/diary/day-cell.test.tsx`
+**Depends on**: T32
+**Reuses**: o que já existe na feature
+**Requirement**: DIARY-05
+**Test file**: tests/diary/day-cell.test.tsx
+
+**Tools**:
+
+- MCP: NONE
+- Skill: NONE
+
+**Done when**:
+
+- [ ] DIARY-05 descreve o ponto decorativo e o nome do treino no rótulo
+- [ ] Teste afirma o rótulo exato com o treino e que o ponto não tem rótulo próprio
+- [ ] Gate (quick): `npx jest <test files> && npm run typecheck && npx eslint <files changed>`
+- [ ] Commit atômico feito, sem push
+
+**Tests**: component
+**Gate**: quick
+**Commit**: `test(diary): pin the day cell label per DIARY-05`
+**Status**: Pending
+
+---
+
+### T34: Um só "Tentar de novo" na progressão
+
+**What**: Quando o selo de cópia guardada e a falha parcial coexistem, só um botão "Tentar de novo" fica visível (padrão de `day-detail.tsx:60`).
+**Where**: `src/features/diary/components/progression-list.tsx`
+**Depends on**: T33
+**Reuses**: o que já existe na feature
+**Requirement**: DIARY-33, DIARY-36
+**Test file**: tests/diary/progression-list.test.tsx
+
+**Tools**:
+
+- MCP: NONE
+- Skill: NONE
+
+**Done when**:
+
+- [ ] Teste vermelho primeiro: com cópia guardada e falha parcial há exatamente um botão "Tentar de novo"
+- [ ] Sem falha parcial, o selo mantém o seu botão; sem cópia, o botão da falha parcial segue como está
+- [ ] Mutação rápida: reexibir o botão duplicado faz o teste cair
+- [ ] Gate (quick): `npx jest <test files> && npm run typecheck && npx eslint <files changed>`
+- [ ] Commit atômico feito, sem push
+
+**Tests**: component
+**Gate**: quick
+**Commit**: `fix(diary): show a single retry in the progression`
+**Status**: Pending
+
+---
+
+### T35: Testes que faltavam
+
+**What**: Indicador de carregamento da progressão (DIARY-34), ausência de carga em logs e mensagens de erro (DIARY-26) e botão "Voltar" em `diario/[date]`.
+**Where**: `tests/diary/progression-list.test.tsx`, `tests/routes/diario-date.test.tsx`
+**Depends on**: T34
+**Reuses**: o que já existe na feature
+**Requirement**: DIARY-34, DIARY-26
+**Test file**: tests/diary/progression-list.test.tsx, tests/routes/diario-date.test.tsx
+
+**Tools**:
+
+- MCP: NONE
+- Skill: NONE
+
+**Done when**:
+
+- [ ] O `ActivityIndicator` aparece enquanto as sessões carregam
+- [ ] Espiões de `console.*` não recebem o texto da carga e o erro exibido não o contém
+- [ ] "Voltar" volta quando há histórico e leva a `/diario` quando não há
+- [ ] Gate (quick): `npx jest <test files> && npm run typecheck && npx eslint <files changed>`
+- [ ] Commit atômico feito, sem push
+
+**Tests**: component, integration
+**Gate**: quick
+**Commit**: `test(diary): cover loading, log hygiene and back button`
+**Status**: Pending
+
+---
+
+### T36: Aviso do worker eliminado
+
+**What**: Limpar o `QueryClient` no `afterEach` dos testes do diário que o criam, para não restarem timers do TanStack.
+**Where**: `tests/routes/diario-index.test.tsx`, `tests/routes/diario-date.test.tsx`, `tests/diary/use-progression.test.tsx`, `tests/diary/use-diary-queries.test.tsx` e demais do diário
+**Depends on**: T35
+**Reuses**: o que já existe na feature
+**Requirement**: Higiene de testes (validação)
+**Test file**: os arquivos acima
+
+**Tools**:
+
+- MCP: NONE
+- Skill: NONE
+
+**Done when**:
+
+- [ ] `client.clear()` no `afterEach` de cada teste do diário que cria `QueryClient`
+- [ ] `npm test -- --silent` três vezes sem "A worker process has failed to exit gracefully" (ou causa investigada e reportada, sem enfraquecer testes)
+- [ ] Gate (full): `npm run typecheck && npm run lint && npm test`
+- [ ] Commit atômico feito, sem push
+
+**Tests**: none
+**Gate**: full
+**Commit**: `test(diary): clear query clients after each test`
+**Status**: Pending
+
+---
+
+### T37: Decisões omissas registradas no spec
+
+**What**: Registrar em Assumptions as decisões aceitas que o spec não cobria.
+**Where**: `.specs/features/diary-history/spec.md`
+**Depends on**: T36
+**Reuses**: o que já existe na feature
+**Requirement**: DIARY-10, DIARY-22, DIARY-30, DIARY-36
+**Test file**: none
+
+**Tools**:
+
+- MCP: NONE
+- Skill: NONE
+
+**Done when**:
+
+- [ ] Assumptions registra: resumo do mês, idade do selo na montagem, atividade sem FC (a confirmar com o usuário), zona fora de 0-5 oculta, ordem das mensagens vazias, botão "Voltar", DIARY-30 por treino
+- [ ] Redação "ciclo" de DIARY-30 ajustada para treino
+- [ ] Gate Build completo: `npm run typecheck && npm run lint && npm test`
+- [ ] Gate (full): `npm run typecheck && npm run lint && npm test`
+- [ ] Commit atômico feito, sem push
+
+**Tests**: none
+**Gate**: full
+**Commit**: `docs(diary): record the accepted silent decisions`
+**Status**: Pending
 
 ---
