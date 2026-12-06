@@ -342,13 +342,13 @@ Lacunas Minor da validação, com decisões do responsável. Onde o spec era omi
 
 **Done when**:
 
-- [ ] `"1-2"` -> 2; `"10x"` e `"40kg 3x"` -> `null`
-- [ ] Gate (full) e commit atômico, sem push
+- [x] `"1-2"` -> 2; `"10x"` e `"40kg 3x"` -> `null`
+- [x] Gate (full) e commit atômico, sem push
 
 **Tests**: unit
 **Gate**: full
 **Commit**: `test(diary): extend the topLoad format table`
-**Status**: Pending
+**Status**: Done
 
 ---
 

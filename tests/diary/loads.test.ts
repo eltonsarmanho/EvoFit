@@ -20,6 +20,7 @@ describe('DIARY-32: topLoad', () => {
     ['40KG', 40],
     [' 10-20-30kg ', 30],
     ['10-20-30', 30],
+    ['1-2', 2], // a pyramid of two values: the top one
   ])('%j is a known format with top load %d', (text, expected) => {
     expect(topLoad(text)).toBe(expected);
   });
@@ -29,7 +30,7 @@ describe('DIARY-32: topLoad', () => {
   });
 
   // "3x12" is 3 sets of 12 reps, not a load: unknown formats give no load and so no variation.
-  it.each(['3x12', '3 x 12', '12 reps', 'elástico 2', '40kg 3x12', '-40kg', '40-kg'])(
+  it.each(['3x12', '3 x 12', '12 reps', 'elástico 2', '40kg 3x12', '-40kg', '40-kg', '10x', '40kg 3x'])(
     '%j is not a known load format',
     (text) => {
       expect(topLoad(text)).toBeNull();
