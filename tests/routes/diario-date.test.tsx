@@ -605,6 +605,20 @@ describe('DUNS-02..15: removing the schedule from the day', () => {
     expect(screen.queryByText('Não foi possível confirmar agora. Tente de novo mais tarde.')).toBeNull();
   });
 
+  it('DUNS-20: cycle-trainings loaded and its reload failed: the old data is not confirmed, no button', async () => {
+    getCycles.mockResolvedValue(cyclesOf([{ date: DATE, has_executions: false }]));
+    await open(DATE);
+    await screen.findByRole('button', REMOVE);
+
+    getCycles.mockRejectedValue(new AppApiError('http', { status: 400 }));
+    await act(async () => {
+      await client.refetchQueries({ queryKey: ['cycle-trainings'] });
+    });
+
+    expect(await screen.findByText('Não foi possível confirmar agora. Tente de novo mais tarde.')).toBeTruthy();
+    expect(screen.queryByRole('button', REMOVE)).toBeNull();
+  });
+
   it('DUNS-20: a stored copy does not hide a conclusion (has_executions wins)', async () => {
     await putResponse(mockDb, '7', 'cycle-trainings', cyclesOf([{ date: DATE, has_executions: true }]), NOW.getTime());
     getCycles.mockRejectedValue(new AppApiError('network'));

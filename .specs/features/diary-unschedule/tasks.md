@@ -469,14 +469,14 @@ Lacunas Minor da validação, com decisões do responsável. Onde o spec era omi
 
 **Done when**:
 
-- [ ] Teste de rota: `cycle-trainings` carregou, a recarga falha (4xx), sem botão e com o texto de não confirmado
-- [ ] Mutação: ignorar `isError` com dado antigo derruba o teste
-- [ ] Gate (full) e commit atômico, sem push
+- [x] Teste de rota: `cycle-trainings` carregou, a recarga falha (4xx), sem botão e com o texto de não confirmado
+- [x] Mutação: ignorar `isError` com dado antigo derruba o teste
+- [x] Gate (full) e commit atômico, sem push
 
 **Tests**: integration
 **Gate**: full
 **Commit**: `fix(diary): treat a failed cycles reload as unconfirmed`
-**Status**: Pending
+**Status**: Done
 
 ---
 

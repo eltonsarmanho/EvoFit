@@ -52,8 +52,9 @@ export function useDayRemoval(date: string, detail: DayDetail): DayRemoval | und
   );
 
   if (detail.status !== 'ready' && detail.status !== 'none' && detail.status !== 'error') return undefined;
+  // old data whose reload failed proves nothing about the server now: counts as the stored copy (DUNS-20)
   const input: CyclesInput = cycles.data
-    ? { status: 'ok', data: cycles.data.data, source: cycles.data.source }
+    ? { status: 'ok', data: cycles.data.data, source: cycles.isError ? 'cache' : cycles.data.source }
     : { status: cycles.isError ? 'error' : 'loading' };
   const state =
     detail.status === 'ready'
