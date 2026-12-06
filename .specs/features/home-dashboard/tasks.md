@@ -153,14 +153,14 @@ T8 → T9
 
 **Done when**:
 
-- [ ] Cada estado mostra os textos do spec e o destino correto ao tocar (rotas testadas por `router.push`)
-- [ ] Carregando e erro nunca afirmam descanso nem conclusão
-- [ ] Gate (quick) e commit atômico, sem push
+- [x] Cada estado mostra os textos do spec e o destino correto ao tocar (rotas testadas por `router.push`)
+- [x] Carregando e erro nunca afirmam descanso nem conclusão
+- [x] Gate (quick) e commit atômico, sem push
 
 **Tests**: component
 **Gate**: quick
 **Commit**: `feat(home): add the card of today's workout`
-**Status**: Pending
+**Status**: Done
 
 ---
 
