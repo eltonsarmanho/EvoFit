@@ -597,15 +597,15 @@ T28 → T29 → T30
 
 **Done when**:
 
-- [ ] Cabeçalho Dom a Sáb e todas as células do mês, com vazias antes do dia 1
-- [ ] Dia ausente em `days[]` renderiza sem marcas; `done` e `today` chegam à célula certa
-- [ ] Gate (quick): `npx jest <arquivos de teste da task> && npm run typecheck && npx eslint <arquivos da task>`
-- [ ] Commit atômico feito, sem push
+- [x] Cabeçalho Dom a Sáb e todas as células do mês, com vazias antes do dia 1
+- [x] Dia ausente em `days[]` renderiza sem marcas; `done` e `today` chegam à célula certa
+- [x] Gate (quick): `npx jest <arquivos de teste da task> && npm run typecheck && npx eslint <arquivos da task>`
+- [x] Commit atômico feito, sem push
 
 **Tests**: component
 **Gate**: quick
 **Commit**: `feat(diary): add the month grid`
-**Status**: Pending
+**Status**: Done
 
 ---
 
