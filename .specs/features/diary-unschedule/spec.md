@@ -36,6 +36,7 @@ O aluno que agendou um treino e decide não treinar naquele dia só consegue rem
 | Offline | Botão desabilitado e texto "Remover precisa de internet." visível sem tocar | Melhor UX que descobrir depois do toque | y |
 | Depois do sucesso | Permanece na tela com "Agendamento removido." e o dia vira "Nenhum treino agendado para este dia." | Não perde o contexto; o aluno pode voltar quando quiser | y |
 | Texto da confirmação | "O treino {tipo} de {data por extenso} deixa de estar agendado. Você pode agendar de novo depois." | Nomeia o que será removido e tranquiliza | y |
+| Mesma data em duas entradas de `scheduled_dates` (dois treinos ou ciclos) | O dia é `concluded` se QUALQUER entrada da data tiver `has_executions` verdadeiro, em qualquer posição | Conservador: nunca oferecer a remoção quando algum treino da data já tem execuções | y |
 | Cópia do mês guardada no aparelho | Apagada em melhor esforço (`calendar:YYYY-MM`) depois do sucesso | Offline o calendário não pode mostrar o treino removido | n |
 
 **Open questions:** none - all resolved or logged above.
@@ -68,7 +69,7 @@ O aluno que agendou um treino e decide não treinar naquele dia só consegue rem
 14. IF a chamada falha por rede, tempo esgotado ou 5xx THEN the system SHALL exibir "Não foi possível remover o agendamento. Tente de novo." (papel `alert`, `colors.danger`) e SHALL manter o botão.  <!-- DUNS-14 -->
 15. WHEN o aluno inicia uma nova remoção THEN the system SHALL apagar a mensagem de resultado anterior.  <!-- DUNS-15 -->
 16. WHEN a remoção é confirmada pelo servidor THEN the system SHALL recarregar o calendário do mês da data e apagar, em melhor esforço, a cópia guardada desse mês do usuário, sem tocar em outros meses.  <!-- DUNS-16 -->
-17. WHEN o aluno volta ao calendário depois da remoção THEN the system SHALL mostrar a data sem a marca de treino agendado.  <!-- DUNS-17 -->
+17. WHEN o aluno volta ao calendário (ou reabre o mês) depois da remoção THEN the system SHALL mostrar a data sem a marca de treino agendado, isto é, a célula da data sem o ponto (`day-dot`) e com o rótulo de acessibilidade sem o nome do treino.  <!-- DUNS-17 -->
 18. The system SHALL NOT incluir token, carga ou senha em logs, chaves de query, parâmetros de rota ou URLs (DIARY-26 continua valendo).  <!-- DUNS-18 -->
 
 **Independent Test**: Agendar um treino sem cargas, abrir o dia no Diário, tocar em "Remover agendamento", confirmar e ver "Agendamento removido." e "Nenhum treino agendado para este dia."; voltar ao calendário e ver a data sem a marca. Em um dia concluído ver só "Treino concluído. Não pode ser desagendado.".

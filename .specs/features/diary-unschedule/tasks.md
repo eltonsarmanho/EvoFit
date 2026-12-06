@@ -33,6 +33,12 @@ Global rules: a suíte inteira continua verde ao fim de cada task; nenhum teste 
 T1 → T2 → T3 → T4 → T5
 ```
 
+### Fase 2: Correções da validação
+
+```
+T5 → T6 → T7 → T8 → T9
+```
+
 ---
 
 ## Task Breakdown
@@ -137,3 +143,85 @@ T1 → T2 → T3 → T4 → T5
 **Gate**: full
 **Commit**: `feat(diary): remove a schedule from the day screen`
 **Status**: Done
+
+---
+
+## Correções da validação
+
+### T6: Calendário sem a marca depois da remoção
+
+**What**: Teste de ponta a ponta: calendário com a data marcada, remover no dia, voltar; a célula perde o ponto e o nome do treino.
+**Where**: `tests/routes/diario-date.test.tsx` (sem mudança de código esperada)
+**Depends on**: T5
+**Requirement**: DUNS-17
+**Test file**: tests/routes/diario-date.test.tsx
+
+**Done when**:
+
+- [ ] Afirma a ausência de `day-dot` e do nome do treino no rótulo da data; a mutação "não recarregar o mês" derruba o teste
+- [ ] Gate (full) e commit atômico, sem push
+
+**Tests**: integration
+**Gate**: full
+**Commit**: `test(diary): check the calendar loses the mark after removing`
+**Status**: Pending
+
+---
+
+### T7: Data repetida em `scheduled_dates`
+
+**What**: `removalState` considera `concluded` se qualquer entrada da data tiver `has_executions`.
+**Where**: `src/features/diary/domain/removal.ts`
+**Depends on**: T6
+**Requirement**: DUNS-04
+**Test file**: tests/diary/removal.test.ts
+
+**Done when**:
+
+- [ ] Teste vermelho antes: data em duas entradas, a concluída não é a primeira, nos dois treinos
+- [ ] Gate (quick) e commit atômico, sem push
+
+**Tests**: unit
+**Gate**: quick
+**Commit**: `fix(diary): treat a repeated date as concluded if any entry is`
+**Status**: Pending
+
+---
+
+### T8: Sem dado sensível em logs na remoção
+
+**What**: Espiões de `console` durante sucesso, 409, 404 e erro da remoção, sem token, carga ou corpo do erro.
+**Where**: `tests/routes/diario-date.test.tsx`
+**Depends on**: T7
+**Requirement**: DUNS-18
+**Test file**: tests/routes/diario-date.test.tsx
+
+**Done when**:
+
+- [ ] Nenhuma chamada de `console.log/info/warn/error/debug` contém token, carga ou o corpo do erro nos quatro desfechos
+- [ ] Gate (full) e commit atômico, sem push
+
+**Tests**: integration
+**Gate**: full
+**Commit**: `test(diary): check removing logs nothing sensitive`
+**Status**: Pending
+
+---
+
+### T9: Borda só na variante destructive
+
+**What**: `borderWidth: 1` só em `destructive`, com o padding reduzido em 1 para manter o mesmo tamanho (DUNS-05); `primary` volta ao tamanho original.
+**Where**: `src/components/ui/button.tsx`
+**Depends on**: T8
+**Requirement**: DUNS-05
+**Test file**: tests/ui/button.test.tsx
+
+**Done when**:
+
+- [ ] `primary` sem borda; `destructive` com borda e altura/largura totais iguais às do `primary`
+- [ ] Gate (full) e commit atômico, sem push
+
+**Tests**: component
+**Gate**: full
+**Commit**: `fix(ui): draw the border only on the destructive button`
+**Status**: Pending
