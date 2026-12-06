@@ -251,16 +251,16 @@ T12 → T13
 
 **Done when**:
 
-- [ ] Cada bloco nos quatro estados, independentes entre si
-- [ ] Trocar o período não mostra dado de outro período e mantém a tela até chegar
-- [ ] Textos exatos: status, ACWR, aviso e vazio
-- [ ] Bloco com resposta inválida mostra erro, nunca gráfico parcial
-- [ ] Gate (quick) e commit atômico, sem push
+- [x] Cada bloco nos quatro estados, independentes entre si
+- [x] Trocar o período não mostra dado de outro período e mantém a tela até chegar
+- [x] Textos exatos: status, ACWR, aviso e vazio
+- [x] Bloco com resposta inválida mostra erro, nunca gráfico parcial
+- [x] Gate (quick) e commit atômico, sem push
 
 **Tests**: component
 **Gate**: quick
 **Commit**: `feat(evolution): add the training view`
-**Status**: Pending
+**Status**: Done
 
 ---
 

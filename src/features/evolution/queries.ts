@@ -76,3 +76,9 @@ export function useBodyHistory() {
     retry: shouldRetry,
   });
 }
+
+/** The three chart reads of the Treino view, for one period (EVO-05). */
+export function useTrainingReads(days: number) {
+  return { load: useLoadSeries(days), intensity: useIntensity(days), weekly: useWeeklyLoad(days) };
+}
+export type TrainingReads = ReturnType<typeof useTrainingReads>;
