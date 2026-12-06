@@ -45,15 +45,15 @@ T1 → T2 → T3 → T4 → T5 → T6
 
 **Done when**:
 
-- [ ] Aberta sem histórico: barra visível com o título e botão "Voltar" que faz `replace` para o pai; iOS com texto "Voltar", Android sem texto; alvo ≥44
-- [ ] Com histórico: nenhum botão próprio à esquerda
-- [ ] Cores dos tokens claro e escuro; `fullScreenGestureEnabled` falso e `gestureEnabled` não desligado
-- [ ] Gate (quick) e commit atômico, sem push
+- [x] Aberta sem histórico: barra visível com o título e botão "Voltar" que faz `replace` para o pai; iOS com texto "Voltar", Android sem texto; alvo ≥44
+- [x] Com histórico: nenhum botão próprio à esquerda
+- [x] Cores dos tokens claro e escuro; `fullScreenGestureEnabled` falso e `gestureEnabled` não desligado
+- [x] Gate (quick) e commit atômico, sem push
 
 **Tests**: component
 **Gate**: quick
 **Commit**: `feat(nav): add the native stack header for pushed screens`
-**Status**: Pending
+**Status**: Done
 
 ---
 
