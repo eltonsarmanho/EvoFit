@@ -484,15 +484,15 @@ T28 → T29 → T30
 
 **Done when**:
 
-- [ ] Mostra "Atualizado há 3 min" a partir de `fetchedAt` e chama `onRetry` ao tocar em "Tentar de novo"
-- [ ] Cores só de tokens; rótulo de acessibilidade presente
-- [ ] Gate (quick): `npx jest <arquivos de teste da task> && npm run typecheck && npx eslint <arquivos da task>`
-- [ ] Commit atômico feito, sem push
+- [x] Mostra "Atualizado há 3 min" a partir de `fetchedAt` e chama `onRetry` ao tocar em "Tentar de novo"
+- [x] Cores só de tokens; rótulo de acessibilidade presente
+- [x] Gate (quick): `npx jest <arquivos de teste da task> && npm run typecheck && npx eslint <arquivos da task>`
+- [x] Commit atômico feito, sem push
 
 **Tests**: component
 **Gate**: quick
 **Commit**: `feat(diary): add the stored-data label`
-**Status**: Pending
+**Status**: Done
 
 ---
 
