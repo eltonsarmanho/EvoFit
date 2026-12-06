@@ -135,6 +135,11 @@ describe('weeklyStacks (EVO-04)', () => {
     expect(stack.segments).toEqual([{ zone: 2, label: 'Zona 2', value: 3 }]);
   });
 
+  it('rounds the total of the week, so 0,1 + 0,2 reads 0,3', () => {
+    const [stack] = weeklyStacks([{ date: '2026-12-07', zones: [{ zona: ZONE_NAMES[1], trimp: 0.1 }, { zona: ZONE_NAMES[2], trimp: 0.2 }] }]);
+    expect(stack.total).toBe(0.3);
+  });
+
   it('is empty without data or without any TRIMP', () => {
     expect(weeklyStacks([])).toEqual([]);
     expect(weeklyStacks([{ date: '2026-12-07', zones: [{ zona: ZONE_NAMES[2], trimp: 0 }] }])).toEqual([]);

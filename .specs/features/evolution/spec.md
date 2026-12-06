@@ -191,3 +191,4 @@ Amendments after the independent verification (`validation.md`, G1-G11); fix tas
 - **EVO-22 (G4)**: the dates of the three chart responses and of the body history must start with `AAAA-MM-DD`; any other text is an `invalid_response`.
 - **EVO-14 (G11)**: the success message and the end of `loading` depend only on the 2xx; the history reload happens afterwards and its outcome never changes the result of the save.
 - **EVO-21 (G2)**: the 44 pt targets of the period/mode switch and of "Cancelar" are asserted by tests.
+- **EVO-23 (G3)**: the 120-point cap is preventive (periods up to 90 days and `limit=50` stay below it today); it is asserted at screen level with 200 points.

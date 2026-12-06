@@ -144,6 +144,7 @@ describe('validateMeasurement (EVO-13)', () => {
 
   it('waist is limited to 0..300 and must be a number', () => {
     expect(check({ waist: '301' }).errors).toEqual({ waist: 'A cintura deve ficar entre 0 e 300 cm.' });
+    expect(check({ waist: '-1' }).errors).toEqual({ waist: 'A cintura deve ficar entre 0 e 300 cm.' });
     expect(check({ waist: 'x' }).errors).toEqual({ waist: 'Cintura inválida.' });
     expect(check({ waist: '0' }).payload?.waist_circumference).toBe(0);
     expect(check({ waist: '300' }).payload?.waist_circumference).toBe(300);

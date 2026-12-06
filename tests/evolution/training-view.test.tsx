@@ -6,6 +6,7 @@ import { act, fireEvent, render, screen, waitFor } from '@testing-library/react-
 import { useState, type ReactNode } from 'react';
 
 import { ADVICE_TEXT, EMPTY_TEXT, TrainingView } from '@/features/evolution/components/training-view';
+import { formatDate } from '@/features/evolution/domain/format';
 import { useTrainingReads } from '@/features/evolution/queries';
 import { AppApiError } from '@/services/api/errors';
 import {
@@ -17,6 +18,7 @@ import {
   type WeeklyLoad,
 } from '@/services/endpoints/charts';
 import { migrate } from '@/services/local-store/migrations';
+import { palette } from '@/theme/tokens';
 
 import { createSqliteDb, type TestDb } from '../support/sqlite-db';
 import { unrefQueryTimers } from '../support/unref-query-timers';
@@ -164,6 +166,30 @@ describe('TrainingView with data (EVO-02..04, EVO-07)', () => {
     await render(<Harness />, { wrapper });
 
     expect(await screen.findByText(text)).toBeTruthy();
+  });
+});
+
+describe('TrainingView zone colors and point cap (EVO-03, EVO-23)', () => {
+  it('paints each intensity bar with the token of its own zone', async () => {
+    answer(30, happy);
+    await render(<Harness />, { wrapper });
+
+    await screen.findByLabelText('Aeróbico Leve (Zona 2): 4');
+    expect(screen.getByTestId('bar-1')).toHaveStyle({ backgroundColor: palette.light.zone1 });
+    expect(screen.getByTestId('bar-2')).toHaveStyle({ backgroundColor: palette.light.zone2 });
+  });
+
+  it('draws at most 120 points of the load series and keeps the last day', async () => {
+    const day = (i: number) => new Date(Date.UTC(2026, 0, 1 + i)).toISOString().slice(0, 10);
+    const long: LoadSeries = { data: Array.from({ length: 200 }, (_, i) => point(day(i), i, i / 2, 1, 'optimal')) };
+    answer(30, { ...happy, load: long });
+    await render(<Harness />, { wrapper });
+
+    await screen.findByText('Zona ótima');
+    expect(screen.getAllByTestId('point-Carga aguda')).toHaveLength(120);
+    expect(screen.getAllByTestId('point-Carga crônica')).toHaveLength(120);
+    const labels = screen.getAllByTestId('x-label').map((node) => (node.children[0] as unknown as { props: { content: string } }).props.content);
+    expect(labels).toEqual([formatDate(day(0)), formatDate(day(199))]);
   });
 });
 

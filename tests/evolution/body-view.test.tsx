@@ -6,6 +6,7 @@ import { fireEvent, render, screen } from '@testing-library/react-native';
 import type { ReactNode } from 'react';
 
 import { BodyView, EMPTY_BODY_TEXT } from '@/features/evolution/components/body-view';
+import { formatDate } from '@/features/evolution/domain/format';
 import { useBodyHistory } from '@/features/evolution/queries';
 import { AppApiError } from '@/services/api/errors';
 import { getBodyHistory, type BodyHistory, type Measurement } from '@/services/endpoints/body-composition';
@@ -141,6 +142,25 @@ describe('BodyView with data (EVO-08, EVO-09, EVO-11)', () => {
 
     expect(await screen.findByLabelText('Peso em 01/12: 72,5 kg.')).toBeTruthy();
     expect(screen.queryByTestId('line-Peso (kg)')).toBeNull();
+  });
+
+  it('without latest_weight the current weight is the latest weight of the list, whatever the order', async () => {
+    history.mockResolvedValue(body([m(2, '2026-12-01', 71.5), m(1, '2026-11-01', 70), m(3, '2026-12-05', null)], { latest_weight: null }));
+    await render(<Harness />, { wrapper });
+
+    await screen.findByText('Peso atual');
+    expect(screen.getAllByText('71,5 kg')).toHaveLength(2);
+  });
+
+  it('draws at most 120 points of the weight series and keeps the last measurement (EVO-23)', async () => {
+    const day = (i: number) => new Date(Date.UTC(2026, 0, 1 + i)).toISOString().slice(0, 10);
+    history.mockResolvedValue(body(Array.from({ length: 200 }, (_, i) => m(i + 1, day(i), 70 + i / 100))));
+    await render(<Harness />, { wrapper });
+
+    await screen.findByText('Peso atual');
+    expect(screen.getAllByTestId('point-Peso (kg)')).toHaveLength(120);
+    const labels = screen.getAllByTestId('x-label').map((node) => (node.children[0] as unknown as { props: { content: string } }).props.content);
+    expect(labels).toEqual([formatDate(day(0)), formatDate(day(199))]);
   });
 
   it('"Registrar medição" opens the form', async () => {
