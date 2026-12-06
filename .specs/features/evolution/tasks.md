@@ -342,14 +342,14 @@ T12 → T13
 
 **Done when**:
 
-- [ ] Convenção curta da Evolução no `CLAUDE.md`
-- [ ] AD-006 registrada: gráficos próprios em SVG, sem biblioteca
-- [ ] Handoff aponta o Verifier de `evolution`
-- [ ] Gate (full) e commit atômico, sem push
+- [x] Convenção curta da Evolução no `CLAUDE.md`
+- [x] AD-006 registrada: gráficos próprios em SVG, sem biblioteca
+- [x] Handoff aponta o Verifier de `evolution`
+- [x] Gate (full) e commit atômico, sem push
 
 **Tests**: none
 **Gate**: full
 **Commit**: `docs(evolution): record the Evolução tab`
-**Status**: Pending
+**Status**: Done
 
 ---

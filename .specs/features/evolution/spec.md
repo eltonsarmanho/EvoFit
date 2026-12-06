@@ -156,28 +156,28 @@ O aluno treina, mas o app ainda não mostra se está evoluindo: não há gráfic
 
 | Requirement ID | Story | Phase | Status |
 | -------------- | ----- | ----- | ------ |
-| EVO-01 | P1: Carga de treino | Specify | Pending |
-| EVO-02 | P1: Carga de treino | Specify | Pending |
-| EVO-03 | P1: Carga de treino | Specify | Pending |
-| EVO-04 | P1: Carga de treino | Specify | Pending |
-| EVO-05 | P1: Carga de treino | Specify | Pending |
-| EVO-06 | P1: Carga de treino | Specify | Pending |
-| EVO-07 | P1: Carga de treino | Specify | Pending |
-| EVO-08 | P1: Composição corporal | Specify | Pending |
-| EVO-09 | P1: Composição corporal | Specify | Pending |
-| EVO-10 | P1: Composição corporal | Specify | Pending |
-| EVO-11 | P1: Composição corporal | Specify | Pending |
-| EVO-12 | P2: Registrar medição | Specify | Pending |
-| EVO-13 | P2: Registrar medição | Specify | Pending |
-| EVO-14 | P2: Registrar medição | Specify | Pending |
-| EVO-15 | P2: Registrar medição | Specify | Pending |
-| EVO-16 | P2: Registrar medição | Specify | Pending |
-| EVO-17 | P2: Registrar medição | Specify | Pending |
-| EVO-18 | P1: Estado, offline e acessibilidade | Specify | Pending |
-| EVO-19 | P1: Estado, offline e acessibilidade | Specify | Pending |
-| EVO-20 | P1: Estado, offline e acessibilidade | Specify | Pending |
-| EVO-21 | P1: Estado, offline e acessibilidade | Specify | Pending |
-| EVO-22 | P1: Estado, offline e acessibilidade | Specify | Pending |
-| EVO-23 | P1: Estado, offline e acessibilidade | Specify | Pending |
+| EVO-01 | P1: Carga de treino | Execute | Implementing |
+| EVO-02 | P1: Carga de treino | Execute | Implementing |
+| EVO-03 | P1: Carga de treino | Execute | Implementing |
+| EVO-04 | P1: Carga de treino | Execute | Implementing |
+| EVO-05 | P1: Carga de treino | Execute | Implementing |
+| EVO-06 | P1: Carga de treino | Execute | Implementing |
+| EVO-07 | P1: Carga de treino | Execute | Implementing |
+| EVO-08 | P1: Composição corporal | Execute | Implementing |
+| EVO-09 | P1: Composição corporal | Execute | Implementing |
+| EVO-10 | P1: Composição corporal | Execute | Implementing |
+| EVO-11 | P1: Composição corporal | Execute | Implementing |
+| EVO-12 | P2: Registrar medição | Execute | Implementing |
+| EVO-13 | P2: Registrar medição | Execute | Implementing |
+| EVO-14 | P2: Registrar medição | Execute | Implementing |
+| EVO-15 | P2: Registrar medição | Execute | Implementing |
+| EVO-16 | P2: Registrar medição | Execute | Implementing |
+| EVO-17 | P2: Registrar medição | Execute | Implementing |
+| EVO-18 | P1: Estado, offline e acessibilidade | Execute | Implementing |
+| EVO-19 | P1: Estado, offline e acessibilidade | Execute | Implementing |
+| EVO-20 | P1: Estado, offline e acessibilidade | Execute | Implementing |
+| EVO-21 | P1: Estado, offline e acessibilidade | Execute | Implementing |
+| EVO-22 | P1: Estado, offline e acessibilidade | Execute | Implementing |
+| EVO-23 | P1: Estado, offline e acessibilidade | Execute | Implementing |
 
-**Coverage:** 23 total, 0 mapped to tasks, 23 unmapped.
+**Coverage:** 23 total, 23 mapped to tasks (T1-T13), 23 implemented, pending independent verification.

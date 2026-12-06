@@ -42,13 +42,21 @@
 - **Date**: 2026-12-05
 - **Status**: active
 
+### AD-006
+- **Decision**: Os gráficos do app são componentes próprios sobre `react-native-svg` (linha, barras horizontais e barras empilhadas em `src/components/charts`), sem biblioteca de gráficos; só tokens de tema, resumo em texto para leitor de tela e no máximo 120 pontos por série.
+- **Reason**: `react-native-svg` já está instalado; três formas simples cobrem a aba Evolução, são testáveis no jest, evitam dependência nativa nova no Expo Go e deixam a identidade visual toda nos tokens.
+- **Trade-off**: Escala, eixos e acessibilidade são código nosso; sem zoom, toque em ponto ou animação. Uma forma nova (dispersão, área) exige novo componente ou revisão desta decisão.
+- **Scope**: `src/components/charts`, `src/features/evolution` e toda feature futura que desenhe gráfico (`ai-reports`, `profile-devices`).
+- **Date**: 2026-12-06
+- **Status**: active
+
 ## Handoff
 
-- **Feature**: `.specs/features/home-dashboard`
-- **Phase / Task**: Execute concluído (T1-T9 de `home-dashboard`, um commit por task); aguarda o Verifier independente
-- **Completed**: `mobile-auth` (PASS); `training-execution` (PASS, TRAIN-01..65); `training-adjustments` (PASS-WITH-GAPS com as lacunas fechadas, UNSCH-01..14, VID-01..11); `diary-history` (Execute concluído, DIARY-01..39); `diary-unschedule` (Execute concluído, DUNS-01..20, sem verificação independente); `navigation-ux` (Execute concluído, NAV-01..24; sem verificação independente); `home-dashboard` (Execute concluído, HOME-01..19 em `Implementing`)
+- **Feature**: `.specs/features/evolution`
+- **Phase / Task**: Execute concluído (T1-T13 de `evolution`, um commit por task); aguarda o Verifier independente
+- **Completed**: `mobile-auth` (PASS); `training-execution` (PASS, TRAIN-01..65); `training-adjustments` (PASS-WITH-GAPS com as lacunas fechadas, UNSCH-01..14, VID-01..11); `diary-history` (Execute concluído, DIARY-01..39); `diary-unschedule` (Execute concluído, DUNS-01..20, sem verificação independente); `navigation-ux` (Execute concluído, NAV-01..24; sem verificação independente); `home-dashboard` (Execute concluído, HOME-01..19; sem verificação independente); `evolution` (Execute concluído, EVO-01..23 em `Implementing`)
 - **In-progress** (file:line): none
-- **Next step**: despachar o Verifier independente de `home-dashboard` (autor != verificador; produz `validation.md`), depois os de `navigation-ux` e `diary-unschedule`. Fora do código, com o responsável: teste manual da Início no iOS e no Android (rótulo offline, puxar para atualizar, virada de dia, cartões de hoje, marcadores da semana, lista recente, portão do Sair, tema escuro) e `git push`
-- **Blockers**: verificação em aparelho da Início, da barra de navegação e da remoção no Diário; M5 do `mobile-auth` no aparelho
+- **Next step**: despachar o Verifier independente de `evolution` (autor != verificador; produz `validation.md`), depois os de `home-dashboard`, `navigation-ux` e `diary-unschedule`. Fora do código, com o responsável: teste manual da Evolução no iOS e no Android (troca de período, três gráficos, vazios, rótulo offline, puxar para atualizar, registrar medição online, offline e inválida, tema escuro, leitor de tela) e `git push`
+- **Blockers**: verificação em aparelho da Evolução, da Início, da barra de navegação e da remoção no Diário; M5 do `mobile-auth` no aparelho
 - **Uncommitted files**: none
 - **Branch**: main (local, sem push)
