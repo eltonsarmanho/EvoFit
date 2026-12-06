@@ -140,6 +140,42 @@ Seen once or not yet corroborated. Tracked, not trusted.
 - evidence: M26 tests/home/week.test.ts:57 (tests)
 - last seen: 2026-12-06T22:39:43Z
 
+### L-022 - Assert the theme token applied at the screen that maps a domain value to a color, not only in the generic chart component.
+- signal: `surviving_mutant` · recurrence: 1 feature(s) · scope: `charts` · harmful: 0
+- features: evolution
+- evidence: M29 training-view.tsx:30 (EVO-03) (charts)
+- last seen: 2026-12-06T23:29:36Z
+
+### L-023 - Test a size cap or limit at the component that applies it, not only on the pure function.
+- signal: `surviving_mutant` · recurrence: 1 feature(s) · scope: `charts` · harmful: 0
+- features: evolution
+- evidence: M30 training-view.tsx:170 (EVO-23) (charts)
+- last seen: 2026-12-06T23:29:36Z
+
+### L-024 - Assert the 44 pt minimum touch target with a style test for every new pressable component.
+- signal: `surviving_mutant` · recurrence: 1 feature(s) · scope: `ui` · harmful: 0
+- features: evolution
+- evidence: M33 segmented-control.tsx:68 (EVO-21) (ui)
+- last seen: 2026-12-06T23:29:36Z
+
+### L-025 - Test both bounds of every range validator, including a negative value for a non-negative field.
+- signal: `surviving_mutant` · recurrence: 1 feature(s) · scope: `forms` · harmful: 0
+- features: evolution
+- evidence: M22 domain/body.ts:114 (EVO-13) (forms)
+- last seen: 2026-12-06T23:29:36Z
+
+### L-026 - Cover the fallback branch of every nullish default with a test where the primary value is null.
+- signal: `surviving_mutant` · recurrence: 1 feature(s) · scope: `screens` · harmful: 0
+- features: evolution
+- evidence: M32 body-view.tsx:81 (EVO-08) (screens)
+- last seen: 2026-12-06T23:29:36Z
+
+### L-027 - Validate date-like strings in response schemas so a malformed value becomes invalid_response instead of a render crash.
+- signal: `ac_gap` · recurrence: 1 feature(s) · scope: `endpoints` · harmful: 0
+- features: evolution
+- evidence: EVO-22 line-chart.tsx:63 (probe: date 'abc' crashes the chart) (endpoints)
+- last seen: 2026-12-06T23:29:36Z
+
 ## Quarantined (failed when applied - ignore)
 
 A confirmed lesson that recurred alongside failure. Kept for the maintainer to review.
