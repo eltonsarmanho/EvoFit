@@ -59,7 +59,7 @@ O aluno treina, mas o app ainda não mostra se está evoluindo: não há gráfic
 **Acceptance Criteria**:
 
 1. The system SHALL adicionar a aba "Evolução" entre Diário e o fim da barra, com o seletor "Treino" e "Corpo" (padrão "Treino") e o seletor de período 7, 30 e 90 dias (padrão 30).  <!-- EVO-01 -->
-2. The system SHALL ler `calories-over-time` do período e exibir, em gráfico de linhas, a carga aguda e a crônica por dia, e abaixo o status do último dia ("Zona ótima", "Subcarga", "Atenção", "Risco alto" ou "Sem referência") com o ACWR em uma casa decimal e a linha "Orientação geral; fale com seu treinador."  <!-- EVO-02 -->
+2. The system SHALL ler `calories-over-time` do período e exibir, em gráfico de linhas, a carga aguda e a crônica por dia, e abaixo o status do último dia com dados ("Zona ótima", "Subcarga", "Atenção", "Risco alto" ou "Sem referência") seguido da data dele ("em dd/mm"; o servidor termina a série no último dia com atividade), com o ACWR em uma casa decimal e a linha "Orientação geral; fale com seu treinador."  <!-- EVO-02 -->
 3. The system SHALL ler `intensity-distribution` do período e exibir as sessões por zona em barras horizontais ordenadas da Zona 0 à Zona 5, com a quantidade ao lado de cada barra e a cor do token `zone0..zone5`.  <!-- EVO-03 -->
 4. The system SHALL ler `training-load` agrupado por semana e exibir barras empilhadas por zona com o total de TRIMP de cada semana.  <!-- EVO-04 -->
 5. WHEN o período muda THEN the system SHALL pedir os três gráficos do novo período, manter os atuais até a resposta chegar e SHALL NOT misturar dados de períodos diferentes (a chave de consulta carrega o período).  <!-- EVO-05 -->
@@ -192,3 +192,4 @@ Amendments after the independent verification (`validation.md`, G1-G11); fix tas
 - **EVO-14 (G11)**: the success message and the end of `loading` depend only on the 2xx; the history reload happens afterwards and its outcome never changes the result of the save.
 - **EVO-21 (G2)**: the 44 pt targets of the period/mode switch and of "Cancelar" are asserted by tests.
 - **EVO-23 (G3)**: the 120-point cap is preventive (periods up to 90 days and `limit=50` stay below it today); it is asserted at screen level with 200 points.
+- **EVO-02 (G8)**: text amended above: the status is of the last day with data and carries its date.

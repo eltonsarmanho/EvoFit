@@ -110,6 +110,7 @@ describe('TrainingView with data (EVO-02..04, EVO-07)', () => {
 
     expect(await screen.findByText('Zona ótima')).toBeTruthy();
     expect(screen.getByText('ACWR 1,2')).toBeTruthy();
+    expect(screen.getByText('em 02/12')).toBeTruthy();
     expect(screen.getByText(ADVICE_TEXT)).toBeTruthy();
     expect(ADVICE_TEXT).toBe('Orientação geral; fale com seu treinador.');
     expect(screen.getByText('Carga aguda')).toBeTruthy();
@@ -153,6 +154,7 @@ describe('TrainingView with data (EVO-02..04, EVO-07)', () => {
     await render(<Harness />, { wrapper });
 
     expect(await screen.findByText('Sem referência')).toBeTruthy();
+    expect(screen.getByText('em 01/12')).toBeTruthy();
     expect(screen.queryByText(/ACWR/)).toBeNull();
   });
 

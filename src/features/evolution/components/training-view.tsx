@@ -199,17 +199,22 @@ export function TrainingView({ days, onChangeDays, reads }: TrainingViewProps) {
                   includeZero
                 />
                 <View style={{ gap: spacing.xs }}>
-                  <Text
-                    style={[
-                      typography.body,
-                      styles.strong,
-                      { color: colors.text },
-                    ]}
-                  >
-                    {hasRatio
-                      ? loadStatusText(last.status)
-                      : loadStatusText("unknown")}
-                  </Text>
+                  <View style={[styles.statusRow, { gap: spacing.sm }]}>
+                    <Text
+                      style={[
+                        typography.body,
+                        styles.strong,
+                        { color: colors.text },
+                      ]}
+                    >
+                      {hasRatio
+                        ? loadStatusText(last.status)
+                        : loadStatusText("unknown")}
+                    </Text>
+                    <Text
+                      style={[typography.caption, { color: colors.textMuted }]}
+                    >{`em ${formatDate(last.date)}`}</Text>
+                  </View>
                   {hasRatio ? (
                     <Text
                       style={[typography.body, { color: colors.text }]}
@@ -285,4 +290,5 @@ export function TrainingView({ days, onChangeDays, reads }: TrainingViewProps) {
 const styles = StyleSheet.create({
   card: { borderWidth: 1 },
   strong: { fontWeight: "600" },
+  statusRow: { flexDirection: "row", alignItems: "baseline" },
 });
