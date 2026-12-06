@@ -206,15 +206,15 @@ T12 → T13
 
 **Done when**:
 
-- [ ] Período na chave: 30 e 90 não compartilham dado
-- [ ] Rede e 5xx caem na cópia (`source: 'cache'`); 4xx e resposta inválida nunca
-- [ ] Cópia de outro usuário nunca é lida
-- [ ] Gate (quick) e commit atômico, sem push
+- [x] Período na chave: 30 e 90 não compartilham dado
+- [x] Rede e 5xx caem na cópia (`source: 'cache'`); 4xx e resposta inválida nunca
+- [x] Cópia de outro usuário nunca é lida
+- [x] Gate (quick) e commit atômico, sem push
 
 **Tests**: unit
 **Gate**: quick
 **Commit**: `feat(evolution): read the training charts through the stored copy`
-**Status**: Pending
+**Status**: Done
 
 ---
 
