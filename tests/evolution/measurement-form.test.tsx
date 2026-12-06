@@ -102,6 +102,14 @@ describe('MeasurementForm fields (EVO-12)', () => {
   });
 });
 
+describe('MeasurementForm touch targets (EVO-21)', () => {
+  it('"Cancelar" has a target of at least 44 pt', async () => {
+    await open();
+
+    expect(screen.getByRole('button', { name: 'Cancelar' })).toHaveStyle({ minHeight: 44 });
+  });
+});
+
 describe('MeasurementForm validation (EVO-13)', () => {
   it.each([
     ['Peso (kg)', '', 'Informe o peso.'],
