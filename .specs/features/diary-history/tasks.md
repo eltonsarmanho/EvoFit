@@ -569,15 +569,15 @@ T28 → T29 → T30
 
 **Done when**:
 
-- [ ] Mostra "Dezembro de 2026" e os botões "Mês anterior" e "Próximo mês"
-- [ ] Os botões ficam desabilitados nos limites (24 antes, 12 depois) e chamam `onShift(±1)` fora deles
-- [ ] Gate (quick): `npx jest <arquivos de teste da task> && npm run typecheck && npx eslint <arquivos da task>`
-- [ ] Commit atômico feito, sem push
+- [x] Mostra "Dezembro de 2026" e os botões "Mês anterior" e "Próximo mês"
+- [x] Os botões ficam desabilitados nos limites (24 antes, 12 depois) e chamam `onShift(±1)` fora deles
+- [x] Gate (quick): `npx jest <arquivos de teste da task> && npm run typecheck && npx eslint <arquivos da task>`
+- [x] Commit atômico feito, sem push
 
 **Tests**: component
 **Gate**: quick
 **Commit**: `feat(diary): add the month header`
-**Status**: Pending
+**Status**: Done
 
 ---
 
