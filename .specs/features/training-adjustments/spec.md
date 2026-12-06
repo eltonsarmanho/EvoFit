@@ -57,7 +57,7 @@ Os vídeos vêm em `urls` de cada exercício (`GET /diary/exercises/{date}`) e s
 | Links que não são do YouTube e falta de internet | `https` que não é YouTube continua "Abrir vídeo" no navegador; sem conexão o botão mostra "Vídeo precisa de internet." | Decisão do responsável | y |
 | Reprodução no aparelho | A reprodução só se confirma no aparelho | O WebView do Expo Go e as regras de origem do YouTube não são exercitáveis no jest; entra como verificação manual. A primeira versão falhou nesse teste (ver acima) | n |
 | Player que não fica pronto | Sem o evento `ready` em 20 s o player conta como falha (VID-07) | O `iframe_api` pode não carregar sem o WebView sinalizar erro | n |
-| Autoplay e mudo | `autoplay: false`, `muted: false`, `controls: true` (constante `PLAYER_VARS`) | O aluno toca para iniciar (VID-02); `autoplay: true` e `muted: true` do exemplo de teste do responsável servem para testar o pacote, não para o produto. Se o vídeo não iniciar sem autoplay no aparelho, é só mudar a constante | n |
+| Autoplay e mudo | `autoplay: false`, `muted: false`, `controls: true`, `playsinline: true` (constante `PLAYER_VARS`) | O aluno toca para iniciar (VID-02); `autoplay: true` e `muted: true` do exemplo de teste do responsável servem para testar o pacote, não para o produto. Se o vídeo não iniciar sem autoplay no aparelho, é só mudar a constante. `playsinline: true` (teste do responsável: com `false` o iOS abria tela cheia) toca dentro do cartão; a tela cheia fica a critério do aluno | n |
 
 **Open questions:** none - all resolved or logged above.
 
@@ -101,7 +101,7 @@ Os vídeos vêm em `urls` de cada exercício (`GET /diary/exercises/{date}`) e s
 **Acceptance Criteria**:
 
 1. WHERE o exercício tem endereços `https` de YouTube com ID válido THEN the system SHALL exibir um botão "Ver vídeo" por endereço.  <!-- VID-01 -->
-2. WHEN o aluno toca em "Ver vídeo" com conexão THEN the system SHALL exibir no cartão do exercício, acima das cargas, um player (`react-native-youtube-bridge`, `YoutubeView` com `useInlineHtml`) que recebe só o `videoId` validado e carrega a própria página inline com o `iframe_api` do YouTube, com os controles do YouTube e sem iniciar sozinho, e SHALL trocar o rótulo do botão para "Fechar vídeo".  <!-- VID-02 -->
+2. WHEN o aluno toca em "Ver vídeo" com conexão THEN the system SHALL exibir no cartão do exercício, acima das cargas, um player (`react-native-youtube-bridge`, `YoutubeView` com `useInlineHtml`) que recebe só o `videoId` validado e carrega a própria página inline com o `iframe_api` do YouTube, com os controles do YouTube e sem iniciar sozinho, tocando dentro do cartão também no iOS (`playsinline: true`; o aluno pode ampliar pelo botão de tela cheia do YouTube), e SHALL trocar o rótulo do botão para "Fechar vídeo".  <!-- VID-02 -->
 3. WHEN o aluno toca em "Fechar vídeo" THEN the system SHALL remover o player e SHALL voltar o rótulo para "Ver vídeo".  <!-- VID-03 -->
 4. WHEN o aluno troca de exercício ou sai da tela de execução THEN the system SHALL remover o player, interrompendo o áudio.  <!-- VID-04 -->
 5. WHILE um player está aberto, WHEN o aluno toca em "Ver vídeo" de outro endereço do mesmo exercício THEN the system SHALL substituir o player pelo do novo endereço.  <!-- VID-05 -->

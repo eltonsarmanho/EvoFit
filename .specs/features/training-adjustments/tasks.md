@@ -880,6 +880,97 @@ Evidência de campo: o `react-native-youtube-iframe` não reproduziu no aparelho
 
 ---
 
+### T33: Vídeo dentro do cartão no iOS (`playsinline: true`)
+
+**What**: `PLAYER_VARS.playsinline` passa a `true` (teste do responsável: no iOS `false` abria tela cheia); comentário da constante; o teste de VID-02 afirma o valor novo.
+**Where**: `src/features/training/components/video-player.tsx`, `tests/training/video-player.test.tsx`, `tasks.md`
+**Depends on**: T32
+**Requirement**: VID-02
+**Tests**: component
+**Done when**:
+
+- [ ] `player.config` é `{ autoplay: false, controls: true, playsinline: true, rel: false, muted: false }` e o teste falha se voltar a `false`
+- [ ] O comentário de `PLAYER_VARS` explica a escolha
+
+**Gate**: quick (`npx jest tests/training/video-player.test.tsx`) + typecheck + lint
+**Commit**: `feat(training): play exercise videos inside the card on iOS`
+**Status**: Pending
+
+---
+
+### T34: Fechar o vídeo ao perder o foco da tela (G6)
+
+**What**: `src/app/training/[date].tsx` usa `useIsFocused()` e passa `active={position === current && focused}` ao cartão; ao voltar, o vídeo não reabre sozinho.
+**Where**: `src/app/training/[date].tsx`, `tests/routes/training-route.test.tsx`
+**Depends on**: T33
+**Requirement**: VID-04
+**Tests**: integration (rota)
+**Done when**:
+
+- [ ] Abrir outra rota empilhada com o vídeo tocando desmonta o player (`destroy`); voltar não reabre
+- [ ] Mutação: remover `&& focused` derruba o teste
+
+**Gate**: quick (`npx jest tests/routes/training-route.test.tsx`) + typecheck + lint
+**Commit**: `fix(training): close the exercise video when the screen loses focus`
+**Status**: Pending
+
+---
+
+### T35: CLAUDE.md do player e avaliação de cookies (G7)
+
+**What**: Reescrever a linha "Exercise video" do `CLAUDE.md` conforme o código atual; registrar no design a avaliação de `incognito` e `thirdPartyCookiesEnabled: false` (sem alterar o código sem prova em aparelho).
+**Where**: `CLAUDE.md`, `.specs/features/training-adjustments/design.md`, `tasks.md`
+**Depends on**: T34
+**Requirement**: VID-02, VID-10
+**Tests**: none
+**Done when**:
+
+- [ ] O `CLAUDE.md` descreve o bridge, `useInlineHtml`, o filtro, a troca de privacidade (sem modo sem cookies) e `tests/setup-youtube.js`
+- [ ] O design traz a avaliação com a evidência da fonte e a recomendação "testar no aparelho"
+
+**Gate**: build (`npm run typecheck`, `npm run lint`)
+**Commit**: `docs(training): refresh the video player notes and cookie review`
+**Status**: Pending
+
+---
+
+### T36: Teste de contrato do pacote e versão fixa (G3)
+
+**What**: Teste com o pacote real (`jest.requireActual`) que afirma a superfície usada; `react-native-youtube-bridge` fixo em `2.2.4`.
+**Where**: `tests/training/youtube-bridge-contract.test.tsx`, `package.json`, `package-lock.json`
+**Depends on**: T35
+**Requirement**: VID-02, VID-10
+**Tests**: unit
+**Done when**:
+
+- [ ] Exports, props, eventos e opções usados existem com a forma esperada; `webViewUrl` não é passado
+- [ ] `package.json` sem `^`; lockfile coerente; `npx expo-doctor` verde
+
+**Gate**: quick + `npx expo-doctor`
+**Commit**: `test(training): pin the youtube bridge contract and version`
+**Status**: Pending
+
+---
+
+### T37: Testes que faltam do player (G4, G5)
+
+**What**: Timeout de 20 s no `VideoLinks` (literal `PLAYER_READY_TIMEOUT_MS`), "Abrir vídeo" externo com o `href` normalizado e `onFailure` mais recente.
+**Where**: `tests/training/video-links.test.tsx`, `tests/training/video-player.test.tsx`
+**Depends on**: T36
+**Requirement**: VID-07, VID-08
+**Tests**: component
+**Done when**:
+
+- [ ] Sem `ready` em 20 s: "Não foi possível carregar o vídeo." + "Abrir vídeo"; `PLAYER_READY_TIMEOUT_MS` é 20_000
+- [ ] O botão externo abre o endereço normalizado; a troca de `onFailure` entre renders chama o novo
+- [ ] Mutantes M10c, M19b e M30 derrubam algum teste
+
+**Gate**: quick + typecheck + lint
+**Commit**: `test(training): cover the ready timeout, href and latest onFailure`
+**Status**: Pending
+
+---
+
 ## Phase Execution Map
 
 ```
@@ -894,7 +985,7 @@ Phase 6:  T18 ------→ T19
 Phase 7:  T20 ------→ T21 ------→ T22
 Phase 8:  T23 ------→ T24
 Phase 9:  T25 ------→ T26 ------→ T27 ------→ T28
-Phase 10: T29 ------→ T30 ------→ T31 ------→ T32
+Phase 10: T29 ------→ T30 ------→ T31 ------→ T32 ------→ T33 ------→ T34 ------→ T35 ------→ T36 ------→ T37
 ```
 
 Execution is strictly sequential: one worker, one task at a time, in order. Batches for sub-agents (whole phases, about 7 tasks): B1 = Phases 1 and 2 (T1-T7), B2 = Phases 3 and 4 (T8-T13), B3 = Phases 5 and 6 (T14-T19).
