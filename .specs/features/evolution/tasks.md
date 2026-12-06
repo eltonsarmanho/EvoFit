@@ -296,16 +296,16 @@ T12 → T13
 
 **Done when**:
 
-- [ ] Valores inválidos mostram o erro do campo e não chamam a API
-- [ ] Offline: botão desabilitado e texto visível
-- [ ] Sucesso, 404, 422 e falha de rede com as mensagens exatas e o formulário preservado
-- [ ] Toque duplo envia uma vez
-- [ ] Gate (quick) e commit atômico, sem push
+- [x] Valores inválidos mostram o erro do campo e não chamam a API
+- [x] Offline: botão desabilitado e texto visível
+- [x] Sucesso, 404, 422 e falha de rede com as mensagens exatas e o formulário preservado
+- [x] Toque duplo envia uma vez
+- [x] Gate (quick) e commit atômico, sem push
 
 **Tests**: component
 **Gate**: quick
 **Commit**: `feat(evolution): add the measurement form`
-**Status**: Pending
+**Status**: Done
 
 ---
 
