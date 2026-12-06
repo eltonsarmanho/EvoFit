@@ -512,15 +512,15 @@ T28 → T29 → T30
 
 **Done when**:
 
-- [ ] Renderiza o texto `Z3` e `S/FC`; entrada inválida não renderiza nada
-- [ ] A borda usa o token da zona e o texto usa `text`; rótulo de acessibilidade "Zona 3"
-- [ ] Gate (quick): `npx jest <arquivos de teste da task> && npm run typecheck && npx eslint <arquivos da task>`
-- [ ] Commit atômico feito, sem push
+- [x] Renderiza o texto `Z3` e `S/FC`; entrada inválida não renderiza nada
+- [x] A borda usa o token da zona e o texto usa `text`; rótulo de acessibilidade "Zona 3"
+- [x] Gate (quick): `npx jest <arquivos de teste da task> && npm run typecheck && npx eslint <arquivos da task>`
+- [x] Commit atômico feito, sem push
 
 **Tests**: component
 **Gate**: quick
 **Commit**: `feat(diary): add the zone chip`
-**Status**: Pending
+**Status**: Done
 
 ---
 
