@@ -39,6 +39,12 @@ T1 → T2 → T3 → T4 → T5
 T5 → T6 → T7 → T8 → T9
 ```
 
+### Fase 3: Correção de visibilidade
+
+```
+T9 → T10 → T11 → T12
+```
+
 ---
 
 ## Task Breakdown
@@ -225,3 +231,69 @@ T5 → T6 → T7 → T8 → T9
 **Gate**: full
 **Commit**: `fix(ui): draw the border only on the destructive button`
 **Status**: Done
+
+---
+
+## Correção de visibilidade
+
+Revisão deliberada do DUNS-01..04 (decisão do responsável): o botão sumia em silêncio quando a data não constava em `scheduled_dates`. Agora o motivo aparece na tela e a data não precisa constar na lista quando o servidor tem a regra de proteção.
+
+### T10: Motivos da regra de visibilidade
+
+**What**: `removalState` devolve `removable`, `concluded`, `loading`, `unsupported` ou `unknown_loads`; recebe `{ status, data }` de `cycle-trainings`; `useDayRemoval` e `DayRemoval` passam o novo estado. A data não precisa constar em `scheduled_dates`.
+**Where**: `src/features/diary/domain/removal.ts`, `src/features/diary/use-day-removal.ts`, `src/features/diary/components/day-detail.tsx` (só o tipo)
+**Depends on**: T9
+**Requirement**: DUNS-01, DUNS-02, DUNS-03, DUNS-04, DUNS-19
+**Test file**: tests/diary/removal.test.ts, tests/routes/diario-date.test.tsx
+
+**Done when**:
+
+- [ ] Tabela de domínio vermelha antes: data fora da lista com servidor novo é `removable`; sem o campo, falha e lista vazia são `unsupported`; carregando é `loading`; `unknown` é `unknown_loads`; `has_executions` (em qualquer entrada), carga registrada ou pendente e concluído no aparelho são `concluded`
+- [ ] Testes de rota que afirmavam "data fora da lista, sem botão" atualizados ao spec novo (não é enfraquecer: o spec mudou)
+- [ ] Gate (full) e commit atômico, sem push
+
+**Tests**: unit, integration
+**Gate**: full
+**Commit**: `fix(diary): decide removing a schedule by the server rule`
+**Status**: Pending
+
+---
+
+### T11: Dizer o motivo na tela do dia
+
+**What**: `DayDetail` mostra "Remover agendamento ainda não está disponível." (`unsupported`) e "Não foi possível confirmar as cargas do dia. Tente de novo mais tarde." (`unknown_loads`) em `textMuted`, sem botão; `loading` não mostra nada.
+**Where**: `src/features/diary/components/day-detail.tsx`
+**Depends on**: T10
+**Requirement**: DUNS-03, DUNS-19
+**Test file**: tests/diary/day-detail.test.tsx, tests/routes/diario-date.test.tsx
+
+**Done when**:
+
+- [ ] Componente: um texto por estado, cor `textMuted`, sem botão; `loading` sem texto
+- [ ] Rota: dia agendado sem cargas com `scheduled_dates` que não lista o dia mostra o botão; sem `scheduled_dates` mostra o texto de indisponível sem botão; falha da consulta idem; cargas ilegíveis mostram o texto de cargas
+- [ ] Gate (full) e commit atômico, sem push
+
+**Tests**: component, integration
+**Gate**: full
+**Commit**: `feat(diary): say why removing a schedule is unavailable`
+**Status**: Pending
+
+---
+
+### T12: Documentar a regra revista
+
+**What**: Linha do `CLAUDE.md` e nota do AD-005 sobre a nova regra de visibilidade.
+**Where**: `CLAUDE.md`, `.specs/STATE.md`
+**Depends on**: T11
+**Requirement**: DUNS-02, DUNS-03
+**Test file**: none (documentação)
+
+**Done when**:
+
+- [ ] `CLAUDE.md` descreve a regra nova em uma linha, sem infraestrutura
+- [ ] Gate (full) e commit atômico, sem push
+
+**Tests**: none (documentação)
+**Gate**: full
+**Commit**: `docs(diary): record the revised removal visibility rule`
+**Status**: Pending

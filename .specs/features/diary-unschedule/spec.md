@@ -7,7 +7,7 @@ O aluno que agendou um treino e decide não treinar naquele dia só consegue rem
 ## Goals
 
 - [ ] Do detalhe do dia o aluno remove o agendamento de um treino não concluído, com confirmação, e o dia e o calendário refletem a mudança sem reabrir o app.
-- [ ] Um treino concluído, com carga registrada ou pendente, ou sem `scheduled_dates` confiável nunca oferece a remoção.
+- [ ] Um treino concluído, com carga registrada ou pendente, nunca oferece a remoção; sem a regra de proteção do servidor ou sem as cargas confirmadas, o botão não aparece e a tela diz o motivo, em vez de esconder em silêncio.
 - [ ] A ação é secundária e destrutiva: nunca compete com "Abrir treino".
 
 ## Out of Scope
@@ -27,10 +27,12 @@ O aluno que agendou um treino e decide não treinar naquele dia só consegue rem
 | Assumption / decision | Chosen default | Rationale | Confirmed? |
 | --------------------- | -------------- | --------- | ---------- |
 | Onde fica o botão | Tela do dia, abaixo de "Abrir treino" | "Abrir treino" segue a ação principal; a destrutiva fica depois e separada | y |
-| Quando o botão aparece | Só se a data está em `scheduled_dates` de algum treino de `cycle-trainings` com `has_executions` falso | AD-005: sem `scheduled_dates` o `DELETE` de um backend antigo apagaria cargas em cascata | y |
-| Data fora de `scheduled_dates` (ciclo encerrado) | Sem botão e sem aviso | Não há como provar que o dia é removível; o servidor decide | y |
+| Quando o botão aparece | Só se o servidor tem a regra de proteção (algum treino de `cycle-trainings` traz `scheduled_dates` definido, mesmo vazio), nenhuma entrada da data tem `has_executions`, nenhuma carga é registrada, pendente ou ilegível, e o aparelho não concluiu a data | AD-005: sem `scheduled_dates` o `DELETE` de um backend antigo apagaria cargas em cascata. Revisão deliberada (decisão do responsável, relato no aparelho: dia agendado, sem cargas, sem botão e sem explicação): a data NÃO precisa constar em `scheduled_dates` | y |
+| Data fora de `scheduled_dates` (ciclo encerrado, treino fora do ciclo ativo) | Com a regra do servidor presente, o botão aparece | O servidor novo recusa com 409 quando há cargas e o app já checou as cargas do dia e o aparelho; exigir a data na lista bloqueava casos seguros | y |
+| Servidor sem a regra (nenhum treino com `scheduled_dates`) ou `cycle-trainings` falhou | Sem botão e o texto "Remover agendamento ainda não está disponível." em `textMuted` | Segurança não muda (AD-005); o aluno entende que não é erro dele | y |
+| `cycle-trainings` ainda carregando | Nada na tela | Evita texto que some em instantes | y |
 | Dia concluído | Linha discreta "Treino concluído. Não pode ser desagendado." em vez de esconder em silêncio | O aluno entende por que não há a ação | y |
-| Cargas `unknown` (cargas não carregaram) | Sem botão e sem aviso | Não se sabe se há carga registrada; o servidor ainda recusaria, mas o app não oferece no escuro | y |
+| Cargas `unknown` (cargas não carregaram) | Sem botão e o texto "Não foi possível confirmar as cargas do dia. Tente de novo mais tarde." em `textMuted` | Não se sabe se há carga registrada; o servidor ainda recusaria, mas o app não oferece no escuro | y |
 | Estilo do botão | Variante `destructive` do `Button` (transparente, borda e texto `colors.danger`) | Ação destrutiva secundária, só tokens de tema | y |
 | Mensagens de resultado | As de `REMOVE_MESSAGES` do hook existente | Consistência com Treinos; sem texto novo para erro | y |
 | Offline | Botão desabilitado e texto "Remover precisa de internet." visível sem tocar | Melhor UX que descobrir depois do toque | y |
@@ -53,10 +55,10 @@ O aluno que agendou um treino e decide não treinar naquele dia só consegue rem
 
 **Acceptance Criteria**:
 
-1. The system SHALL decidir a remoção do dia por uma função pura que devolve `removable`, `concluded` ou `hidden`, a partir das linhas do dia, de `scheduled_dates` e das datas concluídas no aparelho.  <!-- DUNS-01 -->
-2. WHERE o dia está `ready`, a data aparece em `scheduled_dates` de algum treino com `has_executions` falso, nenhuma linha tem carga `registered`, `pending` ou `unknown`, e o aparelho não tem exercício concluído da data THEN the system SHALL exibir o botão "Remover agendamento" abaixo de "Abrir treino".  <!-- DUNS-02 -->
-3. IF `cycle-trainings` não traz `scheduled_dates`, ou a data não está em nenhuma lista, ou as cargas são `unknown` THEN the system SHALL NOT exibir o botão nem aviso de remoção.  <!-- DUNS-03 -->
-4. IF a data tem `has_executions` verdadeiro, ou alguma linha tem carga `registered` ou `pending`, ou o aparelho tem exercício concluído da data THEN the system SHALL exibir "Treino concluído. Não pode ser desagendado." em `textMuted` e SHALL NOT exibir o botão.  <!-- DUNS-04 -->
+1. The system SHALL decidir a remoção do dia por uma função pura que devolve `removable`, `concluded`, `loading`, `unsupported` ou `unknown_loads`, a partir das linhas do dia, do estado e dos dados de `cycle-trainings` e das datas concluídas no aparelho, nesta precedência: `concluded`, `loading`, `unsupported`, `unknown_loads`, `removable`.  <!-- DUNS-01 -->
+2. WHERE o dia está `ready`, algum treino de `cycle-trainings` traz `scheduled_dates` definido (mesmo vazio; a data NÃO precisa constar na lista), nenhuma entrada da data tem `has_executions`, nenhuma linha tem carga `registered`, `pending` ou `unknown`, e o aparelho não tem exercício concluído da data THEN the system SHALL exibir o botão "Remover agendamento" abaixo de "Abrir treino".  <!-- DUNS-02 -->
+3. IF `cycle-trainings` carregou mas nenhum treino traz `scheduled_dates`, ou a consulta falhou THEN the system SHALL NOT exibir o botão e SHALL exibir "Remover agendamento ainda não está disponível." em `textMuted`; IF `cycle-trainings` ainda carrega THEN the system SHALL NOT exibir o botão nem texto.  <!-- DUNS-03 -->
+4. IF a data tem `has_executions` verdadeiro em qualquer entrada, ou alguma linha tem carga `registered` ou `pending`, ou o aparelho tem exercício concluído da data THEN the system SHALL exibir "Treino concluído. Não pode ser desagendado." em `textMuted` e SHALL NOT exibir o botão.  <!-- DUNS-04 -->
 5. The system SHALL desenhar o botão com a variante `destructive` do `Button` (fundo transparente, borda e texto `colors.danger`, mesmo tamanho e acessibilidade), e SHALL manter o padrão `primary` para os demais botões.  <!-- DUNS-05 -->
 6. WHEN o aluno toca em "Remover agendamento" THEN the system SHALL exibir o alerta "Remover agendamento?" com o texto "O treino {tipo} de {data por extenso} deixa de estar agendado. Você pode agendar de novo depois." e os botões "Cancelar" (cancel) e "Remover" (destructive), nessa ordem, com `cancelable`.  <!-- DUNS-06 -->
 7. WHEN o aluno cancela o alerta THEN the system SHALL NOT chamar a API.  <!-- DUNS-07 -->
@@ -71,6 +73,7 @@ O aluno que agendou um treino e decide não treinar naquele dia só consegue rem
 16. WHEN a remoção é confirmada pelo servidor THEN the system SHALL recarregar o calendário do mês da data e apagar, em melhor esforço, a cópia guardada desse mês do usuário, sem tocar em outros meses.  <!-- DUNS-16 -->
 17. WHEN o aluno volta ao calendário (ou reabre o mês) depois da remoção THEN the system SHALL mostrar a data sem a marca de treino agendado, isto é, a célula da data sem o ponto (`day-dot`) e com o rótulo de acessibilidade sem o nome do treino.  <!-- DUNS-17 -->
 18. The system SHALL NOT incluir token, carga ou senha em logs, chaves de query, parâmetros de rota ou URLs (DIARY-26 continua valendo).  <!-- DUNS-18 -->
+19. IF alguma linha do dia tem carga `unknown` e o dia não está `concluded` nem `unsupported` THEN the system SHALL NOT exibir o botão e SHALL exibir "Não foi possível confirmar as cargas do dia. Tente de novo mais tarde." em `textMuted`.  <!-- DUNS-19 -->
 
 **Independent Test**: Agendar um treino sem cargas, abrir o dia no Diário, tocar em "Remover agendamento", confirmar e ver "Agendamento removido." e "Nenhum treino agendado para este dia."; voltar ao calendário e ver a data sem a marca. Em um dia concluído ver só "Treino concluído. Não pode ser desagendado.".
 
@@ -79,7 +82,9 @@ O aluno que agendou um treino e decide não treinar naquele dia só consegue rem
 ## Edge Cases
 
 - IF o dia está `none`, `error` ou `loading` THEN the system SHALL NOT exibir o botão nem o aviso de conclusão (DUNS-02).
-- IF `cycle-trainings` ainda carrega ou falhou THEN the system SHALL tratar como sem `scheduled_dates` (DUNS-03).
+- IF `cycle-trainings` ainda carrega THEN the system SHALL NOT exibir botão nem texto de remoção; IF falhou THEN the system SHALL tratar como servidor sem a regra (DUNS-03).
+- IF não há nenhum ciclo ativo (lista vazia, nenhum treino com `scheduled_dates`) THEN the system SHALL tratar como servidor sem a regra, pois a regra não pode ser confirmada (DUNS-03).
+- IF a data não consta em `scheduled_dates` e o servidor tem a regra THEN the system SHALL exibir o botão e deixar o 409 do servidor proteger as cargas (DUNS-02, DUNS-12).
 - WHEN a mensagem de sucesso é exibida e o dia vira "Nenhum treino agendado" THEN the system SHALL manter a mensagem visível (DUNS-11).
 - IF o dia vem da cópia guardada (`source` cache) THEN the system SHALL aplicar as mesmas regras de visibilidade (DUNS-02).
 
@@ -95,7 +100,7 @@ O aluno que agendou um treino e decide não treinar naquele dia só consegue rem
 | Data lifecycle / expiry | DUNS-16 (cópia do mês), DUNS-17 |
 | Observability | DUNS-18; o app não tem telemetria |
 | External-dependency failure | DUNS-10, DUNS-14 |
-| State-transition integrity | DUNS-02 a DUNS-04 (agendado sem carga para removido; com carga nunca removido) |
+| State-transition integrity | DUNS-01 a DUNS-04 e DUNS-19 (agendado sem carga para removido; com carga nunca removido; sem prova, o motivo é dito) |
 
 ---
 
@@ -121,3 +126,4 @@ O aluno que agendou um treino e decide não treinar naquele dia só consegue rem
 | DUNS-16 | P1: Remover no Diário | Specify | Implementing |
 | DUNS-17 | P1: Remover no Diário | Specify | Implementing |
 | DUNS-18 | P1: Remover no Diário | Specify | Implementing |
+| DUNS-19 | P1: Remover no Diário | Specify | Implementing |
