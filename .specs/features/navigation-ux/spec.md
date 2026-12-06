@@ -139,7 +139,7 @@ Escopo médio: dimensões presentes cobertas abaixo; as demais N/A para este esc
 | NAV-01 | P1: Voltar nativo | Execute | Implementing |
 | NAV-02 | P1: Voltar nativo | Execute | Implementing |
 | NAV-03 | P1: Voltar nativo | Execute | Implementing |
-| NAV-04 | P1: Voltar nativo | Tasks | Pending |
+| NAV-04 | P1: Voltar nativo | Execute | Implementing |
 | NAV-05 | P1: Voltar nativo | Execute | Implementing |
 | NAV-06 | P1: Voltar nativo | Execute | Implementing |
 | NAV-07 | P1: Voltar nativo | Execute | Implementing |

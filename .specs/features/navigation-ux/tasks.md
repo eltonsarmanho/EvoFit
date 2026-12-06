@@ -127,13 +127,13 @@ T1 → T2 → T3 → T4 → T5 → T6
 
 **Done when**:
 
-- [ ] As quatro telas raiz renderizam sem barra visível
-- [ ] Gate (full) e commit atômico, sem push
+- [x] As quatro telas raiz renderizam sem barra visível
+- [x] Gate (full) e commit atômico, sem push
 
 **Tests**: integration
 **Gate**: full
 **Commit**: `test(nav): keep the tab roots and the login without a bar`
-**Status**: Pending
+**Status**: Done
 
 ---
 
