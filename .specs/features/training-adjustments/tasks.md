@@ -709,13 +709,13 @@ Achados do Verifier independente (menores, segurança).
 
 **Done when**:
 
-- [ ] Teste prova o caminho real: monta o `createOnShouldStartLoadWithRequest` do pacote com o `originWhitelist` passado ao WebView e o filtro passado; `intent:`, `vnd.youtube:` e `http:` não chamam `Linking.openURL` e são bloqueados
-- [ ] Mutação: voltar a lista antiga derruba o teste
-- [ ] Gate (full) e commit atômico, sem push
+- [x] Teste prova o caminho real: monta o `createOnShouldStartLoadWithRequest` do pacote com o `originWhitelist` passado ao WebView e o filtro passado; `intent:`, `vnd.youtube:` e `http:` não chamam `Linking.openURL` e são bloqueados
+- [x] Mutação: voltar a lista antiga derruba o teste
+- [x] Gate (full) e commit atômico, sem push
 
 **Gate**: full
 **Commit**: `fix(training): let the player filter decide before Linking opens`
-**Status**: Pending
+**Status**: Done
 
 ---
 

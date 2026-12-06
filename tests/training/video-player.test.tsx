@@ -2,6 +2,8 @@ import fs from 'fs';
 import path from 'path';
 
 import { act, render, screen } from '@testing-library/react-native';
+import { Linking } from 'react-native';
+import { createOnShouldStartLoadWithRequest } from 'react-native-webview/lib/WebViewShared';
 
 import { PLAYER_READY_TIMEOUT_MS, VideoPlayer } from '@/features/training/components/video-player';
 import { classifyVideoUrl } from '@/features/training/domain/video';
@@ -57,7 +59,7 @@ describe('VID-10: the player is locked down', () => {
     expect(web.setSupportMultipleWindows).toBe(false);
     expect(web.mixedContentMode).toBe('never');
     expect(web.allowsLinkPreview).toBe(false);
-    expect(web.originWhitelist).toEqual(['https://*', 'about:blank']);
+    expect(web.originWhitelist).toEqual(['*']);
     expect(web.mediaPlaybackRequiresUserAction).toBe(true);
   });
 
@@ -73,6 +75,45 @@ describe('VID-10: the player is locked down', () => {
     expect(allow('https://evil.example/', true)).toBe(false);
     expect(allow('https://lonelycpp.github.io/react-native-youtube-iframe/iframe_v2.html', true)).toBe(false);
     expect(allow('javascript:alert(1)', true)).toBe(false);
+  });
+
+  // The real WebView first checks `originWhitelist` and only then calls our filter: a URL outside the list
+  // goes to `Linking.openURL` without ever reaching `isAllowedPlayerRequest`. Runs the package's own logic.
+  describe('through the WebView whitelist stage', () => {
+    let canOpen: jest.SpyInstance;
+    let open: jest.SpyInstance;
+    beforeEach(() => {
+      canOpen = jest.spyOn(Linking, 'canOpenURL').mockResolvedValue(true);
+      open = jest.spyOn(Linking, 'openURL').mockResolvedValue(undefined);
+    });
+    afterEach(() => jest.restoreAllMocks());
+
+    async function decide(url: string, isTopFrame: boolean) {
+      const { web } = await renderPlayer();
+      const loadRequest = jest.fn();
+      createOnShouldStartLoadWithRequest(loadRequest, web.originWhitelist, web.onShouldStartLoadWithRequest)({
+        nativeEvent: { url, isTopFrame, lockIdentifier: 1 },
+      });
+      await act(async () => undefined);
+      return loadRequest.mock.calls[0][0] as boolean;
+    }
+
+    it.each([
+      ['http:', `http://www.youtube.com/embed/${ID}`],
+      ['intent:', `intent://youtu.be/${ID}#Intent;scheme=https;end`],
+      ['the YouTube app scheme', `vnd.youtube://${ID}`],
+      ['a third-party https page', 'https://evil.example/'],
+    ])('blocks %s and never hands it to Linking', async (_name, url) => {
+      expect(await decide(url, true)).toBe(false);
+      expect(canOpen).not.toHaveBeenCalled();
+      expect(open).not.toHaveBeenCalled();
+    });
+
+    it('still lets the own page and the own embed through', async () => {
+      expect(await decide('https://www.youtube.com/', true)).toBe(true);
+      expect(await decide(`https://www.youtube.com/embed/${ID}?enablejsapi=1`, false)).toBe(true);
+      expect(open).not.toHaveBeenCalled();
+    });
   });
 
   it('follows the id it was given', async () => {
