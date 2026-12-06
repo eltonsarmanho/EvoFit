@@ -7,6 +7,7 @@ import { Alert, Text } from 'react-native';
 
 import { sessionManager } from '@/features/auth/session';
 import { useIsOnline } from '@/features/training/connectivity';
+import { exercisesCacheKey } from '@/features/training/queries';
 import { AppApiError } from '@/services/api/errors';
 import {
   getCalendarMonth,
@@ -20,6 +21,7 @@ import {
   type Execution,
 } from '@/services/endpoints/diary';
 import { upsertDraft } from '@/services/local-store/drafts-repo';
+import { putResponse } from '@/services/local-store/response-cache-repo';
 import { migrate } from '@/services/local-store/migrations';
 
 import { createSqliteDb, type TestDb } from '../support/sqlite-db';
@@ -531,6 +533,34 @@ describe('DUNS-02..15: removing the schedule from the day', () => {
     expect(await screen.findByRole('button', REMOVE)).toBeTruthy();
     expect(screen.queryByText('Remover agendamento ainda não está disponível.')).toBeNull();
     expect(screen.queryByText('Treino concluído. Não pode ser desagendado.')).toBeNull();
+  });
+
+  it('DUNS-20: cycle-trainings from the stored copy: no button, the unconfirmed text', async () => {
+    await putResponse(mockDb, '7', 'cycle-trainings', cyclesOf([{ date: DATE, has_executions: false }]), NOW.getTime());
+    getCycles.mockRejectedValue(new AppApiError('network'));
+    await open(DATE);
+
+    expect(await screen.findByText('Não foi possível confirmar agora. Tente de novo mais tarde.')).toBeTruthy();
+    expect(screen.queryByRole('button', REMOVE)).toBeNull();
+  });
+
+  it('DUNS-20: the day read from the stored copy: no button, the unconfirmed text', async () => {
+    await putResponse(mockDb, '7', exercisesCacheKey(DATE), workout, NOW.getTime());
+    getDay.mockRejectedValue(new AppApiError('network'));
+    getCycles.mockResolvedValue(cyclesOf([{ date: DATE, has_executions: false }]));
+    await open(DATE);
+
+    expect(await screen.findByText('Não foi possível confirmar agora. Tente de novo mais tarde.')).toBeTruthy();
+    expect(screen.queryByRole('button', REMOVE)).toBeNull();
+  });
+
+  it('DUNS-20: a stored copy does not hide a conclusion (has_executions wins)', async () => {
+    await putResponse(mockDb, '7', 'cycle-trainings', cyclesOf([{ date: DATE, has_executions: true }]), NOW.getTime());
+    getCycles.mockRejectedValue(new AppApiError('network'));
+    await open(DATE);
+
+    expect(await screen.findByText('Treino concluído. Não pode ser desagendado.')).toBeTruthy();
+    expect(screen.queryByRole('button', REMOVE)).toBeNull();
   });
 
   it('cycle-trainings still loading: no button and no text', async () => {

@@ -362,15 +362,15 @@ Lacunas Minor da validação, com decisões do responsável. Onde o spec era omi
 
 **Done when**:
 
-- [ ] Tabela vermelha antes: cópia de `cycle-trainings` -> `unconfirmed`; cópia das execuções -> `unconfirmed`; os dois da rede -> `removable`; `concluded` com cópia continua `concluded`
-- [ ] Texto na tela do dia, sem botão (componente e rota)
-- [ ] Mutação: tratar cópia como rede faz o teste cair
-- [ ] Gate (full) e commit atômico, sem push
+- [x] Tabela vermelha antes: cópia de `cycle-trainings` -> `unconfirmed`; cópia das execuções -> `unconfirmed`; os dois da rede -> `removable`; `concluded` com cópia continua `concluded`
+- [x] Texto na tela do dia, sem botão (componente e rota)
+- [x] Mutação: tratar cópia como rede faz o teste cair
+- [x] Gate (full) e commit atômico, sem push
 
 **Tests**: unit, component, integration
 **Gate**: full
 **Commit**: `fix(diary): remove a schedule only on data confirmed by the network`
-**Status**: Pending
+**Status**: Done
 
 ---
 

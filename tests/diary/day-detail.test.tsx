@@ -193,6 +193,13 @@ describe('DUNS-02..05: remove action', () => {
     expect(colorOf(screen.getByText('Não foi possível confirmar as cargas do dia. Tente de novo mais tarde.'))).toBe(colors.textMuted);
   });
 
+  it('unconfirmed: a muted explanation instead of the button (DUNS-20)', async () => {
+    await show(ready(), '2026-12-02', jest.fn(), removalOf({ state: 'unconfirmed' }));
+
+    expect(screen.queryByRole('button', { name: 'Remover agendamento' })).toBeNull();
+    expect(colorOf(screen.getByText('Não foi possível confirmar agora. Tente de novo mais tarde.'))).toBe(colors.textMuted);
+  });
+
   it.each(['loading', 'none'] as const)('%s: neither text nor button', async (state) => {
     await show(ready(), '2026-12-02', jest.fn(), removalOf({ state }));
 

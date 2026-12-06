@@ -53,8 +53,8 @@ export function useDayRemoval(date: string, detail: DayDetail): DayRemoval | und
 
   if (detail.status !== 'ready' && detail.status !== 'none') return undefined;
   const input: CyclesInput = cycles.data
-    ? { status: 'ok', data: cycles.data.data }
+    ? { status: 'ok', data: cycles.data.data, source: cycles.data.source }
     : { status: cycles.isError ? 'error' : 'loading' };
-  const state = detail.status === 'ready' ? removalState(date, detail.rows, input, localConcluded) : 'none';
+  const state = detail.status === 'ready' ? removalState(date, detail.rows, input, localConcluded, detail.source) : 'none';
   return { state, online, busy: pendingDate === date, message, onRemove: ask };
 }
