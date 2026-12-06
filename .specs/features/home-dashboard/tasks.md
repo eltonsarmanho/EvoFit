@@ -109,14 +109,14 @@ T8 → T9
 
 **Done when**:
 
-- [ ] Valor inicial é hoje; mudar o relógio e voltar ao primeiro plano atualiza; mudar o relógio e ganhar foco atualiza
-- [ ] Sem mudança de dia o valor mantém a mesma identidade (sem renderização extra)
-- [ ] Gate (quick) e commit atômico, sem push
+- [x] Valor inicial é hoje; mudar o relógio e voltar ao primeiro plano atualiza; mudar o relógio e ganhar foco atualiza
+- [x] Sem mudança de dia o valor mantém a mesma identidade (sem renderização extra)
+- [x] Gate (quick) e commit atômico, sem push
 
 **Tests**: unit
 **Gate**: quick
 **Commit**: `feat(home): follow the clock for the current day`
-**Status**: Pending
+**Status**: Done
 
 ---
 
