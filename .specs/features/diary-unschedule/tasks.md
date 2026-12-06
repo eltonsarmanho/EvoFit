@@ -384,14 +384,14 @@ Lacunas Minor da validação, com decisões do responsável. Onde o spec era omi
 
 **Done when**:
 
-- [ ] Teste de rota: remoção com sucesso e recarga do dia falhando mantém "Agendamento removido." visível
-- [ ] Mutação: sem renderizar `message` no `error` o teste cai
-- [ ] Gate (full) e commit atômico, sem push
+- [x] Teste de rota: remoção com sucesso e recarga do dia falhando mantém "Agendamento removido." visível
+- [x] Mutação: sem renderizar `message` no `error` o teste cai
+- [x] Gate (full) e commit atômico, sem push
 
 **Tests**: integration
 **Gate**: full
 **Commit**: `fix(diary): keep the removal result visible when the day reload fails`
-**Status**: Pending
+**Status**: Done
 
 ---
 

@@ -86,7 +86,7 @@ O aluno que agendou um treino e decide não treinar naquele dia só consegue rem
 - IF `cycle-trainings` ainda carrega THEN the system SHALL NOT exibir botão nem texto de remoção; IF falhou THEN the system SHALL tratar como servidor sem a regra (DUNS-03).
 - IF não há nenhum ciclo ativo (lista vazia, nenhum treino com `scheduled_dates`) THEN the system SHALL tratar como servidor sem a regra, pois a regra não pode ser confirmada (DUNS-03).
 - IF a data não consta em `scheduled_dates` e o servidor tem a regra THEN the system SHALL exibir o botão e deixar o 409 do servidor proteger as cargas (DUNS-02, DUNS-12).
-- WHEN a mensagem de sucesso é exibida e o dia vira "Nenhum treino agendado" THEN the system SHALL manter a mensagem visível (DUNS-11).
+- WHEN a mensagem de sucesso é exibida e o dia vira "Nenhum treino agendado" THEN the system SHALL manter a mensagem visível (DUNS-11); IF a recarga do dia falha e a tela passa a mostrar o erro THEN the system SHALL manter a mensagem de resultado visível junto do erro.
 - IF o dia ou `cycle-trainings` vêm da cópia guardada (`source` cache) THEN the system SHALL NOT oferecer a remoção e SHALL dizer que não foi possível confirmar, porque a cópia não prova o estado atual do servidor (DUNS-20, risco R2); IF uma conclusão aparece na cópia THEN the system SHALL mostrar o aviso de concluído (DUNS-04).
 
 ## Implicit-requirement dimensions (closure sweep)

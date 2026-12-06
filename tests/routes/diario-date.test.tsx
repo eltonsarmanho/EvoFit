@@ -248,6 +248,30 @@ describe('DUNS-17: the calendar loses the mark after removing', () => {
   });
 });
 
+describe('DUNS-11: the removal result stays visible when the day reload fails', () => {
+  const DATE = '2026-12-02';
+  let alertSpy: jest.SpyInstance;
+  beforeEach(() => {
+    alertSpy = jest.spyOn(Alert, 'alert').mockImplementation(() => undefined);
+    getExec.mockResolvedValue([]);
+    getCycles.mockResolvedValue(cyclesOf([{ date: DATE, has_executions: false }]));
+    unschedule.mockResolvedValue(undefined);
+  });
+  afterEach(() => alertSpy.mockRestore());
+
+  it('shows "Agendamento removido." together with the day error', async () => {
+    await open(DATE);
+    await fireEvent.press(await screen.findByRole('button', { name: 'Remover agendamento' }));
+    const buttons = alertSpy.mock.calls[0][2] as { onPress?: () => void }[];
+    getDay.mockRejectedValue(new AppApiError('http', { status: 400 }));
+    await act(async () => buttons[1].onPress?.());
+
+    expect(await screen.findByText('Não foi possível carregar o dia. Tente de novo.')).toBeTruthy();
+    expect(screen.getByText('Agendamento removido.')).toBeTruthy();
+    expect(screen.queryByRole('button', { name: 'Remover agendamento' })).toBeNull();
+  });
+});
+
 describe('DIARY-26: nothing sensitive in logs or error messages', () => {
   // An error whose own message carries a load and a token: the screen must show only its fixed copy.
   const leaky = () => Object.assign(new AppApiError('http', { status: 400 }), { message: 'carga 40-45kg a.b.c' });

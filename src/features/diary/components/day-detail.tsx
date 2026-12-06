@@ -44,6 +44,12 @@ export function DayDetail({ date, detail, onOpenTraining, removal }: DayDetailPr
     </Text>
   );
 
+  const message = removal?.message ? (
+    <Text accessibilityRole="alert" style={[typography.body, { color: removal.message.ok ? colors.success : colors.danger }]}>
+      {removal.message.text}
+    </Text>
+  ) : null;
+
   if (detail.status === 'error') {
     return (
       <View style={{ gap: spacing.lg }}>
@@ -51,16 +57,11 @@ export function DayDetail({ date, detail, onOpenTraining, removal }: DayDetailPr
         <Text accessibilityRole="alert" style={[typography.body, styles.centered, { color: colors.text }]}>
           Não foi possível carregar o dia. Tente de novo.
         </Text>
+        {message}
         <Button label="Tentar de novo" onPress={detail.refetch} />
       </View>
     );
   }
-
-  const message = removal?.message ? (
-    <Text accessibilityRole="alert" style={[typography.body, { color: removal.message.ok ? colors.success : colors.danger }]}>
-      {removal.message.text}
-    </Text>
-  ) : null;
 
   if (detail.status === 'none') {
     return (

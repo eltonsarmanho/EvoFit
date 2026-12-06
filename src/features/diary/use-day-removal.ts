@@ -13,7 +13,7 @@ import { REMOVE_MESSAGES, useUnscheduleTraining } from '@/features/training/use-
 /**
  * Removing the schedule of the day from the diary (DUNS-02..15). The rule and the calls are those of
  * `useUnscheduleTraining`; this only decides the visibility, asks for confirmation and keeps the message.
- * `undefined` while the day is not loaded.
+ * `undefined` while the day is not loaded; on `error` only the result message shows (DUNS-11).
  */
 export function useDayRemoval(date: string, detail: DayDetail): DayRemoval | undefined {
   const online = useIsOnline();
@@ -51,7 +51,7 @@ export function useDayRemoval(date: string, detail: DayDetail): DayRemoval | und
     [date, trainingType, remove],
   );
 
-  if (detail.status !== 'ready' && detail.status !== 'none') return undefined;
+  if (detail.status !== 'ready' && detail.status !== 'none' && detail.status !== 'error') return undefined;
   const input: CyclesInput = cycles.data
     ? { status: 'ok', data: cycles.data.data, source: cycles.data.source }
     : { status: cycles.isError ? 'error' : 'loading' };
