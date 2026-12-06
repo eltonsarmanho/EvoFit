@@ -256,6 +256,54 @@ describe('UNSCH-07, UNSCH-08: success', () => {
   });
 });
 
+describe('DUNS-16: the month of the date', () => {
+  it('reloads only that month, drops only its stored copy of this user and invalidates the stored drafts', async () => {
+    await putResponse(mockDb, '7', 'calendar:2026-12', { days: [] }, 1);
+    await putResponse(mockDb, '7', 'calendar:2026-11', { days: [] }, 1);
+    await putResponse(mockDb, '8', 'calendar:2026-12', { days: [] }, 1);
+    const invalidate = jest.spyOn(client, 'invalidateQueries');
+    unschedule.mockResolvedValue(undefined);
+    const hook = await renderHook(() => useUnscheduleTraining(), { wrapper });
+
+    expect(await run(hook)).toEqual({ ok: true });
+
+    expect(invalidate).toHaveBeenCalledWith({ queryKey: ['calendar', 2026, 12], refetchType: 'all' });
+    expect(invalidate).not.toHaveBeenCalledWith(expect.objectContaining({ queryKey: ['calendar', 2026, 11] }));
+    expect(invalidate).toHaveBeenCalledWith(expect.objectContaining({ queryKey: ['diary-drafts'] }));
+    expect(await getResponse(mockDb, '7', 'calendar:2026-12')).toBeNull();
+    expect(await getResponse(mockDb, '7', 'calendar:2026-11')).not.toBeNull();
+    expect(await getResponse(mockDb, '8', 'calendar:2026-12')).not.toBeNull();
+  });
+
+  it('the stored month is dropped before the reload, so a reload never reads the old copy', async () => {
+    await putResponse(mockDb, '7', 'calendar:2026-12', { days: [] }, 1);
+    let copyAtReload: unknown = 'unset';
+    jest.spyOn(client, 'invalidateQueries').mockImplementation(async (filters) => {
+      if (JSON.stringify(filters?.queryKey) === JSON.stringify(['calendar', 2026, 12])) {
+        copyAtReload = await getResponse(mockDb, '7', 'calendar:2026-12');
+      }
+    });
+    unschedule.mockResolvedValue(undefined);
+    const hook = await renderHook(() => useUnscheduleTraining(), { wrapper });
+
+    await run(hook);
+
+    expect(copyAtReload).toBeNull();
+  });
+
+  it('does not touch the month on a failure', async () => {
+    await putResponse(mockDb, '7', 'calendar:2026-12', { days: [] }, 1);
+    const invalidate = jest.spyOn(client, 'invalidateQueries');
+    unschedule.mockRejectedValue(new AppApiError('network'));
+    const hook = await renderHook(() => useUnscheduleTraining(), { wrapper });
+
+    await run(hook);
+
+    expect(invalidate).not.toHaveBeenCalledWith(expect.objectContaining({ queryKey: ['calendar', 2026, 12] }));
+    expect(await getResponse(mockDb, '7', 'calendar:2026-12')).not.toBeNull();
+  });
+});
+
 describe('UNSCH-13: double tap', () => {
   it('a second tap during the call is busy, makes no call, and pendingDate follows', async () => {
     const pending = deferred<void>();

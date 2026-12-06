@@ -88,14 +88,14 @@ T1 → T2 → T3 → T4 → T5
 
 **Done when**:
 
-- [ ] Sucesso recarrega só o mês da data, apaga só a cópia desse mês do usuário e invalida o dia
-- [ ] Testes existentes (UNSCH-*) seguem verdes
-- [ ] Gate (quick) e commit atômico, sem push
+- [x] Sucesso recarrega só o mês da data, apaga só a cópia desse mês do usuário e invalida o dia
+- [x] Testes existentes (UNSCH-*) seguem verdes
+- [x] Gate (quick) e commit atômico, sem push
 
 **Tests**: unit
 **Gate**: quick
 **Commit**: `feat(training): refresh the month after removing a schedule`
-**Status**: Pending
+**Status**: Done
 
 ---
 

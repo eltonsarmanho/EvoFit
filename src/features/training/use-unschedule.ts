@@ -1,6 +1,7 @@
 import { useQueryClient } from '@tanstack/react-query';
 import { useCallback, useRef, useState } from 'react';
 
+import { calendarCacheKey, diaryKeys } from '@/features/diary/queries';
 import { sessionManager } from '@/features/auth/session';
 import { isOnline } from '@/features/training/connectivity';
 import { getLocalDb } from '@/features/training/outbox';
@@ -42,7 +43,8 @@ async function concludedOnDevice(userId: string | null, date: string): Promise<b
 /**
  * Removes the schedule of a date (UNSCH-07..13). It needs the connection and never queues. The device is
  * checked first, the server still refuses with 409 (AD-005). Nothing stored locally is touched before the
- * server confirms; the cleanup afterwards is best effort. A tap during a call is ignored.
+ * server confirms; the cleanup afterwards is best effort, and the month of the date (diary calendar) is
+ * reloaded after its stored copy is dropped (DUNS-16). A tap during a call is ignored.
  */
 export function useUnscheduleTraining() {
   const client = useQueryClient();
@@ -55,6 +57,8 @@ export function useUnscheduleTraining() {
       if (!isOnline()) return { ok: false, reason: 'offline', message: REMOVE_MESSAGES.offline };
       inFlight.current = true;
       setPendingDate(date);
+      const year = Number(date.slice(0, 4));
+      const month = Number(date.slice(5, 7));
       const reloadCycles = () => client.invalidateQueries({ queryKey: trainingKeys.cycleTrainings, refetchType: 'all' });
       try {
         const userId = currentUserId();
@@ -76,16 +80,20 @@ export function useUnscheduleTraining() {
           return { ok: false, reason: 'error', message: REMOVE_MESSAGES.generic };
         }
         if (userId !== null) {
-          try {
-            await deleteUnconcludedDraftsOnDate(getLocalDb(), userId, date);
-            await deleteResponse(getLocalDb(), userId, exercisesCacheKey(date));
-          } catch {
-            // best effort: the schedule is already gone on the server
-          }
+          const db = getLocalDb;
+          // best effort, each on its own: the schedule is already gone on the server
+          const cleanups = [
+            async () => deleteUnconcludedDraftsOnDate(db(), userId, date),
+            async () => deleteResponse(db(), userId, exercisesCacheKey(date)),
+            async () => deleteResponse(db(), userId, calendarCacheKey(year, month)),
+          ];
+          for (const cleanup of cleanups) await cleanup().catch(() => undefined);
         }
         client.removeQueries({ queryKey: trainingKeys.exercises(date) });
         await Promise.all([
           reloadCycles(),
+          client.invalidateQueries({ queryKey: diaryKeys.calendar(year, month), refetchType: 'all' }),
+          client.invalidateQueries({ queryKey: ['diary-drafts'] }),
           client.invalidateQueries({ queryKey: ['available'], refetchType: 'all' }),
           client.invalidateQueries({ queryKey: LOCAL_CONCLUDED_KEY }),
         ]);
