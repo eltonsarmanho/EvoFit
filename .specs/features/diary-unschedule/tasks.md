@@ -68,13 +68,13 @@ T1 → T2 → T3 → T4 → T5
 
 **Done when**:
 
-- [ ] Teste de tabela: sem `scheduled_dates`, data ausente, `has_executions`, carga `registered`, `pending`, `unknown`, concluído no aparelho, ciclos nulos e caso removível
-- [ ] Gate (quick) e commit atômico, sem push
+- [x] Teste de tabela: sem `scheduled_dates`, data ausente, `has_executions`, carga `registered`, `pending`, `unknown`, concluído no aparelho, ciclos nulos e caso removível
+- [x] Gate (quick) e commit atômico, sem push
 
 **Tests**: unit
 **Gate**: quick
 **Commit**: `feat(diary): add the rule that decides removing a schedule`
-**Status**: Pending
+**Status**: Done
 
 ---
 
