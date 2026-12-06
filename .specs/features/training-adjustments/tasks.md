@@ -641,12 +641,64 @@ T17 → T18 → T19
 **Commit**: `docs(training): record the schedule removal and video conventions`
 **Status**: Done
 
+
+---
+
+## Phase 7: Correção do player (T20-T22)
+
+O player de T14 (WebView com `uri` do embed `youtube-nocookie.com`) não tocou no aparelho (Expo Go). Causa provável: o embed carregado direto no WebView não leva origem nem Referer e o YouTube recusa (erro 153). Corrigido trocando para `react-native-youtube-iframe`, que monta a própria página local com o `iframe_api`; `classifyVideoUrl` (lista de permissão) continua decidindo o que vira player.
+
+### T20: Registrar a causa e o novo contrato do player
+
+**What**: Spec (suposições, VID-02, VID-07, VID-10) e design (contrato do `VideoPlayer`, riscos) do player novo, com a causa provável da falha anterior.
+**Where**: `.specs/features/training-adjustments/spec.md`, `design.md`, `tasks.md`
+**Depends on**: T19
+**Requirement**: VID-02, VID-07, VID-10
+**Tests**: none
+**Gate**: build
+**Commit**: `docs(training): record the youtube iframe player contract`
+**Status**: Done
+
+---
+
+### T21: Trocar o player por react-native-youtube-iframe
+
+**What**: Instalar `react-native-youtube-iframe`; `VideoPlayer` passa só o `videoId` validado, com página local (`useLocalHTML`, `baseUrlOverride` `https://www.youtube.com`) e `webViewProps` restritivos; `isAllowedPlayerRequest` troca `isAllowedEmbedNavigation`; falha por erro do player, do WebView ou 20 s sem `onReady`; mock global `tests/setup-youtube.js` no lugar do mock do WebView.
+**Where**: `package.json`, `package-lock.json`, `src/features/training/domain/video.ts`, `src/features/training/components/video-player.tsx`, `tests/setup-youtube.js`, `jest.config.js`, `tests/training/*`, `tests/routes/training-route.test.tsx`, `tests/integration/training-adjustments.test.tsx`
+**Depends on**: T20
+**Reuses**: `classifyVideoUrl`, `VideoLinks`
+**Requirement**: VID-02, VID-04, VID-07, VID-10
+**Tests**: unit, component, integration
+**Gate**: full + `npx expo-doctor`
+**Commit**: `fix(training): play exercise videos with react-native-youtube-iframe`
+**Status**: Pending
+
+**Done when**:
+
+- [ ] O `videoId` do player é o id validado por `classifyVideoUrl`, nunca o endereço cru (teste; mutação confirmada)
+- [ ] O pacote não carrega domínio de terceiros (`useLocalHTML`; só `www.youtube.com`)
+- [ ] A lista de permissão, "abrir no navegador" e "não-https ignorado" seguem iguais; o player fecha ao trocar de exercício e sair da tela e exige conexão
+- [ ] `npm test` stays green with no test deleted or weakened (o mock e os testes do WebView foram trocados pelos do player novo)
+
+---
+
+### T22: Documentar o player novo
+
+**What**: Reescrever a linha "Exercise video" do `CLAUDE.md`.
+**Where**: `CLAUDE.md`
+**Depends on**: T21
+**Requirement**: VID-02
+**Tests**: none
+**Gate**: build
+**Commit**: `docs(training): describe the youtube iframe player`
+**Status**: Pending
+
 ---
 
 ## Phase Execution Map
 
 ```
-Phase 1 → Phase 2 → Phase 3 → Phase 4 → Phase 5 → Phase 6
+Phase 1 → Phase 2 → Phase 3 → Phase 4 → Phase 5 → Phase 6 → Phase 7
 
 Phase 1:  T1 ------→ T2
 Phase 2:  T3 ------→ T4 ------→ T5 ------→ T6 ------→ T7
@@ -654,6 +706,7 @@ Phase 3:  T8 ------→ T9 ------→ T10
 Phase 4:  T11 ------→ T12 ------→ T13
 Phase 5:  T14 ------→ T15 ------→ T16 ------→ T17
 Phase 6:  T18 ------→ T19
+Phase 7:  T20 ------→ T21 ------→ T22
 ```
 
 Execution is strictly sequential: one worker, one task at a time, in order. Batches for sub-agents (whole phases, about 7 tasks): B1 = Phases 1 and 2 (T1-T7), B2 = Phases 3 and 4 (T8-T13), B3 = Phases 5 and 6 (T14-T19).

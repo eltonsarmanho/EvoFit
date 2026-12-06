@@ -48,10 +48,13 @@ Os vídeos vêm em `urls` de cada exercício (`GET /diary/exercises/{date}`) e s
 | Datas passadas sem cargas | Também podem ser removidas | A regra do responsável é só "concluído não remove"; o servidor decide se aceita | n |
 | App com backend ainda sem as mudanças | Sem `scheduled_dates` na resposta, o app esconde a lista de datas e a remoção; o resto do detalhe segue igual | Evita chamar um `DELETE` sem guarda no servidor | n |
 | Limpeza local depois de remover | Apaga a cópia guardada do treino do dia e os rascunhos não concluídos daquela data | Sem isso o app offline continuaria mostrando um treino que não existe mais | n |
-| Formato do vídeo embutido | Player do YouTube no cartão, via `react-native-webview` e o endereço `https://www.youtube-nocookie.com/embed/<id>` | Decisão do responsável (player embutido); `react-native-webview` funciona no Expo Go | y |
+| Formato do vídeo embutido | Player do YouTube no cartão, via `react-native-youtube-iframe` (página HTML local do pacote, `baseUrl` `https://www.youtube.com`, só o `videoId` validado) sobre `react-native-webview` | Decisão do responsável (player embutido). A primeira versão (WebView com `uri` `youtube-nocookie.com/embed/<id>`) não tocou no aparelho: carregar o embed direto, sem página própria, não envia origem nem Referer e o YouTube recusa (erro 153). O pacote monta a página com o `iframe_api` e define a origem | y |
+| Domínios que o player contata | Só `www.youtube.com` (`iframe_api` e embed) e hosts do próprio YouTube/Google. O padrão do pacote carrega a página de `lonelycpp.github.io` (terceiro); fica desligado com `useLocalHTML` | Pedido do responsável: nada de domínio de terceiros | y |
+| Modo sem cookies | Perdido: o pacote não expõe a opção `host` do `YT.Player`, então o embed vem de `www.youtube.com` e não de `youtube-nocookie.com` | Troca de privacidade aceita só se o responsável confirmar; alternativa é aplicar um patch ao pacote | n |
 | Quais links viram player | Endereços `https` de YouTube (`youtu.be`, `youtube.com`, `m.youtube.com`, `youtube-nocookie.com`; formas watch, shorts, embed, live) com ID de 11 caracteres `[A-Za-z0-9_-]` | Mesmas formas que a web reconhece | n |
 | Links que não são do YouTube e falta de internet | `https` que não é YouTube continua "Abrir vídeo" no navegador; sem conexão o botão mostra "Vídeo precisa de internet." | Decisão do responsável | y |
-| Reprodução no aparelho | A reprodução com o embed do YouTube só se confirma no aparelho | O WebView do Expo Go e as regras de origem do YouTube não são exercitáveis no jest; entra como verificação manual | n |
+| Reprodução no aparelho | A reprodução só se confirma no aparelho | O WebView do Expo Go e as regras de origem do YouTube não são exercitáveis no jest; entra como verificação manual. A primeira versão falhou nesse teste (ver acima) | n |
+| Player que não fica pronto | Sem `onReady` em 20 s o player conta como falha (VID-07) | O `iframe_api` pode não carregar sem o WebView sinalizar erro | n |
 
 **Open questions:** none - all resolved or logged above.
 
@@ -95,15 +98,15 @@ Os vídeos vêm em `urls` de cada exercício (`GET /diary/exercises/{date}`) e s
 **Acceptance Criteria**:
 
 1. WHERE o exercício tem endereços `https` de YouTube com ID válido THEN the system SHALL exibir um botão "Ver vídeo" por endereço.  <!-- VID-01 -->
-2. WHEN o aluno toca em "Ver vídeo" com conexão THEN the system SHALL exibir no cartão do exercício, acima das cargas, um player que carrega `https://www.youtube-nocookie.com/embed/<id>`, e SHALL trocar o rótulo do botão para "Fechar vídeo".  <!-- VID-02 -->
+2. WHEN o aluno toca em "Ver vídeo" com conexão THEN the system SHALL exibir no cartão do exercício, acima das cargas, um player (`react-native-youtube-iframe`) que recebe só o `videoId` validado e carrega a própria página local com o `iframe_api` do YouTube, e SHALL trocar o rótulo do botão para "Fechar vídeo".  <!-- VID-02 -->
 3. WHEN o aluno toca em "Fechar vídeo" THEN the system SHALL remover o player e SHALL voltar o rótulo para "Ver vídeo".  <!-- VID-03 -->
 4. WHEN o aluno troca de exercício ou sai da tela de execução THEN the system SHALL remover o player, interrompendo o áudio.  <!-- VID-04 -->
 5. WHILE um player está aberto, WHEN o aluno toca em "Ver vídeo" de outro endereço do mesmo exercício THEN the system SHALL substituir o player pelo do novo endereço.  <!-- VID-05 -->
 6. IF não há conexão ao tocar em "Ver vídeo" THEN the system SHALL exibir "Vídeo precisa de internet." e SHALL NOT carregar o player.  <!-- VID-06 -->
-7. IF o player falha ao carregar THEN the system SHALL exibir "Não foi possível carregar o vídeo." e um botão "Abrir vídeo" que abre o endereço no navegador do sistema; o botão do exercício volta a "Ver vídeo" e, ao ser tocado, tenta carregar o player de novo.  <!-- VID-07 -->
+7. IF o player falha ao carregar (erro do player, erro de rede ou HTTP do WebView, ou sem ficar pronto em 20 s) THEN the system SHALL exibir "Não foi possível carregar o vídeo." e um botão "Abrir vídeo" que abre o endereço no navegador do sistema; o botão do exercício volta a "Ver vídeo" e, ao ser tocado, tenta carregar o player de novo.  <!-- VID-07 -->
 8. WHERE o endereço é `https` mas não é de YouTube THEN the system SHALL exibir o botão "Abrir vídeo", que o abre no navegador do sistema.  <!-- VID-08 -->
 9. IF um endereço de `urls` não usa `https` THEN the system SHALL ignorá-lo e SHALL NOT exibir botão para ele.  <!-- VID-09 -->
-10. WHILE o player está aberto the system SHALL bloquear no player qualquer navegação para fora do endereço de embed. O endereço de embed inclui os parâmetros de consulta do próprio player e a página em branco `about:blank`; qualquer outro destino é bloqueado.  <!-- VID-10 -->
+10. WHILE o player está aberto the system SHALL bloquear no player qualquer requisição de navegação fora de: `about:blank`, a própria página do player (quadro principal, `https://www.youtube.com/`) e, como quadro interno, o embed do próprio vídeo (`https://www.youtube.com/embed/<id>`, com os parâmetros de consulta do player); qualquer outro destino é bloqueado. O WebView continua sem acesso a arquivos, sem janelas extras e sem conteúdo misto.  <!-- VID-10 -->
 11. WHEN o aluno abre e fecha o vídeo THEN the system SHALL manter as cargas digitadas e as séries marcadas do exercício como estavam.  <!-- VID-11 -->
 
 **Independent Test**: Abrir um exercício com vídeo, tocar em "Ver vídeo", ver o player no cartão, mudar uma carga, fechar o vídeo e ver a carga mantida.
