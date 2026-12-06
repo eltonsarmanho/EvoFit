@@ -1153,15 +1153,15 @@ T30 → T31 → T32 → T33 → T34 → T35 → T36 → T37
 
 **Done when**:
 
-- [ ] Assumptions registra: resumo do mês, idade do selo na montagem, atividade sem FC (a confirmar com o usuário), zona fora de 0-5 oculta, ordem das mensagens vazias, botão "Voltar", DIARY-30 por treino
-- [ ] Redação "ciclo" de DIARY-30 ajustada para treino
-- [ ] Gate Build completo: `npm run typecheck && npm run lint && npm test`
-- [ ] Gate (full): `npm run typecheck && npm run lint && npm test`
-- [ ] Commit atômico feito, sem push
+- [x] Assumptions registra: resumo do mês, idade do selo na montagem, atividade sem FC (a confirmar com o usuário), zona fora de 0-5 oculta, ordem das mensagens vazias, botão "Voltar", DIARY-30 por treino
+- [x] Redação "ciclo" de DIARY-30 ajustada para treino
+- [x] Gate Build completo: `npm run typecheck && npm run lint && npm test`
+- [x] Gate (full): `npm run typecheck && npm run lint && npm test`
+- [x] Commit atômico feito, sem push
 
 **Tests**: none
 **Gate**: full
 **Commit**: `docs(diary): record the accepted silent decisions`
-**Status**: Pending
+**Status**: Done
 
 ---

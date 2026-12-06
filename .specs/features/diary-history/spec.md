@@ -55,8 +55,16 @@ Explicitamente excluído para evitar crescimento de escopo.
 | Custo da progressão | 2 chamadas por sessão com `has_executions` (`exercises/{date}` para o `schedule_id`, `exercise-executions`), carregadas só ao abrir o treino, no máximo 3 ao mesmo tempo | Não existe endpoint por ciclo; carregar sob demanda evita rajada | n |
 | Cópias guardadas | Uma linha por chave (`calendar:YYYY-MM`, `executions:<schedule_id>`; `exercises:<date>` e `cycle-trainings` já existem), regravada a cada leitura boa e apagada com os dados do usuário (AD-004); sem limite extra | Linhas pequenas; só crescem com o que o aluno abre | n |
 | Dia sem treino agendado | O detalhe abre e mostra "Nenhum treino agendado para este dia." (mais o bloco de FC se houver atividade) | Atividade do relógio pode existir sem treino | n |
+| Resumo do mês | Campo ausente de `summary` mostra 0; `summary` ausente não mostra o resumo | 0 é o que o backend quer dizer; sem resumo não há o que afirmar. Um campo ausente e um 0 real parecem iguais | n |
+| Idade do selo "Atualizado há" | Calculada na montagem do selo, sem relógio vivo | Rótulo grosseiro; a tela remonta o selo a cada reabertura | n |
+| Atividade sem FC (DIARY-22) | `has_heart_rate_data` falso e (zona "Sem FC" ou `calories` presente) | O spec não define "atividade"; padrão razoável | **a confirmar com o usuário** |
+| Zona fora de 0 a 5 | Oculta (chip e linha de zona) | Segue DIARY-07 ao pé da letra | n |
+| Ordem das mensagens vazias da progressão | Sem ciclo: "Nenhum ciclo ativo." vence "Disponível depois da atualização do servidor." | Sem ciclos não dá para saber a versão do backend | n |
+| Botão "Voltar" em `diario/[date]` | A pilha não tem cabeçalho, então a tela traz "Voltar": volta se há histórico, senão vai para `/diario` | Sem ele não haveria saída visível da tela | n |
+| Falha da progressão | "Não foi possível carregar a progressão. Tente de novo." com "Tentar de novo" | Texto não previsto nos critérios; segue o padrão dos demais erros | n |
+| FC arredondada | FC média e máxima arredondadas ao inteiro mais próximo (DIARY-21) | Valores fracionários do relógio | n |
 
-**Open questions:** none - all resolved or logged above.
+**Open questions:** o que conta como "atividade sem FC" (DIARY-22) fica a confirmar com o usuário; o resto está resolvido ou registrado acima.
 
 ---
 
@@ -125,7 +133,7 @@ Explicitamente excluído para evitar crescimento de escopo.
 1. The system SHALL oferecer na aba Diário a alternância "Calendário" e "Progressão".  <!-- DIARY-27 -->
 2. WHEN o aluno abre "Progressão" e `cycle-trainings` traz `scheduled_dates` THEN the system SHALL listar cada ciclo ativo com nome e período `dd/mm/aaaa a dd/mm/aaaa` e, por treino, "<nome> — <C> de <A> concluídos", onde C conta as datas concluídas (assumption) e A é `scheduled_count`.  <!-- DIARY-28 -->
 3. IF `cycle-trainings` não traz `scheduled_dates` THEN the system SHALL exibir "Disponível depois da atualização do servidor." no lugar da lista, sem erro.  <!-- DIARY-29 -->
-4. IF não há ciclo ativo THEN the system SHALL exibir "Nenhum ciclo ativo."; IF o ciclo não tem nenhuma data concluída THEN SHALL exibir "Nenhuma carga registrada neste ciclo ainda." no treino.  <!-- DIARY-30 -->
+4. IF não há ciclo ativo THEN the system SHALL exibir "Nenhum ciclo ativo."; IF um treino do ciclo não tem nenhuma data concluída THEN SHALL exibir "Nenhuma carga registrada neste ciclo ainda." nesse treino (a regra é por treino, não pelo ciclo inteiro).  <!-- DIARY-30 -->
 5. WHEN o aluno toca em um treino com datas concluídas THEN the system SHALL carregar apenas essas datas, no máximo 3 de cada vez, e exibir por exercício, na ordem do treino, as sessões da mais antiga à mais recente como "dd/mm — <actual_weight>".  <!-- DIARY-31 -->
 6. WHEN há duas sessões consecutivas com número em `actual_weight` THEN the system SHALL exibir a variação do maior valor de uma para a outra como "+2,5 kg", "−5 kg" ou "igual", com vírgula decimal; sem número SHALL exibir "Peso corporal" e nenhuma variação.  <!-- DIARY-32 -->
 7. IF algumas sessões falham ao carregar THEN the system SHALL manter as carregadas, exibir "Não foi possível carregar N sessões." e o botão "Tentar de novo" que repete somente as que falharam.  <!-- DIARY-33 -->
