@@ -1,7 +1,7 @@
 import path from 'path';
 
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
-import { Slot } from 'expo-router';
+import { router, Slot, Stack } from 'expo-router';
 import { act, fireEvent, renderRouter, screen, waitFor } from 'expo-router/testing-library';
 import { Dimensions } from 'react-native';
 
@@ -25,6 +25,7 @@ const mockKick = jest.fn();
 jest.mock('@/features/training/outbox', () => ({
   getLocalDb: () => mockDb,
   getOutbox: () => ({ kick: mockKick, subscribe: () => () => undefined }),
+  startOutboxSession: () => () => undefined,
 }));
 jest.mock('@/features/training/connectivity', () => ({ useIsOnline: () => mockOnline, isOnline: () => mockOnline }));
 jest.mock('expo-haptics', () => ({
@@ -94,7 +95,15 @@ function Layout() {
   );
 }
 
-async function open(url = `/training/${DATE}`) {
+function StackLayout() {
+  return (
+    <QueryClientProvider client={client}>
+      <Stack screenOptions={{ headerShown: false }} />
+    </QueryClientProvider>
+  );
+}
+
+async function open(url = `/training/${DATE}`, layout: () => React.JSX.Element = Layout) {
   sessionManager.store.setState(
     {
       status: 'authenticated',
@@ -104,7 +113,7 @@ async function open(url = `/training/${DATE}`) {
     },
     true,
   );
-  return renderRouter({ appDir: APP_DIR, overrides: { _layout: Layout } }, { initialUrl: url });
+  return renderRouter({ appDir: APP_DIR, overrides: { _layout: layout } }, { initialUrl: url });
 }
 
 async function settle() {
@@ -366,6 +375,22 @@ describe('VID-04: the video closes when the exercise changes or the screen is le
     await fireEvent.press(screen.getByRole('button', { name: 'Anterior' })); // already on the first: no change
 
     expect(screen.getAllByTestId('youtube-player')).toHaveLength(1);
+  });
+
+  it('losing focus without leaving the screen closes the player, and coming back does not reopen it', async () => {
+    getDay.mockResolvedValue(withVideos);
+    await open(`/training/${DATE}`, StackLayout);
+    await screen.findByText('Exercício 1 de 3');
+    await fireEvent.press(screen.getAllByRole('button', { name: 'Ver vídeo' })[0]);
+    const { player: fake } = screen.getByTestId('youtube-player').props;
+
+    await act(async () => router.push('/nowhere' as never));
+
+    expect(fake.destroy).toHaveBeenCalled();
+    await act(async () => router.back());
+    await screen.findByText('Exercício 1 de 3');
+    expect(screen.queryByTestId('youtube-player')).toBeNull();
+    expect(screen.getAllByRole('button', { name: 'Ver vídeo' })[0]).toBeTruthy();
   });
 
   it('leaving the screen unmounts the player', async () => {

@@ -1,4 +1,4 @@
-import { router, useLocalSearchParams } from 'expo-router';
+import { router, useIsFocused, useLocalSearchParams } from 'expo-router';
 import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react';
 import { ActivityIndicator, FlatList, ScrollView, StyleSheet, Text, View, useWindowDimensions } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
@@ -31,6 +31,7 @@ export default function TrainingRoute() {
   const workout = useWorkout(date);
   const { colors, spacing, typography } = useTheme();
   const { width } = useWindowDimensions();
+  const focused = useIsFocused();
 
   const listRef = useRef<FlatList<DayExercise>>(null);
   const [index, setIndex] = useState(0);
@@ -132,7 +133,7 @@ export default function TrainingRoute() {
         renderItem={({ item, index: position }) => (
           <View style={{ width }}>
             <ScrollView keyboardShouldPersistTaps="handled" contentContainerStyle={side}>
-              <ExerciseCard exercise={item} onConcluded={() => goTo(position + 1)} active={position === current} />
+              <ExerciseCard exercise={item} onConcluded={() => goTo(position + 1)} active={position === current && focused} />
             </ScrollView>
           </View>
         )}

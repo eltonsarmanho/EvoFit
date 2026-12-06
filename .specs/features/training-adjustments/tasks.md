@@ -907,12 +907,12 @@ Evidência de campo: o `react-native-youtube-iframe` não reproduziu no aparelho
 **Tests**: integration (rota)
 **Done when**:
 
-- [ ] Abrir outra rota empilhada com o vídeo tocando desmonta o player (`destroy`); voltar não reabre
-- [ ] Mutação: remover `&& focused` derruba o teste
+- [x] Abrir outra rota empilhada com o vídeo tocando desmonta o player (`destroy`); voltar não reabre
+- [x] Mutação: remover `&& focused` derruba o teste
 
 **Gate**: quick (`npx jest tests/routes/training-route.test.tsx`) + typecheck + lint
 **Commit**: `fix(training): close the exercise video when the screen loses focus`
-**Status**: Pending
+**Status**: Done
 
 ---
 
