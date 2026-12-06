@@ -625,15 +625,15 @@ T28 → T29 → T30
 
 **Done when**:
 
-- [ ] Mostra "Treinos agendados: N" e "Atividades: M"
-- [ ] Não mostra `total_workouts_logged` nem `completion_rate` mesmo quando presentes; `summary` ausente não renderiza
-- [ ] Gate (quick): `npx jest <arquivos de teste da task> && npm run typecheck && npx eslint <arquivos da task>`
-- [ ] Commit atômico feito, sem push
+- [x] Mostra "Treinos agendados: N" e "Atividades: M"
+- [x] Não mostra `total_workouts_logged` nem `completion_rate` mesmo quando presentes; `summary` ausente não renderiza
+- [x] Gate (quick): `npx jest <arquivos de teste da task> && npm run typecheck && npx eslint <arquivos da task>`
+- [x] Commit atômico feito, sem push
 
 **Tests**: component
 **Gate**: quick
 **Commit**: `feat(diary): add the month summary`
-**Status**: Pending
+**Status**: Done
 
 ---
 
