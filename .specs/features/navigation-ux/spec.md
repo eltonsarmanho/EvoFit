@@ -137,18 +137,18 @@ Escopo médio: dimensões presentes cobertas abaixo; as demais N/A para este esc
 | Requirement ID | Story | Phase | Status |
 | -------------- | ----- | ----- | ------ |
 | NAV-01 | P1: Voltar nativo | Execute | Implementing |
-| NAV-02 | P1: Voltar nativo | Tasks | Pending |
+| NAV-02 | P1: Voltar nativo | Execute | Implementing |
 | NAV-03 | P1: Voltar nativo | Tasks | Pending |
 | NAV-04 | P1: Voltar nativo | Tasks | Pending |
 | NAV-05 | P1: Voltar nativo | Execute | Implementing |
 | NAV-06 | P1: Voltar nativo | Execute | Implementing |
 | NAV-07 | P1: Voltar nativo | Execute | Implementing |
-| NAV-08 | P1: Voltar nativo | Tasks | Pending |
+| NAV-08 | P1: Voltar nativo | Execute | Implementing |
 | NAV-09 | P1: Voltar nativo | Tasks | Pending |
 | NAV-10 | P1: Voltar nativo | Execute | Implementing |
 | NAV-11 | P1: Títulos | Execute | Implementing |
 | NAV-12 | P1: Títulos | Execute | Implementing |
-| NAV-13 | P1: Títulos | Tasks | Pending |
+| NAV-13 | P1: Títulos | Execute | Implementing |
 | NAV-14 | P1: Títulos | Tasks | Pending |
 | NAV-15 | P1: Títulos | Tasks | Pending |
 | NAV-16 | P1: Voltar nativo | Execute | Implementing |

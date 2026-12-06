@@ -1,19 +1,14 @@
-import { router, useFocusEffect, useLocalSearchParams, type Href } from 'expo-router';
+import { router, useFocusEffect, useLocalSearchParams } from 'expo-router';
 import { useCallback, useEffect, useRef, type ReactNode } from 'react';
-import { ActivityIndicator, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { ActivityIndicator, ScrollView, StyleSheet, Text } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
-import { Button } from '@/components/ui/button';
+import { StackHeader } from '@/components/navigation/stack-header';
 import { DayDetail } from '@/features/diary/components/day-detail';
 import { useDayRemoval } from '@/features/diary/use-day-removal';
 import { useDayDetail } from '@/features/diary/use-day-detail';
 import { OfflineBanner } from '@/features/training/components/offline-banner';
 import { useTheme } from '@/theme/use-theme';
-
-function leave() {
-  if (router.canGoBack()) router.back();
-  else router.replace('/diario' as Href);
-}
 
 export default function DayRoute() {
   const params = useLocalSearchParams<{ date?: string | string[] }>();
@@ -60,13 +55,12 @@ export default function DayRoute() {
   }
 
   return (
-    <SafeAreaView style={[styles.fill, { backgroundColor: colors.background }]}>
+    // "Dia": the body already opens with the full date as its heading (NAV-13); the bar covers the top inset (NAV-23).
+    <SafeAreaView edges={['left', 'right', 'bottom']} style={[styles.fill, { backgroundColor: colors.background }]}>
+      <StackHeader title="Dia" parent="/diario" />
       <ScrollView contentContainerStyle={{ padding: spacing.lg, gap: spacing.lg }}>
         <OfflineBanner />
         {body}
-        <View>
-          <Button label="Voltar" onPress={leave} />
-        </View>
       </ScrollView>
     </SafeAreaView>
   );

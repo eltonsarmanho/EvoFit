@@ -25,6 +25,7 @@ import { putResponse } from '@/services/local-store/response-cache-repo';
 import { migrate } from '@/services/local-store/migrations';
 
 import { createSqliteDb, type TestDb } from '../support/sqlite-db';
+import { hiddenHeaderTitles, safeAreaEdges, shownHeaders, shownTitles } from '../support/stack-header';
 import { unrefQueryTimers } from '../support/unref-query-timers';
 
 unrefQueryTimers();
@@ -306,31 +307,49 @@ describe('DIARY-26: nothing sensitive in logs or error messages', () => {
   });
 });
 
-describe('Voltar on the day screen', () => {
-  it('goes back when there is history', async () => {
+// navigation-ux: the "Voltar" at the end of the body became the bar's (deliberate change, NAV-19).
+describe('navigation-ux: the native bar of the day', () => {
+  it('NAV-02, NAV-13, NAV-19: the bar is titled "Dia" and the body has no "Voltar"', async () => {
     await open('2026-12-02');
-    const button = await screen.findByRole('button', { name: 'Voltar' });
-    jest.spyOn(router, 'canGoBack').mockReturnValue(true);
-    const back = jest.spyOn(router, 'back').mockImplementation(() => undefined);
-    const replace = jest.spyOn(router, 'replace').mockImplementation(() => undefined);
-    await fireEvent.press(button);
+    await screen.findByText('Carga registrada: 40-45kg');
 
-    expect(back).toHaveBeenCalledTimes(1);
-    expect(replace).not.toHaveBeenCalled();
-    jest.restoreAllMocks();
+    expect(shownTitles()).toEqual(['Dia']);
+    expect(screen.getAllByRole('button', { name: 'Voltar' })).toHaveLength(1); // the bar's, opened without history
   });
 
-  it('replaces with /diario when there is no history', async () => {
-    await open('2026-12-02');
-    const button = await screen.findByRole('button', { name: 'Voltar' });
-    jest.spyOn(router, 'canGoBack').mockReturnValue(false);
-    const back = jest.spyOn(router, 'back').mockImplementation(() => undefined);
-    const replace = jest.spyOn(router, 'replace').mockImplementation(() => undefined);
-    await fireEvent.press(button);
+  it('NAV-13: the title stays "Dia" for an invalid date', async () => {
+    await open('2026-13-45');
+    await screen.findByText('Data inválida.');
 
-    expect(replace).toHaveBeenCalledWith('/diario');
-    expect(back).not.toHaveBeenCalled();
-    jest.restoreAllMocks();
+    expect(shownTitles()).toEqual(['Dia']);
+  });
+
+  it('NAV-08: opened without history, "Voltar" goes to /diario and not to another tab', async () => {
+    await open('2026-12-02');
+    await screen.findByText('Carga registrada: 40-45kg');
+    expect(router.canGoBack()).toBe(true); // the tab history alone: router.back() would land on Início
+
+    await fireEvent.press(screen.getByRole('button', { name: 'Voltar' }));
+
+    await waitFor(() => expect(screen).toHavePathname('/diario'));
+  });
+
+  it('NAV-05, NAV-16: pushed from the calendar, the native back stays, labelled "Diário"', async () => {
+    await open('2026-12-02', '/diario');
+    await act(async () => router.push('/diario/2026-12-02' as never));
+    await screen.findByText('Carga registrada: 40-45kg');
+
+    expect(shownTitles()).toEqual(['Dia']);
+    expect(hiddenHeaderTitles()).toContain('Diário'); // the calendar under it labels the iOS back
+    expect(shownHeaders()[0].hideBackButton).toBe(false);
+    expect(screen.queryByRole('button', { name: 'Voltar' })).toBeNull();
+  });
+
+  it('NAV-23: the body leaves the top inset to the bar', async () => {
+    await open('2026-12-02');
+    await screen.findByText('Carga registrada: 40-45kg');
+
+    expect(safeAreaEdges()).toEqual([{ top: 'off', right: 'additive', bottom: 'additive', left: 'additive' }]);
   });
 });
 

@@ -87,13 +87,13 @@ T1 → T2 → T3 → T4 → T5 → T6
 
 **Done when**:
 
-- [ ] Os testes do "Voltar" do corpo passam a tocar o da barra (mudança deliberada): sem histórico vai a `/diario`; vindo da raiz, só o voltar nativo
-- [ ] Gate (full) e commit atômico, sem push
+- [x] Os testes do "Voltar" do corpo passam a tocar o da barra (mudança deliberada): sem histórico vai a `/diario`; vindo da raiz, só o voltar nativo
+- [x] Gate (full) e commit atômico, sem push
 
 **Tests**: integration
 **Gate**: full
 **Commit**: `feat(diary): show the native bar on the day screen`
-**Status**: Pending
+**Status**: Done
 
 ---
 

@@ -28,3 +28,9 @@ export const nativeScreens = () => collect('RNSScreen', () => true);
 
 /** `edges` of every safe-area view on screen. */
 export const safeAreaEdges = () => collect('RNCSafeAreaView', () => true).map((props) => props.edges);
+
+/**
+ * Titles of the stack screens whose bar is hidden. On iOS the native back is labelled with the title of the
+ * previous screen even when that screen's bar is hidden.
+ */
+export const hiddenHeaderTitles = () => collect('RNSScreenStackHeaderConfig', (props) => props.hidden === true).map((props) => props.title);
