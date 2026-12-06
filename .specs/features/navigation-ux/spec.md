@@ -159,7 +159,7 @@ Escopo médio: dimensões presentes cobertas abaixo; as demais N/A para este esc
 | NAV-21 | P1: Voltar nativo | Execute | Implementing |
 | NAV-22 | P1: Voltar nativo | Execute | Implementing |
 | NAV-23 | P2: Tema | Execute | Implementing |
-| NAV-24 | P2: Tema | Tasks | Pending |
+| NAV-24 | P2: Tema | Execute | Implementing |
 
 **Coverage:** 24 total, 24 mapped to tasks (NAV-24 e a parte de gesto de NAV-21 só com verificação manual), 0 unmapped.
 

@@ -44,11 +44,11 @@
 
 ## Handoff
 
-- **Feature**: `.specs/features/diary-unschedule`
-- **Phase / Task**: Execute concluído (T1-T5 de `diary-unschedule`, um commit por task); aguarda o Verifier independente
-- **Completed**: `mobile-auth` (PASS); `training-execution` (PASS, TRAIN-01..65); `training-adjustments` (PASS-WITH-GAPS com as lacunas fechadas, UNSCH-01..14, VID-01..11); `diary-history` (Execute concluído, DIARY-01..39); `diary-unschedule` spec, tasks e Execute (DUNS-01..18 em `Implementing`, ainda sem verificação independente)
+- **Feature**: `.specs/features/navigation-ux`
+- **Phase / Task**: Execute concluído (T1-T6 de `navigation-ux`, um commit por task); aguarda o Verifier independente
+- **Completed**: `mobile-auth` (PASS); `training-execution` (PASS, TRAIN-01..65); `training-adjustments` (PASS-WITH-GAPS com as lacunas fechadas, UNSCH-01..14, VID-01..11); `diary-history` (Execute concluído, DIARY-01..39); `diary-unschedule` (Execute concluído, DUNS-01..20, sem verificação independente); `navigation-ux` (Execute concluído, NAV-01..24 em `Implementing`; NAV-24 e o gesto de NAV-21 só com verificação manual)
 - **In-progress** (file:line): none
-- **Next step**: despachar o Verifier independente de `diary-unschedule` (autor != verificador; produz `validation.md`). Fora do código, com o responsável: verificação manual em aparelho, `git push` (o deploy do backend com `backend-mobile-auth` e os dois commits de `training-adjustments` foi feito em 2026-12-06 com autorização)
-- **Blockers**: verificação em aparelho da remoção no Diário contra o backend já implantado (o botão aparece quando `cycle-trainings` traz `scheduled_dates`); M5 do `mobile-auth` no aparelho
-- **Uncommitted files**: `.specs/LESSONS.md` e `.specs/lessons.json` (fora do escopo desta feature)
+- **Next step**: despachar o Verifier independente de `navigation-ux` (autor != verificador; produz `validation.md`), depois o de `diary-unschedule`; em seguida `home-dashboard`. Fora do código, com o responsável: teste manual da barra no iOS e no Android (voltar, gesto de borda x pager de exercícios, deep link, tema escuro) e `git push`
+- **Blockers**: verificação em aparelho da barra de navegação e da remoção no Diário; M5 do `mobile-auth` no aparelho
+- **Uncommitted files**: none
 - **Branch**: main (local, sem push)

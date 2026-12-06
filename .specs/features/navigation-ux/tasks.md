@@ -147,10 +147,10 @@ T1 → T2 → T3 → T4 → T5 → T6
 
 **Done when**:
 
-- [ ] CLAUDE.md e Handoff atualizados
-- [ ] Gate (full) e commit atômico, sem push
+- [x] CLAUDE.md e Handoff atualizados
+- [x] Gate (full) e commit atômico, sem push
 
 **Tests**: none
 **Gate**: full
 **Commit**: `docs(nav): record the stack navigation bar`
-**Status**: Pending
+**Status**: Done
