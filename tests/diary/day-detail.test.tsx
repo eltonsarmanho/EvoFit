@@ -39,6 +39,7 @@ const ready = (extra: Partial<Ready> = {}): Ready => ({
   ],
   loadsFailed: false,
   source: 'network',
+  executionsSource: 'network',
   fetchedAt: NOW.getTime(),
   heartRate: null,
   refetch: jest.fn(),

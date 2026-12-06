@@ -578,6 +578,33 @@ describe('DUNS-02..15: removing the schedule from the day', () => {
     expect(screen.queryByRole('button', REMOVE)).toBeNull();
   });
 
+  it('DUNS-20: the day from the network but the executions from the stored copy: no button, the unconfirmed text', async () => {
+    await putResponse(mockDb, '7', 'executions:10', [], NOW.getTime());
+    getExec.mockRejectedValue(new AppApiError('network'));
+    getCycles.mockResolvedValue(cyclesOf([{ date: DATE, has_executions: false }]));
+    await open(DATE);
+
+    expect(await screen.findByText('Não foi possível confirmar agora. Tente de novo mais tarde.')).toBeTruthy();
+    expect(screen.queryByRole('button', REMOVE)).toBeNull();
+  });
+
+  it('DUNS-20: the executions failed with no copy: no button', async () => {
+    getExec.mockRejectedValue(new AppApiError('http', { status: 400 }));
+    getCycles.mockResolvedValue(cyclesOf([{ date: DATE, has_executions: false }]));
+    await open(DATE);
+    await screen.findByText('Não foi possível carregar as cargas registradas.');
+
+    expect(screen.queryByRole('button', REMOVE)).toBeNull();
+  });
+
+  it('DUNS-20: everything from the network: the button shows', async () => {
+    getCycles.mockResolvedValue(cyclesOf([{ date: DATE, has_executions: false }]));
+    await open(DATE);
+
+    expect(await screen.findByRole('button', REMOVE)).toBeTruthy();
+    expect(screen.queryByText('Não foi possível confirmar agora. Tente de novo mais tarde.')).toBeNull();
+  });
+
   it('DUNS-20: a stored copy does not hide a conclusion (has_executions wins)', async () => {
     await putResponse(mockDb, '7', 'cycle-trainings', cyclesOf([{ date: DATE, has_executions: true }]), NOW.getTime());
     getCycles.mockRejectedValue(new AppApiError('network'));

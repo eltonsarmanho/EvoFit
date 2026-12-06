@@ -22,8 +22,14 @@ const none = rows({ kind: 'none' }, { kind: 'none' });
 const free = new Set<string>();
 const open = cycles([{ date: DATE, has_executions: false }]);
 const ok = (data: CycleTrainings, source: 'network' | 'cache' = 'network'): CyclesInput => ({ status: 'ok', data, source });
-const st = (dayRows: DayRow[], cycleInput: CyclesInput, local: ReadonlySet<string>, daySource: 'network' | 'cache' = 'network') =>
-  removalState(DATE, dayRows, cycleInput, local, daySource);
+type Src = 'network' | 'cache';
+const st = (
+  dayRows: DayRow[],
+  cycleInput: CyclesInput,
+  local: ReadonlySet<string>,
+  daySource: Src = 'network',
+  executionsSource: Src | null = 'network',
+) => removalState(DATE, dayRows, cycleInput, local, daySource, executionsSource);
 const loading: CyclesInput = { status: 'loading' };
 const failed: CyclesInput = { status: 'error' };
 
@@ -117,8 +123,20 @@ describe('removalState (DUNS-01..04, DUNS-19, DUNS-20)', () => {
       expect(st(dayRows, input, free, daySource)).toBe('unconfirmed');
     });
 
-    it('removable only when cycle-trainings and the day both came from the network', () => {
-      expect(st(none, ok(open, 'network'), free, 'network')).toBe('removable');
+    it('removable only when cycle-trainings, the day and the executions all came from the network', () => {
+      expect(st(none, ok(open, 'network'), free, 'network', 'network')).toBe('removable');
+    });
+
+    it('unconfirmed when the executions came from the stored copy and the rest from the network', () => {
+      expect(st(none, ok(open), free, 'network', 'cache')).toBe('unconfirmed');
+    });
+
+    it('never removable when the executions have no network proof (failed without a copy)', () => {
+      expect(st(none, ok(open), free, 'network', null)).not.toBe('removable');
+    });
+
+    it('concluded still wins when the executions come from the stored copy', () => {
+      expect(st(rows({ kind: 'registered', text: '40kg', sets: 3 }), ok(open), free, 'network', 'cache')).toBe('concluded');
     });
 
     it.each([

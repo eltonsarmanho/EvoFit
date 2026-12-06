@@ -74,7 +74,7 @@ O aluno que agendou um treino e decide não treinar naquele dia só consegue rem
 17. WHEN o aluno volta ao calendário (ou reabre o mês) depois da remoção THEN the system SHALL mostrar a data sem a marca de treino agendado, isto é, a célula da data sem o ponto (`day-dot`) e com o rótulo de acessibilidade sem o nome do treino.  <!-- DUNS-17 -->
 18. The system SHALL NOT incluir token, carga ou senha em logs, chaves de query, parâmetros de rota ou URLs (DIARY-26 continua valendo).  <!-- DUNS-18 -->
 19. IF alguma linha do dia tem carga `unknown` e o dia não está `concluded`, `unconfirmed` nem `unsupported` THEN the system SHALL NOT exibir o botão e SHALL exibir "Não foi possível confirmar as cargas do dia. Tente de novo mais tarde." em `textMuted`.  <!-- DUNS-19 -->
-20. IF `cycle-trainings` ou as execuções do dia foram lidas da cópia guardada (e o dia não está `concluded` nem `loading`) THEN the system SHALL NOT exibir o botão e SHALL exibir "Não foi possível confirmar agora. Tente de novo mais tarde." em `textMuted`; `concluded` continua valendo com cópia, pois uma conclusão é um fato estável.  <!-- DUNS-20 -->
+20. IF `cycle-trainings`, o dia (`exercises/{date}`) ou as execuções do dia foram lidos da cópia guardada, ou as execuções falharam sem dado (sem prova de rede), (e o dia não está `concluded` nem `loading`) THEN the system SHALL NOT exibir o botão e SHALL exibir "Não foi possível confirmar agora. Tente de novo mais tarde." em `textMuted`; `concluded` continua valendo com cópia, pois uma conclusão é um fato estável.  <!-- DUNS-20 -->
 
 **Independent Test**: Agendar um treino sem cargas, abrir o dia no Diário, tocar em "Remover agendamento", confirmar e ver "Agendamento removido." e "Nenhum treino agendado para este dia."; voltar ao calendário e ver a data sem a marca. Em um dia concluído ver só "Treino concluído. Não pode ser desagendado.".
 
@@ -87,7 +87,7 @@ O aluno que agendou um treino e decide não treinar naquele dia só consegue rem
 - IF não há nenhum ciclo ativo (lista vazia, nenhum treino com `scheduled_dates`) THEN the system SHALL tratar como servidor sem a regra, pois a regra não pode ser confirmada (DUNS-03).
 - IF a data não consta em `scheduled_dates` e o servidor tem a regra THEN the system SHALL exibir o botão e deixar o 409 do servidor proteger as cargas (DUNS-02, DUNS-12).
 - WHEN a mensagem de sucesso é exibida e o dia vira "Nenhum treino agendado" THEN the system SHALL manter a mensagem visível (DUNS-11); IF a recarga do dia falha e a tela passa a mostrar o erro THEN the system SHALL manter a mensagem de resultado visível junto do erro.
-- IF o dia ou `cycle-trainings` vêm da cópia guardada (`source` cache) THEN the system SHALL NOT oferecer a remoção e SHALL dizer que não foi possível confirmar, porque a cópia não prova o estado atual do servidor (DUNS-20, risco R2); IF uma conclusão aparece na cópia THEN the system SHALL mostrar o aviso de concluído (DUNS-04).
+- IF o dia, as execuções ou `cycle-trainings` vêm da cópia guardada (`source` cache; a origem das execuções é a de `exercise-executions`, não a do dia, e uma falha das execuções sem cópia também não prova a rede, então nunca dá `removable`) THEN the system SHALL NOT oferecer a remoção e SHALL dizer que não foi possível confirmar, porque a cópia não prova o estado atual do servidor (DUNS-20, risco R2); IF uma conclusão aparece na cópia THEN the system SHALL mostrar o aviso de concluído (DUNS-04).
 
 ## Implicit-requirement dimensions (closure sweep)
 

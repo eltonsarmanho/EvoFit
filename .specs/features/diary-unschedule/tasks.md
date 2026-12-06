@@ -448,14 +448,14 @@ Lacunas Minor da validação, com decisões do responsável. Onde o spec era omi
 
 **Done when**:
 
-- [ ] Domínio e rota (vermelhos antes): treino da rede + execuções da cópia, sem botão e com o texto de não confirmado; treino da rede + execuções falhas sem cópia, sem botão; tudo da rede, com botão
-- [ ] Mutação: voltar a ignorar a origem das execuções derruba testes
-- [ ] Gate (full) e commit atômico, sem push
+- [x] Domínio e rota (vermelhos antes): treino da rede + execuções da cópia, sem botão e com o texto de não confirmado; treino da rede + execuções falhas sem cópia, sem botão; tudo da rede, com botão
+- [x] Mutação: voltar a ignorar a origem das execuções derruba testes
+- [x] Gate (full) e commit atômico, sem push
 
 **Tests**: unit, integration
 **Gate**: full
 **Commit**: `fix(diary): require network proof of the executions to remove`
-**Status**: Pending
+**Status**: Done
 
 ---
 

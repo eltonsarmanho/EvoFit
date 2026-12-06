@@ -39,6 +39,8 @@ export type DayDetail =
       rows: DayRow[];
       loadsFailed: boolean;
       source: 'network' | 'cache';
+      /** Where the executions came from; `null` when they failed or are missing (no network proof, DUNS-20). */
+      executionsSource: 'network' | 'cache' | null;
       fetchedAt: number;
     } & DayDetailBase);
 
@@ -143,6 +145,7 @@ export function useDayDetail(date: string): DayDetail {
     rows,
     loadsFailed,
     source: workout.source,
+    executionsSource: loadsFailed || !executions.data ? null : executions.data.source,
     fetchedAt: workout.fetchedAt,
     ...base,
   };
