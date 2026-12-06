@@ -886,16 +886,16 @@ T28 → T29 → T30
 
 **Done when**:
 
-- [ ] "Calendário" e "Progressão" alternam sem perder o mês escolhido
-- [ ] Abrir "Progressão" lê `cycle-trainings` e mostra a lista; o estado de erro e o selo de dados guardados aparecem
-- [ ] Os testes de DIARY-01..13 da tela seguem verdes
-- [ ] Gate (full): `npm run typecheck && npm run lint && npm test`
-- [ ] Commit atômico feito, sem push
+- [x] "Calendário" e "Progressão" alternam sem perder o mês escolhido
+- [x] Abrir "Progressão" lê `cycle-trainings` e mostra a lista; o estado de erro e o selo de dados guardados aparecem
+- [x] Os testes de DIARY-01..13 da tela seguem verdes
+- [x] Gate (full): `npm run typecheck && npm run lint && npm test`
+- [x] Commit atômico feito, sem push
 
 **Tests**: integration
 **Gate**: full
 **Commit**: `feat(diary): switch between calendar and progression`
-**Status**: Pending
+**Status**: Done
 
 ---
 
