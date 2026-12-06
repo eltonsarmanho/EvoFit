@@ -60,5 +60,5 @@ export function useDayRemoval(date: string, detail: DayDetail): DayRemoval | und
     detail.status === 'ready'
       ? removalState(date, detail.rows, input, localConcluded, detail.source, detail.executionsSource)
       : 'none';
-  return { state, online, busy: pendingDate === date, message, onRemove: ask };
+  return { state, online, busy: pendingDate === date, message, onRemove: ask, onRetry: () => void cycles.refetch() };
 }

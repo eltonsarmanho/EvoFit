@@ -54,6 +54,7 @@ const removalOf = (extra: Partial<NonNullable<Props['removal']>> = {}): NonNulla
   online: true,
   busy: false,
   message: null,
+  onRetry: jest.fn(),
   onRemove: jest.fn(),
   ...extra,
 });
@@ -199,6 +200,32 @@ describe('DUNS-02..05: remove action', () => {
 
     expect(screen.queryByRole('button', { name: 'Remover agendamento' })).toBeNull();
     expect(colorOf(screen.getByText('Não foi possível confirmar agora. Tente de novo mais tarde.'))).toBe(colors.textMuted);
+  });
+
+  it('unconfirmed: one "Tentar de novo" reloads the day and cycle-trainings (DUNS-20)', async () => {
+    const detail = ready();
+    const removal = removalOf({ state: 'unconfirmed' });
+    await show(detail, '2026-12-02', jest.fn(), removal);
+    await fireEvent.press(screen.getByRole('button', { name: 'Tentar de novo' }));
+
+    expect(screen.getAllByRole('button', { name: 'Tentar de novo' })).toHaveLength(1);
+    expect(detail.refetch).toHaveBeenCalledTimes(1);
+    expect(removal.onRetry).toHaveBeenCalledTimes(1);
+  });
+
+  it('unconfirmed with the copy label or the loads warning: still one "Tentar de novo"', async () => {
+    await show(ready({ source: 'cache' }), '2026-12-02', jest.fn(), removalOf({ state: 'unconfirmed' }));
+    expect(screen.getAllByRole('button', { name: 'Tentar de novo' })).toHaveLength(1);
+    await screen.unmount();
+
+    await show(ready({ loadsFailed: true }), '2026-12-02', jest.fn(), removalOf({ state: 'unconfirmed' }));
+    expect(screen.getAllByRole('button', { name: 'Tentar de novo' })).toHaveLength(1);
+  });
+
+  it.each(['removable', 'concluded', 'unsupported'] as const)('%s: no "Tentar de novo"', async (state) => {
+    await show(ready(), '2026-12-02', jest.fn(), removalOf({ state }));
+
+    expect(screen.queryByRole('button', { name: 'Tentar de novo' })).toBeNull();
   });
 
   it.each(['loading', 'none'] as const)('%s: neither text nor button', async (state) => {

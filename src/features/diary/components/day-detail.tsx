@@ -25,6 +25,8 @@ export type DayRemoval = {
   busy: boolean;
   message: { ok: boolean; text: string } | null;
   onRemove: () => void;
+  /** Reloads `cycle-trainings`, the proof the `unconfirmed` state lacks (DUNS-20). */
+  onRetry: () => void;
 };
 
 /** Why the day offers no removal (DUNS-03, DUNS-04, DUNS-19, DUNS-20); `loading`, `none` and `removable` say nothing. */
@@ -75,17 +77,23 @@ export function DayDetail({ date, detail, onOpenTraining, removal }: DayDetailPr
   }
 
   const stale = detail.source === 'cache';
+  const unconfirmed = removal?.state === 'unconfirmed';
+  // One retry per screen: the copy label, the loads warning and the removal share it (DUNS-20).
+  const retry = () => {
+    detail.refetch();
+    if (unconfirmed) removal.onRetry();
+  };
   return (
     <View style={{ gap: spacing.lg }}>
       {header}
-      {stale ? <StaleLabel fetchedAt={detail.fetchedAt} onRetry={detail.refetch} /> : null}
+      {stale ? <StaleLabel fetchedAt={detail.fetchedAt} onRetry={retry} /> : null}
       <Text style={[typography.heading, { color: colors.text }]}>{detail.trainingType}</Text>
       {detail.loadsFailed ? (
         <View style={{ gap: spacing.md }}>
           <Text accessibilityRole="alert" style={[typography.body, { color: colors.warning }]}>
             Não foi possível carregar as cargas registradas.
           </Text>
-          {stale ? null : <Button label="Tentar de novo" onPress={detail.refetch} />}
+          {stale ? null : <Button label="Tentar de novo" onPress={retry} />}
         </View>
       ) : null}
       <View>
@@ -112,6 +120,7 @@ export function DayDetail({ date, detail, onOpenTraining, removal }: DayDetailPr
       {removal && REMOVAL_NOTICES[removal.state] ? (
         <Text style={[typography.body, { color: colors.textMuted }]}>{REMOVAL_NOTICES[removal.state]}</Text>
       ) : null}
+      {unconfirmed && !stale && !detail.loadsFailed ? <Button label="Tentar de novo" onPress={retry} /> : null}
       {message}
     </View>
   );

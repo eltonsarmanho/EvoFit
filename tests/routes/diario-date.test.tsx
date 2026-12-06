@@ -619,6 +619,38 @@ describe('DUNS-02..15: removing the schedule from the day', () => {
     expect(screen.queryByRole('button', REMOVE)).toBeNull();
   });
 
+  it('DUNS-20: only cycle-trainings unconfirmed: one "Tentar de novo" that reloads it and brings the button', async () => {
+    await putResponse(mockDb, '7', 'cycle-trainings', cyclesOf([{ date: DATE, has_executions: false }]), NOW.getTime());
+    getCycles.mockRejectedValue(new AppApiError('network'));
+    await open(DATE);
+    await screen.findByText('Não foi possível confirmar agora. Tente de novo mais tarde.');
+
+    expect(screen.getAllByRole('button', { name: 'Tentar de novo' })).toHaveLength(1);
+    getCycles.mockResolvedValue(cyclesOf([{ date: DATE, has_executions: false }]));
+    await fireEvent.press(screen.getByRole('button', { name: 'Tentar de novo' }));
+
+    expect(await screen.findByRole('button', REMOVE)).toBeTruthy();
+    expect(screen.queryByRole('button', { name: 'Tentar de novo' })).toBeNull();
+  });
+
+  it('DUNS-20: the day from the stored copy keeps a single "Tentar de novo" (the copy label one)', async () => {
+    await putResponse(mockDb, '7', exercisesCacheKey(DATE), workout, NOW.getTime());
+    getDay.mockRejectedValue(new AppApiError('network'));
+    getCycles.mockResolvedValue(cyclesOf([{ date: DATE, has_executions: false }]));
+    await open(DATE);
+    await screen.findByText('Não foi possível confirmar agora. Tente de novo mais tarde.');
+
+    expect(screen.getAllByRole('button', { name: 'Tentar de novo' })).toHaveLength(1);
+  });
+
+  it('DUNS-20: other states offer no "Tentar de novo" of the removal', async () => {
+    getCycles.mockResolvedValue(cyclesOf([{ date: DATE, has_executions: false }]));
+    await open(DATE);
+    await screen.findByRole('button', REMOVE);
+
+    expect(screen.queryByRole('button', { name: 'Tentar de novo' })).toBeNull();
+  });
+
   it('DUNS-20: a stored copy does not hide a conclusion (has_executions wins)', async () => {
     await putResponse(mockDb, '7', 'cycle-trainings', cyclesOf([{ date: DATE, has_executions: true }]), NOW.getTime());
     getCycles.mockRejectedValue(new AppApiError('network'));

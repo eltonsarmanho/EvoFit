@@ -490,12 +490,12 @@ Lacunas Minor da validação, com decisões do responsável. Onde o spec era omi
 
 **Done when**:
 
-- [ ] Teste: motivo só `cycle-trainings` da cópia mostra um único "Tentar de novo"; ao tocar, recarrega e o botão de remover aparece
-- [ ] Teste: dia da cópia mostra um único "Tentar de novo" (o do selo)
-- [ ] Spec e `CLAUDE.md` citam `unconfirmed`
-- [ ] Gate (full) e commit atômico, sem push
+- [x] Teste: motivo só `cycle-trainings` da cópia mostra um único "Tentar de novo"; ao tocar, recarrega e o botão de remover aparece
+- [x] Teste: dia da cópia mostra um único "Tentar de novo" (o do selo)
+- [x] Spec e `CLAUDE.md` citam `unconfirmed`
+- [x] Gate (full) e commit atômico, sem push
 
 **Tests**: integration
 **Gate**: full
 **Commit**: `feat(diary): offer a retry when the removal is unconfirmed`
-**Status**: Pending
+**Status**: Done
