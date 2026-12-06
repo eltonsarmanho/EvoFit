@@ -436,7 +436,7 @@ describe('VID-02, VID-03, VID-08, VID-09, VID-11: the video in the exercise card
     expect(screen.queryByTestId('youtube-player')).toBeNull();
 
     await fireEvent.press(screen.getAllByRole('button', { name: 'Ver vídeo' })[0]);
-    expect(screen.getByTestId('youtube-player').props.videoId).toBe('dQw4w9WgXcQ');
+    expect(screen.getByTestId('youtube-player').props.player.videoId).toBe('dQw4w9WgXcQ');
     expect(screen.getByRole('button', { name: 'Fechar vídeo' })).toBeTruthy();
     expect(screen.getAllByRole('button', { name: 'Ver vídeo' })).toHaveLength(1); // only exercise 2 still offers it
 
@@ -493,10 +493,10 @@ describe('VID-02, VID-03, VID-08, VID-09, VID-11: the video in the exercise card
     await openWorkoutWithVideos();
     await fireEvent.press(screen.getAllByRole('button', { name: 'Ver vídeo' })[0]);
 
-    await fireEvent(screen.getByTestId('youtube-player'), 'error', { nativeEvent: {} });
+    await act(async () => screen.getByTestId('youtube-player').props.player.emit('error', { code: 101, message: 'x' }));
 
-    expect(screen.getByText('Não foi possível carregar o vídeo (sem código).')).toBeTruthy();
-    expect(logged.filter((line) => line.includes('[video]'))).toEqual(["'[video] erro undefined'"]);
+    expect(screen.getByText('Não foi possível carregar o vídeo (código 101).')).toBeTruthy();
+    expect(logged.filter((line) => line.includes('[video]'))).toEqual(["'[video] erro 101'"]);
     expect(screen.queryByTestId('youtube-player')).toBeNull();
     await fireEvent.press(screen.getAllByRole('button', { name: 'Abrir vídeo' })[0]);
     expect(WebBrowser.openBrowserAsync).toHaveBeenCalledWith(YOUTUBE_URL);

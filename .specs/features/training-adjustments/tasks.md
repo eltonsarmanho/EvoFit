@@ -853,17 +853,17 @@ Evidência de campo: o `react-native-youtube-iframe` não reproduziu no aparelho
 
 **Done when**:
 
-- [ ] O pacote recebe só o `videoId` validado por `classifyVideoUrl`, nunca o endereço cru; `useInlineHtml` ligado e sem `webViewUrl`
-- [ ] `autoplay` e `muted` falsos, `controls` verdadeiro
-- [ ] Fecha ao trocar de exercício e ao sair da tela; offline mostra "Vídeo precisa de internet."
-- [ ] `error` do player mostra "(código N)" e "Abrir vídeo" na hora; sem `ready` em 20 s é falha; em `__DEV__` uma linha `[video] erro <código|timeout>`, sem endereço, id nem carga
-- [ ] Filtro de navegação da auditoria; `webViewProps` sem acesso a arquivos, sem janelas extras, sem conteúdo misto
-- [ ] Mutações: passar o endereço cru, não fechar ao trocar de exercício, não ir direto ao fallback derrubam algum teste
-- [ ] `react-native-youtube-iframe` removido (`package.json`, lockfile), `npx expo-doctor` 20/20 e `npm test` verde sem teste apagado ou enfraquecido
+- [x] O pacote recebe só o `videoId` validado por `classifyVideoUrl`, nunca o endereço cru; `useInlineHtml` ligado e sem `webViewUrl`
+- [x] `autoplay` e `muted` falsos, `controls` verdadeiro
+- [x] Fecha ao trocar de exercício e ao sair da tela; offline mostra "Vídeo precisa de internet."
+- [x] `error` do player mostra "(código N)" e "Abrir vídeo" na hora; sem `ready` em 20 s é falha; em `__DEV__` uma linha `[video] erro <código|timeout>`, sem endereço, id nem carga
+- [x] Filtro de navegação da auditoria; `webViewProps` sem acesso a arquivos, sem janelas extras, sem conteúdo misto
+- [x] Mutações: passar o endereço cru, não fechar ao trocar de exercício, não ir direto ao fallback derrubam algum teste
+- [x] `react-native-youtube-iframe` removido (`package.json`, lockfile), `npx expo-doctor` 20/20 e `npm test` verde sem teste apagado ou enfraquecido
 
 **Gate**: full + `npx expo-doctor`
 **Commit**: `feat(training): play exercise videos with react-native-youtube-bridge`
-**Status**: Pending
+**Status**: Done
 
 ---
 

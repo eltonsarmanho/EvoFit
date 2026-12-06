@@ -329,7 +329,7 @@ describe('VID-04: the video closes when the exercise changes or the screen is le
   it('opens the player for the exercise in view', async () => {
     await openWithVideo();
 
-    expect(screen.getByTestId('youtube-player').props.videoId).toBe('abcdefghi01');
+    expect(screen.getByTestId('youtube-player').props.player.videoId).toBe('abcdefghi01');
   });
 
   it('"Próximo" unmounts the player', async () => {

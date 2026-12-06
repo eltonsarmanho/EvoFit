@@ -13,17 +13,18 @@ const ID = 'dQw4w9WgXcQ';
 async function renderPlayer(onFailure = jest.fn(), id = ID) {
   await render(<VideoPlayer id={id} onFailure={onFailure} />);
   const props = screen.getByTestId('youtube-player').props;
-  return { onFailure, props, web: props.webViewProps };
+  const emit = (type: string, data?: unknown) => act(async () => props.player.emit(type, data));
+  return { onFailure, props, player: props.player, web: props.webViewProps, emit };
 }
 
 describe('VID-02: the player receives the validated id', () => {
-  it('passes only the video id, with its own local page and the app origin', async () => {
-    const { props } = await renderPlayer();
+  it('passes only the video id, with the inline page, the YouTube controls and no autoplay', async () => {
+    const { props, player } = await renderPlayer();
 
-    expect(props.videoId).toBe(ID);
-    expect(props.useLocalHTML).toBe(true);
-    expect(props.baseUrlOverride).toBe('https://com.evofit.app');
-    expect(props.play).toBe(false);
+    expect(player.videoId).toBe(ID);
+    expect(props.useInlineHtml).toBe(true);
+    expect(props.webViewUrl).toBeUndefined();
+    expect(player.config).toEqual({ autoplay: false, controls: true, playsinline: false, rel: false, muted: false });
   });
 
   it('the id it gets is the one classifyVideoUrl validated, never the raw address', async () => {
@@ -31,11 +32,11 @@ describe('VID-02: the player receives the validated id', () => {
     const source = classifyVideoUrl(raw);
     if (source?.kind !== 'youtube') throw new Error('expected a youtube source');
 
-    const { props } = await renderPlayer(jest.fn(), source.id);
+    const { player, props } = await renderPlayer(jest.fn(), source.id);
 
-    expect(props.videoId).toBe(ID);
-    expect(JSON.stringify(props)).not.toContain('autoplay');
-    expect(JSON.stringify(props)).not.toContain('watch?v=');
+    expect(player.videoId).toBe(ID);
+    expect(JSON.stringify({ ...props, player: undefined, ...player })).not.toContain('watch?v=');
+    expect(JSON.stringify(player.config)).not.toContain('list');
   });
 
   it('has a 16:9 box and an accessibility label', async () => {
@@ -46,10 +47,18 @@ describe('VID-02: the player receives the validated id', () => {
     expect(style.aspectRatio).toBeCloseTo(16 / 9);
     expect(style.width).toBe('100%');
   });
+
+  it('destroys the player when it is closed', async () => {
+    const { player } = await renderPlayer();
+
+    await screen.unmount();
+
+    expect(player.destroy).toHaveBeenCalledTimes(1);
+  });
 });
 
 describe('VID-10: the player is locked down', () => {
-  it('turns off file access, popups, mixed content and link previews', async () => {
+  it('turns off file access, popups and mixed content', async () => {
     const { web } = await renderPlayer();
 
     expect(web.allowFileAccess).toBe(false);
@@ -58,9 +67,7 @@ describe('VID-10: the player is locked down', () => {
     expect(web.javaScriptCanOpenWindowsAutomatically).toBe(false);
     expect(web.setSupportMultipleWindows).toBe(false);
     expect(web.mixedContentMode).toBe('never');
-    expect(web.allowsLinkPreview).toBe(false);
     expect(web.originWhitelist).toEqual(['*']);
-    expect(web.mediaPlaybackRequiresUserAction).toBe(true);
   });
 
   it('lets only its own page and the embed of its own id load', async () => {
@@ -68,7 +75,7 @@ describe('VID-10: the player is locked down', () => {
     const allow = (url: string, isTopFrame: boolean) => web.onShouldStartLoadWithRequest({ url, isTopFrame });
 
     expect(allow('about:blank', true)).toBe(true);
-    expect(allow('https://com.evofit.app/', true)).toBe(true);
+    expect(allow('https://localhost/', true)).toBe(true);
     expect(allow(`https://www.youtube.com/embed/${ID}?enablejsapi=1`, false)).toBe(true);
     // Android reports every request as the top frame: the own embed must still get through
     expect(allow(`https://www.youtube.com/embed/${ID}?enablejsapi=1`, true)).toBe(true);
@@ -76,7 +83,7 @@ describe('VID-10: the player is locked down', () => {
     expect(allow('https://www.youtube.com/embed/AAAAAAAAAAA', false)).toBe(false);
     expect(allow(`https://www.youtube.com/watch?v=${ID}`, true)).toBe(false);
     expect(allow('https://evil.example/', true)).toBe(false);
-    expect(allow('https://lonelycpp.github.io/react-native-youtube-iframe/iframe_v2.html', true)).toBe(false);
+    expect(allow('https://react-native-youtube-bridge.pages.dev/?videoId=x', true)).toBe(false);
     expect(allow('javascript:alert(1)', true)).toBe(false);
   });
 
@@ -105,6 +112,7 @@ describe('VID-10: the player is locked down', () => {
       ['http:', `http://www.youtube.com/embed/${ID}`],
       ['intent:', `intent://youtu.be/${ID}#Intent;scheme=https;end`],
       ['the YouTube app scheme', `vnd.youtube://${ID}`],
+      ['a YouTube watch page (the package default opens it in the YouTube app)', `https://www.youtube.com/watch?v=${ID}`],
       ['a third-party https page', 'https://evil.example/'],
     ])('blocks %s and never hands it to Linking', async (_name, url) => {
       expect(await decide(url, true)).toBe(false);
@@ -113,7 +121,7 @@ describe('VID-10: the player is locked down', () => {
     });
 
     it('still lets the own page and the own embed through', async () => {
-      expect(await decide('https://com.evofit.app/', true)).toBe(true);
+      expect(await decide('https://localhost/', true)).toBe(true);
       expect(await decide(`https://www.youtube.com/embed/${ID}?enablejsapi=1`, false)).toBe(true);
       expect(await decide(`https://www.youtube.com/embed/${ID}?enablejsapi=1`, true)).toBe(true);
       expect(open).not.toHaveBeenCalled();
@@ -121,9 +129,9 @@ describe('VID-10: the player is locked down', () => {
   });
 
   it('follows the id it was given', async () => {
-    const { props, web } = await renderPlayer(jest.fn(), 'AAAAAAAAAAA');
+    const { player, web } = await renderPlayer(jest.fn(), 'AAAAAAAAAAA');
 
-    expect(props.videoId).toBe('AAAAAAAAAAA');
+    expect(player.videoId).toBe('AAAAAAAAAAA');
     expect(web.onShouldStartLoadWithRequest({ url: `https://www.youtube.com/embed/${ID}`, isTopFrame: false })).toBe(false);
   });
 });
@@ -135,59 +143,50 @@ describe('VID-07: load failures are reported', () => {
   });
   afterEach(() => jest.restoreAllMocks());
 
-  it('a player error calls onFailure at once, with the code', async () => {
-    const { onFailure, props } = await renderPlayer();
+  // Every error goes straight to the fallback: waiting 20 s for a player that already said it will not
+  // play only delays "Abrir vídeo" (101/150/152/153 embed not allowed, 100 unavailable, 1001 WebView).
+  it.each([
+    [100, '100'],
+    [101, '101'],
+    [150, '150'],
+    [152, '152'],
+    [153, '153'],
+    [1001, '1001'],
+    [-2, '-2'],
+  ])('the player error %p calls onFailure at once with its code, without waiting for the 20 s', async (code, shown) => {
+    jest.useFakeTimers();
+    try {
+      const { onFailure, emit } = await renderPlayer();
 
-    await act(async () => props.onError('video_not_found'));
+      await emit('error', { code, message: 'x' });
 
-    expect(onFailure).toHaveBeenCalledTimes(1);
-    expect(onFailure).toHaveBeenCalledWith({ reason: 'player', code: '100', log: '100' });
+      expect(onFailure).toHaveBeenCalledTimes(1);
+      expect(onFailure).toHaveBeenCalledWith({ code: shown, log: shown });
+    } finally {
+      jest.useRealTimers();
+    }
   });
 
-  // 152/153 reach the package's onError as undefined; 101 and 150 share one name. Both go straight to the
-  // fallback: waiting 20 s for a player that already said it will not play only delays "Abrir vídeo".
-  it.each([[undefined, 'identification', null], ['embed_not_allowed', 'embed', '101/150']])(
-    'the player error %p goes to the fallback without waiting for the 20 s',
-    async (name, reason, code) => {
-      jest.useFakeTimers();
-      try {
-        const { onFailure, props } = await renderPlayer();
+  it('an error without a usable code still goes to the fallback, with no code', async () => {
+    const { onFailure, emit } = await renderPlayer();
 
-        await act(async () => props.onError(name));
-
-        expect(onFailure).toHaveBeenCalledTimes(1);
-        expect(onFailure).toHaveBeenCalledWith(expect.objectContaining({ reason, code }));
-      } finally {
-        jest.useRealTimers();
-      }
-    },
-  );
-
-  it('WebView error and HTTP error call onFailure with their reason', async () => {
-    const { onFailure, web } = await renderPlayer();
-
-    await act(async () => web.onError({ nativeEvent: {} }));
-    await act(async () => web.onHttpError({ nativeEvent: { statusCode: 403 } }));
+    await emit('error', { code: 'https://evil.example/', message: 'x' });
+    await emit('error', undefined);
 
     expect(onFailure).toHaveBeenCalledTimes(2);
-    expect(onFailure).toHaveBeenNthCalledWith(1, expect.objectContaining({ reason: 'webview', code: null }));
-    expect(onFailure).toHaveBeenNthCalledWith(2, expect.objectContaining({ reason: 'http', code: null }));
+    expect(onFailure).toHaveBeenNthCalledWith(1, { code: null, log: 'desconhecido' });
+    expect(onFailure).toHaveBeenNthCalledWith(2, { code: null, log: 'desconhecido' });
   });
 
   describe('the development diagnostic', () => {
     const logged = () => warn.mock.calls.map((call) => call.join(' '));
 
-    it.each([
-      ['an unnamed player error', (p: Awaited<ReturnType<typeof renderPlayer>>) => p.props.onError(undefined), '[video] erro undefined'],
-      ['a named player error', (p: Awaited<ReturnType<typeof renderPlayer>>) => p.props.onError('embed_not_allowed'), '[video] erro 101/150'],
-      ['a WebView error', (p: Awaited<ReturnType<typeof renderPlayer>>) => p.web.onError({ nativeEvent: { description: `https://evil.example/${ID}` } }), '[video] erro webview'],
-      ['an HTTP error', (p: Awaited<ReturnType<typeof renderPlayer>>) => p.web.onHttpError({ nativeEvent: { statusCode: 403, url: `https://x.example/${ID}` } }), '[video] erro http 403'],
-    ])('logs one line for %s, with no address, id or payload', async (_name, fail, line) => {
-      const player = await renderPlayer();
+    it('logs one line per error, with the code and no address, id or payload', async () => {
+      const { emit } = await renderPlayer();
 
-      await act(async () => fail(player));
+      await emit('error', { code: 101, message: `https://evil.example/${ID}` });
 
-      expect(logged()).toEqual([line]);
+      expect(logged()).toEqual(['[video] erro 101']);
       expect(logged().join('')).not.toMatch(new RegExp(`${ID}|youtube|evil|://`, 'i'));
     });
 
@@ -207,9 +206,8 @@ describe('VID-07: load failures are reported', () => {
       const dev = (globalThis as { __DEV__?: boolean }).__DEV__;
       (globalThis as { __DEV__?: boolean }).__DEV__ = false;
       try {
-        const { props, web } = await renderPlayer();
-        await act(async () => props.onError(undefined));
-        await act(async () => web.onError({ nativeEvent: {} }));
+        const { emit } = await renderPlayer();
+        await emit('error', { code: 101 });
       } finally {
         (globalThis as { __DEV__?: boolean }).__DEV__ = dev;
       }
@@ -221,8 +219,8 @@ describe('VID-07: load failures are reported', () => {
   it('does not report a failure while loading normally, nor after it is ready', async () => {
     jest.useFakeTimers();
     try {
-      const { onFailure, props } = await renderPlayer();
-      await act(async () => props.onReady());
+      const { onFailure, emit } = await renderPlayer();
+      await emit('ready', {});
       await act(async () => jest.advanceTimersByTime(PLAYER_READY_TIMEOUT_MS * 2));
 
       expect(onFailure).not.toHaveBeenCalled();
@@ -240,7 +238,7 @@ describe('VID-07: load failures are reported', () => {
       await act(async () => jest.advanceTimersByTime(1));
 
       expect(onFailure).toHaveBeenCalledTimes(1);
-      expect(onFailure).toHaveBeenCalledWith({ reason: 'timeout', code: null, log: 'timeout' });
+      expect(onFailure).toHaveBeenCalledWith({ code: null, log: 'timeout' });
     } finally {
       jest.useRealTimers();
     }

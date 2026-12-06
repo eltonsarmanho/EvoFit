@@ -2,12 +2,10 @@ import {
   classifyVideoUrl,
   failureLog,
   failureMessage,
-  httpFailure,
   isAllowedPlayerRequest,
   PLAYER_BASE_URL,
   playerErrorFailure,
   PLAYER_TIMEOUT_FAILURE,
-  WEBVIEW_FAILURE,
 } from '@/features/training/domain/video';
 
 const ID = 'dQw4w9WgXcQ';
@@ -172,12 +170,12 @@ describe('VID-10: isAllowedPlayerRequest', () => {
   const top = (url: string, id = ID) => isAllowedPlayerRequest({ url, isTopFrame: true }, id);
   const anywhere = (url: string, id = ID) => frame(url, id) || top(url, id);
 
-  it('exposes the app origin (not a YouTube address) as the player page address', () => {
-    expect(PLAYER_BASE_URL).toBe('https://com.evofit.app');
+  it('the player page address is the package default base URL, not a YouTube address', () => {
+    expect(PLAYER_BASE_URL).toBe('https://localhost/');
   });
 
   it('accepts about:blank, about:srcdoc, the own page and the own embed', () => {
-    for (const url of ['about:blank', 'about:srcdoc', `${PLAYER_BASE_URL}/`, EMBED, `${EMBED}?enablejsapi=1&origin=https%3A%2F%2Fcom.evofit.app`]) {
+    for (const url of ['about:blank', 'about:srcdoc', PLAYER_BASE_URL, EMBED, `${EMBED}?enablejsapi=1&origin=https%3A%2F%2Flocalhost`]) {
       expect(frame(url)).toBe(true);
       expect(top(url)).toBe(true);
     }
@@ -191,28 +189,30 @@ describe('VID-10: isAllowedPlayerRequest', () => {
     expect(isAllowedPlayerRequest({ url: EMBED }, ID)).toBe(true);
   });
 
-  describe('S2: the page is exactly the app origin', () => {
+  describe('S2: the page is exactly the package base URL', () => {
     it.each([
-      ['the page', 'https://com.evofit.app/'],
-      ['the page without the slash', 'https://com.evofit.app'],
-      ['the page in upper case', 'HTTPS://COM.EVOFIT.APP/'],
+      ['the page', 'https://localhost/'],
+      ['the page without the slash', 'https://localhost'],
+      ['the page in upper case', 'HTTPS://LOCALHOST/'],
     ])('accepts %s', (_name, url) => {
       expect(anywhere(url)).toBe(true);
     });
 
     it.each([
-      ['a query', 'https://com.evofit.app/?x'],
-      ['an empty query', 'https://com.evofit.app/?'],
-      ['a fragment', 'https://com.evofit.app/#f'],
-      ['an empty fragment', 'https://com.evofit.app/#'],
-      ['another path', 'https://com.evofit.app/watch'],
-      ['http', 'http://com.evofit.app/'],
-      ['another port', 'https://com.evofit.app:8443/'],
-      ['userinfo', 'https://u:p@com.evofit.app/'],
-      ['a parent domain', 'https://evofit.app/'],
-      ['a lookalike suffix', 'https://com.evofit.app.evil.com/'],
-      ['intent:', 'intent://com.evofit.app/#Intent;scheme=https;end'],
-      ['the old YouTube page', 'https://www.youtube.com/'],
+      ['a query', 'https://localhost/?x'],
+      ['an empty query', 'https://localhost/?'],
+      ['a fragment', 'https://localhost/#f'],
+      ['an empty fragment', 'https://localhost/#'],
+      ['another path', 'https://localhost/watch'],
+      ['http', 'http://localhost/'],
+      ['another port', 'https://localhost:8443/'],
+      ['userinfo', 'https://u:p@localhost/'],
+      ['a lookalike prefix', 'https://localhost.example/'],
+      ['a lookalike suffix', 'https://localhost.evil.com/'],
+      ['another loopback name', 'https://127.0.0.1/'],
+      ['intent:', 'intent://localhost/#Intent;scheme=https;end'],
+      ['the YouTube home page', 'https://www.youtube.com/'],
+      ['the package default hosted page', 'https://react-native-youtube-bridge.pages.dev/'],
     ])('rejects %s', (_name, url) => {
       expect(anywhere(url)).toBe(false);
     });
@@ -238,7 +238,7 @@ describe('VID-10: isAllowedPlayerRequest', () => {
     ['intent: shaped like the embed', `intent://www.youtube.com/embed/${ID}#Intent;scheme=https;end`],
     ['youtube app scheme', `vnd.youtube://${ID}`],
     ['lookalike host', `https://www.youtube.com.evil.com/embed/${ID}`],
-    ['a third-party host', 'https://lonelycpp.github.io/react-native-youtube-iframe/iframe_v2.html'],
+    ['a third-party host', 'https://react-native-youtube-bridge.pages.dev/?videoId=x'],
     ['userinfo naming the real host', `https://www.youtube.com@evil.com/embed/${ID}`],
     ['userinfo on the real host', `https://u:p@www.youtube.com/embed/${ID}`],
     ['another port', `https://www.youtube.com:8443/embed/${ID}`],
@@ -259,7 +259,7 @@ describe('VID-10: isAllowedPlayerRequest', () => {
 
   it.each(['', 'short', '../x', 'abcdefghijkl', 'a/b', '?'])('refuses everything for the invalid id %j', (id) => {
     expect(frame(`https://www.youtube.com/embed/${id}`, id)).toBe(false);
-    expect(top(`${PLAYER_BASE_URL}/`, id)).toBe(false);
+    expect(top(PLAYER_BASE_URL, id)).toBe(false);
     expect(top('about:blank', id)).toBe(false);
   });
 
@@ -270,43 +270,24 @@ describe('VID-10: isAllowedPlayerRequest', () => {
 });
 
 describe('VID-07: why the player failed', () => {
-  it.each([
-    ['invalid_parameter', '2', 'player'],
-    ['HTML5_error', '5', 'player'],
-    ['video_not_found', '100', 'player'],
-    ['embed_not_allowed', '101/150', 'embed'],
-  ])('the package error %s is code %s', (name, code, reason) => {
-    expect(playerErrorFailure(name)).toEqual({ reason, code, log: code });
+  it.each([2, 5, 100, 101, 150, 152, 153, 1000, 1001, 1002, 1003, 1004, -2, -3])('the player error code %p is shown as it is', (code) => {
+    expect(playerErrorFailure(code)).toEqual({ code: String(code), log: String(code) });
+    expect(failureMessage(playerErrorFailure(code))).toBe(`Não foi possível carregar o vídeo (código ${code}).`);
+    expect(failureLog(playerErrorFailure(code))).toBe(`[video] erro ${code}`);
   });
 
-  it.each([[undefined], [null], ['unknown'], [{ nativeEvent: {} }], [153]])(
-    'a nameless package error (%p) is 152/153 probable: reason identification, no code',
-    (name) => {
-      expect(playerErrorFailure(name)).toEqual({ reason: 'identification', code: null, log: 'undefined' });
+  it.each([[undefined], [null], ['101'], [1.5], [NaN], [{ code: 101 }], ['https://evil.example/dQw4w9WgXcQ']])(
+    'a code that is not an integer (%p) is "sem código" and never reaches the text or the log',
+    (code) => {
+      expect(playerErrorFailure(code)).toEqual({ code: null, log: 'desconhecido' });
+      expect(failureMessage(playerErrorFailure(code))).toBe('Não foi possível carregar o vídeo (sem código).');
+      expect(failureLog(playerErrorFailure(code))).toBe('[video] erro desconhecido');
     },
   );
 
-  it('describes the timeout, the WebView error and the HTTP error', () => {
-    expect(PLAYER_TIMEOUT_FAILURE).toEqual({ reason: 'timeout', code: null, log: 'timeout' });
-    expect(WEBVIEW_FAILURE).toEqual({ reason: 'webview', code: null, log: 'webview' });
-    expect(httpFailure(403)).toEqual({ reason: 'http', code: null, log: 'http 403' });
-    for (const status of [undefined, 'x', 1.5, NaN, '403 https://evil.example']) {
-      expect(httpFailure(status)).toEqual({ reason: 'http', code: null, log: 'http' });
-    }
-  });
-
-  it('the student sees the YouTube code or "sem código"', () => {
-    expect(failureMessage(playerErrorFailure('embed_not_allowed'))).toBe('Não foi possível carregar o vídeo (código 101/150).');
-    expect(failureMessage(playerErrorFailure('video_not_found'))).toBe('Não foi possível carregar o vídeo (código 100).');
-    expect(failureMessage(playerErrorFailure(undefined))).toBe('Não foi possível carregar o vídeo (sem código).');
+  it('describes the timeout', () => {
+    expect(PLAYER_TIMEOUT_FAILURE).toEqual({ code: null, log: 'timeout' });
     expect(failureMessage(PLAYER_TIMEOUT_FAILURE)).toBe('Não foi possível carregar o vídeo (sem código).');
-  });
-
-  it('the log line has the agreed format and nothing else', () => {
-    expect(failureLog(playerErrorFailure('video_not_found'))).toBe('[video] erro 100');
-    expect(failureLog(playerErrorFailure(undefined))).toBe('[video] erro undefined');
     expect(failureLog(PLAYER_TIMEOUT_FAILURE)).toBe('[video] erro timeout');
-    expect(failureLog(httpFailure(500))).toBe('[video] erro http 500');
-    expect(failureLog(WEBVIEW_FAILURE)).toBe('[video] erro webview');
   });
 });

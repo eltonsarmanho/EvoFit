@@ -8,11 +8,11 @@ const PATH_FORMS = new Set(['shorts', 'embed', 'live', 'v']);
 const EMBED_HOST = 'www.youtube.com';
 
 /**
- * Origin the player page claims (`baseUrl` of the package's local HTML): the app's public reverse-DNS
- * identifier, which is how the YouTube player identifies who embeds it (no origin is error 153). The
- * WebView never fetches it. Once the app has a bundle id / package, this must equal it.
+ * Address of the player's own page: the `baseUrl` that `react-native-youtube-bridge` gives its inline HTML
+ * when no `webViewUrl` is passed (YoutubeView.tsx). Only the navigation filter uses it; the WebView never
+ * fetches it. It is the default that played on the device: change it only together with the package.
  */
-export const PLAYER_BASE_URL = 'https://com.evofit.app';
+export const PLAYER_BASE_URL = 'https://localhost/';
 
 function parse(value: unknown): URL | null {
   if (typeof value !== 'string') return null;
@@ -64,40 +64,21 @@ export function isAllowedPlayerRequest(request: { url?: unknown; isTopFrame?: bo
   const url = parse(request.url);
   if (!url || url.protocol !== 'https:' || !isPlainHost(url)) return false;
   if (url.hostname === EMBED_HOST) return url.pathname === `/embed/${id}`; // the player's own parameters ride in the query
-  return url.href === `${PLAYER_BASE_URL}/`;
+  return url.href === PLAYER_BASE_URL;
 }
 
 /**
- * Why the player failed (VID-07). `code` is what the student sees (a YouTube error number, or none) and
+ * Why the player failed (VID-07). `code` is what the student sees (the player's `error.code`, or none) and
  * `log` what the development diagnostic prints; neither carries an address, the video id or any payload.
  */
-export type PlayerFailure = {
-  reason: 'identification' | 'embed' | 'player' | 'timeout' | 'http' | 'webview';
-  code: string | null;
-  log: string;
-};
+export type PlayerFailure = { code: string | null; log: string };
 
-// The package turns the YouTube error number into a name and keeps one name for 101 and 150; any other
-// number (152 and 153 among them) reaches `onError` as undefined.
-const PLAYER_ERRORS: Record<string, { reason: 'embed' | 'player'; code: string }> = {
-  invalid_parameter: { reason: 'player', code: '2' },
-  HTML5_error: { reason: 'player', code: '5' },
-  video_not_found: { reason: 'player', code: '100' },
-  embed_not_allowed: { reason: 'embed', code: '101/150' },
-};
-
-/** The package's `onError` argument: a known name, or anything else (152/153 probable: no identification). */
-export function playerErrorFailure(name: unknown): PlayerFailure {
-  const known = typeof name === 'string' && Object.prototype.hasOwnProperty.call(PLAYER_ERRORS, name) ? PLAYER_ERRORS[name] : null;
-  return known ? { ...known, log: known.code } : { reason: 'identification', code: null, log: 'undefined' };
+/** The package's `error.code` (YouTube 2, 5, 100, 101, 150, 152, 153; the package's own 1000 to 1004, -2, -3). */
+export function playerErrorFailure(code: unknown): PlayerFailure {
+  return Number.isInteger(code) ? { code: String(code), log: String(code) } : { code: null, log: 'desconhecido' };
 }
 
-export const PLAYER_TIMEOUT_FAILURE: PlayerFailure = { reason: 'timeout', code: null, log: 'timeout' };
-export const WEBVIEW_FAILURE: PlayerFailure = { reason: 'webview', code: null, log: 'webview' };
-
-export function httpFailure(status: unknown): PlayerFailure {
-  return { reason: 'http', code: null, log: Number.isInteger(status) ? `http ${status}` : 'http' };
-}
+export const PLAYER_TIMEOUT_FAILURE: PlayerFailure = { code: null, log: 'timeout' };
 
 export function failureMessage(failure: PlayerFailure): string {
   return `Não foi possível carregar o vídeo (${failure.code ? `código ${failure.code}` : 'sem código'}).`;
