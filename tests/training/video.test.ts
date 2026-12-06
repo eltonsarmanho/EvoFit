@@ -160,52 +160,58 @@ describe('VID-10: adversarial addresses never become a player source', () => {
 describe('VID-10: isAllowedPlayerRequest', () => {
   const frame = (url: string, id = ID) => isAllowedPlayerRequest({ url, isTopFrame: false }, id);
   const top = (url: string, id = ID) => isAllowedPlayerRequest({ url, isTopFrame: true }, id);
+  const anywhere = (url: string, id = ID) => frame(url, id) || top(url, id);
 
-  it('exposes the YouTube origin as the player page address', () => {
-    expect(PLAYER_BASE_URL).toBe('https://www.youtube.com');
+  it('exposes the app origin (not a YouTube address) as the player page address', () => {
+    expect(PLAYER_BASE_URL).toBe('https://com.evofit.app');
   });
 
-  it('accepts about:blank, the own page as top frame and the own embed as a frame', () => {
-    expect(top('about:blank')).toBe(true);
-    expect(top(`${PLAYER_BASE_URL}/`)).toBe(true);
-    expect(frame(EMBED)).toBe(true);
-    expect(frame(`${EMBED}?enablejsapi=1&origin=https%3A%2F%2Fwww.youtube.com`)).toBe(true);
-  });
-
-  describe('S2: the top frame is exactly the player page', () => {
-    it.each([
-      ['the page', 'https://www.youtube.com/'],
-      ['the page without the slash', 'https://www.youtube.com'],
-      ['the page in upper case', 'HTTPS://WWW.YOUTUBE.COM/'],
-    ])('accepts %s', (_name, url) => {
+  it('accepts about:blank, about:srcdoc, the own page and the own embed', () => {
+    for (const url of ['about:blank', 'about:srcdoc', `${PLAYER_BASE_URL}/`, EMBED, `${EMBED}?enablejsapi=1&origin=https%3A%2F%2Fcom.evofit.app`]) {
+      expect(frame(url)).toBe(true);
       expect(top(url)).toBe(true);
+    }
+  });
+
+  // Android always reports isTopFrame = true (react-native-webview TopShouldStartLoadWithRequestEvent.kt) and
+  // iOS compares the URL with the main document, so the player's own iframe can arrive as the top frame.
+  it('accepts the own embed even when the WebView reports it as the top frame', () => {
+    expect(top(EMBED)).toBe(true);
+    expect(top(`${EMBED}?enablejsapi=1`)).toBe(true);
+    expect(isAllowedPlayerRequest({ url: EMBED }, ID)).toBe(true);
+  });
+
+  describe('S2: the page is exactly the app origin', () => {
+    it.each([
+      ['the page', 'https://com.evofit.app/'],
+      ['the page without the slash', 'https://com.evofit.app'],
+      ['the page in upper case', 'HTTPS://COM.EVOFIT.APP/'],
+    ])('accepts %s', (_name, url) => {
+      expect(anywhere(url)).toBe(true);
     });
 
     it.each([
-      ['a query', 'https://www.youtube.com/?x'],
-      ['an empty query', 'https://www.youtube.com/?'],
-      ['a fragment', 'https://www.youtube.com/#f'],
-      ['an empty fragment', 'https://www.youtube.com/#'],
-      ['another path', 'https://www.youtube.com/watch'],
-      ['the feed', 'https://www.youtube.com/feed/subscriptions'],
-      ['the embed path as top frame', `https://www.youtube.com/embed/${ID}`],
-      ['http', 'http://www.youtube.com/'],
-      ['intent:', 'intent://www.youtube.com/#Intent;scheme=https;end'],
-      ['the YouTube app scheme', 'vnd.youtube://www.youtube.com/'],
-      ['another host', 'https://youtube.com/'],
+      ['a query', 'https://com.evofit.app/?x'],
+      ['an empty query', 'https://com.evofit.app/?'],
+      ['a fragment', 'https://com.evofit.app/#f'],
+      ['an empty fragment', 'https://com.evofit.app/#'],
+      ['another path', 'https://com.evofit.app/watch'],
+      ['http', 'http://com.evofit.app/'],
+      ['another port', 'https://com.evofit.app:8443/'],
+      ['userinfo', 'https://u:p@com.evofit.app/'],
+      ['a parent domain', 'https://evofit.app/'],
+      ['a lookalike suffix', 'https://com.evofit.app.evil.com/'],
+      ['intent:', 'intent://com.evofit.app/#Intent;scheme=https;end'],
+      ['the old YouTube page', 'https://www.youtube.com/'],
     ])('rejects %s', (_name, url) => {
-      expect(top(url)).toBe(false);
+      expect(anywhere(url)).toBe(false);
     });
   });
 
-  it('treats a request without isTopFrame as the top frame', () => {
-    expect(isAllowedPlayerRequest({ url: `${PLAYER_BASE_URL}/` }, ID)).toBe(true);
-    expect(isAllowedPlayerRequest({ url: EMBED }, ID)).toBe(false);
-  });
-
-  it('does not accept the embed as the top frame, nor the page as a frame', () => {
-    expect(top(EMBED)).toBe(false);
-    expect(frame(`${PLAYER_BASE_URL}/`)).toBe(false);
+  it('refuses YouTube pages other than the own embed, in any frame', () => {
+    for (const url of ['https://www.youtube.com/feed/subscriptions', `https://www.youtube.com/watch?v=${ID}`, 'https://www.youtube.com/embed/AAAAAAAAAAA']) {
+      expect(anywhere(url)).toBe(false);
+    }
   });
 
   it.each([
@@ -216,8 +222,10 @@ describe('VID-10: isAllowedPlayerRequest', () => {
     ['http', `http://www.youtube.com/embed/${ID}`],
     ['javascript:', 'javascript:alert(1)'],
     ['data:', 'data:text/html,hi'],
+    ['blob:', 'blob:https://www.youtube.com/0b2f4c1e-0000-4000-8000-000000000000'],
     ['file:', 'file:///etc/passwd'],
     ['intent:', `intent://youtu.be/${ID}#Intent;end`],
+    ['intent: shaped like the embed', `intent://www.youtube.com/embed/${ID}#Intent;scheme=https;end`],
     ['youtube app scheme', `vnd.youtube://${ID}`],
     ['lookalike host', `https://www.youtube.com.evil.com/embed/${ID}`],
     ['a third-party host', 'https://lonelycpp.github.io/react-native-youtube-iframe/iframe_v2.html'],
@@ -229,7 +237,7 @@ describe('VID-10: isAllowedPlayerRequest', () => {
     ['an encoded slash', `${EMBED}%2F..`],
     ['the embed root', 'https://www.youtube.com/embed/'],
     ['about:blank with a payload', 'about:blank#x'],
-    ['about:srcdoc', 'about:srcdoc'],
+    ['about:srcdoc with a payload', 'about:srcdoc#x'],
     ['an empty string', ''],
     ['whitespace', '   '],
     ['a protocol-relative form', `//www.youtube.com/embed/${ID}`],
@@ -241,6 +249,7 @@ describe('VID-10: isAllowedPlayerRequest', () => {
 
   it.each(['', 'short', '../x', 'abcdefghijkl', 'a/b', '?'])('refuses everything for the invalid id %j', (id) => {
     expect(frame(`https://www.youtube.com/embed/${id}`, id)).toBe(false);
+    expect(top(`${PLAYER_BASE_URL}/`, id)).toBe(false);
     expect(top('about:blank', id)).toBe(false);
   });
 

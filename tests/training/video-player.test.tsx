@@ -17,12 +17,12 @@ async function renderPlayer(onFailure = jest.fn(), id = ID) {
 }
 
 describe('VID-02: the player receives the validated id', () => {
-  it('passes only the video id, with its own local page and the YouTube origin', async () => {
+  it('passes only the video id, with its own local page and the app origin', async () => {
     const { props } = await renderPlayer();
 
     expect(props.videoId).toBe(ID);
     expect(props.useLocalHTML).toBe(true);
-    expect(props.baseUrlOverride).toBe('https://www.youtube.com');
+    expect(props.baseUrlOverride).toBe('https://com.evofit.app');
     expect(props.play).toBe(false);
   });
 
@@ -68,8 +68,11 @@ describe('VID-10: the player is locked down', () => {
     const allow = (url: string, isTopFrame: boolean) => web.onShouldStartLoadWithRequest({ url, isTopFrame });
 
     expect(allow('about:blank', true)).toBe(true);
-    expect(allow('https://www.youtube.com/', true)).toBe(true);
+    expect(allow('https://com.evofit.app/', true)).toBe(true);
     expect(allow(`https://www.youtube.com/embed/${ID}?enablejsapi=1`, false)).toBe(true);
+    // Android reports every request as the top frame: the own embed must still get through
+    expect(allow(`https://www.youtube.com/embed/${ID}?enablejsapi=1`, true)).toBe(true);
+    expect(allow('https://www.youtube.com/', true)).toBe(false);
     expect(allow('https://www.youtube.com/embed/AAAAAAAAAAA', false)).toBe(false);
     expect(allow(`https://www.youtube.com/watch?v=${ID}`, true)).toBe(false);
     expect(allow('https://evil.example/', true)).toBe(false);
@@ -110,8 +113,9 @@ describe('VID-10: the player is locked down', () => {
     });
 
     it('still lets the own page and the own embed through', async () => {
-      expect(await decide('https://www.youtube.com/', true)).toBe(true);
+      expect(await decide('https://com.evofit.app/', true)).toBe(true);
       expect(await decide(`https://www.youtube.com/embed/${ID}?enablejsapi=1`, false)).toBe(true);
+      expect(await decide(`https://www.youtube.com/embed/${ID}?enablejsapi=1`, true)).toBe(true);
       expect(open).not.toHaveBeenCalled();
     });
   });

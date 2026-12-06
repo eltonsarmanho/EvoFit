@@ -17,7 +17,8 @@ type VideoPlayerProps = {
 
 /**
  * In-card YouTube player (VID-02): `react-native-youtube-iframe` with its own local page (no
- * third-party host) and a WebView locked to that page and the embed of its own video (VID-10).
+ * third-party host) and a WebView locked to that page and the embed of its own video (VID-10). The page's origin is the app's
+ * identifier, not a YouTube address.
  */
 export function VideoPlayer({ id, onFailure }: VideoPlayerProps) {
   const { colors, radius } = useTheme();
@@ -49,7 +50,7 @@ export function VideoPlayer({ id, onFailure }: VideoPlayerProps) {
           // '*' so the WebView hands every request to the filter below; any narrower list would send what it
           // excludes (http:, intent:, vnd.youtube:) to Linking.openURL before the filter runs (VID-10)
           originWhitelist: ['*'],
-          onShouldStartLoadWithRequest: (request: { url: string; isTopFrame?: boolean }) => isAllowedPlayerRequest(request, id),
+          onShouldStartLoadWithRequest: (request: { url: string }) => isAllowedPlayerRequest(request, id),
           onError: () => failure.current(),
           onHttpError: () => failure.current(),
           javaScriptEnabled: true,

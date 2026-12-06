@@ -5,10 +5,14 @@ export type VideoSource = { kind: 'youtube'; id: string } | { kind: 'external'; 
 const YOUTUBE_ID = /^[A-Za-z0-9_-]{11}$/;
 const YOUTUBE_HOSTS = new Set(['youtube.com', 'www.youtube.com', 'm.youtube.com', 'youtube-nocookie.com', 'www.youtube-nocookie.com']);
 const PATH_FORMS = new Set(['shorts', 'embed', 'live', 'v']);
-const PLAYER_HOST = 'www.youtube.com';
+const EMBED_HOST = 'www.youtube.com';
 
-/** Origin the player page claims (the YouTube player refuses a page with no origin, error 153). */
-export const PLAYER_BASE_URL = `https://${PLAYER_HOST}`;
+/**
+ * Origin the player page claims (`baseUrl` of the package's local HTML): the app's public reverse-DNS
+ * identifier, which is how the YouTube player identifies who embeds it (no origin is error 153). The
+ * WebView never fetches it. Once the app has a bundle id / package, this must equal it.
+ */
+export const PLAYER_BASE_URL = 'https://com.evofit.app';
 
 function parse(value: unknown): URL | null {
   if (typeof value !== 'string') return null;
@@ -49,14 +53,16 @@ export function classifyVideoUrl(value: string): VideoSource | null {
 }
 
 /**
- * Requests the player's WebView may make: `about:blank`; as the top frame only its own page
- * (exactly the base address, with no query or fragment); as a frame only the embed of its own video. Anything else is refused.
+ * Requests the player's WebView may make: `about:blank` and `about:srcdoc`; its own page (exactly the base
+ * address, with no query or fragment); the embed of its own video. Android always reports `isTopFrame` as
+ * true and iOS compares with the main document, so `isTopFrame` is ignored: the address alone decides.
+ * Anything else is refused.
  */
 export function isAllowedPlayerRequest(request: { url?: unknown; isTopFrame?: boolean }, id: string): boolean {
   if (!YOUTUBE_ID.test(id)) return false;
-  if (request.url === 'about:blank') return true;
+  if (request.url === 'about:blank' || request.url === 'about:srcdoc') return true;
   const url = parse(request.url);
-  if (!url || url.protocol !== 'https:' || url.hostname !== PLAYER_HOST || !isPlainHost(url)) return false;
-  // the page is exactly the base address (no query, no fragment); the embed carries the player's own parameters
-  return request.isTopFrame === false ? url.pathname === `/embed/${id}` : url.href === `${PLAYER_BASE_URL}/`;
+  if (!url || url.protocol !== 'https:' || !isPlainHost(url)) return false;
+  if (url.hostname === EMBED_HOST) return url.pathname === `/embed/${id}`; // the player's own parameters ride in the query
+  return url.href === `${PLAYER_BASE_URL}/`;
 }

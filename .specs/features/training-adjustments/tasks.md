@@ -766,14 +766,14 @@ O player de T21 (`baseUrl` `https://www.youtube.com`) também não tocou no apar
 
 **Done when**:
 
-- [ ] `baseUrlOverride` é `PLAYER_BASE_URL` (`https://com.evofit.app`), com `useLocalHTML`
-- [ ] Aceita a página (só exata), `about:blank`, `about:srcdoc` e o embed do próprio id em qualquer quadro; rejeita outro id, `http:`, `intent:`, `vnd.youtube:`, `data:`, `blob:`, `javascript:`, outros hosts e caminhos, consulta e fragmento na página
-- [ ] Mutação: bloquear o embed no quadro principal derruba o teste; aceitar `intent:` derruba o teste
-- [ ] Gate (full) e commit atômico, sem push
+- [x] `baseUrlOverride` é `PLAYER_BASE_URL` (`https://com.evofit.app`), com `useLocalHTML`
+- [x] Aceita a página (só exata), `about:blank`, `about:srcdoc` e o embed do próprio id em qualquer quadro; rejeita outro id, `http:`, `intent:`, `vnd.youtube:`, `data:`, `blob:`, `javascript:`, outros hosts e caminhos, consulta e fragmento na página
+- [x] Mutação: bloquear o embed no quadro principal derruba o teste; aceitar `intent:` derruba o teste
+- [x] Gate (full) e commit atômico, sem push
 
 **Gate**: full
 **Commit**: `fix(training): set the app origin and allow the embed in any frame`
-**Status**: Pending
+**Status**: Done
 
 ---
 
