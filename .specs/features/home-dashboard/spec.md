@@ -118,6 +118,18 @@ A aba Início ainda é um placeholder provisório (saudação e "Sair"). O aluno
 
 ---
 
+### P1: Saber quem é o professor ⭐ MVP
+
+**User Story**: As a aluno, I want ver o nome do meu professor na Início so that eu saiba quem acompanha meu treino.
+
+**Acceptance Criteria**:
+
+1. WHERE o servidor informa o professor responsável pelo aluno the system SHALL exibir na Início, abaixo da saudação, "Professor responsável: <nome>", e SHALL NOT exibir a linha quando não houver nome.  <!-- HOME-20 -->
+
+**Independent Test**: entrar com um aluno que tem professor e ver o nome na Início.
+
+---
+
 ## Edge Cases
 
 - WHEN o app fica aberto de um dia para o outro THEN the system SHALL mostrar o novo dia ao voltar ao primeiro plano (HOME-16).
@@ -166,5 +178,6 @@ A aba Início ainda é um placeholder provisório (saudação e "Sair"). O aluno
 | HOME-17 | P1: Estado, offline e atualização | Specify | Verified |
 | HOME-18 | P1: Estado, offline e atualização | Specify | Verified |
 | HOME-19 | P1: Estado, offline e atualização | Specify | Verified |
+| HOME-20 | P1: Saber quem é o professor | - | Implemented |
 
-**Coverage:** 19 total, 19 mapped to tasks (T1-T9), 0 unmapped, 19 verified (`validation.md`).
+**Coverage:** 19 total, 19 mapped to tasks (T1-T9), 0 unmapped, 19 verified (`validation.md`). HOME-20, pedida depois, vem do campo `trainer_name` de `GET /users/profile` (servidor publicado necessário).

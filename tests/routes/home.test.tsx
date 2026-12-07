@@ -7,6 +7,7 @@ import { Alert, AppState, Text, type AppStateStatus } from 'react-native';
 
 import { sessionManager } from '@/features/auth/session';
 import { AppApiError } from '@/services/api/errors';
+import { getProfile } from '@/services/endpoints/profile';
 import {
   getCalendarMonth,
   getCycleTrainings,
@@ -274,6 +275,51 @@ describe('HOME-14: offline and stored copies', () => {
 
     expect(screen.queryByText('Atualizado há', { exact: false })).toBeNull();
     expect(screen.queryByText(/^Sem conexão/)).toBeNull();
+  });
+});
+
+describe('HOME-20: the responsible trainer', () => {
+  const profile = {
+    name: 'Maria Souza',
+    email: 'maria@example.com',
+    birthdate: null,
+    gender: null,
+    height: null,
+    weight: null,
+  };
+  const read = jest.mocked(getProfile);
+  afterEach(() => read.mockImplementation(() => new Promise(() => undefined)));
+
+  it('shows the name under the greeting', async () => {
+    read.mockResolvedValue({ ...profile, trainer_name: 'Carla Nunes' });
+    await open();
+
+    expect(await screen.findByText('Professor responsável: Carla Nunes')).toBeTruthy();
+  });
+
+  it.each([
+    ['the student has no trainer', { trainer_name: null }],
+    ['the server does not tell', {}],
+    ['the name is blank', { trainer_name: '  ' }],
+  ])('shows no line when %s', async (_name, extra) => {
+    read.mockClear();
+    read.mockResolvedValue({ ...profile, ...extra });
+    await open();
+    await screen.findByText('2 de 4 treinos');
+    await waitFor(() => expect(read).toHaveBeenCalled());
+
+    expect(screen.queryByText(/Professor responsável/)).toBeNull();
+  });
+
+  it('reads the name again on pull to refresh', async () => {
+    read.mockResolvedValue({ ...profile, trainer_name: 'Carla Nunes' });
+    await open();
+    await screen.findByText('Professor responsável: Carla Nunes');
+    read.mockResolvedValue({ ...profile, trainer_name: 'Bruno Reis' });
+
+    await act(async () => screen.getByTestId('home-scroll').props.refreshControl.props.onRefresh());
+
+    expect(await screen.findByText('Professor responsável: Bruno Reis')).toBeTruthy();
   });
 });
 

@@ -13,7 +13,12 @@ const fields = {
 };
 
 /** `data` of `GET /users/profile`; anything else the server sends is dropped before the stored copy. */
-export const profileSchema = z.object({ ...fields, has_password: z.boolean().optional() });
+export const profileSchema = z.object({
+  ...fields,
+  has_password: z.boolean().optional(),
+  /** Name of the responsible trainer; absent on a server that does not tell. */
+  trainer_name: z.string().nullish(),
+});
 export type Profile = z.infer<typeof profileSchema>;
 
 const readSchema = z.object({ data: profileSchema });

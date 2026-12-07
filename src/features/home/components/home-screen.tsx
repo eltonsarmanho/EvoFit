@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { RefreshControl, ScrollView, StyleSheet, Text } from 'react-native';
+import { RefreshControl, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { StaleLabel } from '@/features/diary/components/stale-label';
@@ -9,23 +9,28 @@ import { RecentList } from '@/features/home/components/recent-list';
 import { TodayCard } from '@/features/home/components/today-card';
 import { WeekCard } from '@/features/home/components/week-card';
 import { useHome } from '@/features/home/use-home';
+import { useProfile } from '@/features/profile/queries';
 import { GarminCard } from '@/features/garmin/components/garmin-card';
 import { OfflineBanner } from '@/features/training/components/offline-banner';
 import { useTheme } from '@/theme/use-theme';
 
 /**
- * The Início: greeting, today's workout, the week and the latest workouts, with pull to refresh. "Sair"
+ * The Início: greeting, the responsible trainer, today's workout, the week and the latest workouts, with pull to refresh. "Sair"
  * lives in the Perfil tab (PROF-07).
  */
 export function HomeScreen() {
   const { colors, spacing, typography } = useTheme();
   const name = useSession((state) => state.session?.user.name ?? null);
   const home = useHome();
+  const profile = useProfile();
+  const trainer = profile.data?.data.trainer_name?.trim();
   const [refreshing, setRefreshing] = useState(false);
 
   const onRefresh = async () => {
     setRefreshing(true);
     try {
+      // The name rarely changes, so a slow profile read never holds the indicator.
+      void profile.refetch();
       await home.refresh();
     } finally {
       setRefreshing(false);
@@ -38,9 +43,13 @@ export function HomeScreen() {
         testID="home-scroll"
         contentContainerStyle={{ padding: spacing.lg, gap: spacing.lg }}
         refreshControl={<RefreshControl refreshing={refreshing} onRefresh={() => void onRefresh()} tintColor={colors.primary} />}>
-        <Text numberOfLines={1} ellipsizeMode="tail" style={[typography.title, { color: colors.text }]}>
-          {greeting(name)}
-        </Text>
+        <View style={{ gap: spacing.xs }}>
+          <Text numberOfLines={1} ellipsizeMode="tail" style={[typography.title, { color: colors.text }]}>
+            {greeting(name)}
+          </Text>
+          {/* No line limit: a long name wraps instead of being cut, also with large fonts. */}
+          {trainer ? <Text style={[typography.body, { color: colors.textMuted }]}>Professor responsável: {trainer}</Text> : null}
+        </View>
         <OfflineBanner />
         {home.stale !== null ? <StaleLabel fetchedAt={home.stale} onRetry={home.retry} /> : null}
         <TodayCard status={home.status.today} card={home.todayCard} today={home.today} next={home.next} onRetry={home.retry} />
