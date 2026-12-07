@@ -325,11 +325,11 @@ Correções da primeira verificação (`validation.md`), em ordem. A lacuna 5 (c
 
 **Done when**:
 
-- [ ] Máxima do próprio treino, só atividades do relógio, nomes técnicos
-- [ ] Gate (full) e commit atômico, sem push
+- [x] Máxima do próprio treino, só atividades do relógio, nomes técnicos
+- [x] Gate (full) e commit atômico, sem push
 
 **Commit**: `fix(evolution): explain what the heart-rate zones really compare`
-**Status**: Pending
+**Status**: Done
 
 ---
 

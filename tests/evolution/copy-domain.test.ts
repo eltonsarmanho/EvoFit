@@ -114,6 +114,26 @@ describe('"Como ler" texts (ECL-03, ECL-04)', () => {
     for (let zone = 0; zone <= 5; zone += 1) expect(ZONE_HELP).toContain(zoneTitle(zone));
   });
 
+  it('the zone help gives the technical names and warns what a high zone does not mean', () => {
+    for (const name of [
+      'Repouso ou Aquecimento leve',
+      'Recuperação Ativa',
+      'Aeróbico Leve',
+      'Aeróbico Moderado',
+      'Limiar Anaeróbico',
+      'Alta Intensidade / VO2 Máx.',
+    ])
+      expect(ZONE_HELP).toContain(`(${name})`);
+    expect(ZONE_HELP).toContain('Um treino leve e de ritmo constante pode aparecer numa zona alta');
+  });
+
+  it('both helps say that only watch activities with heart rate count', () => {
+    for (const help of [LOAD_HELP, ZONE_HELP]) {
+      expect(help).toContain('Só contam atividades do relógio com frequência cardíaca');
+      expect(help).toContain('treinos de musculação registrados no app não entram');
+    }
+  });
+
   it('the weekly help explains the bars and the partial weeks', () => {
     expect(WEEK_HELP).toContain('pontos de esforço');
     expect(WEEK_HELP).toContain('primeira e a última semana');

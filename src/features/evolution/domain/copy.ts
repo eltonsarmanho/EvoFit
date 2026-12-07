@@ -97,9 +97,13 @@ export function effortText(value: number): string {
 
 const SEE_TRAINER = 'É uma orientação geral, não um diagnóstico. Em caso de dúvida, fale com seu treinador.';
 
+const WATCH_ONLY =
+  'Só contam atividades do relógio com frequência cardíaca; treinos de musculação registrados no app não entram.';
+
 /** "Como ler" of the load block (ECL-03): effort and points, what the two lines compare and up to when, the ranges. */
 export const LOAD_HELP = [
   'O esforço de um treino é um número de pontos que combina quanto tempo você treinou com o quanto o seu coração trabalhou (o nome técnico é TRIMP).',
+  WATCH_ONLY,
   '"Últimos 7 dias" é a média diária de pontos de esforço de uma semana. "Média de 4 semanas" é a média diária de 28 dias: o seu ritmo habitual. A comparação vai até o seu último treino, não até hoje.',
   'O status compara as duas linhas (o nome técnico é ACWR): quantas vezes o esforço recente é o seu habitual.',
   'Ritmo equilibrado: de 0,8× a 1,3×. Abaixo do seu ritmo: menos de 0,8×, treinou menos que o habitual. Esforço subindo: acima de 1,3× e abaixo de 1,5×, evite aumentar mais por enquanto. Esforço muito acima do habitual: 1,5× ou mais, aumentos bruscos podem aumentar a chance de lesão e de cansaço excessivo; considere aliviar.',
@@ -108,17 +112,20 @@ export const LOAD_HELP = [
   SEE_TRAINER,
 ].join('\n\n');
 
-/** "Como ler" of the intensity block (ECL-04): the zone definition and the six ranges of the server. */
+/** "Como ler" of the intensity block (ECL-04): the zone definition, the six ranges and names of the server. */
 export const ZONE_HELP = [
   'A zona mostra o nível de esforço do coração em uma sessão de treino. Ela compara a frequência cardíaca média da sessão com a frequência máxima da própria sessão, e cada sessão conta uma vez.',
+  'Entre parênteses está o nome técnico de cada zona.',
   [
-    `${zoneTitle(0)}: menos de 50%`,
-    `${zoneTitle(1)}: de 50% a 60%`,
-    `${zoneTitle(2)}: de 60% a 70%`,
-    `${zoneTitle(3)}: de 70% a 80%`,
-    `${zoneTitle(4)}: de 80% a 90%`,
-    `${zoneTitle(5)}: 90% ou mais`,
+    `${zoneTitle(0)}: menos de 50% (Repouso ou Aquecimento leve)`,
+    `${zoneTitle(1)}: de 50% a 60% (Recuperação Ativa)`,
+    `${zoneTitle(2)}: de 60% a 70% (Aeróbico Leve)`,
+    `${zoneTitle(3)}: de 70% a 80% (Aeróbico Moderado)`,
+    `${zoneTitle(4)}: de 80% a 90% (Limiar Anaeróbico)`,
+    `${zoneTitle(5)}: 90% ou mais (Alta Intensidade / VO2 Máx.)`,
   ].join('\n'),
+  'Um treino leve e de ritmo constante pode aparecer numa zona alta, porque a comparação é com o pico do próprio treino, não com o seu máximo.',
+  WATCH_ONLY,
 ].join('\n\n');
 
 /** "Como ler" of the weekly block (ECL-03). */
