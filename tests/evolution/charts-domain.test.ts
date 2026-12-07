@@ -3,13 +3,13 @@ import {
   intensityRows,
   intensitySummary,
   latestLoad,
-  loadStatusText,
   loadSummary,
   weeklyStacks,
   weeklySummary,
   zoneIndex,
   zoneLabel,
 } from '@/features/evolution/domain/charts';
+import { statusCopy } from '@/features/evolution/domain/copy';
 import { formatDate, formatNumber } from '@/features/evolution/domain/format';
 import type { LoadPoint } from '@/services/endpoints/charts';
 
@@ -43,15 +43,15 @@ describe('zones (EVO-03)', () => {
   });
 });
 
-describe('loadStatusText (EVO-02)', () => {
+describe('status title (EVO-02, ECL-02)', () => {
   it.each([
-    ['optimal', 'Zona ótima'],
-    ['low', 'Subcarga'],
-    ['moderate', 'Atenção'],
-    ['high', 'Risco alto'],
-    ['unknown', 'Sem referência'],
+    ['optimal', 'Ritmo equilibrado'],
+    ['low', 'Abaixo do seu ritmo'],
+    ['moderate', 'Esforço subindo'],
+    ['high', 'Esforço muito acima do habitual'],
+    ['unknown', 'Ainda sem referência'],
   ] as const)('%s reads "%s"', (status, text) => {
-    expect(loadStatusText(status)).toBe(text);
+    expect(statusCopy(status).title).toBe(text);
   });
 });
 

@@ -23,7 +23,10 @@ const BAR_HEIGHT = 16;
 /** A value above 0 always gets a visible bar. */
 const MIN_BAR_WIDTH = 4;
 
-/** One horizontal bar per row, as wide as its share of the largest value; a zero row keeps its label and value (EVO-03). */
+/**
+ * One horizontal bar per row, as wide as its share of the largest value; a zero row keeps its label and value
+ * (EVO-03). The label and the value share the line above the bar, so a long label wraps instead of being cut (ECL-04).
+ */
 export function BarList({ rows, formatValue }: BarListProps) {
   const { colors, spacing, radius, typography } = useTheme();
   const max = Math.max(0, ...rows.map((row) => row.value));
@@ -37,10 +40,13 @@ export function BarList({ rows, formatValue }: BarListProps) {
             key={row.key}
             accessible
             accessibilityLabel={row.accessibilityLabel ?? `${row.label}: ${formatValue(row.value)}`}
-            style={{ flexDirection: 'row', alignItems: 'center', gap: spacing.sm }}
+            style={{ gap: spacing.xs }}
           >
-            <Text style={[typography.caption, { color: colors.text, width: 56 }]}>{row.label}</Text>
-            <View style={{ flex: 1, height: BAR_HEIGHT, borderRadius: radius.sm, backgroundColor: colors.surfaceMuted }}>
+            <View style={{ flexDirection: 'row', justifyContent: 'space-between', gap: spacing.sm }}>
+              <Text style={[typography.caption, { color: colors.text, flexShrink: 1 }]}>{row.label}</Text>
+              <Text style={[typography.caption, { color: colors.text, textAlign: 'right' }]}>{formatValue(row.value)}</Text>
+            </View>
+            <View style={{ height: BAR_HEIGHT, borderRadius: radius.sm, backgroundColor: colors.surfaceMuted }}>
               <View
                 testID={`bar-${row.key}`}
                 style={{
@@ -52,9 +58,6 @@ export function BarList({ rows, formatValue }: BarListProps) {
                 }}
               />
             </View>
-            <Text style={[typography.caption, { color: colors.text, minWidth: 32, textAlign: 'right' }]}>
-              {formatValue(row.value)}
-            </Text>
           </View>
         );
       })}

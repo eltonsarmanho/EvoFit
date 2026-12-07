@@ -56,6 +56,19 @@ describe('BarList (EVO-03, EVO-07)', () => {
     expect(screen.getByLabelText('Zona 2: 5')).toBeTruthy();
   });
 
+  it('writes a long zone name whole, with its value and unit, without a line limit (ECL-04)', async () => {
+    await render(
+      <BarList
+        rows={[{ key: 'a', label: 'Zona 1 · Muito leve', value: 4, color: 'zone1' }]}
+        formatValue={(value) => `${count(value)} sessões`}
+      />,
+    );
+
+    expect(screen.getByText('Zona 1 · Muito leve').props.numberOfLines).toBeUndefined();
+    expect(StyleSheet.flatten(screen.getByText('Zona 1 · Muito leve').props.style).width).toBeUndefined();
+    expect(screen.getByText('4 sessões')).toBeTruthy();
+  });
+
   it('reads the row accessibility label when given', async () => {
     await render(
       <BarList

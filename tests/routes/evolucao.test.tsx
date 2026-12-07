@@ -119,7 +119,7 @@ describe('EVO-01, EVO-21: the tab and its selector', () => {
   it('opens on Treino with 30 days, the tab selector and no native bar', async () => {
     await open();
 
-    expect(await screen.findByText('Zona ótima')).toBeTruthy();
+    expect(await screen.findByText('Ritmo equilibrado')).toBeTruthy();
     expect(screen).toHavePathname('/evolucao');
     expect(screen.getByRole('header', { name: 'Evolução' })).toBeTruthy();
     expect(screen.getByRole('tab', { name: 'Treino' }).props.accessibilityState.selected).toBe(true);
@@ -132,12 +132,12 @@ describe('EVO-01, EVO-21: the tab and its selector', () => {
   it('"Corpo" shows the measurements and hides the training blocks', async () => {
     historyMock.mockResolvedValue(oneMeasurement);
     await open();
-    await screen.findByText('Zona ótima');
+    await screen.findByText('Ritmo equilibrado');
 
     await fireEvent.press(screen.getByRole('tab', { name: 'Corpo' }));
 
     expect(await screen.findByText('Peso atual')).toBeTruthy();
-    expect(screen.queryByText('Zona ótima')).toBeNull();
+    expect(screen.queryByText('Ritmo equilibrado')).toBeNull();
     expect(screen.getByRole('tab', { name: 'Corpo' }).props.accessibilityState.selected).toBe(true);
   });
 
@@ -163,7 +163,7 @@ describe('EVO-18: offline and stored copies', () => {
     expect(await screen.findByText('Atualizado há 5 min')).toBeTruthy();
     expect(screen.getAllByText('Atualizado há 5 min')).toHaveLength(1);
     expect(screen.getByText(/^Sem conexão\. Seus registros/)).toBeTruthy();
-    expect(screen.getByText('Zona ótima')).toBeTruthy();
+    expect(screen.getByText('Ritmo equilibrado')).toBeTruthy();
 
     mockOnline = true;
     loadMock.mockResolvedValue(load);
@@ -177,7 +177,7 @@ describe('EVO-18: offline and stored copies', () => {
 
   it('online with fresh data shows neither the label nor the banner', async () => {
     await open();
-    await screen.findByText('Zona ótima');
+    await screen.findByText('Ritmo equilibrado');
 
     expect(screen.queryByText('Atualizado há', { exact: false })).toBeNull();
     expect(screen.queryByText(/^Sem conexão/)).toBeNull();
@@ -188,7 +188,7 @@ describe('EVO-18: offline and stored copies', () => {
     await putResponse(mockDb, '7', 'body-composition:history', oneMeasurement, NOW.getTime() - 2 * 3_600_000);
     historyMock.mockRejectedValue(new AppApiError('network'));
     await open();
-    await screen.findByText('Zona ótima');
+    await screen.findByText('Ritmo equilibrado');
     expect(screen.queryByText('Atualizado há', { exact: false })).toBeNull();
 
     await fireEvent.press(screen.getByRole('tab', { name: 'Corpo' }));
@@ -200,7 +200,7 @@ describe('EVO-18: offline and stored copies', () => {
 describe('EVO-19: pull to refresh', () => {
   it('reloads only the three charts of Treino, shows the indicator while it runs and clears it after', async () => {
     await open();
-    await screen.findByText('Zona ótima');
+    await screen.findByText('Ritmo equilibrado');
     loadMock.mockClear();
     intensityMock.mockClear();
     weeklyMock.mockClear();
@@ -221,7 +221,7 @@ describe('EVO-19: pull to refresh', () => {
 
   it('on Corpo reloads only the history', async () => {
     await open();
-    await screen.findByText('Zona ótima');
+    await screen.findByText('Ritmo equilibrado');
     await fireEvent.press(screen.getByRole('tab', { name: 'Corpo' }));
     await screen.findByText('Nenhuma medição registrada ainda.');
     loadMock.mockClear();
@@ -236,7 +236,7 @@ describe('EVO-19: pull to refresh', () => {
 
   it('clears the indicator when the reload fails', async () => {
     await open();
-    await screen.findByText('Zona ótima');
+    await screen.findByText('Ritmo equilibrado');
     for (const mock of [loadMock, intensityMock, weeklyMock]) mock.mockRejectedValue(new AppApiError('http', { status: 403 }));
 
     await act(async () => control().props.onRefresh());
@@ -255,7 +255,7 @@ describe('EVO-20: another user', () => {
     await open('/evolucao', 7);
 
     expect(await screen.findAllByText('Não foi possível carregar este gráfico.')).toHaveLength(3);
-    expect(screen.queryByText('Zona ótima')).toBeNull();
+    expect(screen.queryByText('Ritmo equilibrado')).toBeNull();
     expect(screen.queryByText('Atualizado há', { exact: false })).toBeNull();
   });
 });
@@ -270,7 +270,7 @@ describe('EVO-20: signing in as another user on the same device', () => {
       loadMock.mockResolvedValue(risky);
       historyMock.mockResolvedValue(oneMeasurement);
       const first = await open('/evolucao', 7);
-      expect(await screen.findByText('Risco alto')).toBeTruthy();
+      expect(await screen.findByText('Esforço muito acima do habitual')).toBeTruthy();
       await fireEvent.press(screen.getByRole('tab', { name: 'Corpo' }));
       expect(await screen.findByText('Peso atual')).toBeTruthy();
       // A's stored copies exist on the device when B arrives
@@ -285,7 +285,7 @@ describe('EVO-20: signing in as another user on the same device', () => {
       await open('/evolucao', 8);
 
       expect(await screen.findAllByText('Não foi possível carregar este gráfico.')).toHaveLength(3);
-      expect(screen.queryByText('Risco alto')).toBeNull();
+      expect(screen.queryByText('Esforço muito acima do habitual')).toBeNull();
       expect(screen.queryByText('Atualizado há', { exact: false })).toBeNull();
       await fireEvent.press(screen.getByRole('tab', { name: 'Corpo' }));
       expect(await screen.findByText('Não foi possível carregar as medições.')).toBeTruthy();
@@ -301,7 +301,7 @@ describe('EVO-20: signing in as another user on the same device', () => {
 describe('EVO-12, EVO-14, EVO-15: registering from Corpo', () => {
   const openForm = async () => {
     await open();
-    await screen.findByText('Zona ótima');
+    await screen.findByText('Ritmo equilibrado');
     await fireEvent.press(screen.getByRole('tab', { name: 'Corpo' }));
     await fireEvent.press(await screen.findByRole('button', { name: 'Registrar medição' }));
   };

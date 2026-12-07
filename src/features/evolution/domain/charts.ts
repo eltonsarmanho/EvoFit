@@ -1,5 +1,5 @@
 import { addDaysIso } from '@/features/training/domain/dates';
-import type { Intensity, LoadPoint, LoadStatus, WeeklyLoad } from '@/services/endpoints/charts';
+import type { Intensity, LoadPoint, WeeklyLoad } from '@/services/endpoints/charts';
 
 import { effortText, pointsNumber, pointsText, zoneTitle } from './copy';
 import { formatDate, formatNumber } from './format';
@@ -18,18 +18,6 @@ export function zoneIndex(name: string): number | null {
 export function zoneLabel(name: string): string | null {
   const index = zoneIndex(name);
   return index === null ? null : `Zona ${index}`;
-}
-
-const STATUS_TEXT: Record<LoadStatus, string> = {
-  optimal: 'Zona ótima',
-  low: 'Subcarga',
-  moderate: 'Atenção',
-  high: 'Risco alto',
-  unknown: 'Sem referência',
-};
-
-export function loadStatusText(status: LoadStatus): string {
-  return STATUS_TEXT[status];
 }
 
 /** The point of the latest date, whatever the order received; `null` for an empty series. */

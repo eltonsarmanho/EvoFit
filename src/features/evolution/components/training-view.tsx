@@ -1,11 +1,28 @@
 import type { UseQueryResult } from "@tanstack/react-query";
+import {
+  ChevronLeft,
+  ChevronRight,
+  CircleCheck,
+  CircleHelp,
+  TrendingDown,
+  TrendingUp,
+  TriangleAlert,
+  type LucideIcon,
+} from "lucide-react-native";
 import { useState, type ReactNode } from "react";
-import { ActivityIndicator, StyleSheet, Text, View } from "react-native";
+import {
+  ActivityIndicator,
+  Pressable,
+  StyleSheet,
+  Text,
+  View,
+} from "react-native";
 
 import { BarList } from "@/components/charts/bar-list";
 import { LineChart } from "@/components/charts/line-chart";
 import { StackedBars } from "@/components/charts/stacked-bars";
 import { Button } from "@/components/ui/button";
+import { HowToRead } from "@/components/ui/how-to-read";
 import { SegmentedControl } from "@/components/ui/segmented-control";
 import { StaleLabel } from "@/features/diary/components/stale-label";
 import {
@@ -13,17 +30,26 @@ import {
   intensityRows,
   intensitySummary,
   latestLoad,
-  loadStatusText,
   loadSummary,
   weekDetail,
   weeklyStacks,
   weeklySummary,
+  type WeekStack,
 } from "@/features/evolution/domain/charts";
-import { zoneTitle } from "@/features/evolution/domain/copy";
+import {
+  LOAD_HELP,
+  ratioText,
+  statusCopy,
+  WEEK_HELP,
+  zoneTitle,
+  ZONE_HELP,
+  type StatusIcon,
+} from "@/features/evolution/domain/copy";
 import { formatDate, formatNumber } from "@/features/evolution/domain/format";
 import { PERIODS, type TrainingReads } from "@/features/evolution/queries";
 import { localIsoDate } from "@/features/training/domain/dates";
 import type { Sourced } from "@/features/training/queries";
+import type { LoadStatus } from "@/services/endpoints/charts";
 import type { ThemeColors } from "@/theme/tokens";
 import { useTheme } from "@/theme/use-theme";
 
@@ -52,6 +78,8 @@ function useShown<T>(
 
 type BlockProps<T> = {
   title: string;
+  /** One plain sentence under the title saying what the chart shows (ECL-01, ECL-04, ECL-05). */
+  subtitle: string;
   query: UseQueryResult<Sourced<T>, unknown>;
   shown: Shown<T> | null;
   /**
@@ -65,7 +93,7 @@ type BlockProps<T> = {
 };
 
 /** One chart in its four states, independent of the others, with the period of what it draws (EVO-05, EVO-06). */
-function Block<T>({ title, query, shown, render }: BlockProps<T>) {
+function Block<T>({ title, subtitle, query, shown, render }: BlockProps<T>) {
   const { colors, spacing, radius, typography } = useTheme();
   const content = shown ? render(shown.read.data, shown.days) : null;
   const switching = shown !== null && query.isPending;
@@ -125,6 +153,9 @@ function Block<T>({ title, query, shown, render }: BlockProps<T>) {
       ]}
     >
       <Heading title={title} summary={content?.summary} />
+      <Text style={[typography.body, { color: colors.textMuted }]}>
+        {subtitle}
+      </Text>
       {shown ? (
         <Text style={[typography.caption, { color: colors.textMuted }]}>
           {`Últimos ${shown.days} dias`}
@@ -156,7 +187,7 @@ type TrainingViewProps = {
 
 /** The Treino view: period, load (acute x chronic with status), intensity and weekly load (EVO-02..07). */
 export function TrainingView({ days, onChangeDays, reads }: TrainingViewProps) {
-  const { colors, spacing, typography } = useTheme();
+  const { spacing } = useTheme();
   const load = useShown(reads.load, days);
   const intensity = useShown(reads.intensity, days);
   const weekly = useShown(reads.weekly, days);
@@ -165,7 +196,6 @@ export function TrainingView({ days, onChangeDays, reads }: TrainingViewProps) {
     shown?.read.source === "cache" ? [shown.read.fetchedAt] : [],
   );
   const stale = copies.length > 0 ? Math.min(...copies) : null;
-  const today = localIsoDate(new Date());
   const reload = () =>
     void Promise.allSettled(
       [reads.load, reads.intensity, reads.weekly].map((read) => read.refetch()),
@@ -185,7 +215,8 @@ export function TrainingView({ days, onChangeDays, reads }: TrainingViewProps) {
         onChange={onChangeDays}
       />
       <Block
-        title="Carga de treino"
+        title="Esforço dos seus treinos"
+        subtitle="Compara os últimos 7 dias com a sua média das últimas 4 semanas."
         query={reads.load}
         shown={load}
         render={(data, period) => {
@@ -194,14 +225,13 @@ export function TrainingView({ days, onChangeDays, reads }: TrainingViewProps) {
           const sorted = downsample(
             [...data.data].sort((a, b) => a.date.localeCompare(b.date)),
           );
-          const hasRatio = last.acwr !== null;
           return {
             node: (
               <View style={{ gap: spacing.md }}>
                 <LineChart
                   series={[
                     {
-                      name: "Carga aguda",
+                      name: "Últimos 7 dias",
                       color: "primary",
                       points: sorted.map((p) => ({
                         x: p.date,
@@ -209,7 +239,7 @@ export function TrainingView({ days, onChangeDays, reads }: TrainingViewProps) {
                       })),
                     },
                     {
-                      name: "Carga crônica",
+                      name: "Média de 4 semanas",
                       color: "primaryAccent",
                       points: sorted.map((p) => ({
                         x: p.date,
@@ -224,34 +254,15 @@ export function TrainingView({ days, onChangeDays, reads }: TrainingViewProps) {
                   integerAxis
                   unit="pontos de esforço"
                 />
-                <View style={{ gap: spacing.xs }}>
-                  <View style={[styles.statusRow, { gap: spacing.sm }]}>
-                    <Text
-                      style={[
-                        typography.body,
-                        styles.strong,
-                        { color: colors.text },
-                      ]}
-                    >
-                      {hasRatio
-                        ? loadStatusText(last.status)
-                        : loadStatusText("unknown")}
-                    </Text>
-                    <Text
-                      style={[typography.caption, { color: colors.textMuted }]}
-                    >{`em ${formatDate(last.date)}`}</Text>
-                  </View>
-                  {hasRatio ? (
-                    <Text
-                      style={[typography.body, { color: colors.text }]}
-                    >{`ACWR ${formatNumber(last.acwr!)}`}</Text>
-                  ) : null}
-                  <Text
-                    style={[typography.caption, { color: colors.textMuted }]}
-                  >
-                    {ADVICE_TEXT}
-                  </Text>
-                </View>
+                <StatusBlock
+                  status={last.acwr === null ? "unknown" : last.status}
+                  date={last.date}
+                  ratio={last.acwr}
+                />
+                <HowToRead
+                  text={LOAD_HELP}
+                  subject="esforço dos seus treinos"
+                />
               </View>
             ),
           };
@@ -259,30 +270,40 @@ export function TrainingView({ days, onChangeDays, reads }: TrainingViewProps) {
       />
       <Block
         title="Intensidade"
+        subtitle="Quantas sessões em cada nível de esforço do coração."
         query={reads.intensity}
         shown={intensity}
         render={(data, period) => {
           const rows = intensityRows(data.distribution);
           if (rows.length === 0) return null;
+          const sessions = (count: number) =>
+            `${formatNumber(count, 0)} ${count === 1 ? "sessão" : "sessões"}`;
           return {
             summary: intensitySummary(rows, period),
             node: (
-              <BarList
-                rows={rows.map((row) => ({
-                  key: String(row.zone),
-                  label: row.label,
-                  value: row.value,
-                  color: zoneColor(row.zone),
-                  accessibilityLabel: `${row.name}: ${formatNumber(row.value, 0)}`,
-                }))}
-                formatValue={(value) => formatNumber(value, 0)}
-              />
+              <View style={{ gap: spacing.md }}>
+                <BarList
+                  rows={rows.map((row) => ({
+                    key: String(row.zone),
+                    label: zoneTitle(row.zone),
+                    value: row.value,
+                    color: zoneColor(row.zone),
+                    accessibilityLabel: `${zoneTitle(row.zone)}: ${sessions(row.value)}`,
+                  }))}
+                  formatValue={sessions}
+                />
+                <HowToRead
+                  text={ZONE_HELP}
+                  subject="zonas de esforço do coração"
+                />
+              </View>
             ),
           };
         }}
       />
       <Block
-        title="Carga por semana"
+        title="Esforço por semana"
+        subtitle="Pontos de esforço de cada semana, divididos por nível de esforço do coração."
         query={reads.weekly}
         shown={weekly}
         render={(data, period) => {
@@ -290,25 +311,7 @@ export function TrainingView({ days, onChangeDays, reads }: TrainingViewProps) {
           if (stacks.length === 0) return null;
           return {
             summary: weeklySummary(stacks, period),
-            node: (
-              <StackedBars
-                columns={stacks.map((stack) => ({
-                  key: stack.date,
-                  label: formatDate(stack.date),
-                  total: stack.total,
-                  accessibilityLabel: weekDetail(stack, today).accessibilityLabel,
-                  segments: stack.segments.map((segment) => ({
-                    key: String(segment.zone),
-                    label: zoneTitle(segment.zone),
-                    value: segment.value,
-                    color: zoneColor(segment.zone),
-                  })),
-                }))}
-                formatValue={(value) => formatNumber(value, 0)}
-                unit="pontos de esforço"
-                axisCaption="semana de"
-              />
-            ),
+            node: <WeeklyContent stacks={stacks} period={period} />,
           };
         }}
       />
@@ -316,8 +319,179 @@ export function TrainingView({ days, onChangeDays, reads }: TrainingViewProps) {
   );
 }
 
+const STATUS_ICONS: Record<StatusIcon, LucideIcon> = {
+  check: CircleCheck,
+  down: TrendingDown,
+  up: TrendingUp,
+  alert: TriangleAlert,
+  help: CircleHelp,
+};
+
+type StatusBlockProps = {
+  status: LoadStatus;
+  date: string;
+  ratio: number | null;
+};
+
+/** The status of the last day: icon, title, sentence, date and ratio, never only a color (ECL-02). */
+function StatusBlock({ status, date, ratio }: StatusBlockProps) {
+  const { colors, spacing, typography } = useTheme();
+  const { title, message, icon, color } = statusCopy(status);
+  const Icon = STATUS_ICONS[icon];
+  const ratioLine = ratioText(ratio);
+  return (
+    <View
+      style={[
+        styles.status,
+        { borderLeftColor: colors[color], paddingLeft: spacing.md, gap: spacing.xs },
+      ]}
+    >
+      <View style={[styles.statusRow, { gap: spacing.sm }]}>
+        <Icon size={20} color={colors[color]} />
+        <Text
+          style={[typography.body, styles.strong, styles.fill, { color: colors.text }]}
+        >
+          {title}
+        </Text>
+      </View>
+      <Text style={[typography.caption, { color: colors.textMuted }]}>
+        {`em ${formatDate(date)}`}
+      </Text>
+      <Text style={[typography.body, { color: colors.text }]}>{message}</Text>
+      {ratioLine ? (
+        <Text style={[typography.body, { color: colors.text }]}>{ratioLine}</Text>
+      ) : null}
+      <Text style={[typography.caption, { color: colors.textMuted }]}>
+        {ADVICE_TEXT}
+      </Text>
+    </View>
+  );
+}
+
+/**
+ * The weekly chart with its week card (ECL-05, ECL-06). The week picked is remembered with its period, so a new
+ * period starts on its most recent week, and a week that no longer exists falls back to it too.
+ */
+function WeeklyContent({ stacks, period }: { stacks: WeekStack[]; period: number }) {
+  const { colors, spacing, radius, typography } = useTheme();
+  const [picked, setPicked] = useState<{ period: number; date: string } | null>(null);
+  const found =
+    picked?.period === period
+      ? stacks.findIndex((stack) => stack.date === picked.date)
+      : -1;
+  const index = found >= 0 ? found : stacks.length - 1;
+  const today = localIsoDate(new Date());
+  const details = stacks.map((stack) => weekDetail(stack, today));
+  const detail = details[index];
+  const select = (next: number) => setPicked({ period, date: stacks[next].date });
+
+  return (
+    <View style={{ gap: spacing.md }}>
+      <StackedBars
+        columns={stacks.map((stack, i) => ({
+          key: stack.date,
+          label: formatDate(stack.date),
+          total: stack.total,
+          accessibilityLabel: details[i].accessibilityLabel,
+          segments: stack.segments.map((segment) => ({
+            key: String(segment.zone),
+            label: zoneTitle(segment.zone),
+            value: segment.value,
+            color: zoneColor(segment.zone),
+          })),
+        }))}
+        formatValue={(value) => formatNumber(value, 0)}
+        unit="pontos de esforço"
+        axisCaption="semana de"
+        selectedIndex={index}
+        onSelect={select}
+      />
+      <View
+        accessibilityLiveRegion="polite"
+        style={{
+          backgroundColor: colors.surfaceMuted,
+          borderRadius: radius.md,
+          padding: spacing.md,
+          gap: spacing.sm,
+        }}
+      >
+        <View style={[styles.statusRow, { gap: spacing.xs }]}>
+          <WeekStep
+            label="Semana anterior"
+            disabled={index === 0}
+            onPress={() => select(index - 1)}
+            Icon={ChevronLeft}
+          />
+          <View style={styles.fill}>
+            <Text
+              accessibilityRole="header"
+              style={[typography.body, styles.strong, { color: colors.text }]}
+            >
+              {detail.heading}
+            </Text>
+            {detail.inProgress ? (
+              // Full text color: the muted one is below 4.5:1 on the muted card (WCAG 1.4.3).
+              <Text style={[typography.caption, { color: colors.text }]}>
+                (semana em andamento)
+              </Text>
+            ) : null}
+          </View>
+          <WeekStep
+            label="Próxima semana"
+            disabled={index === stacks.length - 1}
+            onPress={() => select(index + 1)}
+            Icon={ChevronRight}
+          />
+        </View>
+        {detail.rows.map((row) => (
+          <View key={row.zone} style={[styles.statusRow, { gap: spacing.sm }]}>
+            <View
+              style={[styles.dot, { backgroundColor: colors[zoneColor(row.zone)] }]}
+            />
+            <Text style={[typography.body, styles.fill, { color: colors.text }]}>
+              {row.text}
+            </Text>
+          </View>
+        ))}
+      </View>
+      <HowToRead text={WEEK_HELP} subject="esforço por semana" />
+    </View>
+  );
+}
+
+/** Previous or next week: a 44 pt button, since the bars of 14 weeks are narrower than a finger. */
+function WeekStep({
+  label,
+  disabled,
+  onPress,
+  Icon,
+}: {
+  label: string;
+  disabled: boolean;
+  onPress: () => void;
+  Icon: LucideIcon;
+}) {
+  const { colors } = useTheme();
+  return (
+    <Pressable
+      accessibilityRole="button"
+      accessibilityLabel={label}
+      accessibilityState={{ disabled }}
+      disabled={disabled}
+      onPress={onPress}
+      style={[styles.step, { opacity: disabled ? 0.4 : 1 }]}
+    >
+      <Icon size={22} color={colors.text} />
+    </Pressable>
+  );
+}
+
 const styles = StyleSheet.create({
   card: { borderWidth: 1 },
   strong: { fontWeight: "600" },
-  statusRow: { flexDirection: "row", alignItems: "baseline" },
+  fill: { flex: 1 },
+  status: { borderLeftWidth: 4 },
+  statusRow: { flexDirection: "row", alignItems: "center" },
+  dot: { width: 12, height: 12, borderRadius: 6 },
+  step: { width: 44, height: 44, alignItems: "center", justifyContent: "center" },
 });

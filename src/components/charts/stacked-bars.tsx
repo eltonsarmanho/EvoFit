@@ -37,6 +37,8 @@ const AXIS_WIDTH = 40;
 const DEFAULT_PLOT_WIDTH = 240;
 /** Width a date label needs (`semana de`), before the font scale. */
 const LABEL_WIDTH = 64;
+/** Axis texts grow with Dynamic Type up to this; the exact values stay in full-size text and in the labels. */
+const MAX_FONT_SCALE = 1.5;
 /** Columns above this get a thinner gap so 14 weeks still fit. */
 const MANY_COLUMNS = 8;
 
@@ -60,7 +62,7 @@ export function StackedBars({ columns, formatValue, unit, axisCaption, selectedI
 
   const gap = columns.length > MANY_COLUMNS ? 2 : spacing.xs;
   const pitch = (plotWidth + gap) / Math.max(1, columns.length);
-  const fontScale = Math.max(1, PixelRatio.getFontScale());
+  const fontScale = Math.min(MAX_FONT_SCALE, Math.max(1, PixelRatio.getFontScale()));
   const labelWidth = LABEL_WIDTH * fontScale;
   const axisHeight = Math.ceil(typography.caption.fontSize * 2.6 * fontScale);
   const step = Math.max(1, Math.ceil((labelWidth + gap) / pitch));
@@ -74,14 +76,15 @@ export function StackedBars({ columns, formatValue, unit, axisCaption, selectedI
       <View style={{ gap: spacing.sm }}>
         <Text style={[typography.caption, { color: colors.textMuted }]}>{unit}</Text>
         <View style={{ flexDirection: 'row', gap: spacing.xs }}>
-          <View style={{ width: AXIS_WIDTH, height: AREA_HEIGHT }}>
+          <View style={{ width: AXIS_WIDTH * fontScale, height: AREA_HEIGHT }}>
             {axis.ticks.map((tick) => (
               <Text
                 key={tick}
                 testID="y-label"
+                maxFontSizeMultiplier={MAX_FONT_SCALE}
                 style={[
                   typography.caption,
-                  { color: colors.textMuted, position: 'absolute', right: 0, top: y(tick) - typography.caption.fontSize / 2 - 2 },
+                  { color: colors.textMuted, position: 'absolute', right: 0, top: y(tick) - (typography.caption.fontSize * fontScale) / 2 - 2 },
                 ]}
               >
                 {formatValue(tick)}
@@ -160,8 +163,12 @@ export function StackedBars({ columns, formatValue, unit, axisCaption, selectedI
                   testID={`x-label-${columns[index].key}`}
                   style={{ position: 'absolute', top: 0, left: index * pitch, width: labelWidth }}
                 >
-                  <Text style={[typography.caption, { color: colors.textMuted }]}>{axisCaption}</Text>
-                  <Text style={[typography.caption, { color: colors.textMuted }]}>{columns[index].label}</Text>
+                  <Text maxFontSizeMultiplier={MAX_FONT_SCALE} style={[typography.caption, { color: colors.textMuted }]}>
+                    {axisCaption}
+                  </Text>
+                  <Text maxFontSizeMultiplier={MAX_FONT_SCALE} style={[typography.caption, { color: colors.textMuted }]}>
+                    {columns[index].label}
+                  </Text>
                 </View>
               ))}
             </View>

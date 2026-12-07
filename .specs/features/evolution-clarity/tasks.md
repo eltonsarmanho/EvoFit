@@ -184,16 +184,16 @@ T8 → T9
 
 **Done when**:
 
-- [ ] Títulos, subtítulos, legendas, unidades e frases exatos do spec; as palavras proibidas ausentes fora de "Como ler"
-- [ ] Os cinco status com ícone, título e frase; razão omitida quando nula
-- [ ] Tocar numa semana muda o cartão; mais recente selecionada por padrão e ao trocar o período; semana em andamento indicada
-- [ ] Testes existentes seguem verdes ou são atualizados só nos textos que o spec mudou, sem enfraquecer asserções
-- [ ] Gate (quick) e commit atômico, sem push
+- [x] Títulos, subtítulos, legendas, unidades e frases exatos do spec; as palavras proibidas ausentes fora de "Como ler"
+- [x] Os cinco status com ícone, título e frase; razão omitida quando nula
+- [x] Tocar numa semana muda o cartão; mais recente selecionada por padrão e ao trocar o período; semana em andamento indicada
+- [x] Testes existentes seguem verdes ou são atualizados só nos textos que o spec mudou, sem enfraquecer asserções
+- [x] Gate (quick) e commit atômico, sem push
 
 **Tests**: component
 **Gate**: quick
 **Commit**: `feat(evolution): explain the training charts in plain language`
-**Status**: Pending
+**Status**: Done
 
 ---
 

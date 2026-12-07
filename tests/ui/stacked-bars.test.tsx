@@ -205,9 +205,12 @@ describe('StackedBars date labels at 7, 30 and 90 days (ECL-05)', () => {
     await bars(list);
 
     const labels = written(list);
-    expect(labels[0].width).toBeCloseTo(64 * 1.6);
+    expect(labels[0].width).toBeCloseTo(64 * 1.5);
     for (let i = 1; i < labels.length; i += 1) expect(labels[i].left).toBeGreaterThanOrEqual(labels[i - 1].left + labels[i - 1].width);
     for (const label of labels) expect(label.left + label.width).toBeLessThanOrEqual(240);
+    // the axis texts stop growing where the room reserved for them stops, so they are never cut
+    expect(screen.getByText(weekLabel(0), HIDDEN).props.maxFontSizeMultiplier).toBe(1.5);
+    expect(screen.getAllByTestId('y-label')[0].props.maxFontSizeMultiplier).toBe(1.5);
   });
 
   it('hides the date labels from the screen reader: each column already says its week', async () => {
