@@ -120,9 +120,9 @@ Hoje o aluno só conecta o relógio Garmin pelo site, e as atividades só chegam
 | GARM-09 | P1: Conectar e desconectar | T6 | Implementing |
 | GARM-10 | P1: Conectar e desconectar | T6 | Implementing |
 | GARM-11 | P1: Sincronizar ao abrir | T4 | Implementing |
-| GARM-12 | P1: Sincronizar ao abrir | T6 | Implementing |
+| GARM-12 | P1: Sincronizar ao abrir | T7 | Implementing |
 | GARM-13 | P1: Sincronizar ao abrir | T6 | Implementing |
-| GARM-14 | P1: Sincronizar ao abrir | T6 | Implementing |
+| GARM-14 | P1: Sincronizar ao abrir | T7 | Implementing |
 | GARM-15 | P1: Sincronizar ao abrir | T3 | Implementing |
 | GARM-16 | P1: Sincronizar ao abrir | T3 | Implementing |
 | GARM-17 | P1: Sincronizar ao abrir | T4 | Implementing |

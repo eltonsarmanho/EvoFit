@@ -10,6 +10,7 @@ import { RecentList } from '@/features/home/components/recent-list';
 import { TodayCard } from '@/features/home/components/today-card';
 import { WeekCard } from '@/features/home/components/week-card';
 import { useHome } from '@/features/home/use-home';
+import { GarminCard } from '@/features/garmin/components/garmin-card';
 import { OfflineBanner } from '@/features/training/components/offline-banner';
 import { useSignOut } from '@/features/training/use-sign-out';
 import { useTheme } from '@/theme/use-theme';
@@ -48,6 +49,7 @@ export function HomeScreen() {
         <TodayCard status={home.status.today} card={home.todayCard} today={home.today} next={home.next} onRetry={home.retry} />
         <WeekCard status={home.status.week} week={home.week} onRetry={home.retry} />
         <RecentList recent={home.recent} />
+        <GarminCard />
         <Button label="Sair" variant="destructive" onPress={() => void requestSignOut()} />
       </ScrollView>
     </SafeAreaView>

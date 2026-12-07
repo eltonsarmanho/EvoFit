@@ -31,6 +31,9 @@ jest.mock('@/features/home/use-home', () => ({
   }),
 }));
 
+// The watch card reads its own state (tests/garmin).
+jest.mock('@/features/garmin/components/garmin-card', () => ({ GarminCard: () => null }));
+
 // Only the sign-out gate tests below put a database behind the screen; the rest keep the real opener.
 let mockDb: TestDb | null = null;
 jest.mock('@/services/local-store/expo-sqlite-db', () => {

@@ -10,6 +10,7 @@ import {
   TriangleAlert,
   type LucideIcon,
 } from "lucide-react-native";
+import { router } from "expo-router";
 import { useState, type ReactNode } from "react";
 import {
   ActivityIndicator,
@@ -94,10 +95,19 @@ type BlockProps<T> = {
     data: T,
     days: number,
   ) => { node: ReactNode; summary?: string } | null;
+  /** Shown under the empty text. */
+  emptyAction?: ReactNode;
 };
 
 /** One chart in its four states, independent of the others, with the period of what it draws (EVO-05, EVO-06). */
-function Block<T>({ title, subtitle, query, shown, render }: BlockProps<T>) {
+function Block<T>({
+  title,
+  subtitle,
+  query,
+  shown,
+  render,
+  emptyAction,
+}: BlockProps<T>) {
   const { colors, spacing, radius, typography } = useTheme();
   const content = shown ? render(shown.read.data, shown.days) : null;
   const switching = shown !== null && query.isPending;
@@ -115,9 +125,12 @@ function Block<T>({ title, subtitle, query, shown, render }: BlockProps<T>) {
         {content ? (
           content.node
         ) : (
-          <Text style={[typography.body, { color: colors.textMuted }]}>
-            {EMPTY_TEXT}
-          </Text>
+          <>
+            <Text style={[typography.body, { color: colors.textMuted }]}>
+              {EMPTY_TEXT}
+            </Text>
+            {emptyAction}
+          </>
         )}
       </>
     );
@@ -223,6 +236,13 @@ export function TrainingView({ days, onChangeDays, reads }: TrainingViewProps) {
         subtitle="Compara os últimos 7 dias com a sua média das últimas 4 semanas."
         query={reads.load}
         shown={load}
+        // One way in for the whole view: the activities of the three charts come from the watch.
+        emptyAction={
+          <Button
+            label="Relógio Garmin"
+            onPress={() => router.push("/relogio")}
+          />
+        }
         render={(data, period) => {
           const last = latestLoad(data.data);
           if (last === null) return null;

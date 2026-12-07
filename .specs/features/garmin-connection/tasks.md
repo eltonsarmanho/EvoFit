@@ -135,8 +135,8 @@ T1 → T2 → T3 → T4 → T5 → T6 → T7 → T8
 **Requirement**: GARM-12, GARM-14
 **Done when**:
 
-- [ ] Textos do cartão por estado e navegação testados
-- [ ] Gate passa
+- [x] Textos do cartão por estado e navegação testados
+- [x] Gate passa
 
 **Tests**: integration
 **Gate**: build

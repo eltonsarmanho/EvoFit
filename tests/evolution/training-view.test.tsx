@@ -1,3 +1,4 @@
+import { router } from "expo-router";
 import fs from "fs";
 import path from "path";
 
@@ -41,6 +42,7 @@ unrefQueryTimers();
 let mockDb: TestDb;
 
 jest.mock("@/features/training/outbox", () => ({ getLocalDb: () => mockDb }));
+jest.mock("expo-router", () => ({ router: { push: jest.fn() } }));
 jest.mock("@/features/auth/session", () => ({
   sessionManager: {
     getCurrent: () => ({ generation: 1, session: { user: { id: 7 } } }),
@@ -399,6 +401,11 @@ describe("TrainingView states (EVO-06)", () => {
       "Sem atividades de dispositivo neste período. Conecte seu relógio pelo site para ver seu esforço.",
     );
     expect(screen.queryByRole("image")).toBeNull();
+    // GARM: one way into the watch screen, in the first block only.
+    await fireEvent.press(
+      screen.getByRole("button", { name: "Relógio Garmin" }),
+    );
+    expect(router.push).toHaveBeenCalledWith("/relogio");
   });
 
   it("treats all-zero quantities and all-zero TRIMP as empty", async () => {
