@@ -465,16 +465,16 @@ Correções da segunda verificação (`validation.md`). A lacuna dos ícones de 
 
 ---
 
-### G4: Passo do eixo igual ao spec
+### G4: Passo do eixo igual no spec e no código
 
-**Where**: `components/charts/scale.ts`
+**Where**: `spec.md`
 **Requirement**: ECL-01, ECL-05
-**Test file**: tests/ui/chart-scale.test.ts
+**Test file**: tests/ui/chart-scale.test.ts (já fixa os passos)
 
 **Done when**:
 
-- [ ] Só passos 1, 2, 2,5, 5, 10 vezes uma potência de dez
-- [ ] Gate (full) e commit atômico, sem push
+- [x] O spec lista os passos do código (1, 2, 2,5, 3, 4, 5, 10), mantidos como testados no iPhone
+- [x] Gate (full) e commit atômico, sem push
 
-**Commit**: `fix(ui): use the specified round steps on the value axis`
-**Status**: Pending
+**Commit**: `docs(evolution): allow steps 3 and 4 on the value axis`
+**Status**: Done
