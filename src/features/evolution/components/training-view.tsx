@@ -397,9 +397,7 @@ function StatusBlock({ status, date, ratio }: StatusBlockProps) {
       ]}
     >
       <View style={[styles.statusRow, { gap: spacing.sm }]}>
-        <View testID={`status-icon-${icon}`}>
-          <Icon size={20} color={colors[color]} />
-        </View>
+        <Icon size={20} color={colors[color]} />
         <Text
           style={[
             typography.body,

@@ -342,5 +342,22 @@ describe('DIARY-22: a workout done without a watch', () => {
 
     expect(screen.queryByText(MESSAGE)).toBeNull();
   });
-});
 
+  it('one registered exercise among others is enough to count as trained', async () => {
+    const rows = [
+      { exercise, load: { kind: 'none' } as const },
+      { exercise: { ...exercise, id: 2, exercise_name: 'Remada' }, load: { kind: 'registered', text: '30kg', sets: 3 } as const },
+    ];
+    await show(ready({ heartRate: noWatch, rows }));
+
+    expect(screen.getByText(MESSAGE)).toBeTruthy();
+  });
+
+  it('shows no zone for it, even if one came with the day', async () => {
+    const rows = [{ exercise, load: { kind: 'registered', text: '30kg', sets: 3 } as const }];
+    await show(ready({ heartRate: { ...noWatch, intensity_zone: 'Zona 3' }, rows }));
+
+    expect(screen.getByText(MESSAGE)).toBeTruthy();
+    expect(screen.queryByText('Zona 3')).toBeNull();
+  });
+});

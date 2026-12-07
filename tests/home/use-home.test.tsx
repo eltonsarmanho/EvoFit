@@ -388,6 +388,23 @@ describe('HOME-16: the mount with data already cached', () => {
   });
 });
 
+describe('HOME-18: nothing about the workouts in logs or query keys', () => {
+  it('writes nothing to the console, and the keys carry only dates', async () => {
+    const logs = (['log', 'info', 'warn', 'error', 'debug'] as const).map((level) =>
+      jest.spyOn(console, level).mockImplementation(() => undefined),
+    );
+
+    await renderHook(() => useHome(), { wrapper });
+    await idle();
+
+    expect(logs.flatMap((log) => log.mock.calls)).toEqual([]);
+    for (const { queryKey } of client.getQueryCache().getAll()) {
+      expect(JSON.stringify(queryKey)).not.toMatch(/Treino|kg|token/i);
+    }
+    logs.forEach((log) => log.mockRestore());
+  });
+});
+
 describe('HOME-19: no workout reads', () => {
   it('never asks for the exercises of a day or for executions', async () => {
     const { result } = await renderHook(() => useHome(), { wrapper });

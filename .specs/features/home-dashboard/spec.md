@@ -77,7 +77,7 @@ A aba Início ainda é um placeholder provisório (saudação e "Sair"). O aluno
 1. The system SHALL calcular a semana (domingo a sábado) do dia local de hoje por uma função pura, com os sete dias `YYYY-MM-DD`, atravessando virada de mês e de ano e mudança de horário.  <!-- HOME-07 -->
 2. The system SHALL exibir "Semana" com "{concluídos} de {agendados} treinos" (no singular: "0 de 1 treino", "1 treino agendado"; um dia concluído conta como agendado) e sete marcadores (D S T Q Q S S) na ordem da semana, cada um com estado `concluído`, `agendado`, `perdido` (agendado, no passado e não concluído), `hoje` e `livre`, com rótulo de acessibilidade por dia ("domingo, 6 de dezembro: treino concluído").  <!-- HOME-08 -->
 3. IF a conclusão é desconhecida (HOME-06) THEN the system SHALL exibir "{agendados} treinos agendados" e os marcadores `agendado`/`livre`, sem `concluído` nem `perdido`.  <!-- HOME-09 -->
-4. WHEN a semana cruza dois meses THEN the system SHALL ler o calendário dos dois; IF um deles ainda não chegou THEN the system SHALL exibir o carregamento do bloco, e IF falhou sem cópia THEN the system SHALL exibir "Não foi possível carregar a semana." com "Tentar de novo".  <!-- HOME-10 -->
+4. WHEN a semana cruza dois meses THEN the system SHALL ler o calendário dos dois; IF um deles, ou `cycle-trainings`, ainda não chegou THEN the system SHALL exibir o carregamento do bloco, e IF falhou sem cópia THEN the system SHALL exibir "Não foi possível carregar a semana." com "Tentar de novo".  <!-- HOME-10 -->
 5. IF nenhum dia da semana tem treino agendado THEN the system SHALL exibir "Nenhum treino agendado esta semana." em vez de "0 de 0".  <!-- HOME-11 -->
 
 **Independent Test**: Numa quarta com um treino concluído na segunda e outro agendado na sexta ver "1 de 2 treinos", o marcador de segunda concluído, o de quarta como hoje e o de sexta agendado.
@@ -147,24 +147,24 @@ A aba Início ainda é um placeholder provisório (saudação e "Sair"). O aluno
 
 | Requirement ID | Story | Phase | Status |
 | -------------- | ----- | ----- | ------ |
-| HOME-01 | P1: Treino de hoje | Specify | Implementing |
-| HOME-02 | P1: Treino de hoje | Specify | Implementing |
-| HOME-03 | P1: Treino de hoje | Specify | Implementing |
-| HOME-04 | P1: Treino de hoje | Specify | Implementing |
-| HOME-05 | P1: Treino de hoje | Specify | Implementing |
-| HOME-06 | P1: Treino de hoje | Specify | Implementing |
-| HOME-07 | P1: Semana | Specify | Implementing |
-| HOME-08 | P1: Semana | Specify | Implementing |
-| HOME-09 | P1: Semana | Specify | Implementing |
-| HOME-10 | P1: Semana | Specify | Implementing |
-| HOME-11 | P1: Semana | Specify | Implementing |
-| HOME-12 | P2: Histórico recente | Specify | Implementing |
-| HOME-13 | P2: Histórico recente | Specify | Implementing |
-| HOME-14 | P1: Estado, offline e atualização | Specify | Implementing |
-| HOME-15 | P1: Estado, offline e atualização | Specify | Implementing |
-| HOME-16 | P1: Estado, offline e atualização | Specify | Implementing |
-| HOME-17 | P1: Estado, offline e atualização | Specify | Implementing |
-| HOME-18 | P1: Estado, offline e atualização | Specify | Implementing |
-| HOME-19 | P1: Estado, offline e atualização | Specify | Implementing |
+| HOME-01 | P1: Treino de hoje | Specify | Verified |
+| HOME-02 | P1: Treino de hoje | Specify | Verified |
+| HOME-03 | P1: Treino de hoje | Specify | Verified |
+| HOME-04 | P1: Treino de hoje | Specify | Verified |
+| HOME-05 | P1: Treino de hoje | Specify | Verified |
+| HOME-06 | P1: Treino de hoje | Specify | Verified |
+| HOME-07 | P1: Semana | Specify | Verified |
+| HOME-08 | P1: Semana | Specify | Verified |
+| HOME-09 | P1: Semana | Specify | Verified |
+| HOME-10 | P1: Semana | Specify | Verified |
+| HOME-11 | P1: Semana | Specify | Verified |
+| HOME-12 | P2: Histórico recente | Specify | Verified |
+| HOME-13 | P2: Histórico recente | Specify | Verified |
+| HOME-14 | P1: Estado, offline e atualização | Specify | Verified |
+| HOME-15 | P1: Estado, offline e atualização | Specify | Verified |
+| HOME-16 | P1: Estado, offline e atualização | Specify | Verified |
+| HOME-17 | P1: Estado, offline e atualização | Specify | Verified |
+| HOME-18 | P1: Estado, offline e atualização | Specify | Verified (logs and query keys by inspection) |
+| HOME-19 | P1: Estado, offline e atualização | Specify | Verified |
 
-**Coverage:** 19 total, 19 mapped to tasks (T1-T9), 0 unmapped.
+**Coverage:** 19 total, 19 mapped to tasks (T1-T9), 0 unmapped, 19 verified (`validation.md`).

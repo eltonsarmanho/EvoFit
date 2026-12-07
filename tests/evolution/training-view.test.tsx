@@ -41,6 +41,7 @@ unrefQueryTimers();
 
 let mockDb: TestDb;
 
+jest.mock("lucide-react-native", () => jest.requireActual("../support/named-icons").namedIcons());
 jest.mock("@/features/training/outbox", () => ({ getLocalDb: () => mockDb }));
 jest.mock("expo-router", () => ({ router: { push: jest.fn() } }));
 jest.mock("@/features/auth/session", () => ({
@@ -328,7 +329,7 @@ describe("TrainingView status and the age of the last record (ECL-02)", () => {
     expect(screen.queryByText(/até o seu último treino, em/)).toBeNull();
     expect(screen.queryByText(ADVICE_TEXT)).toBeNull();
     expect(title.parent!.children.length).toBe(2); // the icon and the title
-    expect(screen.getByTestId("status-icon-pause")).toBeTruthy();
+    expect(screen.getByTestId("icon-CirclePause")).toBeTruthy();
     expect(
       StyleSheet.flatten(title.parent!.parent!.props.style).borderLeftColor,
     ).toBe(palette.light.textMuted);
@@ -763,6 +764,25 @@ describe("TrainingView plain language (ECL-01, ECL-02, ECL-04, ECL-05)", () => {
     expect(row.children.length).toBe(2); // the icon and the title
     const accent = StyleSheet.flatten(row.parent!.props.style);
     expect(accent.borderLeftColor).toBe(palette.light.danger);
+  });
+});
+
+describe("TrainingView: the glyph of each status (ECL-02)", () => {
+  it.each([
+    ["optimal", "icon-CircleCheck"],
+    ["low", "icon-TrendingDown"],
+    ["moderate", "icon-TrendingUp"],
+    ["high", "icon-TriangleAlert"],
+    ["unknown", "icon-CircleHelp"],
+  ] as const)("%s draws %s", async (status, glyph) => {
+    answer(30, {
+      ...happy,
+      load: { data: [point("2026-12-01", 5, 4, 1.0, status)] },
+    });
+    await render(<Harness />, { wrapper });
+
+    await screen.findByText(statusTitle[status]);
+    expect(screen.getByTestId(glyph)).toBeTruthy();
   });
 });
 

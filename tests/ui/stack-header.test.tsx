@@ -8,6 +8,8 @@ import { palette } from '@/theme/tokens';
 
 import { nativeScreens, shownHeaders, shownTitles } from '../support/stack-header';
 
+jest.mock('lucide-react-native', () => jest.requireActual('../support/named-icons').namedIcons());
+
 function Child() {
   return (
     <>
@@ -56,8 +58,8 @@ describe('NAV-06/NAV-07..09: opened without a previous screen', () => {
 
     expect(Platform.OS).toBe('ios');
     expect(screen.getByText('Voltar')).toBeTruthy();
-    expect(screen.getByTestId('back-chevron')).toBeTruthy();
-    expect(screen.queryByTestId('back-arrow')).toBeNull();
+    expect(screen.getByTestId('icon-ChevronLeft')).toBeTruthy();
+    expect(screen.queryByTestId('icon-ArrowLeft')).toBeNull();
     expect(button).toHaveStyle({ minWidth: 44, minHeight: 44 });
   });
 
@@ -67,8 +69,8 @@ describe('NAV-06/NAV-07..09: opened without a previous screen', () => {
     const button = await screen.findByRole('button', { name: 'Voltar' });
 
     expect(screen.queryByText('Voltar')).toBeNull();
-    expect(screen.getByTestId('back-arrow')).toBeTruthy();
-    expect(screen.queryByTestId('back-chevron')).toBeNull();
+    expect(screen.getByTestId('icon-ArrowLeft')).toBeTruthy();
+    expect(screen.queryByTestId('icon-ChevronLeft')).toBeNull();
     expect(button).toHaveStyle({ minWidth: 44, minHeight: 44 });
   });
 });

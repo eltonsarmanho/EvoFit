@@ -238,6 +238,36 @@ describe.each(ACTIONS)('$name a measurement (ECL-10, ECL-12..15)', ({ mock, succ
     expect(await getResponse(mockDb, '7', 'body-composition:history')).toBeNull();
   });
 
+  it('on a 404, an older read that answers right after the stored copy was dropped is not stored again', async () => {
+    (mock as jest.Mock).mockRejectedValue(new AppApiError('http', { status: 404 }));
+    const { result, older, failReload } = await actWithReadInFlight(use);
+    const dropped = deferred<void>();
+    const run = mockDb.run.bind(mockDb);
+    jest.spyOn(mockDb, 'run').mockImplementation(async (sql, params) => {
+      const answer = await run(sql, params);
+      if (sql.startsWith('DELETE')) await dropped.promise; // dropped, but the hook has not moved on yet
+      return answer;
+    });
+
+    let done!: Promise<unknown>;
+    await act(async () => {
+      done = result.current.act();
+    });
+    await act(async () => {
+      older.resolve(before);
+      await new Promise((resolve) => setTimeout(resolve, 20));
+    });
+    await act(async () => {
+      dropped.resolve();
+      await done;
+    });
+    await act(async () => {
+      failReload();
+    });
+
+    expect(await getResponse(mockDb, '7', 'body-composition:history')).toBeNull();
+  });
+
   it('after a 404 too, an older read does not put the gone measurement back in the stored copy', async () => {
     (mock as jest.Mock).mockRejectedValue(new AppApiError('http', { status: 404 }));
     const { result, older, failReload } = await actWithReadInFlight(use);
