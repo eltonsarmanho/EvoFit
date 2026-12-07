@@ -109,23 +109,23 @@ O aluno que agendou um treino e decide não treinar naquele dia só consegue rem
 
 | Requirement ID | Story | Phase | Status |
 | -------------- | ----- | ----- | ------ |
-| DUNS-01 | P1: Remover no Diário | Specify | Implementing |
-| DUNS-02 | P1: Remover no Diário | Specify | Implementing |
-| DUNS-03 | P1: Remover no Diário | Specify | Implementing |
-| DUNS-04 | P1: Remover no Diário | Specify | Implementing |
-| DUNS-05 | P1: Remover no Diário | Specify | Implementing |
-| DUNS-06 | P1: Remover no Diário | Specify | Implementing |
-| DUNS-07 | P1: Remover no Diário | Specify | Implementing |
-| DUNS-08 | P1: Remover no Diário | Specify | Implementing |
-| DUNS-09 | P1: Remover no Diário | Specify | Implementing |
-| DUNS-10 | P1: Remover no Diário | Specify | Implementing |
-| DUNS-11 | P1: Remover no Diário | Specify | Implementing |
-| DUNS-12 | P1: Remover no Diário | Specify | Implementing |
-| DUNS-13 | P1: Remover no Diário | Specify | Implementing |
-| DUNS-14 | P1: Remover no Diário | Specify | Implementing |
-| DUNS-15 | P1: Remover no Diário | Specify | Implementing |
-| DUNS-16 | P1: Remover no Diário | Specify | Implementing |
-| DUNS-17 | P1: Remover no Diário | Specify | Implementing |
-| DUNS-18 | P1: Remover no Diário | Specify | Implementing |
-| DUNS-19 | P1: Remover no Diário | Specify | Implementing |
-| DUNS-20 | P1: Remover no Diário | Specify | Implementing |
+| DUNS-01 | P1: Remover no Diário | Specify | Verified |
+| DUNS-02 | P1: Remover no Diário | Specify | Verified |
+| DUNS-03 | P1: Remover no Diário | Specify | Verified |
+| DUNS-04 | P1: Remover no Diário | Specify | Verified |
+| DUNS-05 | P1: Remover no Diário | Specify | Verified |
+| DUNS-06 | P1: Remover no Diário | Specify | Verified |
+| DUNS-07 | P1: Remover no Diário | Specify | Verified |
+| DUNS-08 | P1: Remover no Diário | Specify | Verified |
+| DUNS-09 | P1: Remover no Diário | Specify | Verified |
+| DUNS-10 | P1: Remover no Diário | Specify | Verified |
+| DUNS-11 | P1: Remover no Diário | Specify | Verified |
+| DUNS-12 | P1: Remover no Diário | Specify | Verified |
+| DUNS-13 | P1: Remover no Diário | Specify | Verified |
+| DUNS-14 | P1: Remover no Diário | Specify | Verified |
+| DUNS-15 | P1: Remover no Diário | Specify | Verified |
+| DUNS-16 | P1: Remover no Diário | Specify | Verified |
+| DUNS-17 | P1: Remover no Diário | Specify | Verified |
+| DUNS-18 | P1: Remover no Diário | Specify | Verified |
+| DUNS-19 | P1: Remover no Diário | Specify | Verified |
+| DUNS-20 | P1: Remover no Diário | Specify | Verified |

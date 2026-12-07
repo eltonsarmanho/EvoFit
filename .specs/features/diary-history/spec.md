@@ -176,47 +176,47 @@ Explicitamente excluído para evitar crescimento de escopo.
 
 | Requirement ID | Story | Phase | Status |
 | -------------- | ----- | ----- | ------ |
-| DIARY-01 | P1: Calendário do mês | Tasks | Implementing |
-| DIARY-02 | P1: Calendário do mês | Tasks | Implementing |
-| DIARY-03 | P1: Calendário do mês | Tasks | Implementing |
-| DIARY-04 | P1: Calendário do mês | Tasks | Implementing |
-| DIARY-05 | P1: Calendário do mês | Tasks | Implementing |
-| DIARY-06 | P1: Calendário do mês | Tasks | Implementing |
-| DIARY-07 | P1: Calendário do mês | Tasks | Implementing |
-| DIARY-08 | P1: Calendário do mês | Tasks | Implementing |
-| DIARY-09 | P1: Calendário do mês | Tasks | Implementing |
-| DIARY-10 | P1: Calendário do mês | Tasks | Implementing |
-| DIARY-11 | P1: Calendário do mês | Tasks | Implementing |
-| DIARY-12 | P1: Calendário do mês | Tasks | Implementing |
-| DIARY-13 | P1: Calendário do mês | Tasks | Implementing |
-| DIARY-14 | P1: Detalhe do dia | Tasks | Implementing |
-| DIARY-15 | P1: Detalhe do dia | Tasks | Implementing |
-| DIARY-16 | P1: Detalhe do dia | Tasks | Implementing |
-| DIARY-17 | P1: Detalhe do dia | Tasks | Implementing |
-| DIARY-18 | P1: Detalhe do dia | Tasks | Implementing |
-| DIARY-19 | P1: Detalhe do dia | Tasks | Implementing |
-| DIARY-20 | P1: Detalhe do dia | Tasks | Implementing |
-| DIARY-21 | P1: Detalhe do dia | Tasks | Implementing |
-| DIARY-22 | P1: Detalhe do dia | Tasks | Implementing |
-| DIARY-23 | P1: Detalhe do dia | Tasks | Implementing |
-| DIARY-24 | P1: Detalhe do dia | Tasks | Implementing |
-| DIARY-25 | P1: Detalhe do dia | Tasks | Implementing |
-| DIARY-26 | P1: Detalhe do dia | Tasks | Implementing |
-| DIARY-27 | P2: Progressão por ciclo | Tasks | Implementing |
-| DIARY-28 | P2: Progressão por ciclo | Tasks | Implementing |
-| DIARY-29 | P2: Progressão por ciclo | Tasks | Implementing |
-| DIARY-30 | P2: Progressão por ciclo | Tasks | Implementing |
-| DIARY-31 | P2: Progressão por ciclo | Tasks | Implementing |
-| DIARY-32 | P2: Progressão por ciclo | Tasks | Implementing |
-| DIARY-33 | P2: Progressão por ciclo | Tasks | Implementing |
-| DIARY-34 | P2: Progressão por ciclo | Tasks | Implementing |
-| DIARY-35 | P2: Leitura offline do diário | Tasks | Implementing |
-| DIARY-36 | P2: Leitura offline do diário | Tasks | Implementing |
-| DIARY-37 | P2: Leitura offline do diário | Tasks | Implementing |
-| DIARY-38 | P2: Leitura offline do diário | Tasks | Implementing |
-| DIARY-39 | P2: Leitura offline do diário | Tasks | Implementing |
+| DIARY-01 | P1: Calendário do mês | Tasks | Verified |
+| DIARY-02 | P1: Calendário do mês | Tasks | Verified |
+| DIARY-03 | P1: Calendário do mês | Tasks | Verified |
+| DIARY-04 | P1: Calendário do mês | Tasks | Verified |
+| DIARY-05 | P1: Calendário do mês | Tasks | Verified |
+| DIARY-06 | P1: Calendário do mês | Tasks | Verified |
+| DIARY-07 | P1: Calendário do mês | Tasks | Verified |
+| DIARY-08 | P1: Calendário do mês | Tasks | Verified |
+| DIARY-09 | P1: Calendário do mês | Tasks | Verified |
+| DIARY-10 | P1: Calendário do mês | Tasks | Verified |
+| DIARY-11 | P1: Calendário do mês | Tasks | Verified |
+| DIARY-12 | P1: Calendário do mês | Tasks | Verified |
+| DIARY-13 | P1: Calendário do mês | Tasks | Verified |
+| DIARY-14 | P1: Detalhe do dia | Tasks | Verified |
+| DIARY-15 | P1: Detalhe do dia | Tasks | Verified |
+| DIARY-16 | P1: Detalhe do dia | Tasks | Verified |
+| DIARY-17 | P1: Detalhe do dia | Tasks | Verified |
+| DIARY-18 | P1: Detalhe do dia | Tasks | Verified |
+| DIARY-19 | P1: Detalhe do dia | Tasks | Verified |
+| DIARY-20 | P1: Detalhe do dia | Tasks | Verified |
+| DIARY-21 | P1: Detalhe do dia | Tasks | Verified |
+| DIARY-22 | P1: Detalhe do dia | Tasks | Verified |
+| DIARY-23 | P1: Detalhe do dia | Tasks | Verified |
+| DIARY-24 | P1: Detalhe do dia | Tasks | Verified |
+| DIARY-25 | P1: Detalhe do dia | Tasks | Verified |
+| DIARY-26 | P1: Detalhe do dia | Tasks | Verified |
+| DIARY-27 | P2: Progressão por ciclo | Tasks | Verified |
+| DIARY-28 | P2: Progressão por ciclo | Tasks | Verified |
+| DIARY-29 | P2: Progressão por ciclo | Tasks | Verified |
+| DIARY-30 | P2: Progressão por ciclo | Tasks | Verified |
+| DIARY-31 | P2: Progressão por ciclo | Tasks | Verified |
+| DIARY-32 | P2: Progressão por ciclo | Tasks | Verified |
+| DIARY-33 | P2: Progressão por ciclo | Tasks | Verified |
+| DIARY-34 | P2: Progressão por ciclo | Tasks | Verified |
+| DIARY-35 | P2: Leitura offline do diário | Tasks | Verified |
+| DIARY-36 | P2: Leitura offline do diário | Tasks | Verified |
+| DIARY-37 | P2: Leitura offline do diário | Tasks | Verified |
+| DIARY-38 | P2: Leitura offline do diário | Tasks | Verified |
+| DIARY-39 | P2: Leitura offline do diário | Tasks | Verified |
 
-**Coverage:** 39 total, 39 mapped to tasks, 0 unmapped
+**Coverage:** 39 total, 39 mapped to tasks, 0 unmapped, 39 verified (`validation.md`)
 
 ### Implicit-requirement dimensions
 

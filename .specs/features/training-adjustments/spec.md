@@ -160,18 +160,18 @@ Os vídeos vêm em `urls` de cada exercício (`GET /diary/exercises/{date}`) e s
 | UNSCH-13 | P1: Remover o agendamento | Specify | Verified |
 | UNSCH-14 | P1: Remover o agendamento | Specify | Verified |
 | VID-01 | P1: Vídeo no exercício | Specify | Verified |
-| VID-02 | P1: Vídeo no exercício | Specify | Changed after verification (T31) |
+| VID-02 | P1: Vídeo no exercício | Specify | Verified |
 | VID-03 | P1: Vídeo no exercício | Specify | Verified |
 | VID-04 | P1: Vídeo no exercício | Specify | Verified |
 | VID-05 | P1: Vídeo no exercício | Specify | Verified |
 | VID-06 | P1: Vídeo no exercício | Specify | Verified |
-| VID-07 | P1: Vídeo no exercício | Specify | Changed after verification (T31) |
+| VID-07 | P1: Vídeo no exercício | Specify | Verified |
 | VID-08 | P1: Vídeo no exercício | Specify | Verified |
 | VID-09 | P1: Vídeo no exercício | Specify | Verified |
-| VID-10 | P1: Vídeo no exercício | Specify | Changed after verification (T31) |
+| VID-10 | P1: Vídeo no exercício | Specify | Verified |
 | VID-11 | P1: Vídeo no exercício | Specify | Verified |
 
-**Coverage:** 25 total, 25 mapped to tasks, 23 verified (`validation.md`); VID-02, VID-07 and VID-10 changed after verification (T31) and wait for a new verification.
+**Coverage:** 25 total, 25 mapped to tasks, 25 verified (`validation.md`). Device-only checks are listed there.
 
 **Substitui:** TRAIN-64 e TRAIN-65 de `training-execution`. VID-08 mantém o comportamento de TRAIN-64 para links que não são do YouTube, e VID-09 repete TRAIN-65. Os requisitos UNSCH-01 e UNSCH-02 são implementados e testados no repositório privado do backend.
 

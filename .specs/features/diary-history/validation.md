@@ -1,6 +1,6 @@
 # diary-history Validation
 
-## Validação: diary-history - PASS-WITH-GAPS (iteração 2 de re-verificação; 39/39 ACs com evidência exata; 7/7 lacunas anteriores fechadas; 16/17 mutantes mortos)
+## Validação: diary-history - PASS (rodada final de 2026-12-07: D22-B5 e D22-B6 mortos, contraste corrigido)
 
 **Data**: 2026-12-05
 **Spec**: `.specs/features/diary-history/spec.md` (DIARY-01..39)
@@ -201,3 +201,51 @@ Troca, por arquivo de teste (registro de módulos do Jest é por arquivo), o pro
 **Gate**: typecheck, lint, 1673/1673 testes x3, 0 avisos de worker, expo-doctor 20/20
 
 **Next steps**: Fix A (um teste) e resposta do usuário sobre DIARY-22 (Fix B); Fix C opcional. Depois disso o veredito pode subir para PASS.
+
+---
+
+## Re-verificação independente (2026-12-07)
+
+**Verifier**: sub-agente independente (autor != verificador), re-verificação restrita às lacunas abertas. HEAD `be1395b`. Gate na árvore real: typecheck 0, lint 0, 149 suítes e 2545 testes passaram, nenhum pulado. Mutantes em `git worktree` descartável, removido no fim. Nenhum código ou teste alterado.
+
+| Item aberto | Evidência agora | Situação |
+| ----------- | --------------- | -------- |
+| Fix A (N11, selo durante o carregamento) | `tests/diary/progression-list.test.tsx` "copy and failure while still loading": N11 morto | Fechada |
+| Fix B (DIARY-22, definição) | Decisão do responsável em 2026-12-07: "Atividade sem FC significa que usuario Treinou porem nao uso relogio. Isso pode ser cenario normal para quem nao tem relogio. Nesse caso nem Zona será registrada." Implementada em `be1395b` | Fechada |
+| Fix C (tabela de `topLoad`) | `tests/diary/loads.test.ts` com `'1-2'`, `'10x'`, `'40kg 3x'` | Fechada |
+
+### DIARY-22 no commit `be1395b`
+
+| Regra | `file:line` + asserção | Resultado |
+| ----- | ---------------------- | --------- |
+| Carga registrada ou pendente sem FC mostra a mensagem | `tests/diary/day-detail.test.tsx` "DIARY-22: a workout done without a watch" (`getByText(MESSAGE)`) | PASS |
+| Sem carga, ou carga desconhecida, não afirma treino | mesmo bloco (`queryByText(MESSAGE)).toBeNull()`) | PASS |
+| Sem zona nem kcal quando não há relógio | `tests/diary/heart-rate-block.test.tsx` "a workout registered without a watch" | PASS |
+| Com FC mostra os números, não a mensagem | mesmo arquivo | PASS |
+
+O backend devolve um item de `days[]` para cada dia do mês, então o bloco aparece mesmo para quem não tem relógio (conferido no código do backend, só leitura).
+
+**Sensor**: N11 e 6 mutantes novos, 5 mortos, 2 sobreviventes:
+
+- D22-B5: `rows.some` trocado por `rows.every` em `day-detail.tsx`. Falta um caso com linhas mistas (uma registrada, uma sem carga). O código atual está certo.
+- D22-B6: a zona vazando no ramo sem FC. O teste usa um dia sem zona, então não detecta. Com o servidor atual o caso não ocorre (sem FC a zona é nula ou "Sem FC"). Falta um caso com `intensity_zone: 'Zona 2'` e `has_heart_rate_data: false`.
+
+**Defeito encontrado (Minor, acessibilidade, DIARY-24)**: "Não foi possível carregar as cargas registradas." usa `warning` claro `#D97706` como texto: 3,19:1 sobre `surface`, abaixo de 4,5:1 (WCAG 1.4.3).
+
+**Documentação**: a linha de premissa 'Botão "Voltar" em `diario/[date]`' do spec descreve o desenho anterior, substituído por `navigation-ux`.
+
+**Rastreabilidade**: DIARY-01 a DIARY-39 marcados como `Verified` em `spec.md`.
+
+---
+
+## Rodada final (2026-12-07)
+
+**Verifier**: o mesmo sub-agente independente (autor != verificador), só sobre o que restava. HEAD `09357c0`. Gate na árvore real: typecheck 0, lint 0, 149 suítes e 2557 testes passaram. Mutantes em `git worktree` descartável, removido no fim.
+
+| Lacuna | Evidência | Situação |
+| ------ | --------- | -------- |
+| D22-B5 (`some` para `every`) | `tests/diary/day-detail.test.tsx` "one registered exercise among others is enough to count as trained": morto | Fechada |
+| D22-B6 (zona exibida sem FC) | mesmo arquivo, "shows no zone for it, even if one came with the day": morto | Fechada |
+| Contraste do aviso de cargas (DIARY-24) | `181f3ff`, `#B45309` com teste de 4,5:1. Voltar a `#D97706` é morto | Fechada |
+
+**Resta (documentação, baixa)**: a premissa 'Botão "Voltar" em `diario/[date]`' do spec ainda descreve o desenho anterior a `navigation-ux`.

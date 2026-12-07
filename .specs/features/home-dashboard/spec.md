@@ -164,7 +164,7 @@ A aba Início ainda é um placeholder provisório (saudação e "Sair"). O aluno
 | HOME-15 | P1: Estado, offline e atualização | Specify | Verified |
 | HOME-16 | P1: Estado, offline e atualização | Specify | Verified |
 | HOME-17 | P1: Estado, offline e atualização | Specify | Verified |
-| HOME-18 | P1: Estado, offline e atualização | Specify | Verified (logs and query keys by inspection) |
+| HOME-18 | P1: Estado, offline e atualização | Specify | Verified |
 | HOME-19 | P1: Estado, offline e atualização | Specify | Verified |
 
 **Coverage:** 19 total, 19 mapped to tasks (T1-T9), 0 unmapped, 19 verified (`validation.md`).

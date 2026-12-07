@@ -1,6 +1,6 @@
 # navigation-ux Validation
 
-## Validation: navigation-ux - PASS-WITH-GAPS: 22/22 critérios automatizáveis com evidência; NAV-24 e o gesto de borda de NAV-21 só manuais; 19/21 mutantes mortos, 2 sobreviventes (só de teste)
+## Validation: navigation-ux - PASS-WITH-GAPS (rodada final de 2026-12-07: G3 fechada, só NAV-24 aguarda confirmação do responsável)
 
 **Date**: 2026-12-06
 **Spec**: `.specs/features/navigation-ux/spec.md`
@@ -177,3 +177,35 @@ Testes rodados por mutante: `tests/ui/stack-header.test.tsx`, `tests/routes/{sta
 ## Re-verificação das lacunas
 
 G1 (NAV-04), G2 (NAV-16) e G3 (NAV-10) fechadas: o layout raiz real passa a afirmar que Início e login não têm barra (mutante M7 morre), os dois "pushed from" afirmam `backTitle` indefinido (M13 morre) e o ícone por plataforma tem `testID` verificado. Gate: 112 suítes, 1883 testes, typecheck e lint limpos. Teste manual em aparelho (NAV-21, NAV-24): aprovado pelo responsável.
+
+---
+
+## Re-verificação independente (2026-12-07)
+
+**Verifier**: sub-agente independente (autor != verificador), re-verificação restrita às lacunas abertas. HEAD `be1395b`. Gate na árvore real: typecheck 0, lint 0, 149 suítes e 2545 testes passaram, nenhum pulado. Mutantes em `git worktree` descartável, removido no fim. Nenhum código ou teste alterado. A seção anterior era do autor das correções.
+
+| Lacuna | Mutante | Situação |
+| ------ | ------- | -------- |
+| G1 (NAV-04, stack raiz real) | M7 (`headerShown: true`): morto (`tests/routes/root-layout.test.tsx`) | Fechada |
+| G2 (NAV-16, rótulo efetivo) | M13 (`backTitle` no dia): morto (`tests/routes/diario-date.test.tsx`) | Fechada |
+| G3 (NAV-10, ícone por plataforma) | trocar `ChevronLeft` por `ArrowLeft` entre as plataformas **sobrevive** (258 testes verdes). Só morre a troca do `testID`, que é calculado do mesmo `ios` e não do ícone (`stack-header.tsx`) | **Aberta** (só teste, o código está certo) |
+
+**Tarefa**: afirmar o componente de ícone renderizado por plataforma, por exemplo com `lucide-react-native` simulado por ícone. Done when: a troca dos ícones falha o teste.
+
+**Aparelho**: a seção anterior registra NAV-21 e NAV-24 como aprovados pelo responsável. O handoff de `.specs/STATE.md`, escrito depois, ainda lista o teste no Android "inclusive o voltar do sistema" (NAV-24) como pendente. Pede confirmação do responsável. NAV-24 fica sem `Verified` em `spec.md` até lá.
+
+**Sensor**: 4 mutantes, 3 mortos, 1 sobrevivente.
+
+---
+
+## Rodada final (2026-12-07)
+
+**Verifier**: o mesmo sub-agente independente (autor != verificador), só sobre o que restava. HEAD `09357c0`. Gate na árvore real: typecheck 0, lint 0, 149 suítes e 2557 testes passaram. Mutantes em `git worktree` descartável, removido no fim.
+
+| Lacuna | Evidência | Situação |
+| ------ | --------- | -------- |
+| G3 (NAV-10, ícone por plataforma) | `09357c0`: `tests/ui/stack-header.test.tsx` afirma `icon-ChevronLeft` no iOS e `icon-ArrowLeft` no Android com `lucide-react-native` simulado. Trocar os ícones é morto | Fechada |
+
+**Resta, com o responsável**: confirmar NAV-24 (voltar do sistema no Android). A seção de 2026-12-06 o registra como aprovado e o handoff posterior de `.specs/STATE.md` o lista como pendente.
+
+**Rastreabilidade**: NAV-10 passa a `Verified` sem ressalva.

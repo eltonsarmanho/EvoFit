@@ -1,6 +1,6 @@
 # evolution Validation
 
-## Validation: evolution - PASS-WITH-GAPS (23 ACs: 20 com evidência exata, 3 parciais; sensor 33/40 mortos; gates verdes)
+## Validation: evolution - PASS (re-verificação independente de 2026-12-07: G1 a G11 confirmadas, 17/17 mutantes mortos, teste em aparelho incompleto)
 
 **Data**: 2026-12-06
 **Spec**: `.specs/features/evolution/spec.md` (EVO-01..23), tarefas `tasks.md` (T1-T13)
@@ -252,3 +252,25 @@ Profundidade: expandida (40 mutantes manuais de comportamento, em worktree desca
 **Issues found**: G1-G11 acima; os dois primeiros (cor da zona na tela, alvo de 44 pt) pedem teste, G4 pede validação de data no Zod.
 
 **Next steps**: fechar G1, G2, G4 (as demais são opcionais), re-verificar só os mutantes M29, M33 e o caso `date: 'abc'`; teste manual da Evolução no iOS e no Android conforme o Handoff (troca de período, colunas de 90 dias, formulário com teclado, tema escuro, leitor de tela).
+
+---
+
+## Re-verificação independente (2026-12-07)
+
+**Verifier**: sub-agente independente (autor != verificador), re-verificação restrita às lacunas abertas. HEAD `be1395b`. Gate na árvore real: typecheck 0, lint 0, 149 suítes e 2545 testes passaram, nenhum pulado. Mutantes em `git worktree` descartável, removido no fim. Nenhum código ou teste alterado. Cobre as tarefas T14 a T22, antes conferidas só pelo autor das correções.
+
+| Lacuna | Mutante reinjetado | Resultado |
+| ------ | ------------------ | --------- |
+| G1 | M29 (cor sempre `zone0`) | morto |
+| G2 | M33 (32 pt no `SegmentedControl` e no "Cancelar") | 2 de 2 mortos |
+| G3 | M30, M31 (sem `downsample` nas telas) | mortos |
+| G4 | `isoDateSchema` aceitando qualquer texto, `LineChart` sem o filtro | mortos |
+| G5, G6, G7 | M22, M32, M40 | mortos |
+| G8 | status sem a data do último treino | morto (o texto atual é o de ECL-02) |
+| G9a, G9b, G9c | conteúdo retido com o período pedido, selo pelas leituras pedidas, rótulo em todas as colunas | mortos |
+| G10 | cache sem limpeza no fim da sessão, cópia sem separar usuário | mortos |
+| G11 | `await` da recarga no registro | morto |
+
+**Mudança nova sem regressão**: `use-create-measurement.ts` agora cancela a leitura em andamento antes de apagar a cópia (`3efeb35`). EVO-14 (resposta no 2xx sem esperar a recarga) segue travado, e uma sonda descartável mostrou que registrar com a primeira leitura pendente termina com a lista carregada. `d6fc9be` (botão com 44 pt) reforça EVO-21. `27bef5d` troca só aspas e quebras (texto normalizado idêntico).
+
+**Restam (não bloqueiam)**: notas de precisão do spec em EVO-07 (barras sem extremos), EVO-13 (fuso da "data futura") e EVO-16 (404 genérico). EVO-02 a 04 são regidos por `evolution-clarity` onde divergem. Em aparelho, o responsável relatou apenas o iPhone (visualizações, salvar e excluir). Android, offline, fonte grande, tema escuro e leitor de tela não foram relatados.

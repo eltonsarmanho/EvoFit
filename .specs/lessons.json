@@ -3,7 +3,7 @@
   "promote_threshold": 2,
   "window_days": 45,
   "quarantine_threshold": 2,
-  "next_id": 49,
+  "next_id": 55,
   "lessons": [
     {
       "id": "L-001",
@@ -868,6 +868,116 @@
       ],
       "created": "2026-12-07T03:20:53Z",
       "last_seen": "2026-12-07T03:20:53Z"
+    },
+    {
+      "id": "L-049",
+      "key": "surviving_mutant::a testid computed from the same condition as an element does not prove which element renders assert the rendered component",
+      "text": "A testID computed from the same condition as an element does not prove which element renders: assert the rendered component.",
+      "signal": "surviving_mutant",
+      "scope": "ui",
+      "status": "confirmed",
+      "features": [
+        "navigation-ux",
+        "evolution-clarity"
+      ],
+      "recurrence": 2,
+      "harmful": 0,
+      "evidence": [
+        "NAV-G3a stack-header.tsx (ui)",
+        "R15 training-view.tsx (ui)"
+      ],
+      "created": "2026-12-07T14:33:38Z",
+      "last_seen": "2026-12-07T14:33:38Z"
+    },
+    {
+      "id": "L-050",
+      "key": "surviving_mutant::test an at least one rule with a mixed list so replacing some with every fails",
+      "text": "Test an at-least-one rule with a mixed list, so replacing some with every fails.",
+      "signal": "surviving_mutant",
+      "scope": "diary",
+      "status": "candidate",
+      "features": [
+        "diary-history"
+      ],
+      "recurrence": 1,
+      "harmful": 0,
+      "evidence": [
+        "D22-B5 day-detail.tsx (diary)"
+      ],
+      "created": "2026-12-07T14:33:38Z",
+      "last_seen": "2026-12-07T14:33:38Z"
+    },
+    {
+      "id": "L-051",
+      "key": "surviving_mutant::test an absence rule with input that would show the content if the guard were removed",
+      "text": "Test an absence rule with input that would show the content if the guard were removed.",
+      "signal": "surviving_mutant",
+      "scope": "diary",
+      "status": "candidate",
+      "features": [
+        "diary-history"
+      ],
+      "recurrence": 1,
+      "harmful": 0,
+      "evidence": [
+        "D22-B6 heart-rate-block.tsx (diary)"
+      ],
+      "created": "2026-12-07T14:33:38Z",
+      "last_seen": "2026-12-07T14:33:38Z"
+    },
+    {
+      "id": "L-052",
+      "key": "ac_gap::give each negative clause of an ac such as nothing in logs or query keys its own assertion",
+      "text": "Give each negative clause of an AC, such as nothing in logs or query keys, its own assertion.",
+      "signal": "ac_gap",
+      "scope": "home",
+      "status": "candidate",
+      "features": [
+        "home-dashboard"
+      ],
+      "recurrence": 1,
+      "harmful": 0,
+      "evidence": [
+        "HOME-18 use-home.ts (home)"
+      ],
+      "created": "2026-12-07T14:33:38Z",
+      "last_seen": "2026-12-07T14:33:38Z"
+    },
+    {
+      "id": "L-053",
+      "key": "spec_precision_gap::state in every affected ac which reads keep a block loading",
+      "text": "State in every affected AC which reads keep a block loading.",
+      "signal": "spec_precision_gap",
+      "scope": "home",
+      "status": "candidate",
+      "features": [
+        "home-dashboard"
+      ],
+      "recurrence": 1,
+      "harmful": 0,
+      "evidence": [
+        "HOME-10 use-home.ts (home)"
+      ],
+      "created": "2026-12-07T14:33:38Z",
+      "last_seen": "2026-12-07T14:33:38Z"
+    },
+    {
+      "id": "L-054",
+      "key": "surviving_mutant::before asserting that something is absent from logs or caches wait until the data has reached the rendered hook",
+      "text": "Before asserting that something is absent from logs or caches, wait until the data has reached the rendered hook.",
+      "signal": "surviving_mutant",
+      "scope": "testing",
+      "status": "candidate",
+      "features": [
+        "home-dashboard"
+      ],
+      "recurrence": 1,
+      "harmful": 0,
+      "evidence": [
+        "HOME-18 tests/home/use-home.test.tsx (testing)"
+      ],
+      "created": "2026-12-07T14:43:51Z",
+      "last_seen": "2026-12-07T14:43:51Z"
     }
   ]
 }

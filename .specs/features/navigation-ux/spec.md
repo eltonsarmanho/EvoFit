@@ -136,32 +136,32 @@ Escopo médio: dimensões presentes cobertas abaixo; as demais N/A para este esc
 
 | Requirement ID | Story | Phase | Status |
 | -------------- | ----- | ----- | ------ |
-| NAV-01 | P1: Voltar nativo | Execute | Implementing |
-| NAV-02 | P1: Voltar nativo | Execute | Implementing |
-| NAV-03 | P1: Voltar nativo | Execute | Implementing |
-| NAV-04 | P1: Voltar nativo | Execute | Implementing |
-| NAV-05 | P1: Voltar nativo | Execute | Implementing |
-| NAV-06 | P1: Voltar nativo | Execute | Implementing |
-| NAV-07 | P1: Voltar nativo | Execute | Implementing |
-| NAV-08 | P1: Voltar nativo | Execute | Implementing |
-| NAV-09 | P1: Voltar nativo | Execute | Implementing |
-| NAV-10 | P1: Voltar nativo | Execute | Implementing |
-| NAV-11 | P1: Títulos | Execute | Implementing |
-| NAV-12 | P1: Títulos | Execute | Implementing |
-| NAV-13 | P1: Títulos | Execute | Implementing |
-| NAV-14 | P1: Títulos | Execute | Implementing |
-| NAV-15 | P1: Títulos | Execute | Implementing |
-| NAV-16 | P1: Voltar nativo | Execute | Implementing |
-| NAV-17 | P1: Títulos | Execute | Implementing |
-| NAV-18 | P1: Títulos | Execute | Implementing |
-| NAV-19 | P1: Títulos | Execute | Implementing |
-| NAV-20 | P2: Tema | Execute | Implementing |
-| NAV-21 | P1: Voltar nativo | Execute | Implementing |
-| NAV-22 | P1: Voltar nativo | Execute | Implementing |
-| NAV-23 | P2: Tema | Execute | Implementing |
-| NAV-24 | P2: Tema | Execute | Implementing |
+| NAV-01 | P1: Voltar nativo | Execute | Verified |
+| NAV-02 | P1: Voltar nativo | Execute | Verified |
+| NAV-03 | P1: Voltar nativo | Execute | Verified |
+| NAV-04 | P1: Voltar nativo | Execute | Verified |
+| NAV-05 | P1: Voltar nativo | Execute | Verified |
+| NAV-06 | P1: Voltar nativo | Execute | Verified |
+| NAV-07 | P1: Voltar nativo | Execute | Verified |
+| NAV-08 | P1: Voltar nativo | Execute | Verified |
+| NAV-09 | P1: Voltar nativo | Execute | Verified |
+| NAV-10 | P1: Voltar nativo | Execute | Verified |
+| NAV-11 | P1: Títulos | Execute | Verified |
+| NAV-12 | P1: Títulos | Execute | Verified |
+| NAV-13 | P1: Títulos | Execute | Verified |
+| NAV-14 | P1: Títulos | Execute | Verified |
+| NAV-15 | P1: Títulos | Execute | Verified |
+| NAV-16 | P1: Voltar nativo | Execute | Verified |
+| NAV-17 | P1: Títulos | Execute | Verified |
+| NAV-18 | P1: Títulos | Execute | Verified |
+| NAV-19 | P1: Títulos | Execute | Verified |
+| NAV-20 | P2: Tema | Execute | Verified |
+| NAV-21 | P1: Voltar nativo | Execute | Verified |
+| NAV-22 | P1: Voltar nativo | Execute | Verified |
+| NAV-23 | P2: Tema | Execute | Verified |
+| NAV-24 | P2: Tema | Execute | Pending device confirmation |
 
-**Coverage:** 24 total, 24 mapped to tasks (NAV-24 e a parte de gesto de NAV-21 só com verificação manual), 0 unmapped.
+**Coverage:** 24 total, 24 mapped to tasks (NAV-24 e a parte de gesto de NAV-21 só com verificação manual), 0 unmapped. 23 verified (`validation.md`), NAV-24 pendente de confirmação em aparelho.
 
 ---
 

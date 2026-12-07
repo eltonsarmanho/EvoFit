@@ -1,6 +1,6 @@
 # evolution-clarity Validation
 
-## Validation: evolution-clarity - PASS-WITH-GAPS
+## Validation: evolution-clarity - PASS (rodada final de 2026-12-07: R05 e R15 mortos, teste em aparelho incompleto)
 
 **Verdict**: PASS-WITH-GAPS (terceira e última rodada)
 **Data**: 2026-12-06
@@ -151,3 +151,42 @@ ECL-01 a ECL-15: verificados. A tabela de `spec.md` continua em `Implementing`, 
 ## UAT interativo
 
 Relatado pelo responsável (não conduzido por esta verificação): teste em iPhone em 2026-12-06 das visualizações novas e de salvar e excluir uma medição, tudo certo. Sem relato de Android (inclusive o voltar do sistema), offline, fonte grande, tema escuro e leitor de tela.
+
+---
+
+## Re-verificação independente (2026-12-07)
+
+**Verifier**: sub-agente independente (autor != verificador), re-verificação restrita às lacunas abertas. HEAD `be1395b`. Gate na árvore real: typecheck 0, lint 0, 149 suítes e 2545 testes passaram, nenhum pulado. Mutantes em `git worktree` descartável, removido no fim. Nenhum código ou teste alterado.
+
+| Lacuna da terceira rodada | Evidência agora | Situação |
+| ------------------------- | --------------- | -------- |
+| 1. Dois testes intermitentes | 60 de 60 execuções verdes de `use-update-delete-measurement.test.tsx`, 60 de 60 de `use-create-measurement.test.tsx`, 10 de 10 do conjunto de evolução | Fechada |
+| 2. Ícone de "Sem treinos recentes" (R13) | `tests/evolution/copy-domain.test.ts` (`icon: 'pause'`): mutante morto | Fechada |
+| 2. Glifo desenhado na tela (R15) | `high` desenhando `CircleCheck` sobrevive, e `pause` desenhando `CircleCheck` também. O `testID` `status-icon-<chave>` repete a chave do texto, não prova o glifo | **Aberta** |
+| 3. Janela do 404 (R05) | sem `cancelQueries` no 404 o conjunto fica verde | **Aberta** |
+| 4. Aspas duplas | `27bef5d`, texto normalizado idêntico | Fechada |
+| 5. Leitura antiga após registrar | `3efeb35` com teste: retirar ou atrasar o cancelamento é morto (2 de 2) | Fechada |
+| 6. Campos derivados no servidor | sem mudança, depende do backend | Aberta de propósito |
+
+**Tarefas de teste**: (a) afirmar o componente de ícone renderizado em cada status, por exemplo com `lucide-react-native` simulado por ícone e (b) repetir o teste da leitura antiga com o `DELETE` respondendo 404. Já registradas como `L-039` e `L-040`.
+
+**Aparelho**: só o iPhone relatado. Android (inclusive o voltar do sistema), offline, fonte grande, tema escuro e leitor de tela seguem sem relato.
+
+**Rastreabilidade**: ECL-01 a ECL-15 marcados como `Verified` em `spec.md`.
+
+---
+
+## Rodada final (2026-12-07)
+
+**Verifier**: o mesmo sub-agente independente (autor != verificador), só sobre o que restava. HEAD `09357c0`. Gate na árvore real: typecheck 0, lint 0, 149 suítes e 2557 testes passaram. Mutantes em `git worktree` descartável, removido no fim.
+
+| Lacuna | Evidência | Situação |
+| ------ | --------- | -------- |
+| R15 (glifo na tela) | `09357c0`: `tests/support/named-icons.tsx` e "the glyph of each status (ECL-02)" em `training-view.test.tsx`. `high`, `pause` e `unknown` desenhando outro ícone são mortos | Fechada |
+| R05 (janela do 404) | `use-update-delete-measurement.test.tsx` "on a 404, an older read that answers right after the stored copy was dropped is not stored again": morto 15 de 15 vezes | Fechada |
+
+O arquivo do hook passou 60 de 60 vezes. A retirada do `View` em volta do ícone em `training-view.tsx` não muda comportamento nem os testes de ECL-02.
+
+**Restam, fora do app ou com o responsável**: os campos derivados no `PUT` de composição corporal (backend, assunção do spec) e o teste em Android, offline, fonte grande, tema escuro e leitor de tela.
+
+**Rastreabilidade**: ECL-02 passa a `Verified` sem ressalva.

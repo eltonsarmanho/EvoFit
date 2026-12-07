@@ -1,6 +1,6 @@
 # diary-unschedule Validation
 
-## Validation: diary-unschedule - PASS-WITH-GAPS (re-verificação, iteração 2 de 3): 20/20 requisitos implementados e provados por sonda; DUNS-20 com o "Tentar de novo" do selo e do aviso de cargas sem asserção; 10/14 mutantes mortos, 1 equivalente, 3 sobreviventes (só de teste)
+## Validation: diary-unschedule - PASS (re-verificação, iteração 3 de 3, 2026-12-07: V07, V08 e V12 mortos, 20/20 requisitos com evidência, teste em aparelho não relatado)
 
 **Date**: 2026-12-06
 **Diff range**: `2e3d8e1..f40d3fe`; desta feature `5cd183e` (tasks), `39aebac` (T19), `4a9f4ce` (T20), `0037566` (T21). `src`: `use-day-detail.ts`, `use-day-removal.ts`, `domain/removal.ts`, `components/day-detail.tsx` (+36/-10).
@@ -300,3 +300,23 @@ Profundidade P0 (ação destrutiva): 20 mutações manuais sobre o código novo.
 - **Iteração 0** (`97c9110..4ee548a`, 2026-12-06): PASS-WITH-GAPS, 18 requisitos, 29/29 mutantes mortos. Lacunas: DUNS-17 sem ponta a ponta, R1 (`.find` de uma entrada), R2 (cópia guardada), DUNS-18 em logs, mensagem perdida no `error`, borda de 1 px no `primary`, contraste 3,15:1 do `success`. Todas fechadas nesta faixa (T6..T18), exceto a parte "execuções da cópia" de R2 (agora G1).
 - **Iteração 1** (`aa908e2..d1556de`): reprovada, DUNS-20 sem a origem das execuções (G1 Major), R2 e R3 Minor; 20/20 mutantes mortos.
 - **Iteração 2** (`2e3d8e1..f40d3fe`, T19..T21): PASS-WITH-GAPS. G1, R2 (F2) e R3 (F3) fechados no código; 5 sondas; 10/13 mutantes não equivalentes mortos (V07, V08, V12 sobrevivem: lacunas de teste); 1798 testes x3. Lição L-015.
+
+---
+
+## Re-verificação independente, iteração 3 (2026-12-07)
+
+**Verifier**: sub-agente independente (autor != verificador), re-verificação restrita às lacunas abertas. HEAD `be1395b`. Gate na árvore real: typecheck 0, lint 0, 149 suítes e 2545 testes passaram, nenhum pulado. Mutantes em `git worktree` descartável, removido no fim. Nenhum código ou teste alterado.
+
+| Lacuna da iteração 2 | Evidência agora | Mutante | Situação |
+| -------------------- | --------------- | ------- | -------- |
+| G1 (V07, selo de cópia) | `tests/diary/day-detail.test.tsx` "the "Tentar de novo" of the copy label reloads the day and cycle-trainings too" | morto | Fechada |
+| G1 (V08, aviso de cargas) | mesmo bloco, caso do aviso de cargas | morto | Fechada |
+| G2 (V12, recarga falha com dado antigo) | `tests/routes/diario-date.test.tsx` "executions read from the network whose reload then fails" | morto | Fechada |
+| R4 (mensagem sobrevive à troca de `date`) | `grep setParams src` sem ocorrência | - | Inalcançável, mantida como Cosmetic |
+| R5 (dado de rede antigo na sessão) | reconsulta do aparelho e 409 do servidor | - | Risco aceito |
+
+**Mudanças novas sem regressão**: `d6fc9be` (botão com 44 pt) mantém DUNS-05 (mesmo tamanho, `tests/ui/button.test.tsx`). `be1395b` muda só o bloco de frequência cardíaca em `day-detail.tsx`, fora da regra de remoção.
+
+**Precisão do spec (baixa)**: DUNS-01 cita só a origem das execuções, e DUNS-20 exige também a origem do dia. Vale o DUNS-20, que o código segue.
+
+**Sensor**: 3 de 3 mortos (V02 segue equivalente). **Aparelho**: a remoção no Diário não tem relato de teste. **Rastreabilidade**: DUNS-01 a DUNS-20 marcados como `Verified` em `spec.md`.

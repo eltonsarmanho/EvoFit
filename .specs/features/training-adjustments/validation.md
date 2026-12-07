@@ -1,6 +1,6 @@
 # training-adjustments Validation
 
-## Validation: training-adjustments - PASS-WITH-GAPS (25/25 requirements cite evidence; 24 pinned to the exact spec outcome, 1 partly pinned; 45/45 mutants killed)
+## Validation: training-adjustments - PASS-WITH-GAPS (rodada final de 2026-12-07: contraste corrigido, restam itens de aparelho e uma decisão de privacidade, ambos com o responsável)
 
 **Date**: 2026-12-05
 **Spec**: `.specs/features/training-adjustments/spec.md` (UNSCH-01..14, VID-01..11)
@@ -395,3 +395,45 @@ typecheck 0, lint 0, `npm test` 3 rodadas (109 suítes, 1764 passed, 0 avisos de
 - [ ] iOS: `playsinline:false` abre tela cheia nativa? Voltar do modo tela cheia mantém o cartão utilizável?
 
 **Veredito do delta**: PASS-WITH-GAPS. Código e testes fixam os valores do spec e a fronteira de segurança está discriminada (47/51 mutantes mortos, sobreviventes sem impacto de segurança direto); a reprodução e o filtro reais seguem sem prova até os itens de aparelho.
+
+---
+
+## Re-verificação independente (2026-12-07)
+
+**Verifier**: sub-agente independente (autor != verificador), re-verificação restrita às lacunas abertas. HEAD `be1395b`. Gate na árvore real: typecheck 0, lint 0, 149 suítes e 2545 testes passaram, nenhum pulado. Mutantes em `git worktree` descartável, removido no fim. Nenhum código ou teste alterado.
+
+| Lacuna aberta | Evidência agora | Mutante | Situação |
+| ------------- | --------------- | ------- | -------- |
+| G1 original (UNSCH-12, data mantida na lista) | `tests/routes/treinos-detail.test.tsx:251` | linha escondida após a falha: morto, inclusive rodando só o caso UNSCH-12 | Fechada |
+| G2 a G5 originais (spec e design) | `spec.md` (UNSCH-01, 06, 09, VID-07, VID-10), `design.md:263` | - | Fechadas |
+| Bridge G1 (filtro e reprodução em aparelho) | Relato do responsável em 2026-12-07: "Toca dentro do cartao sem erro (android e ios)" | - | Fechada pelo teste do responsável (não conduzido por esta verificação) |
+| Bridge G2 (status de VID-02, 07, 10) | Tabela de `spec.md` atualizada nesta verificação | VID-02 `playsinline: false`, VID-07 erro ignorado, VID-10 filtro aberto: mortos | Fechada |
+| Bridge G3 (contrato com o pacote real, versão exata) | `tests/training/youtube-bridge-contract.test.tsx`, `package.json` em `2.2.4` | `^2.2.4`: morto | Fechada |
+| Bridge G4 e M10c (20 s) | `tests/training/video-links.test.tsx:257-262` | 60 s: morto | Fechada |
+| Bridge G5, M19b e M30 | `video-links.test.tsx:39-45`, `video-player.test.tsx` (callback mais recente) | M19b e M30: mortos | Fechada |
+| Bridge G6 (perda de foco) | `src/app/training/[date].tsx:127` `position === current && focused`, `training-route.test.tsx:381` | sem `focused`: morto | Fechada no código |
+| Bridge G7 (documentação e cookies) | `CLAUDE.md` (Exercise video), `design.md:229` | - | Documentação fechada. Privacidade: ver abaixo |
+| M08b (`active &&`) | o ajuste no render já zera `openIndex` | sobrevive | Equivalente nos fluxos alcançáveis (um cartão fora de vista não recebe toque) |
+
+**Aberto, só em aparelho (não relatado)**: o áudio parar ao trocar de exercício, fechar o vídeo, sair da tela e ir para segundo plano (VID-04, o app não trata `AppState`), a mensagem "Vídeo precisa de internet." offline, o toque no logo ou no título não abrir nada, a tela cheia no iOS, os casos de borda de `URL` no Hermes, e a remoção de agendamento contra o backend publicado (409, 404, concluído só no aparelho).
+
+**Aberto, decisão do responsável**: o modo sem cookies (`spec.md`, "Confirmed? n") e o teste de `incognito` e `thirdPartyCookiesEnabled: false` recomendado em `design.md:229`.
+
+**Defeito encontrado (Minor, acessibilidade)**: o token claro `warning` `#D97706` como texto dá 3,19:1 sobre `surface` e 3,04:1 sobre `background`, abaixo de 4,5:1 (WCAG 1.4.3). Atinge "Vídeo precisa de internet." (`video-links.tsx:81`) e "Alterado: toque em Concluir" (`exercise-card.tsx:69`). `danger` passa nos dois temas e `warning` passa no escuro. Tarefa: escurecer o token claro e fixar o contraste em `tests/ui/theme.test.ts`.
+
+**Sensor desta rodada**: 10 mutantes, 9 mortos, 1 equivalente.
+
+---
+
+## Rodada final (2026-12-07)
+
+**Verifier**: o mesmo sub-agente independente (autor != verificador), só sobre o que restava. HEAD `09357c0`. Gate na árvore real: typecheck 0, lint 0, 149 suítes e 2557 testes passaram. Mutantes em `git worktree` descartável, removido no fim.
+
+| Item | Evidência | Situação |
+| ---- | --------- | -------- |
+| Contraste do `warning` claro | `181f3ff`: `#B45309`, `tests/ui/theme.test.ts` "WCAG 1.4.3: the warning text" exige 4,5:1 em `background`, `surface` e `surfaceMuted` nos dois temas. Voltar a `#D97706` é morto | Fechado |
+
+**Restam, todos com o responsável**:
+
+- aparelho: o áudio parar ao trocar de exercício, fechar, sair da tela e ir para segundo plano, a mensagem offline do vídeo, o toque no logo ou no título, a tela cheia no iOS, os casos de borda de `URL` no Hermes e a remoção de agendamento contra o backend publicado;
+- decisão: o modo sem cookies e o teste de `incognito` e `thirdPartyCookiesEnabled: false`.

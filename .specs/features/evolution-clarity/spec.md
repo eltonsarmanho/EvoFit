@@ -136,20 +136,20 @@ O teste em aparelho da aba Evolução mostrou que um aluno leigo não entende os
 
 | Requirement ID | Story | Phase | Status |
 | -------------- | ----- | ----- | ------ |
-| ECL-01 | P1: Entender os gráficos | Execute | Implementing |
-| ECL-02 | P1: Entender os gráficos | Execute | Implementing |
-| ECL-03 | P1: Entender os gráficos | Execute | Implementing |
-| ECL-04 | P1: Entender os gráficos | Execute | Implementing |
-| ECL-05 | P1: Entender os gráficos | Execute | Implementing |
-| ECL-06 | P1: Entender os gráficos | Execute | Implementing |
-| ECL-07 | P1: Entender os gráficos | Execute | Implementing |
-| ECL-08 | P1: Corrigir e excluir | Execute | Implementing |
-| ECL-09 | P1: Corrigir e excluir | Execute | Implementing |
-| ECL-10 | P1: Corrigir e excluir | Execute | Implementing |
-| ECL-11 | P1: Corrigir e excluir | Execute | Implementing |
-| ECL-12 | P1: Corrigir e excluir | Execute | Implementing |
-| ECL-13 | P1: Corrigir e excluir | Execute | Implementing |
-| ECL-14 | P1: Corrigir e excluir | Execute | Implementing |
-| ECL-15 | P1: Corrigir e excluir | Execute | Implementing |
+| ECL-01 | P1: Entender os gráficos | Execute | Verified |
+| ECL-02 | P1: Entender os gráficos | Execute | Verified |
+| ECL-03 | P1: Entender os gráficos | Execute | Verified |
+| ECL-04 | P1: Entender os gráficos | Execute | Verified |
+| ECL-05 | P1: Entender os gráficos | Execute | Verified |
+| ECL-06 | P1: Entender os gráficos | Execute | Verified |
+| ECL-07 | P1: Entender os gráficos | Execute | Verified |
+| ECL-08 | P1: Corrigir e excluir | Execute | Verified |
+| ECL-09 | P1: Corrigir e excluir | Execute | Verified |
+| ECL-10 | P1: Corrigir e excluir | Execute | Verified |
+| ECL-11 | P1: Corrigir e excluir | Execute | Verified |
+| ECL-12 | P1: Corrigir e excluir | Execute | Verified |
+| ECL-13 | P1: Corrigir e excluir | Execute | Verified |
+| ECL-14 | P1: Corrigir e excluir | Execute | Verified |
+| ECL-15 | P1: Corrigir e excluir | Execute | Verified |
 
-**Coverage:** 15 total, 15 mapped to tasks (T1-T8), 0 unmapped.
+**Coverage:** 15 total, 15 mapped to tasks (T1-T8), 0 unmapped, 15 verified (`validation.md`).

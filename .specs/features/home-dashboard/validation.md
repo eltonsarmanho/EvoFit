@@ -1,6 +1,6 @@
 # home-dashboard Validation
 
-## Validation: home-dashboard - PASS-WITH-GAPS (19/19 requirements cite evidence; 17 pinned to the spec outcome, 2 partly pinned; 30/35 mutants killed, 5 survivors: 1 equivalent, 1 benign, 3 weak evidence)
+## Validation: home-dashboard - PASS (2026-12-07: the last HOME-18 test gap is closed, device checks not reported)
 
 **Date**: 2026-12-06
 **Spec**: `.specs/features/home-dashboard/spec.md` (HOME-01..19)
@@ -254,3 +254,65 @@ Isolation: `git status --porcelain` in the real tree was empty before the sensor
 - G5: spec ajustada (singular, escopo de `stale`, HOME-05) e o filtro de `root-layout.test.tsx` nomeia as leituras permitidas.
 - G4 (baixa) e o alvo de 44 pt do `Button` (~43-45 pt) ficam registrados sem mudança; o `Button` é de outra feature.
 Gate: 122 suítes, 1996 testes, typecheck e lint limpos.
+
+---
+
+## Independent re-verification (2026-12-07)
+
+**Verifier**: independent sub-agent (author != verifier), scoped to the open gaps. HEAD `be1395b`. Gate on the real tree: typecheck 0, lint 0, 149 suites and 2545 tests passed, none skipped. Mutants ran in a disposable `git worktree`, removed afterwards. No code or test was changed. This also covers the fix author's section above, which had not been checked independently.
+
+| Open item | Mutant or evidence | Status |
+| --------- | ------------------ | ------ |
+| Gap 1 (state shown while `cycle-trainings` loads) | `cyclesPending = false`: killed (`tests/home/use-home.test.tsx`, HOME-05) | Closed |
+| Gap 2 (color scan) | M29 and M33: killed (`tests/home` theme scan) | Closed |
+| Gap 3 (time zone) | M26 (24 h arithmetic): killed. `tests/home/tz.test.ts` pins a zone with daylight saving | Closed |
+| Gap 4 (M15, mount invalidates) | killed (`use-home.test.tsx`, "the mount with data already cached") | Closed |
+| Gap 5 (spec and docs wording, `root-layout` filter) | `spec.md` HOME-05, 08, 14, `tests/routes/root-layout.test.tsx:133` | Closed |
+| HOME-18, 44 pt `Button` | `d6fc9be` adds `minHeight: 44`, mutant to 40 killed (`tests/ui/button.test.tsx`) | Closed |
+| HOME-18, no token, load or password in logs or query keys | no `console.` call in `src/features/home`, but a `console.log` of the cycles data survives 148 tests | **Open** (test only) |
+| M24 | redundant operand | Equivalent |
+
+**Spec precision (low)**: the week block also stays loading while `cycle-trainings` is pending (pinned by the test), but HOME-10 only names the two months.
+
+**Fix task**: spy on every `console` method during mount and refresh of the Início and assert the query keys hold only year, month and the cycles key.
+
+**Sensor**: 7 mutants, 6 killed, 1 survived.
+
+**Not reported on a device**: offline label, pull to refresh, day turn, dark theme, screen reader.
+
+**Traceability**: HOME-01 to HOME-19 set to `Verified` in `spec.md` (HOME-18 with the note above).
+
+---
+
+## Final round (2026-12-07)
+
+**Verifier**: the same independent sub-agent (author != verifier), scoped to what remained. HEAD `09357c0`. Gate on the real tree: typecheck 0, lint 0, 149 suites and 2557 tests passed. Mutants ran in a disposable `git worktree`, removed afterwards.
+
+| Item | Evidence | Status |
+| ---- | -------- | ------ |
+| HOME-10 spec precision | `spec.md` HOME-10 now names `cycle-trainings` | Closed |
+| HOME-18, unconditional `console.log` in `use-home.ts` | killed by `tests/home/use-home.test.tsx` "HOME-18: nothing about the workouts in logs or query keys" | Closed |
+| HOME-18, log or key built from the workout data | **not reliably caught**. A query key holding the cycles data survived 5 of 5 runs of the whole file, and a `console.log` guarded by `if (cyclesData)` survived 2 of 5. The same key mutant is killed when the test runs alone | **Open** |
+
+**Cause**: the test asserts right after `idle()` (no query fetching), which can be before the hook re-renders with the data.
+
+**Fix task** (test only): wait for the data to reach the hook before asserting, for example `await waitFor(() => expect(result.current.next).not.toBeNull())`. Probed in the scratch worktree: with that line both mutants were killed 5 of 5 times and the correct code passed 3 of 3. The product code is correct.
+
+**Also open, with the owner**: device checks (offline label, pull to refresh, day turn, dark theme, screen reader).
+
+---
+
+## HOME-18 closure (2026-12-07)
+
+**Verifier**: the same independent sub-agent (author != verifier). HEAD `b3b6875`. Gate on the real tree: typecheck 0, lint 0, 149 suites and 2557 tests passed. Mutants ran in a disposable `git worktree`, removed afterwards.
+
+`b3b6875` makes the test wait for the data before asserting (`tests/home/use-home.test.tsx`, "HOME-18: nothing about the workouts in logs or query keys").
+
+| Mutant in `use-home.ts` | Whole file | Home test set |
+| ----------------------- | ---------- | ------------- |
+| Query key holding the cycles data | killed 5 of 5 | killed 5 of 5 |
+| `console.log` guarded by `if (cyclesData)` | killed 5 of 5 | killed 5 of 5 |
+
+The correct code passed 10 of 10 runs of the file. No non-equivalent mutant is left alive (M24 stays equivalent).
+
+**Not reported on a device**: offline label, pull to refresh, day turn, dark theme, screen reader.

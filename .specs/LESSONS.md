@@ -8,7 +8,11 @@
 
 Corroborated across multiple features. Safe to apply as guidance.
 
-_none_
+### L-049 - A testID computed from the same condition as an element does not prove which element renders: assert the rendered component.
+- signal: `surviving_mutant` · recurrence: 2 feature(s) · scope: `ui` · harmful: 0
+- features: navigation-ux, evolution-clarity
+- evidence: NAV-G3a stack-header.tsx (ui) (+1 more)
+- last seen: 2026-12-07T14:33:38Z
 
 ## Candidates (under observation - do NOT load as guidance yet)
 
@@ -301,6 +305,36 @@ Seen once or not yet corroborated. Tracked, not trusted.
 - features: garmin-connection
 - evidence: N14 N15 N16 hooks.ts (ui)
 - last seen: 2026-12-07T03:20:53Z
+
+### L-050 - Test an at-least-one rule with a mixed list, so replacing some with every fails.
+- signal: `surviving_mutant` · recurrence: 1 feature(s) · scope: `diary` · harmful: 0
+- features: diary-history
+- evidence: D22-B5 day-detail.tsx (diary)
+- last seen: 2026-12-07T14:33:38Z
+
+### L-051 - Test an absence rule with input that would show the content if the guard were removed.
+- signal: `surviving_mutant` · recurrence: 1 feature(s) · scope: `diary` · harmful: 0
+- features: diary-history
+- evidence: D22-B6 heart-rate-block.tsx (diary)
+- last seen: 2026-12-07T14:33:38Z
+
+### L-052 - Give each negative clause of an AC, such as nothing in logs or query keys, its own assertion.
+- signal: `ac_gap` · recurrence: 1 feature(s) · scope: `home` · harmful: 0
+- features: home-dashboard
+- evidence: HOME-18 use-home.ts (home)
+- last seen: 2026-12-07T14:33:38Z
+
+### L-053 - State in every affected AC which reads keep a block loading.
+- signal: `spec_precision_gap` · recurrence: 1 feature(s) · scope: `home` · harmful: 0
+- features: home-dashboard
+- evidence: HOME-10 use-home.ts (home)
+- last seen: 2026-12-07T14:33:38Z
+
+### L-054 - Before asserting that something is absent from logs or caches, wait until the data has reached the rendered hook.
+- signal: `surviving_mutant` · recurrence: 1 feature(s) · scope: `testing` · harmful: 0
+- features: home-dashboard
+- evidence: HOME-18 tests/home/use-home.test.tsx (testing)
+- last seen: 2026-12-07T14:43:51Z
 
 ## Quarantined (failed when applied - ignore)
 
