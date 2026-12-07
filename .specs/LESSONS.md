@@ -420,6 +420,48 @@ Seen once or not yet corroborated. Tracked, not trusted.
 - evidence: F08 F04 F10 features/profile/polar.ts:141 (features)
 - last seen: 2026-12-07T16:43:50Z
 
+### L-069 - A View that only carries accessibilityLiveRegion needs collapsable={false}, or Fabric flattens it and Android announces nothing
+- signal: `ac_gap` · recurrence: 1 feature(s) · scope: `a11y` · harmful: 0
+- features: hardening
+- evidence: HARD-07 src/components/ui/status-message.tsx:33 (a11y)
+- last seen: 2026-12-07T19:25:21Z
+
+### L-070 - Announce every asynchronous result the criterion names, including status badges that change on their own
+- signal: `ac_gap` · recurrence: 1 feature(s) · scope: `a11y` · harmful: 0
+- features: hardening
+- evidence: HARD-07 src/features/training/components/exercise-card.tsx:88 (a11y)
+- last seen: 2026-12-07T19:25:21Z
+
+### L-071 - Announce from the focused screen only, because visited tabs stay mounted and speak too
+- signal: `ac_gap` · recurrence: 1 feature(s) · scope: `a11y` · harmful: 0
+- features: hardening
+- evidence: HARD-07 src/features/training/components/offline-banner.tsx:14 (a11y)
+- last seen: 2026-12-07T19:25:21Z
+
+### L-072 - Test a guard through the entry point that wires it, not only the function it calls
+- signal: `surviving_mutant` · recurrence: 1 feature(s) · scope: `build` · harmful: 0
+- features: hardening
+- evidence: M03 app.config.js:5 (build)
+- last seen: 2026-12-07T19:25:21Z
+
+### L-073 - Assert the announcement on each screen the criterion names, not only on the shared component
+- signal: `surviving_mutant` · recurrence: 1 feature(s) · scope: `a11y` · harmful: 0
+- features: hardening
+- evidence: M18-M22 offline-banner.tsx training-detail.tsx evolution-screen.tsx measurement-form.tsx (a11y)
+- last seen: 2026-12-07T19:25:21Z
+
+### L-074 - Test platform dependent tokens on both platforms and the touch size of every control the criterion covers
+- signal: `surviving_mutant` · recurrence: 1 feature(s) · scope: `ui` · harmful: 0
+- features: hardening
+- evidence: M15-M17 day-picker.tsx:65 theme/tokens.ts:63 (ui)
+- last seen: 2026-12-07T19:25:21Z
+
+### L-075 - State each platform value in the acceptance criterion when the design uses a different number per platform
+- signal: `spec_precision_gap` · recurrence: 1 feature(s) · scope: `spec` · harmful: 0
+- features: hardening
+- evidence: HARD-09 (spec)
+- last seen: 2026-12-07T19:25:21Z
+
 ## Quarantined (failed when applied - ignore)
 
 A confirmed lesson that recurred alongside failure. Kept for the maintainer to review.

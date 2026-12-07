@@ -3,7 +3,7 @@
   "promote_threshold": 2,
   "window_days": 45,
   "quarantine_threshold": 2,
-  "next_id": 69,
+  "next_id": 76,
   "lessons": [
     {
       "id": "L-001",
@@ -1230,6 +1230,132 @@
       ],
       "created": "2026-12-07T16:43:50Z",
       "last_seen": "2026-12-07T16:43:50Z"
+    },
+    {
+      "id": "L-069",
+      "key": "ac_gap::a view that only carries accessibilityliveregion needs collapsable false or fabric flattens it and android announces nothing",
+      "text": "A View that only carries accessibilityLiveRegion needs collapsable={false}, or Fabric flattens it and Android announces nothing",
+      "signal": "ac_gap",
+      "scope": "a11y",
+      "status": "candidate",
+      "features": [
+        "hardening"
+      ],
+      "recurrence": 1,
+      "harmful": 0,
+      "evidence": [
+        "HARD-07 src/components/ui/status-message.tsx:33 (a11y)"
+      ],
+      "created": "2026-12-07T19:25:21Z",
+      "last_seen": "2026-12-07T19:25:21Z"
+    },
+    {
+      "id": "L-070",
+      "key": "ac_gap::announce every asynchronous result the criterion names including status badges that change on their own",
+      "text": "Announce every asynchronous result the criterion names, including status badges that change on their own",
+      "signal": "ac_gap",
+      "scope": "a11y",
+      "status": "candidate",
+      "features": [
+        "hardening"
+      ],
+      "recurrence": 1,
+      "harmful": 0,
+      "evidence": [
+        "HARD-07 src/features/training/components/exercise-card.tsx:88 (a11y)"
+      ],
+      "created": "2026-12-07T19:25:21Z",
+      "last_seen": "2026-12-07T19:25:21Z"
+    },
+    {
+      "id": "L-071",
+      "key": "ac_gap::announce from the focused screen only because visited tabs stay mounted and speak too",
+      "text": "Announce from the focused screen only, because visited tabs stay mounted and speak too",
+      "signal": "ac_gap",
+      "scope": "a11y",
+      "status": "candidate",
+      "features": [
+        "hardening"
+      ],
+      "recurrence": 1,
+      "harmful": 0,
+      "evidence": [
+        "HARD-07 src/features/training/components/offline-banner.tsx:14 (a11y)"
+      ],
+      "created": "2026-12-07T19:25:21Z",
+      "last_seen": "2026-12-07T19:25:21Z"
+    },
+    {
+      "id": "L-072",
+      "key": "surviving_mutant::test a guard through the entry point that wires it not only the function it calls",
+      "text": "Test a guard through the entry point that wires it, not only the function it calls",
+      "signal": "surviving_mutant",
+      "scope": "build",
+      "status": "candidate",
+      "features": [
+        "hardening"
+      ],
+      "recurrence": 1,
+      "harmful": 0,
+      "evidence": [
+        "M03 app.config.js:5 (build)"
+      ],
+      "created": "2026-12-07T19:25:21Z",
+      "last_seen": "2026-12-07T19:25:21Z"
+    },
+    {
+      "id": "L-073",
+      "key": "surviving_mutant::assert the announcement on each screen the criterion names not only on the shared component",
+      "text": "Assert the announcement on each screen the criterion names, not only on the shared component",
+      "signal": "surviving_mutant",
+      "scope": "a11y",
+      "status": "candidate",
+      "features": [
+        "hardening"
+      ],
+      "recurrence": 1,
+      "harmful": 0,
+      "evidence": [
+        "M18-M22 offline-banner.tsx training-detail.tsx evolution-screen.tsx measurement-form.tsx (a11y)"
+      ],
+      "created": "2026-12-07T19:25:21Z",
+      "last_seen": "2026-12-07T19:25:21Z"
+    },
+    {
+      "id": "L-074",
+      "key": "surviving_mutant::test platform dependent tokens on both platforms and the touch size of every control the criterion covers",
+      "text": "Test platform dependent tokens on both platforms and the touch size of every control the criterion covers",
+      "signal": "surviving_mutant",
+      "scope": "ui",
+      "status": "candidate",
+      "features": [
+        "hardening"
+      ],
+      "recurrence": 1,
+      "harmful": 0,
+      "evidence": [
+        "M15-M17 day-picker.tsx:65 theme/tokens.ts:63 (ui)"
+      ],
+      "created": "2026-12-07T19:25:21Z",
+      "last_seen": "2026-12-07T19:25:21Z"
+    },
+    {
+      "id": "L-075",
+      "key": "spec_precision_gap::state each platform value in the acceptance criterion when the design uses a different number per platform",
+      "text": "State each platform value in the acceptance criterion when the design uses a different number per platform",
+      "signal": "spec_precision_gap",
+      "scope": "spec",
+      "status": "candidate",
+      "features": [
+        "hardening"
+      ],
+      "recurrence": 1,
+      "harmful": 0,
+      "evidence": [
+        "HARD-09 (spec)"
+      ],
+      "created": "2026-12-07T19:25:21Z",
+      "last_seen": "2026-12-07T19:25:21Z"
     }
   ]
 }
