@@ -2,6 +2,7 @@ import { ChevronDown, ChevronUp } from 'lucide-react-native';
 import { useState } from 'react';
 import { Pressable, Text, View } from 'react-native';
 
+import { minTouch } from '@/theme/tokens';
 import { useTheme } from '@/theme/use-theme';
 
 type HowToReadProps = {
@@ -24,7 +25,7 @@ export function HowToRead({ text, subject }: HowToReadProps) {
         accessibilityLabel={subject ? `Como ler: ${subject}` : 'Como ler'}
         accessibilityState={{ expanded }}
         onPress={() => setExpanded((open) => !open)}
-        style={{ minHeight: 44, flexDirection: 'row', alignItems: 'center', alignSelf: 'flex-start', gap: spacing.xs }}
+        style={{ minHeight: minTouch, flexDirection: 'row', alignItems: 'center', alignSelf: 'flex-start', gap: spacing.xs }}
       >
         <Text style={[typography.body, { color: colors.primary, fontWeight: '600' }]}>Como ler</Text>
         <Chevron size={18} color={colors.primary} />

@@ -3,6 +3,7 @@ import { Pressable, StyleSheet, Text, View } from 'react-native';
 
 import type { RecentWorkout } from '@/features/home/domain/recent';
 import { shortDate } from '@/features/home/domain/week';
+import { minTouch } from '@/theme/tokens';
 import { useTheme } from '@/theme/use-theme';
 
 type RecentListProps = {
@@ -45,5 +46,5 @@ export function RecentList({ recent }: RecentListProps) {
 
 const styles = StyleSheet.create({
   card: { borderWidth: 1 },
-  item: { minHeight: 44, justifyContent: 'center', borderWidth: 1 },
+  item: { minHeight: minTouch, justifyContent: 'center', borderWidth: 1 },
 });

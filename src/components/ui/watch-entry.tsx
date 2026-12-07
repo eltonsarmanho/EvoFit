@@ -1,6 +1,7 @@
 import { ChevronRight, Watch } from 'lucide-react-native';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 
+import { minTouch } from '@/theme/tokens';
 import { useTheme } from '@/theme/use-theme';
 
 /** The entry to a watch screen: its name, one line about the connection and the arrow. */
@@ -27,7 +28,7 @@ export function WatchEntry({ title, line, onPress }: { title: string; line: stri
 }
 
 const styles = StyleSheet.create({
-  card: { borderWidth: 1, flexDirection: 'row', alignItems: 'center', minHeight: 44 },
+  card: { borderWidth: 1, flexDirection: 'row', alignItems: 'center', minHeight: minTouch },
   text: { flex: 1 },
   title: { fontWeight: '600' },
 });

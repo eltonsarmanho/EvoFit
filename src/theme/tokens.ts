@@ -1,3 +1,5 @@
+import { Platform } from 'react-native';
+
 // EvoFit design tokens. Every color, size and radius in the UI must come from here,
 // so the planned visual-identity refresh only touches this file.
 export const palette = {
@@ -56,3 +58,6 @@ export const typography = {
   body: { fontSize: 16, fontWeight: '400' as const },
   caption: { fontSize: 13, fontWeight: '400' as const },
 };
+
+/** Smallest touch target: 44 pt on iOS (HIG), 48 dp on Android (Material). */
+export const minTouch = Platform.OS === 'android' ? 48 : 44;

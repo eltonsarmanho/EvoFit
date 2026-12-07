@@ -1,9 +1,8 @@
 import { Check } from 'lucide-react-native';
 import { Pressable, StyleSheet, Text } from 'react-native';
 
+import { minTouch } from '@/theme/tokens';
 import { useTheme } from '@/theme/use-theme';
-
-const MIN_TOUCH = 44;
 
 type SetCheckProps = {
   /** Zero-based position of the set; the label counts from 1. */
@@ -42,5 +41,5 @@ export function SetCheck({ index, checked, onToggle }: SetCheckProps) {
 }
 
 const styles = StyleSheet.create({
-  box: { minWidth: MIN_TOUCH, minHeight: MIN_TOUCH, alignItems: 'center', justifyContent: 'center', borderWidth: 2 },
+  box: { minWidth: minTouch, minHeight: minTouch, alignItems: 'center', justifyContent: 'center', borderWidth: 2 },
 });

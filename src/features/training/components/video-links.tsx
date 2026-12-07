@@ -83,9 +83,15 @@ export function VideoLinks({ urls, active = true }: VideoLinksProps) {
             key={`${index}:${url}`}
             label={opened?.index === index && !failed ? 'Fechar vídeo' : 'Ver vídeo'}
             onPress={() => toggle(index)}
+            hint={entries.length > 1 ? `Vídeo ${index + 1}` : undefined}
           />
         ) : (
-          <Button key={`${index}:${url}`} label="Abrir vídeo" onPress={() => void openInBrowser(source.url)} />
+          <Button
+            key={`${index}:${url}`}
+            label="Abrir vídeo"
+            onPress={() => void openInBrowser(source.url)}
+            hint={entries.length > 1 ? `Vídeo ${index + 1}` : undefined}
+          />
         ),
       )}
     </View>

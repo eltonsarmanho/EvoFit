@@ -72,12 +72,13 @@ describe('DIARY-09: accessibility label and today', () => {
     expect(screen.getByRole('button', { name: `${LONG}, Treino A` })).toBeTruthy();
   });
 
-  it('highlights today with the primary border and the selected state', async () => {
+  it('highlights today with the primary border and says "hoje", not "selected"', async () => {
     await render(<DayCell date={DATE} today onPress={jest.fn()} />);
 
     const cell = screen.getByRole('button');
     expect(StyleSheet.flatten(cell.props.style).borderColor).toBe(palette.light.primary);
-    expect(cell.props.accessibilityState).toEqual(expect.objectContaining({ selected: true }));
+    expect(cell.props.accessibilityLabel).toBe(`${LONG}, hoje`);
+    expect(cell.props.accessibilityState?.selected).toBeUndefined();
   });
 
   it('does not highlight other days', async () => {
@@ -85,7 +86,7 @@ describe('DIARY-09: accessibility label and today', () => {
 
     const cell = screen.getByRole('button');
     expect(StyleSheet.flatten(cell.props.style).borderColor).toBe(palette.light.border);
-    expect(cell.props.accessibilityState).toEqual(expect.objectContaining({ selected: false }));
+    expect(cell.props.accessibilityLabel).toBe(LONG);
   });
 });
 

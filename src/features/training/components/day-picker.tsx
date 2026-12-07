@@ -1,6 +1,7 @@
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 
 import { addDaysIso, localIsoDate } from '@/features/training/domain/dates';
+import { minTouch } from '@/theme/tokens';
 import { useTheme } from '@/theme/use-theme';
 
 const MAX_DAYS = 14;
@@ -61,6 +62,8 @@ export function DayPicker({ cycleStart, cycleEnd, selected, onSelect }: DayPicke
               borderWidth: 1,
               paddingVertical: spacing.sm,
               paddingHorizontal: spacing.md,
+              minHeight: minTouch,
+              justifyContent: 'center',
             }}>
             <Text style={[typography.body, { color: isSelected ? colors.onPrimary : colors.text }]}>{dayLabel(day, today)}</Text>
           </Pressable>

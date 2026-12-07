@@ -10,6 +10,7 @@ import { TextField, type TextFieldRef } from '@/components/ui/text-field';
 import { messages } from '@/features/auth/messages';
 import { useSession } from '@/features/auth/session';
 import { useLogin } from '@/features/auth/use-login';
+import { minTouch } from '@/theme/tokens';
 import { useTheme } from '@/theme/use-theme';
 
 /** Login screen content (AUTH-01, 03..05, 38, 40..42, 44..46, 56, 57, 59). */
@@ -78,7 +79,7 @@ export function LoginForm() {
               <Pressable
                 accessibilityRole="button"
                 accessibilityLabel={showPassword ? 'Ocultar senha' : 'Mostrar senha'}
-                hitSlop={spacing.sm}
+                style={styles.eye}
                 onPress={() => setShowPassword((visible) => !visible)}>
                 <Icon size={20} color={colors.textMuted} />
               </Pressable>
@@ -96,6 +97,7 @@ export function LoginForm() {
 }
 
 const styles = StyleSheet.create({
+  eye: { minWidth: minTouch, minHeight: minTouch, alignItems: 'center', justifyContent: 'center' },
   fill: { flex: 1 },
   content: { flexGrow: 1, justifyContent: 'center' },
   logo: { width: 96, height: 126, alignSelf: 'center' },

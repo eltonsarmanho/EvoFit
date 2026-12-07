@@ -55,7 +55,7 @@ const style = (testID: string) => StyleSheet.flatten(screen.getByTestId(testID).
 const bars = (list: StackColumn[], extra: Partial<React.ComponentProps<typeof StackedBars>> = {}) =>
   render(<StackedBars columns={list} formatValue={format} unit={UNIT} axisCaption={CAPTION} {...extra} />);
 /** Text of the Y marks, read from the rendered tree. */
-const yMarks = () => screen.getAllByTestId('y-label').map((node) => node.props.children as string);
+const yMarks = () => screen.getAllByTestId('y-label', HIDDEN).map((node) => node.props.children as string);
 
 describe('StackedBars axes (ECL-05)', () => {
   it('writes the unit and three whole-number marks on the value axis', async () => {
@@ -210,7 +210,7 @@ describe('StackedBars date labels at 7, 30 and 90 days (ECL-05)', () => {
     for (const label of labels) expect(label.left + label.width).toBeLessThanOrEqual(240);
     // the axis texts stop growing where the room reserved for them stops, so they are never cut
     expect(screen.getByText(weekLabel(0), HIDDEN).props.maxFontSizeMultiplier).toBe(1.5);
-    expect(screen.getAllByTestId('y-label')[0].props.maxFontSizeMultiplier).toBe(1.5);
+    expect(screen.getAllByTestId('y-label', HIDDEN)[0].props.maxFontSizeMultiplier).toBe(1.5);
   });
 
   it('hides the date labels from the screen reader: each column already says its week', async () => {

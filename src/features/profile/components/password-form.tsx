@@ -10,6 +10,7 @@ import { PASSWORD_COPY, passwordProblem, PROFILE_COPY } from '@/features/profile
 import { useIsOnline } from '@/features/training/connectivity';
 import { AppApiError } from '@/services/api/errors';
 import { setPassword } from '@/services/endpoints/profile';
+import { minTouch } from '@/theme/tokens';
 import { useTheme } from '@/theme/use-theme';
 
 type PasswordFormProps = {
@@ -140,5 +141,5 @@ export function PasswordForm({ onChanged, onCancel, onBusyChange }: PasswordForm
 
 const styles = StyleSheet.create({
   // Minimum touch target of the platform guidelines.
-  toggle: { minWidth: 44, minHeight: 44, alignItems: 'center', justifyContent: 'center' },
+  toggle: { minWidth: minTouch, minHeight: minTouch, alignItems: 'center', justifyContent: 'center' },
 });

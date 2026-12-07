@@ -84,7 +84,9 @@ export function DayDetail({ date, detail, onOpenTraining, removal }: DayDetailPr
     <View style={{ gap: spacing.lg }}>
       {header}
       {stale ? <StaleLabel fetchedAt={detail.fetchedAt} onRetry={retry} /> : null}
-      <Text style={[typography.heading, { color: colors.text }]}>{detail.trainingType}</Text>
+      <Text accessibilityRole="header" style={[typography.heading, { color: colors.text }]}>
+        {detail.trainingType}
+      </Text>
       {detail.loadsFailed ? (
         <View style={{ gap: spacing.md }}>
           <Text accessibilityRole="alert" style={[typography.body, { color: colors.warning }]}>

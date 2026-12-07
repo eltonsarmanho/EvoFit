@@ -2,9 +2,8 @@ import { Pressable, Text, View } from 'react-native';
 
 import { formatBrDate } from '@/features/training/domain/dates';
 import type { CycleTraining } from '@/services/endpoints/diary';
+import { minTouch } from '@/theme/tokens';
 import { useTheme } from '@/theme/use-theme';
-
-const MIN_TOUCH = 44;
 
 type ScheduledDate = NonNullable<CycleTraining['scheduled_dates']>[number];
 
@@ -41,8 +40,8 @@ export function ScheduledDates({ dates, concludedLocally, pendingDate, onRemove 
                 disabled={removing}
                 onPress={() => onRemove(date)}
                 style={{
-                  minHeight: MIN_TOUCH,
-                  minWidth: MIN_TOUCH,
+                  minHeight: minTouch,
+                  minWidth: minTouch,
                   alignItems: 'center',
                   justifyContent: 'center',
                   alignSelf: 'flex-start',

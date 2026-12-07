@@ -52,7 +52,7 @@ export function HomeScreen() {
         contentContainerStyle={{ padding: spacing.lg, gap: spacing.lg }}
         refreshControl={<RefreshControl refreshing={refreshing} onRefresh={() => void onRefresh()} tintColor={colors.primary} />}>
         <View style={{ gap: spacing.xs }}>
-          <Text numberOfLines={1} ellipsizeMode="tail" style={[typography.title, { color: colors.text }]}>
+          <Text accessibilityRole="header" numberOfLines={1} ellipsizeMode="tail" style={[typography.title, { color: colors.text }]}>
             {greeting(name)}
           </Text>
           {/* No line limit: a long name wraps instead of being cut, also with large fonts. */}

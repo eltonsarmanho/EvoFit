@@ -1,5 +1,6 @@
 import { ActivityIndicator, Pressable, StyleSheet, Text } from 'react-native';
 
+import { minTouch } from '@/theme/tokens';
 import { useTheme } from '@/theme/use-theme';
 
 type ButtonProps = {
@@ -10,9 +11,11 @@ type ButtonProps = {
   disabled?: boolean;
   /** `destructive` is the secondary, outlined style for irreversible actions. */
   variant?: 'primary' | 'destructive';
+  /** Tells apart buttons with the same label on one screen, for the screen reader. */
+  hint?: string;
 };
 
-export function Button({ label, onPress, loading = false, disabled = false, variant = 'primary' }: ButtonProps) {
+export function Button({ label, onPress, loading = false, disabled = false, variant = 'primary', hint }: ButtonProps) {
   const { colors, spacing, radius, typography } = useTheme();
   const blocked = disabled || loading;
   const destructive = variant === 'destructive';
@@ -24,6 +27,7 @@ export function Button({ label, onPress, loading = false, disabled = false, vari
     <Pressable
       accessibilityRole="button"
       accessibilityLabel={label}
+      accessibilityHint={hint}
       accessibilityState={{ disabled: blocked, busy: loading }}
       disabled={blocked}
       onPress={onPress}
@@ -47,6 +51,7 @@ export function Button({ label, onPress, loading = false, disabled = false, vari
 }
 
 const styles = StyleSheet.create({
-  base: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', minHeight: 44 },
-  label: { fontWeight: '600' },
+  base: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', minHeight: minTouch },
+  // A long label wraps instead of leaving the button (large font).
+  label: { fontWeight: '600', flexShrink: 1, textAlign: 'center' },
 });

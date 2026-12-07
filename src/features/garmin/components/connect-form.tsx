@@ -8,6 +8,7 @@ import { TextField, type TextFieldRef } from '@/components/ui/text-field';
 import { connectErrorMessage, GARMIN_COPY } from '@/features/garmin/domain';
 import { useIsOnline } from '@/features/training/connectivity';
 import { connectGarmin } from '@/services/endpoints/garmin';
+import { minTouch } from '@/theme/tokens';
 import { useTheme } from '@/theme/use-theme';
 
 export const CODE_REFUSED = 'Código não aceito. Confira o código e tente de novo.';
@@ -143,5 +144,5 @@ export function ConnectForm({ onConnected, onFailed }: { onConnected: () => void
 
 const styles = StyleSheet.create({
   // Minimum touch target of the platform guidelines.
-  toggle: { minWidth: 44, minHeight: 44, alignItems: 'center', justifyContent: 'center' },
+  toggle: { minWidth: minTouch, minHeight: minTouch, alignItems: 'center', justifyContent: 'center' },
 });

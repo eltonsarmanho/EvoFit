@@ -143,7 +143,7 @@ function Block<T>({
         >
           Não foi possível carregar este gráfico.
         </Text>
-        <Button label="Tentar de novo" onPress={() => void query.refetch()} />
+        <Button label="Tentar de novo" onPress={() => void query.refetch()} hint={`Recarrega ${title}`} />
       </View>
     );
   } else {

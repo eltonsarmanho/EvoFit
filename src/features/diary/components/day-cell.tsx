@@ -23,13 +23,15 @@ export function DayCell({ date, data, done = false, today = false, onPress }: Da
   const { colors, spacing, radius, typography } = useTheme();
   const training = data?.scheduled_training || null;
   const zone = zoneChip(data?.intensity_zone) ? data?.intensity_zone : null;
-  const label = [longDate(date), training, done ? 'Treino concluído' : null, zone].filter(Boolean).join(', ');
+  // "hoje" is part of the name: as a state it was read as "selected".
+  const label = [longDate(date), today ? 'hoje' : null, training, done ? 'Treino concluído' : null, zone]
+    .filter(Boolean)
+    .join(', ');
 
   return (
     <Pressable
       accessibilityRole="button"
       accessibilityLabel={label}
-      accessibilityState={{ selected: today }}
       onPress={() => onPress(date)}
       style={[
         styles.cell,

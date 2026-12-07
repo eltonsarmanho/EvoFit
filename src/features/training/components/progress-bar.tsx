@@ -9,14 +9,15 @@ export function ProgressBar({ done, total }: { done: number; total: number }) {
   const ratio = total > 0 ? Math.min(1, Math.max(0, done / total)) : 0;
 
   return (
-    <View style={{ gap: spacing.xs }}>
+    // One element for the screen reader: the text and the bar say the same thing.
+    <View
+      accessible
+      accessibilityRole="progressbar"
+      accessibilityLabel={text}
+      accessibilityValue={{ min: 0, max: total, now: done }}
+      style={{ gap: spacing.xs }}>
       <Text style={[typography.caption, { color: colors.textMuted }]}>{text}</Text>
-      <View
-        accessible
-        accessibilityRole="progressbar"
-        accessibilityLabel={text}
-        accessibilityValue={{ min: 0, max: total, now: done }}
-        style={[styles.track, { backgroundColor: colors.surfaceMuted, borderRadius: radius.pill }]}>
+      <View style={[styles.track, { backgroundColor: colors.surfaceMuted, borderRadius: radius.pill }]}>
         <View
           testID="progress-fill"
           style={{ width: `${ratio * 100}%`, height: '100%', backgroundColor: colors.success, borderRadius: radius.pill }}

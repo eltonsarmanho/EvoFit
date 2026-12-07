@@ -76,7 +76,11 @@ export function StackedBars({ columns, formatValue, unit, axisCaption, selectedI
       <View style={{ gap: spacing.sm }}>
         <Text style={[typography.caption, { color: colors.textMuted }]}>{unit}</Text>
         <View style={{ flexDirection: 'row', gap: spacing.xs }}>
-          <View style={{ width: AXIS_WIDTH * fontScale, height: AREA_HEIGHT }}>
+          {/* The marks of the axis would be read loose: the chart has its own text alternative. */}
+          <View
+            accessibilityElementsHidden
+            importantForAccessibility="no-hide-descendants"
+            style={{ width: AXIS_WIDTH * fontScale, height: AREA_HEIGHT }}>
             {axis.ticks.map((tick) => (
               <Text
                 key={tick}

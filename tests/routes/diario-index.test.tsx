@@ -138,9 +138,7 @@ describe('DIARY-01, DIARY-02, DIARY-10: opens on the current month', () => {
     expect(screen.getAllByTestId('day-dot')).toHaveLength(2);
     expect(screen.getByRole('button', { name: 'Mês anterior' })).toBeTruthy();
     expect(screen.getByRole('button', { name: 'Próximo mês' })).toBeTruthy();
-    expect(screen.getByRole('button', { name: 'sexta-feira, 4 de dezembro de 2026' }).props.accessibilityState).toEqual(
-      expect.objectContaining({ selected: true }),
-    );
+    expect(screen.getByRole('button', { name: 'sexta-feira, 4 de dezembro de 2026, hoje' })).toBeTruthy();
     expect(screen.queryByText('Atualizado há', { exact: false })).toBeNull();
   });
 

@@ -5,7 +5,8 @@ import { StatusMessage, useAnnounce } from '@/components/ui/status-message';
 import { Button } from '@/components/ui/button';
 import { CancelButton } from '@/components/ui/cancel-button';
 import { DateField } from '@/components/ui/date-field';
-import { TextField } from '@/components/ui/text-field';
+import { TextField, type TextFieldRef } from '@/components/ui/text-field';
+import { useFocusOnOpen } from '@/components/ui/use-focus-on-open';
 import {
   editInitial,
   evaluateEdit,
@@ -33,24 +34,37 @@ import { useTheme } from '@/theme/use-theme';
 function useFields(initial: () => MeasurementInput) {
   const [input, setInput] = useState<MeasurementInput>(initial);
   const [errors, setErrors] = useState<MeasurementErrors>({});
+  const weight = useRef<TextFieldRef>(null);
+  const bodyFat = useRef<TextFieldRef>(null);
+  const waist = useRef<TextFieldRef>(null);
   const change = (field: keyof MeasurementInput) => (text: string) => {
     setInput((previous) => ({ ...previous, [field]: text }));
     setErrors((previous) => ({ ...previous, [field]: undefined }));
   };
   // The first refused field is spoken; each one also shows under its input.
   useAnnounce(errors.date ?? errors.weight ?? errors.bodyFat ?? errors.waist);
-  return { input, errors, setErrors, change };
+  /** Shows the errors of a save and moves to the first refused field. The date is not typed. */
+  const refuse = (found: MeasurementErrors) => {
+    setErrors(found);
+    const first = (['weight', 'bodyFat', 'waist'] as const).find((field) => found[field]);
+    if (first) ({ weight, bodyFat, waist })[first].current?.focus();
+  };
+  return { input, errors, refuse, weight, bodyFat, waist, change };
 }
 
 function Fields({
   input,
   errors,
+  weight,
+  bodyFat,
+  waist,
   change,
-}: Pick<ReturnType<typeof useFields>, 'input' | 'errors' | 'change'>) {
+}: Pick<ReturnType<typeof useFields>, 'input' | 'errors' | 'weight' | 'bodyFat' | 'waist' | 'change'>) {
   return (
     <>
       <DateField label="Data da medição" value={input.date} onChange={change('date')} error={errors.date} />
       <TextField
+        ref={weight}
         label="Peso (kg)"
         value={input.weight}
         onChangeText={change('weight')}
@@ -58,6 +72,7 @@ function Fields({
         keyboardType="decimal-pad"
       />
       <TextField
+        ref={bodyFat}
         label="Gordura corporal (%, opcional)"
         value={input.bodyFat}
         onChangeText={change('bodyFat')}
@@ -65,6 +80,7 @@ function Fields({
         keyboardType="decimal-pad"
       />
       <TextField
+        ref={waist}
         label="Cintura (cm, opcional)"
         value={input.waist}
         onChangeText={change('waist')}
@@ -117,8 +133,9 @@ export function MeasurementForm({
     bodyFat: '',
     waist: '',
   }));
-  const { input, setErrors } = fields;
+  const { input, refuse } = fields;
   const [failure, setFailure] = useState<string | null>(null);
+  const heading = useFocusOnOpen();
 
   const submit = async () => {
     setFailure(null);
@@ -126,7 +143,7 @@ export function MeasurementForm({
       input,
       localIsoDate(new Date()),
     );
-    setErrors(found);
+    refuse(found);
     if (payload === null) return;
     const outcome = await register(payload);
     if (outcome.ok) onRegistered(outcome.message);
@@ -136,6 +153,7 @@ export function MeasurementForm({
   return (
     <View style={{ gap: spacing.lg }}>
       <Text
+        ref={heading}
         accessibilityRole="header"
         style={[typography.heading, { color: colors.text }]}
       >
@@ -182,6 +200,7 @@ export function EditMeasurementForm({
   const [original] = useState(measurement);
   const fields = useFields(() => editInitial(original));
   const [failure, setFailure] = useState<string | null>(null);
+  const heading = useFocusOnOpen();
   // Set while an action runs and kept after it succeeds, so its own reload is not read as a vanished measurement.
   const acting = useRef(false);
   const busy = saving || deleting;
@@ -208,7 +227,7 @@ export function EditMeasurementForm({
       fields.input,
       localIsoDate(new Date()),
     );
-    fields.setErrors(errors);
+    fields.refuse(errors);
     if (patch === null) return;
     acting.current = true;
     settle(await update(original.id, patch));
@@ -237,6 +256,7 @@ export function EditMeasurementForm({
   return (
     <View style={{ gap: spacing.lg }}>
       <Text
+        ref={heading}
         accessibilityRole="header"
         style={[typography.heading, { color: colors.text }]}
       >

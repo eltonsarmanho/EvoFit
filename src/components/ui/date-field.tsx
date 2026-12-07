@@ -3,6 +3,7 @@ import { useState } from 'react';
 import { Platform, Pressable, StyleSheet, Text, View } from 'react-native';
 
 import { formatBrDate, localIsoDate } from '@/features/training/domain/dates';
+import { minTouch } from '@/theme/tokens';
 import { useTheme } from '@/theme/use-theme';
 
 /** Noon of the local day, so the time zone never moves the date. An unreadable value opens on today. */
@@ -71,6 +72,6 @@ export function DateField({
 }
 
 const styles = StyleSheet.create({
-  compact: { alignItems: 'flex-start', minHeight: 44, justifyContent: 'center' },
-  field: { borderWidth: 1, minHeight: 48, justifyContent: 'center' },
+  compact: { alignItems: 'flex-start', minHeight: minTouch, justifyContent: 'center' },
+  field: { borderWidth: 1, minHeight: minTouch, justifyContent: 'center' },
 });

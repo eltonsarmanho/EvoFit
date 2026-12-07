@@ -77,7 +77,7 @@ export function CycleList({ onSelect, onExecute }: CycleListProps) {
                 ]}>
                 <Pressable
                   accessibilityRole="button"
-                  accessibilityLabel={`${training.name}, nível ${training.level}`}
+                  accessibilityLabel={[training.name, `nível ${training.level}`, training.frequency].filter(Boolean).join(', ')}
                   onPress={() => onSelect(cycle.cycle_id, training.template_id)}
                   style={{ gap: spacing.xs }}>
                   <Text style={[typography.body, styles.name, { color: colors.text }]}>{training.name}</Text>

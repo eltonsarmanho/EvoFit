@@ -3,9 +3,9 @@ import { Pressable, StyleSheet, View } from 'react-native';
 
 import { TextField } from '@/components/ui/text-field';
 import { stepLoad, validateLoad } from '@/features/training/domain/loads';
+import { minTouch } from '@/theme/tokens';
 import { useTheme } from '@/theme/use-theme';
 
-const MIN_TOUCH = 44;
 export const INVALID_LOAD_MESSAGE = 'Informe uma carga válida (0 a 999 kg).';
 
 type LoadEntryProps = {
@@ -55,5 +55,5 @@ export function LoadEntry({ label, value, onChange }: LoadEntryProps) {
 const styles = StyleSheet.create({
   row: { flexDirection: 'row', alignItems: 'flex-end' },
   field: { flex: 1 },
-  step: { minWidth: MIN_TOUCH, minHeight: MIN_TOUCH, alignItems: 'center', justifyContent: 'center', borderWidth: 1 },
+  step: { minWidth: minTouch, minHeight: minTouch, alignItems: 'center', justifyContent: 'center', borderWidth: 1 },
 });

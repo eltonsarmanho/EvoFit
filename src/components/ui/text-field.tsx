@@ -35,6 +35,7 @@ export function TextField({ label, error, right, ref, ...inputProps }: TextField
         <TextInput
           ref={ref}
           accessibilityLabel={label}
+          accessibilityHint={error ?? undefined}
           placeholderTextColor={colors.textMuted}
           {...inputProps}
           style={[typography.body, styles.input, { color: colors.text, paddingVertical: spacing.md }]}

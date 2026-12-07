@@ -1,7 +1,8 @@
+import { SegmentedControl } from '@/components/ui/segmented-control';
 import { useQueryClient } from '@tanstack/react-query';
 import { router, useFocusEffect, type Href } from 'expo-router';
 import { useCallback, useRef, useState } from 'react';
-import { ActivityIndicator, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { ActivityIndicator, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { Button } from '@/components/ui/button';
@@ -24,7 +25,7 @@ const MODES = [
 ] as const;
 
 export default function DiaryRoute() {
-  const { colors, spacing, radius, typography } = useTheme();
+  const { colors, spacing, typography } = useTheme();
   const [mode, setMode] = useState<(typeof MODES)[number]['id']>('calendar');
   const queryClient = useQueryClient();
   const today = localIsoDate(new Date());
@@ -106,30 +107,7 @@ export default function DiaryRoute() {
           Diário
         </Text>
         <OfflineBanner />
-        <View accessibilityRole="tablist" style={[styles.modes, { gap: spacing.sm }]}>
-          {MODES.map(({ id, label }) => {
-            const selected = mode === id;
-            return (
-              <Pressable
-                key={id}
-                accessibilityRole="tab"
-                accessibilityLabel={label}
-                accessibilityState={{ selected }}
-                onPress={() => setMode(id)}
-                style={{
-                  flex: 1,
-                  alignItems: 'center',
-                  backgroundColor: selected ? colors.primary : colors.surface,
-                  borderColor: selected ? colors.primary : colors.border,
-                  borderRadius: radius.md,
-                  borderWidth: 1,
-                  paddingVertical: spacing.sm,
-                }}>
-                <Text style={[typography.body, { color: selected ? colors.onPrimary : colors.text }]}>{label}</Text>
-              </Pressable>
-            );
-          })}
-        </View>
+        <SegmentedControl options={MODES} value={mode} onChange={setMode} />
         {mode === 'calendar' ? (
           <>
             <MonthHeader view={view} today={current} onShift={(delta) => setView((previous) => shiftMonth(previous, delta))} />
@@ -146,5 +124,4 @@ export default function DiaryRoute() {
 const styles = StyleSheet.create({
   fill: { flex: 1 },
   centered: { textAlign: 'center' },
-  modes: { flexDirection: 'row' },
 });

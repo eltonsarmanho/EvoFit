@@ -9,6 +9,7 @@ import { useProgression } from '@/features/diary/use-progression';
 import { formatBrDate } from '@/features/training/domain/dates';
 import { useLocalConcludedDates } from '@/features/training/use-local-concluded-dates';
 import type { CycleTraining, CycleTrainings } from '@/services/endpoints/diary';
+import { minTouch } from '@/theme/tokens';
 import { useTheme } from '@/theme/use-theme';
 
 type ProgressionListProps = { cycles: CycleTrainings };
@@ -69,7 +70,8 @@ function TrainingProgression({ training, local }: { training: CycleTraining; loc
             accessibilityRole="button"
             accessibilityLabel={label}
             accessibilityState={{ expanded: open }}
-            onPress={() => setOpen((previous) => !previous)}>
+            onPress={() => setOpen((previous) => !previous)}
+            style={{ minHeight: minTouch, justifyContent: 'center' }}>
             <Text style={[typography.body, styles.title, { color: colors.text }]}>{label}</Text>
           </Pressable>
           {open ? (

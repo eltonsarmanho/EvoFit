@@ -26,6 +26,7 @@ import type {
   BodyHistory,
   Measurement,
 } from '@/services/endpoints/body-composition';
+import { minTouch } from '@/theme/tokens';
 import { useTheme } from '@/theme/use-theme';
 
 export const EMPTY_BODY_TEXT = 'Nenhuma medição registrada ainda.';
@@ -232,7 +233,7 @@ function MeasurementRow({
 
 const styles = StyleSheet.create({
   card: { borderWidth: 1 },
-  tappable: { flexDirection: 'row', alignItems: 'center', minHeight: 44 },
+  tappable: { flexDirection: 'row', alignItems: 'center', minHeight: minTouch },
   values: { flex: 1 },
   // Wraps instead of cutting the weight when the system font is large.
   row: {

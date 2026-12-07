@@ -86,7 +86,7 @@ Explicitamente excluído para evitar crescimento de escopo.
 6. WHERE o dia está concluído (assumption) THEN the system SHALL exibir um ícone de check e o rótulo de acessibilidade "Treino concluído".  <!-- DIARY-06 -->
 7. WHERE o dia tem `intensity_zone` entre "Zona 0" e "Zona 5" THEN the system SHALL exibir um chip com o texto `Z0` a `Z5`; WHERE vale "Sem FC" THEN SHALL exibir o chip `S/FC`; para qualquer outro valor SHALL NOT exibir chip.  <!-- DIARY-07 -->
 8. The system SHALL colorir o chip da zona somente com tokens do tema e SHALL NOT usar `zone_color` do servidor.  <!-- DIARY-08 -->
-9. The system SHALL destacar o dia de hoje e SHALL expor em cada célula o rótulo de acessibilidade com a data por extenso, o treino, "concluído" e a zona, quando existirem.  <!-- DIARY-09 -->
+9. The system SHALL destacar o dia de hoje e SHALL expor em cada célula o rótulo de acessibilidade com a data por extenso, "hoje" no dia atual, o treino, "concluído" e a zona, quando existirem.  <!-- DIARY-09 -->
 10. WHEN o mês carrega THEN the system SHALL exibir "Treinos agendados: N" e "Atividades: M" a partir de `summary.total_days_scheduled` e `summary.total_activities`, e SHALL NOT exibir `total_workouts_logged` nem `completion_rate`.  <!-- DIARY-10 -->
 11. WHEN o aluno toca em um dia THEN the system SHALL abrir a rota `diario/<YYYY-MM-DD>` com a data como único parâmetro.  <!-- DIARY-11 -->
 12. IF o carregamento do mês falha por erro do servidor ou rede e não há cópia guardada THEN the system SHALL exibir "Não foi possível carregar o mês. Tente de novo." com o botão "Tentar de novo" no lugar da grade, mantendo o cabeçalho e os botões de mês.  <!-- DIARY-12 -->

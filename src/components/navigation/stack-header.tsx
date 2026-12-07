@@ -3,6 +3,7 @@ import { ArrowLeft, ChevronLeft } from 'lucide-react-native';
 import { useMemo } from 'react';
 import { Platform, Pressable, StyleSheet, Text } from 'react-native';
 
+import { minTouch } from '@/theme/tokens';
 import { useTheme } from '@/theme/use-theme';
 
 type StackHeaderProps = {
@@ -57,5 +58,5 @@ function UpButton({ parent }: { parent: Href }) {
 
 const styles = StyleSheet.create({
   // Minimum touch target of the platform guidelines (NAV-10).
-  target: { minWidth: 44, minHeight: 44, flexDirection: 'row', alignItems: 'center' },
+  target: { minWidth: minTouch, minHeight: minTouch, flexDirection: 'row', alignItems: 'center' },
 });

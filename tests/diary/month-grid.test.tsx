@@ -37,7 +37,7 @@ describe('DIARY-01: structure', () => {
     const onPressDay = jest.fn();
     await render(grid({ onPressDay }));
 
-    await fireEvent.press(screen.getByRole('button', { name: LONG_4 }));
+    await fireEvent.press(screen.getByRole('button', { name: `${LONG_4}, hoje` }));
 
     expect(onPressDay).toHaveBeenCalledWith('2026-12-04');
   });
@@ -80,6 +80,6 @@ describe('DIARY-09: data reaches the right cell', () => {
       .getAllByRole('button')
       .filter((cell) => StyleSheet.flatten(cell.props.style).borderColor === palette.light.primary);
     expect(highlighted).toHaveLength(1);
-    expect(highlighted[0].props.accessibilityLabel).toBe(LONG_4);
+    expect(highlighted[0].props.accessibilityLabel).toBe(`${LONG_4}, hoje`);
   });
 });

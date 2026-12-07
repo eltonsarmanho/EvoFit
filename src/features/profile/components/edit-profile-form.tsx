@@ -1,11 +1,11 @@
 import { Check } from 'lucide-react-native';
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 
 import { StatusMessage, useAnnounce } from '@/components/ui/status-message';
 import { Button } from '@/components/ui/button';
 import { CancelButton } from '@/components/ui/cancel-button';
-import { TextField } from '@/components/ui/text-field';
+import { TextField, type TextFieldRef } from '@/components/ui/text-field';
 import {
   GENDERS,
   maskDate,
@@ -18,6 +18,7 @@ import {
 import { useSaveProfile } from '@/features/profile/use-save-profile';
 import { useIsOnline } from '@/features/training/connectivity';
 import type { Profile } from '@/services/endpoints/profile';
+import { minTouch } from '@/theme/tokens';
 import { useTheme } from '@/theme/use-theme';
 
 const GENDER_OPTIONS = [...GENDERS, { id: '', label: PROFILE_COPY.notInformed }];
@@ -40,6 +41,10 @@ export function EditProfileForm({ profile, onSaved, onCancel, onBusyChange }: Ed
   const [form, setForm] = useState<ProfileForm>(initial);
   const [errors, setErrors] = useState<ProfileErrors>({});
   const [failure, setFailure] = useState<string | null>(null);
+  const nameInput = useRef<TextFieldRef>(null);
+  const birthdateInput = useRef<TextFieldRef>(null);
+  const heightInput = useRef<TextFieldRef>(null);
+  const weightInput = useRef<TextFieldRef>(null);
   useAnnounce(Object.values(errors)[0]);
 
   useEffect(() => {
@@ -54,6 +59,10 @@ export function EditProfileForm({ profile, onSaved, onCancel, onBusyChange }: Ed
     const { patch, errors: found } = profileChanges(initial, form, new Date());
     setErrors(found);
     setFailure(null);
+    const refused = (['name', 'birthdate', 'height', 'weight'] as const).find((key) => found[key]);
+    if (refused) {
+      ({ name: nameInput, birthdate: birthdateInput, height: heightInput, weight: weightInput })[refused].current?.focus();
+    }
     if (Object.keys(found).length > 0) return;
     if (Object.keys(patch).length === 0) return onCancel();
     const saved = await save(patch);
@@ -64,6 +73,7 @@ export function EditProfileForm({ profile, onSaved, onCancel, onBusyChange }: Ed
   return (
     <View style={{ gap: spacing.md }}>
       <TextField
+        ref={nameInput}
         label="Nome"
         value={form.name}
         onChangeText={set('name')}
@@ -74,6 +84,7 @@ export function EditProfileForm({ profile, onSaved, onCancel, onBusyChange }: Ed
         editable={!pending}
       />
       <TextField
+        ref={birthdateInput}
         label="Data de nascimento (DD/MM/AAAA)"
         value={form.birthdate}
         onChangeText={(text) => set('birthdate')(maskDate(text))}
@@ -104,6 +115,7 @@ export function EditProfileForm({ profile, onSaved, onCancel, onBusyChange }: Ed
         })}
       </View>
       <TextField
+        ref={heightInput}
         label="Altura (cm)"
         value={form.height}
         onChangeText={set('height')}
@@ -112,6 +124,7 @@ export function EditProfileForm({ profile, onSaved, onCancel, onBusyChange }: Ed
         editable={!pending}
       />
       <TextField
+        ref={weightInput}
         label="Peso (kg)"
         value={form.weight}
         onChangeText={set('weight')}
@@ -128,7 +141,7 @@ export function EditProfileForm({ profile, onSaved, onCancel, onBusyChange }: Ed
 }
 
 const styles = StyleSheet.create({
-  option: { flexDirection: 'row', alignItems: 'center', minHeight: 44 },
+  option: { flexDirection: 'row', alignItems: 'center', minHeight: minTouch },
   mark: { width: 24, height: 24, borderWidth: 2, borderRadius: 12, alignItems: 'center', justifyContent: 'center' },
   fill: { flex: 1 },
 });
