@@ -13,7 +13,7 @@ describe('fixed texts (AUTH-07, 09, 10, 11, 13, 38, 44, 45, 48)', () => {
     ['generic', 'Não foi possível entrar. Tente novamente.'],
     ['trainer', 'Esta conta é de treinador. Use a versão web do EvoFit.'],
     ['sessionExpired', 'Sua sessão expirou. Entre novamente.'],
-    ['forgotPassword', 'Esqueceu a senha? Peça ao seu treinador para gerar uma nova.'],
+    ['forgotPassword', 'Esqueceu a senha? Crie uma nova no site do EvoFit, em "Esqueceu a senha?".'],
   ] as const)('%s is exactly the spec text', (key, text) => {
     expect(messages[key]).toBe(text);
   });

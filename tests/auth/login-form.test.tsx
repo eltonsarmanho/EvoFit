@@ -92,8 +92,8 @@ describe('content (AUTH-01, AUTH-44)', () => {
     expect(emailInput()).toBeTruthy();
     expect(passwordInput()).toBeTruthy();
     expect(screen.getByRole('button', { name: 'Entrar' })).toBeTruthy();
-    expect(screen.getByText('Esqueceu a senha? Peça ao seu treinador para gerar uma nova.')).toBeTruthy();
-    expect(messages.forgotPassword).toBe('Esqueceu a senha? Peça ao seu treinador para gerar uma nova.');
+    expect(screen.getByText('Esqueceu a senha? Crie uma nova no site do EvoFit, em "Esqueceu a senha?".')).toBeTruthy();
+    expect(messages.forgotPassword).toBe('Esqueceu a senha? Crie uma nova no site do EvoFit, em "Esqueceu a senha?".');
   });
 
   it('the help text is plain text: no touchable ancestor and no button or link with that name', async () => {

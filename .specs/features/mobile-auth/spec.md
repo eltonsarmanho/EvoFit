@@ -233,7 +233,7 @@ O app só tem uma tela de conectividade. O aluno precisa entrar com o e-mail e a
 
 **Acceptance Criteria**:
 
-1. The system SHALL exibir na tela de login, abaixo do formulário, o texto "Esqueceu a senha? Peça ao seu treinador para gerar uma nova.", sem link.  <!-- AUTH-44 -->
+1. The system SHALL exibir na tela de login, abaixo do formulário, o texto "Esqueceu a senha? Crie uma nova no site do EvoFit, em 'Esqueceu a senha?'.", sem link.  <!-- AUTH-44 -->
 
 **Independent Test**: Teste de componente que encontra o texto e verifica que não há elemento tocável associado.
 
