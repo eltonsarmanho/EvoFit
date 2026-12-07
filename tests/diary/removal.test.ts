@@ -152,3 +152,9 @@ describe('removalState (DUNS-01..04, DUNS-19, DUNS-20)', () => {
     });
   });
 });
+
+it('DIARY-40: a started, unfinished workout keeps its protection against removal', () => {
+  const started = cycles([{ date: '2026-12-07', has_executions: true, completed: false }]);
+
+  expect(removalState('2026-12-07', [], { status: 'ok', data: started, source: 'network' }, new Set(), 'network', 'network')).toBe('concluded');
+});

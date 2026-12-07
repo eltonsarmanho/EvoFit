@@ -26,7 +26,7 @@ export function ScheduledDates({ dates, done, concludedLocally, pendingDate, onR
 
   return (
     <View style={{ gap: spacing.sm }}>
-      {dates.map(({ date, has_executions: hasExecutions }) => {
+      {dates.map(({ date, has_executions: hasExecutions, completed }) => {
         const recorded = hasExecutions || concludedLocally.has(date);
         const removing = pendingDate === date;
         return (
@@ -35,7 +35,9 @@ export function ScheduledDates({ dates, done, concludedLocally, pendingDate, onR
             {done.has(date) ? (
               <Text style={[typography.body, { color: colors.success }]}>Treino concluído</Text>
             ) : recorded ? (
-              <Text style={[typography.body, { color: colors.textMuted }]}>Treino iniciado. Não pode ser removido.</Text>
+              <Text style={[typography.body, { color: colors.textMuted }]}>
+                {completed === false ? 'Treino iniciado. Não pode ser removido.' : 'Este treino já tem registros. Não pode ser removido.'}
+              </Text>
             ) : (
               <Pressable
                 accessibilityRole="button"

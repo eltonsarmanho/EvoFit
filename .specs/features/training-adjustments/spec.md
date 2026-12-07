@@ -43,7 +43,7 @@ Os vídeos vêm em `urls` de cada exercício (`GET /diary/exercises/{date}`) e s
 | --------------------- | -------------- | --------- | ---------- |
 | Onde a regra "concluído não desagenda" é garantida | No servidor (409 no `DELETE`) e também no app (botão só aparece se pode) | O `DELETE` atual apaga as cargas em cascata; o botão sozinho não resiste a outro aparelho nem a itens ainda na fila | y |
 | Onde fica "Remover agendamento" | No detalhe do treino, uma linha por data agendada | Decisão do responsável; a lista de treinos não ganha atalho | y |
-| O que é "treino concluído" para esta regra | A data tem `has_executions = true` no servidor, ou há exercício concluído do dia no aparelho (fila ou rascunho concluído) | O aparelho pode ter cargas concluídas que o servidor ainda não recebeu; apagar o agendamento as deixaria órfãs | n |
+| O que bloqueia a remoção | A data tem `has_executions = true` no servidor, ou há exercício concluído do dia no aparelho (fila ou rascunho concluído) | O aparelho pode ter cargas concluídas que o servidor ainda não recebeu; apagar o agendamento as deixaria órfãs | n |
 | De onde vêm as datas agendadas de um treino | Do novo campo `scheduled_dates` em `cycle-trainings` | `calendar/month` só traz a letra do treino e `has_workout_log` vem de atividades de frequência cardíaca, não de cargas | n |
 | Datas passadas sem cargas | Também podem ser removidas | A regra do responsável é só "concluído não remove"; o servidor decide se aceita | n |
 | App com backend ainda sem as mudanças | Sem `scheduled_dates` na resposta, o app esconde a lista de datas e a remoção; o resto do detalhe segue igual | Evita chamar um `DELETE` sem guarda no servidor | n |
@@ -88,7 +88,7 @@ Os vídeos vêm em `urls` de cada exercício (`GET /diary/exercises/{date}`) e s
 13. WHILE a remoção de uma data está em andamento the system SHALL desabilitar o botão daquela data e SHALL ignorar toques repetidos.  <!-- UNSCH-13 -->
 14. IF a resposta de `cycle-trainings` não traz `scheduled_dates` THEN the system SHALL ocultar a lista de datas e o botão de remover, e SHALL manter o restante do detalhe.  <!-- UNSCH-14 -->
 
-**Independent Test**: Agendar um treino para um dia sem cargas, tocar em "Remover agendamento", confirmar e ver a linha sumir; em outro dia com carga concluída ver "Treino concluído" sem botão.
+**Independent Test**: Agendar um treino para um dia sem cargas, tocar em "Remover agendamento", confirmar e ver a linha sumir; em outro dia com carga concluída ver "Treino iniciado" ou "Treino concluído" (DIARY-40), sem botão.
 
 ---
 
@@ -119,7 +119,7 @@ Os vídeos vêm em `urls` de cada exercício (`GET /diary/exercises/{date}`) e s
 
 ## Edge Cases
 
-- WHEN o treino tem datas agendadas e todas já têm cargas THEN the system SHALL exibir só "Treino concluído" em cada linha, sem botões (UNSCH-05).
+- WHEN o treino tem datas agendadas e todas já têm cargas THEN the system SHALL exibir só o estado de cada linha, sem botões (UNSCH-05).
 - WHEN `scheduled_dates` vem vazia (`scheduled_count` 0) THEN the system SHALL NOT exibir a lista de datas (UNSCH-03).
 - IF o aluno remove o agendamento de hoje THEN the system SHALL tirar o botão "Executar" da lista de treinos depois de recarregar `available-trainings` (UNSCH-08).
 - IF o exercício tem `urls` vazio ou nulo THEN the system SHALL NOT exibir botão de vídeo.

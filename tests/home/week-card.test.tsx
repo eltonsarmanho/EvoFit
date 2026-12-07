@@ -125,4 +125,5 @@ it('DIARY-40: an unfinished past day says "treino incompleto" with its own mark'
   expect(screen.getByLabelText('terça-feira, 8 de dezembro: treino incompleto')).toBeTruthy();
   expect(screen.getAllByTestId('week-partial', { includeHiddenElements: true })).toHaveLength(1);
   expect(screen.queryByTestId('week-cross', { includeHiddenElements: true })).toBeNull();
+  expect(screen.queryByTestId('week-check', { includeHiddenElements: true })).toBeNull();
 });

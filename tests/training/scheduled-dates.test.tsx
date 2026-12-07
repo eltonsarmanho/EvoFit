@@ -98,3 +98,12 @@ describe('accessibility and tokens', () => {
     expect(source).toContain('useTheme');
   });
 });
+
+it('DIARY-40: without `completed` (an older stored copy) it does not claim the workout is unfinished', async () => {
+  await render(
+    <ScheduledDates done={new Set()} dates={[{ date: '2026-12-07', has_executions: true }]} concludedLocally={none} pendingDate={null} onRemove={jest.fn()} />,
+  );
+
+  expect(screen.getByText('Este treino já tem registros. Não pode ser removido.')).toBeTruthy();
+  expect(screen.queryByText(/iniciado|concluído/)).toBeNull();
+});

@@ -225,6 +225,13 @@ describe('UNSCH-03..14: removing a schedule', () => {
     expect(screen.getAllByText('Treino concluído')).toHaveLength(1);
   });
 
+  it('DIARY-40: a date with only part of its exercises is not called concluded', async () => {
+    await renderDetail({ ...withDates, scheduled_dates: [{ date: '2026-12-07', has_executions: true, completed: false }] });
+
+    expect(screen.getByText('Treino iniciado. Não pode ser removido.')).toBeTruthy();
+    expect(screen.queryByText('Treino concluído')).toBeNull();
+  });
+
   it('UNSCH-05: a date concluded on the device has no button', async () => {
     mockConcluded = new Set(['2026-12-07']);
     await renderDetail(withDates);

@@ -1,4 +1,5 @@
-import { act, fireEvent, render, screen } from '@testing-library/react-native';
+import { AccessibilityInfo } from 'react-native';
+import { act, fireEvent, render, screen, waitFor } from '@testing-library/react-native';
 
 import { ConnectForm } from '@/features/garmin/components/connect-form';
 import { AppApiError } from '@/services/api/errors';
@@ -139,4 +140,15 @@ it('conclui a conexão mesmo se o aluno sair da tela', async () => {
   await act(async () => release('connected'));
 
   expect(onConnected).toHaveBeenCalledTimes(1);
+});
+
+it('HARD-07: o pedido do código é anunciado ao leitor de tela', async () => {
+  const announce = jest.spyOn(AccessibilityInfo, 'announceForAccessibility');
+  announce.mockClear();
+  connect.mockResolvedValueOnce('mfa');
+  await filled();
+
+  await press('Conectar');
+
+  await waitFor(() => expect(announce).toHaveBeenCalledWith('A Garmin enviou um código de verificação. Digite o código para concluir.'));
 });

@@ -45,11 +45,13 @@ export function useHome() {
   const weekStatus: ReadStatus = cyclesPending ? 'loading' : blockStatus(weekReads);
 
   const cyclesData = cycles.data?.data;
-  // Dates with any exercise registered, here or on the server: an unfinished workout is continued, not started.
+  // Dates registered here, or on the server and known to be unfinished: those are continued, not started.
   const started = new Set(localConcluded);
   for (const cycle of cyclesData ?? []) {
     for (const training of cycle.trainings) {
-      for (const entry of training.scheduled_dates ?? []) if (entry.has_executions) started.add(entry.date);
+      for (const entry of training.scheduled_dates ?? []) {
+        if (entry.has_executions && entry.completed === false) started.add(entry.date);
+      }
     }
   }
   // Only the days of the month each read was asked for; a stray date of another month is ignored.

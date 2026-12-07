@@ -46,7 +46,7 @@ Explicitamente excluído para evitar crescimento de escopo.
 | Significado de "progressão por ciclo" | Aderência (concluídos de agendados) + evolução da carga por exercício | Decisão do responsável | y |
 | Calendário | Cor da zona de FC + marca de treino | Decisão do responsável | y |
 | Leitura offline | Cópia no SQLite por usuário (AD-004), rotulada como guardada | Decisão do responsável | y |
-| Quando um dia conta como "concluído" | `has_executions` de `scheduled_dates` em `cycle-trainings`, ou algum exercício concluído no aparelho naquela data | O backend não preenche `has_workout_log`; esta é a única fonte de uma chamada só, e o aparelho cobre o que ainda não foi enviado | n |
+| Quando um dia conta como "concluído" | Somente com todos os exercícios do treino concluídos (DIARY-40) | Pedido do responsável em 2026-12-07, que substitui o padrão anterior (um exercício bastava) | y |
 | Semana começa em | Domingo (Dom a Sáb) | Padrão do calendário em pt-BR e da web | n |
 | Limites de navegação do mês | 24 meses antes do mês atual e 12 depois | Cobre o histórico útil sem meses vazios infinitos; evita consultas sem fim | n |
 | Zona de FC no calendário | Chip com texto `Z0`..`Z5` ou `S/FC`, cor de tokens do tema por zona; a cor `zone_color` do servidor nunca é usada | CLAUDE.md: cores só de tokens; a cor sozinha não pode carregar a informação | n |
@@ -131,10 +131,10 @@ Explicitamente excluído para evitar crescimento de escopo.
 **Acceptance Criteria**:
 
 1. The system SHALL oferecer na aba Diário a alternância "Calendário" e "Progressão".  <!-- DIARY-27 -->
-2. WHEN o aluno abre "Progressão" e `cycle-trainings` traz `scheduled_dates` THEN the system SHALL listar cada ciclo ativo com nome e período `dd/mm/aaaa a dd/mm/aaaa` e, por treino, "<nome> — <C> de <A> concluídos", onde C conta as datas concluídas (assumption) e A é `scheduled_count`.  <!-- DIARY-28 -->
+2. WHEN o aluno abre "Progressão" e `cycle-trainings` traz `scheduled_dates` THEN the system SHALL listar cada ciclo ativo com nome e período `dd/mm/aaaa a dd/mm/aaaa` e, por treino, "<nome> — <C> de <A> concluídos", onde C conta as datas concluídas (DIARY-40) e A é `scheduled_count`.  <!-- DIARY-28 -->
 3. IF `cycle-trainings` não traz `scheduled_dates` com `completed` THEN the system SHALL exibir "Disponível depois da atualização do servidor." no lugar da lista, sem erro.  <!-- DIARY-29 -->
-4. IF não há ciclo ativo THEN the system SHALL exibir "Nenhum ciclo ativo."; IF um treino do ciclo não tem nenhuma data concluída THEN SHALL exibir "Nenhuma carga registrada neste ciclo ainda." nesse treino (a regra é por treino, não pelo ciclo inteiro).  <!-- DIARY-30 -->
-5. WHEN o aluno toca em um treino com datas concluídas THEN the system SHALL carregar apenas essas datas, no máximo 3 de cada vez, e exibir por exercício, na ordem do treino, as sessões da mais antiga à mais recente como "dd/mm — <actual_weight>".  <!-- DIARY-31 -->
+4. IF não há ciclo ativo THEN the system SHALL exibir "Nenhum ciclo ativo."; IF um treino do ciclo não tem nenhuma data com exercício registrado THEN SHALL exibir "Nenhuma carga registrada neste ciclo ainda." nesse treino (a regra é por treino, não pelo ciclo inteiro).  <!-- DIARY-30 -->
+5. WHEN o aluno toca em um treino com datas que têm exercício registrado THEN the system SHALL carregar apenas essas datas, no máximo 3 de cada vez, e exibir por exercício, na ordem do treino, as sessões da mais antiga à mais recente como "dd/mm — <actual_weight>".  <!-- DIARY-31 -->
 6. WHEN há duas sessões consecutivas com número em `actual_weight` THEN the system SHALL exibir a variação do maior valor de uma para a outra como "+2,5 kg", "−5 kg" ou "igual", com vírgula decimal; sem número SHALL exibir "Peso corporal" e nenhuma variação.  <!-- DIARY-32 -->
 7. IF algumas sessões falham ao carregar THEN the system SHALL manter as carregadas, exibir "Não foi possível carregar N sessões." e o botão "Tentar de novo" que repete somente as que falharam.  <!-- DIARY-33 -->
 8. WHILE as sessões carregam the system SHALL exibir o indicador de carregamento e "Carregando sessão X de Y".  <!-- DIARY-34 -->
@@ -225,9 +225,9 @@ Pedido do responsável após testar o APK: com 7 de 8 exercícios marcados, o di
 | DIARY-37 | P2: Leitura offline do diário | Tasks | Verified |
 | DIARY-38 | P2: Leitura offline do diário | Tasks | Verified |
 | DIARY-39 | P2: Leitura offline do diário | Tasks | Verified |
-| DIARY-40 | Mudança: treino concluído | Execute | Implemented |
+| DIARY-40 | Mudança: treino concluído | Execute | Implemented (testado pelo responsável no Android: 7 de 8 não conclui, 8 de 8 conclui) |
 
-**Coverage:** 40 total, 39 verified (`validation.md`), DIARY-40 aguarda o servidor publicado e o teste no aparelho
+**Coverage:** 40 total, 39 verified (`validation.md`), DIARY-40 testado no aparelho, com a segunda verificação independente pendente
 
 ### Implicit-requirement dimensions
 

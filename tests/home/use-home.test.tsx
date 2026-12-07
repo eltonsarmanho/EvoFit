@@ -430,3 +430,26 @@ describe('DIARY-40: an unfinished workout of today', () => {
     await waitFor(() => expect(result.current.todayCard).toEqual({ kind: 'scheduled', name: 'Treino B', resume: true }));
   });
 });
+
+describe('DIARY-40: what the Início may say about a workout of today', () => {
+  const today = async (entry: { has_executions: boolean; completed?: boolean }) => {
+    getMonth.mockResolvedValue({ days: [{ date: '2026-12-09', scheduled_training: 'Treino B' }] });
+    getCycles.mockResolvedValue(cycles([{ date: '2026-12-09', ...entry }]));
+    const { result } = await renderHook(() => useHome(), { wrapper });
+    await waitFor(() => expect(result.current.status.today).toBe('ready'));
+    await idle();
+    return result;
+  };
+
+  it('does not offer to continue when the server copy does not say it is unfinished', async () => {
+    const result = await today({ has_executions: true });
+
+    expect(result.current.todayCard).toEqual({ kind: 'scheduled', name: 'Treino B', resume: false });
+  });
+
+  it('a started workout is not listed among the recent concluded ones', async () => {
+    const result = await today({ has_executions: true, completed: false });
+
+    expect(result.current.recent).toEqual([]);
+  });
+});

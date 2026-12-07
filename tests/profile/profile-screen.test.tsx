@@ -368,3 +368,12 @@ it('HARD-07: the same refusal is spoken again after a correction', async () => {
 
   expect(announce.mock.calls).toEqual([['A altura deve ficar entre 50 e 250 cm.'], ['A altura deve ficar entre 50 e 250 cm.']]);
 });
+
+it('HARD-07: the load failure is spoken by the screen reader', async () => {
+  const announce = jest.spyOn(AccessibilityInfo, 'announceForAccessibility');
+  announce.mockClear();
+  read.mockRejectedValue(new Error('x'));
+  await open();
+
+  await waitFor(() => expect(announce).toHaveBeenCalledWith('Não foi possível carregar o perfil.'));
+});

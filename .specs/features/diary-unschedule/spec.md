@@ -31,7 +31,7 @@ O aluno que agendou um treino e decide não treinar naquele dia só consegue rem
 | Data fora de `scheduled_dates` (ciclo encerrado, treino fora do ciclo ativo) | Com a regra do servidor presente, o botão aparece | O servidor novo recusa com 409 quando há cargas e o app já checou as cargas do dia e o aparelho; exigir a data na lista bloqueava casos seguros | y |
 | Servidor sem a regra (nenhum treino com `scheduled_dates`) ou `cycle-trainings` falhou | Sem botão e o texto "Remover agendamento ainda não está disponível." em `textMuted` | Segurança não muda (AD-005); o aluno entende que não é erro dele | y |
 | `cycle-trainings` ainda carregando | Nada na tela | Evita texto que some em instantes | y |
-| Dia concluído | Linha discreta "Treino concluído. Não pode ser desagendado." em vez de esconder em silêncio | O aluno entende por que não há a ação | y |
+| Dia com registro | Linha discreta "Este treino já tem exercícios registrados. Não pode ser desagendado." em vez de esconder em silêncio | O aluno entende por que não há a ação, concluído ou não (DIARY-40) | y |
 | Cargas `unknown` (cargas não carregaram) | Sem botão e o texto "Não foi possível confirmar as cargas do dia. Tente de novo mais tarde." em `textMuted` | Não se sabe se há carga registrada; o servidor ainda recusaria, mas o app não oferece no escuro | y |
 | Estilo do botão | Variante `destructive` do `Button` (transparente, borda e texto `colors.danger`) | Ação destrutiva secundária, só tokens de tema | y |
 | Mensagens de resultado | As de `REMOVE_MESSAGES` do hook existente | Consistência com Treinos; sem texto novo para erro | y |
@@ -66,7 +66,7 @@ O aluno que agendou um treino e decide não treinar naquele dia só consegue rem
 9. WHILE a remoção está em andamento the system SHALL mostrar o botão em `loading` e SHALL ignorar toques repetidos.  <!-- DUNS-09 -->
 10. WHILE não há conexão the system SHALL exibir o botão desabilitado e o texto "Remover precisa de internet." sem esperar o toque.  <!-- DUNS-10 -->
 11. WHEN o servidor confirma a remoção THEN the system SHALL permanecer na tela, exibir "Agendamento removido." (papel `alert`, `colors.success`) e mostrar "Nenhum treino agendado para este dia.".  <!-- DUNS-11 -->
-12. IF o servidor responde 409 THEN the system SHALL exibir "Este treino já tem cargas registradas e não pode ser desagendado.", recarregar o dia e `cycle-trainings`, e passar a exibir "Treino concluído. Não pode ser desagendado." sem o botão.  <!-- DUNS-12 -->
+12. IF o servidor responde 409 THEN the system SHALL exibir "Este treino já tem cargas registradas e não pode ser desagendado.", recarregar o dia e `cycle-trainings`, e passar a exibir "Este treino já tem exercícios registrados. Não pode ser desagendado." sem o botão.  <!-- DUNS-12 -->
 13. IF o servidor responde 404 THEN the system SHALL exibir "Este dia já não tem treino agendado." e recarregar o dia e `cycle-trainings`.  <!-- DUNS-13 -->
 14. IF a chamada falha por rede, tempo esgotado ou 5xx THEN the system SHALL exibir "Não foi possível remover o agendamento. Tente de novo." (papel `alert`, `colors.danger`) e SHALL manter o botão.  <!-- DUNS-14 -->
 15. WHEN o aluno inicia uma nova remoção THEN the system SHALL apagar a mensagem de resultado anterior.  <!-- DUNS-15 -->
