@@ -76,7 +76,7 @@ O aluno que agendou um treino e decide não treinar naquele dia só consegue rem
 19. IF alguma linha do dia tem carga `unknown` e o dia não está `concluded`, `unconfirmed` nem `unsupported` THEN the system SHALL NOT exibir o botão e SHALL exibir "Não foi possível confirmar as cargas do dia. Tente de novo mais tarde." em `textMuted`.  <!-- DUNS-19 -->
 20. IF `cycle-trainings`, o dia (`exercises/{date}`) ou as execuções do dia foram lidos da cópia guardada, ou as execuções falharam sem dado (sem prova de rede), (e o dia não está `concluded` nem `loading`) THEN the system SHALL NOT exibir o botão e SHALL exibir "Não foi possível confirmar agora. Tente de novo mais tarde." em `textMuted`; `concluded` continua valendo com cópia, pois uma conclusão é um fato estável. WHEN o estado é `unconfirmed` THEN the system SHALL oferecer "Tentar de novo", que recarrega o dia e `cycle-trainings`, com um só botão "Tentar de novo" na tela (o selo de cópia e o aviso de cargas usam o mesmo e também recarregam `cycle-trainings`).  <!-- DUNS-20 -->
 
-**Independent Test**: Agendar um treino sem cargas, abrir o dia no Diário, tocar em "Remover agendamento", confirmar e ver "Agendamento removido." e "Nenhum treino agendado para este dia."; voltar ao calendário e ver a data sem a marca. Em um dia concluído ver só "Treino concluído. Não pode ser desagendado.".
+**Independent Test**: Agendar um treino sem cargas, abrir o dia no Diário, tocar em "Remover agendamento", confirmar e ver "Agendamento removido." e "Nenhum treino agendado para este dia."; voltar ao calendário e ver a data sem a marca. Em um dia concluído ver só "Este treino já tem exercícios registrados. Não pode ser desagendado.".
 
 ---
 

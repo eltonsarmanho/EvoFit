@@ -504,6 +504,12 @@ Seen once or not yet corroborated. Tracked, not trusted.
 - evidence: DIARY-40: completed is computed against the current template, so editing a training rewrites past days (specs backend history)
 - last seen: 2026-12-07T20:17:44Z
 
+### L-083 - A testID on an icon proves the branch ran, not which glyph is drawn, so assert the icon component when the shape carries the meaning
+- signal: `surviving_mutant` · recurrence: 1 feature(s) · scope: `tests icons non-color-cues` · harmful: 0
+- features: diary-history
+- evidence: DIARY-40 round 2 A15: week marker icon swapped with the same testID, suite green (tests icons non-color-cues)
+- last seen: 2026-12-07T20:23:44Z
+
 ## Quarantined (failed when applied - ignore)
 
 A confirmed lesson that recurred alongside failure. Kept for the maintainer to review.

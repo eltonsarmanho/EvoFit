@@ -256,7 +256,7 @@ O backend devolve um item de `days[]` para cada dia do mês, então o bloco apar
 
 **Verifier**: sub-agente independente (autor != verificador). App `5a9c05c`, servidor no commit que acrescenta `completed` em `scheduled_dates`.
 
-**Result**: FAIL (só a DIARY-40, o restante segue como acima)
+**Veredito da primeira rodada**: reprovada. O que mudou depois está na segunda rodada, no fim deste arquivo.
 
 O defeito relatado (7 de 8 marcava o dia) está corrigido no servidor e no app. A reprovação é por falhas injetadas que sobreviveram em cláusulas do próprio critério e pelos casos abaixo.
 
@@ -286,3 +286,22 @@ Telas conferidas: calendário e dia do Diário, Progressão, os três blocos do 
 App: 21 falhas, 17 mortas, 4 sobreviventes. Servidor: 6 falhas, 4 mortas, 2 sobreviventes. Cópias isoladas, removidas depois. App: typecheck 0, lint 0, 169 suítes e 2857 testes. Servidor: 389 testes e 42 subtestes aprovados.
 
 Falta testar no aparelho. O repositório do servidor registrou a publicação durante esta verificação, o que não conferi.
+
+### Segunda rodada (2026-12-07)
+
+**Verifier**: o mesmo sub-agente independente, só sobre as correções. App `40d94a2`, servidor `a0740e64` (só testes).
+
+**Result**: PASS (DIARY-40, com os dois resíduos abaixo. As DIARY-01 a 39 seguem como acima)
+
+| Lacuna | Situação | Evidência |
+| ------ | -------- | --------- |
+| 1. Editar o treino muda o passado | Não alterada, decisão do responsável | Segue como na primeira rodada |
+| 2. Falhas sobreviventes no app | Fechada | A07 morta (`training-detail.test.tsx`), A17 (`removal.test.ts`), A19 (`use-home.test.tsx`). A15, trocar só o desenho do ícone mantendo o `testID`, ainda sobrevive. A troca do marcador inteiro pelo de concluído é morta |
+| 3. Sem `completed`, o app afirmava treino incompleto | Corrigida | `scheduled-dates.tsx` diz "Este treino já tem registros." e `use-home.ts` só marca como iniciado com `completed` falso. Voltar atrás em qualquer um é morto |
+| 4. Falhas sobreviventes no servidor | Fechada | Treino sem exercícios e contagem no lugar do conjunto agora são mortas |
+| 5. O aparelho compara quantidades por data | Resíduo aceito | Segue como na primeira rodada |
+| 6. Documentação | Fechada, com duas sobras | `diary-unschedule/spec.md:79` ainda cita o aviso antigo, e o UNSCH-05 não menciona o texto usado quando o servidor não informa |
+
+Aparelho: o responsável testou no Android que 7 de 8 não conclui e 8 de 8 conclui. iOS não foi testado.
+
+Gates: app com typecheck 0, lint 0, 169 suítes e 2864 testes. Servidor com 391 testes e 42 subtestes aprovados. Falhas repetidas em cópias isoladas, removidas depois.

@@ -3,7 +3,7 @@
   "promote_threshold": 2,
   "window_days": 45,
   "quarantine_threshold": 2,
-  "next_id": 83,
+  "next_id": 84,
   "lessons": [
     {
       "id": "L-001",
@@ -1482,6 +1482,24 @@
       ],
       "created": "2026-12-07T20:17:44Z",
       "last_seen": "2026-12-07T20:17:44Z"
+    },
+    {
+      "id": "L-083",
+      "key": "surviving_mutant::a testid on an icon proves the branch ran not which glyph is drawn so assert the icon component when the shape carries the meaning",
+      "text": "A testID on an icon proves the branch ran, not which glyph is drawn, so assert the icon component when the shape carries the meaning",
+      "signal": "surviving_mutant",
+      "scope": "tests icons non-color-cues",
+      "status": "candidate",
+      "features": [
+        "diary-history"
+      ],
+      "recurrence": 1,
+      "harmful": 0,
+      "evidence": [
+        "DIARY-40 round 2 A15: week marker icon swapped with the same testID, suite green (tests icons non-color-cues)"
+      ],
+      "created": "2026-12-07T20:23:44Z",
+      "last_seen": "2026-12-07T20:23:44Z"
     }
   ]
 }
