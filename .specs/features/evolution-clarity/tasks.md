@@ -72,16 +72,16 @@ T8 → T9
 
 **Done when**:
 
-- [ ] Os cinco status e o desconhecido com título, frase, ícone e token; "Risco alto" e "ACWR" ausentes de todos os textos de tela
-- [ ] Seis zonas com nome e título; razão nula omitida e razão com vírgula
-- [ ] `integerTicks` e `weekRange` (virada de mês e de ano); `weekDetail` com semana em andamento e zona sem pontos omitida
-- [ ] Rótulos de acessibilidade com o termo completo e a unidade
-- [ ] Gate (quick) e commit atômico, sem push
+- [x] Os cinco status e o desconhecido com título, frase, ícone e token; "Risco alto" e "ACWR" ausentes de todos os textos de tela
+- [x] Seis zonas com nome e título; razão nula omitida e razão com vírgula
+- [x] `integerTicks` e `weekRange` (virada de mês e de ano); `weekDetail` com semana em andamento e zona sem pontos omitida
+- [x] Rótulos de acessibilidade com o termo completo e a unidade
+- [x] Gate (quick) e commit atômico, sem push
 
 **Tests**: unit
 **Gate**: quick
 **Commit**: `feat(evolution): add plain-language copy and week detail domain`
-**Status**: Pending
+**Status**: Done
 
 ---
 

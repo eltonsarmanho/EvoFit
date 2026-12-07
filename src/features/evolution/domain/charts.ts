@@ -1,5 +1,7 @@
+import { addDaysIso } from '@/features/training/domain/dates';
 import type { Intensity, LoadPoint, LoadStatus, WeeklyLoad } from '@/services/endpoints/charts';
 
+import { effortText, pointsNumber, pointsText, zoneTitle } from './copy';
 import { formatDate, formatNumber } from './format';
 
 export const MAX_CHART_POINTS = 120;
@@ -81,19 +83,19 @@ function range(values: number[]): { min: number; max: number } {
   return { min: Math.min(...values), max: Math.max(...values) };
 }
 
-/** Screen reader text of the load chart: period, extremes and last value of each line (EVO-07). */
+/** Screen reader text of the load chart: period, extremes and last value of each line, in points of effort (ECL-07). */
 export function loadSummary(series: LoadPoint[], days: number): string {
   const sorted = [...series].sort((a, b) => a.date.localeCompare(b.date));
-  if (sorted.length === 0) return `Carga de treino dos últimos ${days} dias: sem dados.`;
+  if (sorted.length === 0) return `Esforço dos seus treinos nos últimos ${days} dias: sem dados.`;
   const last = sorted[sorted.length - 1];
   const line = (name: string, values: number[], final: number) => {
     const { min, max } = range(values);
-    return `${name}: mínimo ${formatNumber(min)}, máximo ${formatNumber(max)}, último ${formatNumber(final)}.`;
+    return `${name}, em pontos de esforço: mínimo ${pointsNumber(min)}, máximo ${pointsNumber(max)}, último ${pointsNumber(final)}.`;
   };
   return [
-    `Carga de treino dos últimos ${days} dias, de ${formatDate(sorted[0].date)} a ${formatDate(last.date)}.`,
-    line('Carga aguda', sorted.map((p) => p.carga_aguda), last.carga_aguda),
-    line('Carga crônica', sorted.map((p) => p.carga_cronica), last.carga_cronica),
+    `Esforço dos seus treinos nos últimos ${days} dias, de ${formatDate(sorted[0].date)} a ${formatDate(last.date)}.`,
+    line('Últimos 7 dias', sorted.map((p) => p.carga_aguda), last.carga_aguda),
+    line('Média de 4 semanas', sorted.map((p) => p.carga_cronica), last.carga_cronica),
   ].join(' ');
 }
 
@@ -103,18 +105,49 @@ const sessions = (count: number) => `${formatNumber(count, 0)} ${count === 1 ? '
 export function intensitySummary(rows: IntensityRow[], days: number): string {
   if (rows.length === 0) return `Sessões por zona nos últimos ${days} dias: sem dados.`;
   const top = rows.reduce((best, row) => (row.value > best.value ? row : best));
-  const list = rows.map((row) => `${row.label}: ${sessions(row.value)}`).join('; ');
-  return `Sessões por zona nos últimos ${days} dias. ${list}. Maior: ${top.label}.`;
+  const list = rows.map((row) => `${zoneTitle(row.zone)}: ${sessions(row.value)}`).join('; ');
+  return `Sessões por zona nos últimos ${days} dias. ${list}. Maior: ${zoneTitle(top.zone)}.`;
 }
 
-/** Screen reader text of the weekly chart: period, heaviest week and last week, in TRIMP. */
+/** `23/11 a 29/11`: a week from its first day, across a month or year change (ECL-06). */
+export function weekRange(isoStart: string): string {
+  return `${formatDate(isoStart)} a ${formatDate(addDaysIso(isoStart, 6))}`;
+}
+
+export type WeekDetail = {
+  /** `Semana de 23/11 a 29/11: 528 pontos` */
+  heading: string;
+  /** One line per zone with points, `Zona 3 · Moderada: 120 pontos`. */
+  rows: { zone: number; text: string }[];
+  /** The week contains today, so it is still receiving workouts. */
+  inProgress: boolean;
+  /** `Semana de 23/11: 528 pontos de esforço. Zona 3 · Moderada: 120 pontos de esforço.` */
+  accessibilityLabel: string;
+};
+
+/** What the week card shows: the total, a line per zone with points, and whether the week is in progress (ECL-06, ECL-07). */
+export function weekDetail(week: WeekStack, today: string): WeekDetail {
+  const segments = week.segments.filter((segment) => segment.value > 0);
+  return {
+    heading: `Semana de ${weekRange(week.date)}: ${pointsText(week.total)}`,
+    rows: segments.map((segment) => ({ zone: segment.zone, text: `${zoneTitle(segment.zone)}: ${pointsText(segment.value)}` })),
+    inProgress: today >= week.date && today <= addDaysIso(week.date, 6),
+    accessibilityLabel:
+      `Semana de ${formatDate(week.date)}: ${effortText(week.total)}` +
+      (segments.length > 0
+        ? `. ${segments.map((segment) => `${zoneTitle(segment.zone)}: ${effortText(segment.value)}`).join('; ')}`
+        : ''),
+  };
+}
+
+/** Screen reader text of the weekly chart: period, heaviest week and last week, in points of effort. */
 export function weeklySummary(stacks: WeekStack[], days: number): string {
-  if (stacks.length === 0) return `Carga por semana nos últimos ${days} dias: sem dados.`;
+  if (stacks.length === 0) return `Esforço por semana nos últimos ${days} dias: sem dados.`;
   const heaviest = stacks.reduce((best, stack) => (stack.total > best.total ? stack : best));
   const last = stacks[stacks.length - 1];
-  const week = (stack: WeekStack) => `semana de ${formatDate(stack.date)} com ${formatNumber(stack.total)} de carga`;
+  const week = (stack: WeekStack) => `semana de ${formatDate(stack.date)}, ${effortText(stack.total)}`;
   return (
-    `Carga por semana nos últimos ${days} dias, de ${formatDate(stacks[0].date)} a ${formatDate(last.date)}. ` +
+    `Esforço por semana nos últimos ${days} dias, de ${formatDate(stacks[0].date)} a ${formatDate(last.date)}. ` +
     `Maior: ${week(heaviest)}. Última: ${week(last)}.`
   );
 }

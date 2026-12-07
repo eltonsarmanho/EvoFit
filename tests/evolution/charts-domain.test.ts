@@ -168,14 +168,14 @@ describe('accessibility summaries (EVO-07)', () => {
   it('loadSummary gives the period, extremes and last value of both lines in pt-BR', () => {
     const text = loadSummary([point('2026-12-05', 8, 5.5), point('2026-12-01', 2.5, 4), point('2026-12-03', 12.25, 5)], 30);
     expect(text).toBe(
-      'Carga de treino dos últimos 30 dias, de 01/12 a 05/12. ' +
-        'Carga aguda: mínimo 2,5, máximo 12,3, último 8,0. ' +
-        'Carga crônica: mínimo 4,0, máximo 5,5, último 5,5.',
+      'Esforço dos seus treinos nos últimos 30 dias, de 01/12 a 05/12. ' +
+        'Últimos 7 dias, em pontos de esforço: mínimo 2,5, máximo 12, último 8. ' +
+        'Média de 4 semanas, em pontos de esforço: mínimo 4, máximo 5,5, último 5,5.',
     );
   });
 
   it('loadSummary of an empty series says there is no data', () => {
-    expect(loadSummary([], 7)).toBe('Carga de treino dos últimos 7 dias: sem dados.');
+    expect(loadSummary([], 7)).toBe('Esforço dos seus treinos nos últimos 7 dias: sem dados.');
   });
 
   it('intensitySummary lists every zone, singular and plural, and the busiest one', () => {
@@ -184,7 +184,7 @@ describe('accessibility summaries (EVO-07)', () => {
       { zona: ZONE_NAMES[2], quantidade: 5 },
     ]);
     expect(intensitySummary(rows, 90)).toBe(
-      'Sessões por zona nos últimos 90 dias. Zona 1: 1 sessão; Zona 2: 5 sessões. Maior: Zona 2.',
+      'Sessões por zona nos últimos 90 dias. Zona 1 · Muito leve: 1 sessão; Zona 2 · Leve: 5 sessões. Maior: Zona 2 · Leve.',
     );
     expect(intensitySummary([], 90)).toBe('Sessões por zona nos últimos 90 dias: sem dados.');
   });
@@ -195,9 +195,9 @@ describe('accessibility summaries (EVO-07)', () => {
       { date: '2026-12-07', zones: [{ zona: ZONE_NAMES[2], trimp: 80 }] },
     ]);
     expect(weeklySummary(stacks, 30)).toBe(
-      'Carga por semana nos últimos 30 dias, de 30/11 a 07/12. ' +
-        'Maior: semana de 30/11 com 120,6 de carga. Última: semana de 07/12 com 80,0 de carga.',
+      'Esforço por semana nos últimos 30 dias, de 30/11 a 07/12. ' +
+        'Maior: semana de 30/11, 121 pontos de esforço. Última: semana de 07/12, 80 pontos de esforço.',
     );
-    expect(weeklySummary([], 30)).toBe('Carga por semana nos últimos 30 dias: sem dados.');
+    expect(weeklySummary([], 30)).toBe('Esforço por semana nos últimos 30 dias: sem dados.');
   });
 });

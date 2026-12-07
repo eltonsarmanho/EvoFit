@@ -1,0 +1,161 @@
+import {
+  effortText,
+  LOAD_HELP,
+  pointsText,
+  ratioText,
+  statusCopy,
+  WEEK_HELP,
+  zoneName,
+  zoneTitle,
+  ZONE_HELP,
+} from '@/features/evolution/domain/copy';
+import { weekDetail, weekRange, weeklyStacks } from '@/features/evolution/domain/charts';
+import type { LoadStatus } from '@/services/endpoints/charts';
+
+const STATUSES: LoadStatus[] = ['optimal', 'low', 'moderate', 'high', 'unknown'];
+
+describe('statusCopy (ECL-02)', () => {
+  it.each([
+    ['optimal', 'Ritmo equilibrado', 'Seu esforço recente está de acordo com o que você vem treinando.', 'success'],
+    ['low', 'Abaixo do seu ritmo', 'Você treinou menos que o habitual. Pode retomar aos poucos.', 'warning'],
+    ['moderate', 'Esforço subindo', 'Seu esforço recente passou um pouco do habitual. Evite aumentar mais por enquanto.', 'warning'],
+    [
+      'high',
+      'Esforço muito acima do habitual',
+      'Aumentos bruscos de esforço podem aumentar a chance de lesão e de cansaço excessivo. Considere aliviar e fale com seu treinador.',
+      'danger',
+    ],
+    ['unknown', 'Ainda sem referência', 'São necessárias algumas semanas de treino para comparar.', 'textMuted'],
+  ] as const)('%s reads title, sentence and token', (status, title, message, color) => {
+    expect(statusCopy(status)).toMatchObject({ title, message, color });
+  });
+
+  it('gives every status its own icon, so the status never depends on color alone', () => {
+    const icons = STATUSES.map((status) => statusCopy(status).icon);
+    expect(new Set(icons).size).toBe(5);
+  });
+
+  it('writes neither "Risco alto" nor "ACWR" in any status text', () => {
+    for (const status of STATUSES) {
+      const { title, message } = statusCopy(status);
+      expect(`${title} ${message}`).not.toMatch(/Risco alto|ACWR/);
+    }
+  });
+});
+
+describe('ratioText (ECL-02)', () => {
+  it('writes the ratio with a decimal comma and the habitual', () => {
+    expect(ratioText(1.5)).toBe('1,5× o seu habitual');
+    expect(ratioText(0.82)).toBe('0,8× o seu habitual');
+  });
+
+  it('is null when the ratio is null, so the line is left out', () => {
+    expect(ratioText(null)).toBeNull();
+  });
+});
+
+describe('zones (ECL-04)', () => {
+  it.each([
+    [0, 'Repouso'],
+    [1, 'Muito leve'],
+    [2, 'Leve'],
+    [3, 'Moderada'],
+    [4, 'Forte'],
+    [5, 'Máxima'],
+  ])('zone %i is %s', (index, name) => {
+    expect(zoneName(index)).toBe(name);
+    expect(zoneTitle(index)).toBe(`Zona ${index} · ${name}`);
+  });
+});
+
+describe('points of effort (ECL-06, ECL-07)', () => {
+  it('writes whole points, a decimal only below 10, singular for one', () => {
+    expect(pointsText(528.4)).toBe('528 pontos');
+    expect(pointsText(1)).toBe('1 ponto');
+    expect(pointsText(2.5)).toBe('2,5 pontos');
+    expect(pointsText(1234)).toBe('1.234 pontos');
+  });
+
+  it('writes the full unit for the screen reader', () => {
+    expect(effortText(528)).toBe('528 pontos de esforço');
+  });
+});
+
+describe('"Como ler" texts (ECL-03, ECL-04)', () => {
+  it('the load help defines effort, both lines, the five statuses and keeps the technical terms', () => {
+    expect(LOAD_HELP).toContain('TRIMP');
+    expect(LOAD_HELP).toContain('ACWR');
+    expect(LOAD_HELP).toContain('"Últimos 7 dias"');
+    expect(LOAD_HELP).toContain('"Média de 4 semanas"');
+    for (const status of STATUSES) expect(LOAD_HELP).toContain(statusCopy(status).title);
+    expect(LOAD_HELP).toContain('0,8×');
+    expect(LOAD_HELP).toContain('1,3×');
+    expect(LOAD_HELP).toContain('1,5×');
+    expect(LOAD_HELP).toContain('podem aumentar a chance de lesão');
+    expect(LOAD_HELP).toContain('não um diagnóstico');
+  });
+
+  it('the zone help says what is compared and gives the six ranges of the server', () => {
+    expect(ZONE_HELP).toContain('frequência cardíaca média da sessão com a frequência máxima da própria sessão');
+    for (const range of ['menos de 50%', 'de 50% a 60%', 'de 60% a 70%', 'de 70% a 80%', 'de 80% a 90%', '90% ou mais'])
+      expect(ZONE_HELP).toContain(range);
+    for (let zone = 0; zone <= 5; zone += 1) expect(ZONE_HELP).toContain(zoneTitle(zone));
+  });
+
+  it('the weekly help explains the bars and the partial weeks', () => {
+    expect(WEEK_HELP).toContain('pontos de esforço');
+    expect(WEEK_HELP).toContain('primeira e a última semana');
+  });
+});
+
+describe('weekRange (ECL-06)', () => {
+  it('writes the first and last day of the week', () => {
+    expect(weekRange('2026-11-23')).toBe('23/11 a 29/11');
+  });
+
+  it('crosses a month and a year change', () => {
+    expect(weekRange('2026-11-30')).toBe('30/11 a 06/12');
+    expect(weekRange('2026-12-28')).toBe('28/12 a 03/01');
+  });
+});
+
+describe('weekDetail (ECL-06, ECL-07)', () => {
+  const [week] = weeklyStacks([
+    {
+      date: '2026-11-23',
+      zones: [
+        { zona: 'Aeróbico Moderado (Zona 3)', trimp: 120.4 },
+        { zona: 'Recuperação Ativa (Zona 1)', trimp: 408 },
+        { zona: 'Aeróbico Leve (Zona 2)', trimp: 0 },
+      ],
+    },
+  ]);
+
+  it('gives the heading with the range and the total, and a line per zone with points', () => {
+    const detail = weekDetail(week, '2026-12-20');
+    expect(detail.heading).toBe('Semana de 23/11 a 29/11: 528 pontos');
+    expect(detail.rows).toEqual([
+      { zone: 1, text: 'Zona 1 · Muito leve: 408 pontos' },
+      { zone: 3, text: 'Zona 3 · Moderada: 120 pontos' },
+    ]);
+  });
+
+  it('omits a zone without points, even one handed over with a zero value', () => {
+    expect(weekDetail(week, '2026-12-20').rows.map((row) => row.zone)).not.toContain(2);
+    const withZero = { ...week, segments: [...week.segments, { zone: 2, label: 'Zona 2', value: 0 }] };
+    expect(weekDetail(withZero, '2026-12-20').rows.map((row) => row.zone)).toEqual([1, 3]);
+  });
+
+  it('marks the week in progress only when it contains today (both ends included)', () => {
+    expect(weekDetail(week, '2026-11-23').inProgress).toBe(true);
+    expect(weekDetail(week, '2026-11-29').inProgress).toBe(true);
+    expect(weekDetail(week, '2026-11-22').inProgress).toBe(false);
+    expect(weekDetail(week, '2026-11-30').inProgress).toBe(false);
+  });
+
+  it('labels for the screen reader with the full term and the unit', () => {
+    expect(weekDetail(week, '2026-12-20').accessibilityLabel).toBe(
+      'Semana de 23/11: 528 pontos de esforço. Zona 1 · Muito leve: 408 pontos de esforço; Zona 3 · Moderada: 120 pontos de esforço',
+    );
+  });
+});

@@ -194,8 +194,8 @@ describe("TrainingView with data (EVO-02..04, EVO-07)", () => {
     await screen.findByText("Zona ótima");
     const image = screen.getByRole("image");
     expect(image.props.accessibilityLabel).toBe(
-      "Carga de treino dos últimos 30 dias, de 01/12 a 02/12. " +
-        "Carga aguda: mínimo 5,0, máximo 6,0, último 6,0. Carga crônica: mínimo 4,0, máximo 4,0, último 4,0.",
+      "Esforço dos seus treinos nos últimos 30 dias, de 01/12 a 02/12. " +
+        "Últimos 7 dias, em pontos de esforço: mínimo 5, máximo 6, último 6. Média de 4 semanas, em pontos de esforço: mínimo 4, máximo 4, último 4.",
     );
     expect(
       screen.getByRole("header", {
@@ -204,7 +204,7 @@ describe("TrainingView with data (EVO-02..04, EVO-07)", () => {
     ).toBeTruthy();
     expect(
       screen.getByRole("header", {
-        name: /^Carga por semana\. Carga por semana nos últimos 30 dias/,
+        name: /^Carga por semana\. Esforço por semana nos últimos 30 dias/,
       }),
     ).toBeTruthy();
   });
@@ -438,7 +438,7 @@ describe("TrainingView period (EVO-01, EVO-05)", () => {
     expect(screen.getAllByText("Últimos 90 dias")).toHaveLength(3);
     expect(screen.queryByText("Últimos 30 dias")).toBeNull();
     expect(screen.getByRole("image").props.accessibilityLabel).toMatch(
-      /^Carga de treino dos últimos 90 dias/,
+      /^Esforço dos seus treinos nos últimos 90 dias/,
     );
   });
 
