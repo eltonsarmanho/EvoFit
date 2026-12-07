@@ -187,7 +187,7 @@ describe("TrainingView with data (EVO-02..04, EVO-07)", () => {
         "Seu esforço recente está de acordo com o que você vem treinando.",
       ),
     ).toBeTruthy();
-    expect(screen.getByText("1,2× o seu habitual")).toBeTruthy();
+    expect(screen.getByText("1,24× o seu habitual")).toBeTruthy();
     expect(screen.getByText("até o seu último treino, em 02/12")).toBeTruthy();
     expect(screen.getByText(ADVICE_TEXT)).toBeTruthy();
     expect(ADVICE_TEXT).toBe("Orientação geral: fale com seu treinador.");
@@ -280,7 +280,7 @@ describe("TrainingView with data (EVO-02..04, EVO-07)", () => {
 
     expect(await screen.findByText(text)).toBeTruthy();
     expect(screen.getByText(message)).toBeTruthy();
-    expect(screen.getByText("1,1× o seu habitual")).toBeTruthy();
+    expect(screen.getByText("1,10× o seu habitual")).toBeTruthy();
   });
 });
 

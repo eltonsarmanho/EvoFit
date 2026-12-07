@@ -62,9 +62,9 @@ export function noRecentCopy(lastDate: string): StatusCopy {
   };
 }
 
-/** `1,5× o seu habitual`; `null` when the server has no ratio, so the line is left out (ECL-02). */
+/** `1,46× o seu habitual`, two decimals so it agrees with the status limits; `null` when the server has no ratio, so the line is left out (ECL-02). */
 export function ratioText(ratio: number | null | undefined): string | null {
-  return ratio === null || ratio === undefined ? null : `${formatNumber(ratio)}× o seu habitual`;
+  return ratio === null || ratio === undefined ? null : `${formatNumber(ratio, 2)}× o seu habitual`;
 }
 
 const ZONE_NAMES = ['Repouso', 'Muito leve', 'Leve', 'Moderada', 'Forte', 'Máxima'] as const;
@@ -102,7 +102,7 @@ export const LOAD_HELP = [
   'O esforço de um treino é um número de pontos que combina quanto tempo você treinou com o quanto o seu coração trabalhou (o nome técnico é TRIMP).',
   '"Últimos 7 dias" é a média diária de pontos de esforço de uma semana. "Média de 4 semanas" é a média diária de 28 dias: o seu ritmo habitual. A comparação vai até o seu último treino, não até hoje.',
   'O status compara as duas linhas (o nome técnico é ACWR): quantas vezes o esforço recente é o seu habitual.',
-  'Ritmo equilibrado: de 0,8× a 1,3×. Abaixo do seu ritmo: menos de 0,8×, treinou menos que o habitual. Esforço subindo: de 1,3× a menos de 1,5×, evite aumentar mais por enquanto. Esforço muito acima do habitual: 1,5× ou mais, aumentos bruscos podem aumentar a chance de lesão e de cansaço excessivo; considere aliviar.',
+  'Ritmo equilibrado: de 0,8× a 1,3×. Abaixo do seu ritmo: menos de 0,8×, treinou menos que o habitual. Esforço subindo: acima de 1,3× e abaixo de 1,5×, evite aumentar mais por enquanto. Esforço muito acima do habitual: 1,5× ou mais, aumentos bruscos podem aumentar a chance de lesão e de cansaço excessivo; considere aliviar.',
   'Sem treinos recentes: seu último registro tem mais de 7 dias, e o ritmo não é mostrado. Ainda sem referência: a comparação não pôde ser calculada.',
   'Nas primeiras semanas de uso há pouco histórico, e o ritmo ainda não é confiável.',
   SEE_TRAINER,

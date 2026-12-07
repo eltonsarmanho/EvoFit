@@ -293,11 +293,11 @@ Correções da primeira verificação (`validation.md`), em ordem. A lacuna 5 (c
 
 **Done when**:
 
-- [ ] "1,46× o seu habitual"; limites da ajuda iguais aos do servidor
-- [ ] Gate (full) e commit atômico, sem push
+- [x] "1,46× o seu habitual"; limites da ajuda iguais aos do servidor
+- [x] Gate (full) e commit atômico, sem push
 
 **Commit**: `fix(evolution): show the load ratio with two decimals`
-**Status**: Pending
+**Status**: Done
 
 ---
 

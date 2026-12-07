@@ -45,8 +45,14 @@ describe('statusCopy (ECL-02)', () => {
 
 describe('ratioText (ECL-02)', () => {
   it('writes the ratio with a decimal comma and the habitual', () => {
-    expect(ratioText(1.5)).toBe('1,5× o seu habitual');
-    expect(ratioText(0.82)).toBe('0,8× o seu habitual');
+    expect(ratioText(1.5)).toBe('1,50× o seu habitual');
+    expect(ratioText(0.82)).toBe('0,82× o seu habitual');
+  });
+
+  it('keeps two decimals, so a ratio next to a limit never reads as the other side of it', () => {
+    expect(ratioText(1.46)).toBe('1,46× o seu habitual');
+    expect(ratioText(1.34)).toBe('1,34× o seu habitual');
+    expect(ratioText(0.76)).toBe('0,76× o seu habitual');
   });
 
   it('is null when the ratio is null, so the line is left out', () => {
@@ -88,9 +94,8 @@ describe('"Como ler" texts (ECL-03, ECL-04)', () => {
     expect(LOAD_HELP).toContain('"Últimos 7 dias"');
     expect(LOAD_HELP).toContain('"Média de 4 semanas"');
     for (const status of STATUSES) expect(LOAD_HELP).toContain(statusCopy(status).title);
-    expect(LOAD_HELP).toContain('0,8×');
-    expect(LOAD_HELP).toContain('1,3×');
-    expect(LOAD_HELP).toContain('1,5×');
+    for (const range of ['de 0,8× a 1,3×', 'menos de 0,8×', 'acima de 1,3× e abaixo de 1,5×', '1,5× ou mais'])
+      expect(LOAD_HELP).toContain(range);
     expect(LOAD_HELP).toContain('podem aumentar a chance de lesão');
     expect(LOAD_HELP).toContain('não um diagnóstico');
   });
