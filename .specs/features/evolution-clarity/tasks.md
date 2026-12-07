@@ -389,11 +389,11 @@ Correções da primeira verificação (`validation.md`), em ordem. A lacuna 5 (c
 
 **Done when**:
 
-- [ ] Recarga que falha não mostra a linha excluída; resumo não inventado
-- [ ] Gate (full) e commit atômico, sem push
+- [x] Recarga que falha não mostra a linha excluída; resumo não inventado
+- [x] Gate (full) e commit atômico, sem push
 
 **Commit**: `fix(evolution): apply a confirmed change to the list at once`
-**Status**: Pending
+**Status**: Done
 
 ---
 

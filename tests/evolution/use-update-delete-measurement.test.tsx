@@ -156,6 +156,46 @@ describe.each(ACTIONS)('$name a measurement (ECL-10, ECL-12..15)', ({ mock, succ
     await waitFor(() => expect(reader.result.current.data?.data).toEqual(after));
   });
 
+  it('a reload that fails still shows the confirmed change, with no summary made up for it', async () => {
+    (mock as jest.Mock).mockResolvedValue(undefined);
+    const reader = await renderHook(() => useBodyHistory(), { wrapper });
+    await waitFor(() => expect(reader.result.current.data?.data).toEqual(before));
+    const { result } = await renderHook(use, { wrapper });
+    history.mockRejectedValue(new AppApiError('http', { status: 422 }));
+
+    await act(async () => {
+      await result.current.act();
+    });
+
+    await waitFor(() => expect(reader.result.current.isError).toBe(true));
+    const shown = reader.result.current.data!.data;
+    expect(shown.measurements).toEqual(mock === remove ? [] : [{ ...before.measurements[0], ...PATCH }]);
+    expect(shown.total).toBe(mock === remove ? 0 : 1);
+    expect([shown.latest_weight, shown.weight_change, shown.weight_trend]).toEqual([null, null, null]);
+  });
+
+  it('a reload that was already running cannot bring the old list back', async () => {
+    (mock as jest.Mock).mockResolvedValue(undefined);
+    const reader = await renderHook(() => useBodyHistory(), { wrapper });
+    await waitFor(() => expect(reader.result.current.data?.data).toEqual(before));
+    const { result } = await renderHook(use, { wrapper });
+    const older = deferred<BodyHistory>();
+    history.mockReturnValueOnce(older.promise).mockRejectedValue(new AppApiError('http', { status: 422 }));
+    await act(async () => {
+      void reader.result.current.refetch();
+    });
+
+    await act(async () => {
+      await result.current.act();
+    });
+    await act(async () => {
+      older.resolve(before);
+    });
+
+    await waitFor(() => expect(reader.result.current.isError).toBe(true));
+    expect(reader.result.current.data!.data.measurements).not.toEqual(before.measurements);
+  });
+
   it('404: the measurement is gone, said in words, and the history reloaded (ECL-14)', async () => {
     (mock as jest.Mock).mockRejectedValue(new AppApiError('http', { status: 404 }));
     const reader = await renderHook(() => useBodyHistory(), { wrapper });

@@ -70,6 +70,21 @@ export function measurementLabel(m: Measurement): string {
   return `Medição de ${formatBrDate(m.measurement_date)}: ${parts.length > 0 ? parts.join(', ') : 'sem valores'}.`;
 }
 
+/**
+ * The history after a change the server confirmed, before (or without) the reload: the row is replaced, or removed
+ * when `patch` is `null` (ECL-10, ECL-12). The server's summary described the old list, so when weights or dates
+ * moved it is left blank instead of recomputed here; the screen then shows the latest weight of the list.
+ */
+export function applyChange(history: BodyHistory, id: number, patch: MeasurementPatch | null): BodyHistory {
+  const measurements =
+    patch === null
+      ? history.measurements.filter((m) => m.id !== id)
+      : history.measurements.map((m) => (m.id === id ? { ...m, ...patch } : m));
+  const next = { ...history, measurements, total: history.total - (history.measurements.length - measurements.length) };
+  if (patch !== null && patch.weight === undefined && patch.measurement_date === undefined) return next;
+  return { ...next, latest_weight: null, weight_change: null, weight_trend: null };
+}
+
 export type MeasurementInput = { date: string; weight: string; bodyFat: string; waist: string };
 export type MeasurementErrors = Partial<Record<keyof MeasurementInput, string>>;
 

@@ -1,4 +1,4 @@
-import { editInitial, evaluateEdit, measurementPatch } from '@/features/evolution/domain/body';
+import { editInitial, evaluateEdit, measurementPatch, applyChange } from '@/features/evolution/domain/body';
 import type { Measurement } from '@/services/endpoints/body-composition';
 
 const original: Measurement = {
@@ -113,5 +113,36 @@ describe('evaluateEdit (ECL-09)', () => {
     expect(evaluateEdit(original, { ...initial, date: '2026-12-07' }, TODAY).errors.date).toBe('A data não pode ser futura.');
     expect(evaluateEdit(original, { ...initial, bodyFat: '101' }, TODAY).errors.bodyFat).toBe('A gordura deve ficar entre 0 e 100%.');
     expect(evaluateEdit(original, { ...initial, waist: 'x' }, TODAY).errors.waist).toBe('Cintura inválida.');
+  });
+});
+
+describe('applyChange (ECL-10, ECL-12)', () => {
+  const measurement = (id: number) => ({
+    id,
+    measurement_date: '2026-11-0' + id,
+    weight: 70 + id,
+    body_fat_percentage: null,
+    muscle_mass: null,
+    waist_circumference: null,
+  });
+  const history = {
+    total: 2,
+    measurements: [measurement(1), measurement(2)],
+    weight_trend: 'up' as const,
+    latest_weight: 72,
+    weight_change: 1,
+  };
+
+  it('a change that leaves weight and date alone keeps the summary of the server', () => {
+    expect(applyChange(history, 2, { waist_circumference: 80 })).toEqual({
+      ...history,
+      measurements: [measurement(1), { ...measurement(2), waist_circumference: 80 }],
+    });
+  });
+
+  it('a new weight or date, or a removal, leaves the summary blank', () => {
+    const blank = { weight_trend: null, latest_weight: null, weight_change: null };
+    expect(applyChange(history, 2, { measurement_date: '2026-10-01' })).toMatchObject(blank);
+    expect(applyChange(history, 2, null)).toEqual({ ...blank, total: 1, measurements: [measurement(1)] });
   });
 });
