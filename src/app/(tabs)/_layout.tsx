@@ -1,12 +1,14 @@
 import { Tabs } from 'expo-router';
 import { CalendarDays, Dumbbell, House, TrendingUp } from 'lucide-react-native';
 
+import { useGarminAutoSync } from '@/features/garmin/use-garmin-auto-sync';
 import { useTrainingSync } from '@/features/training/use-training-sync';
 import { useTheme } from '@/theme/use-theme';
 
 export default function TabsLayout() {
   const { colors } = useTheme();
   useTrainingSync();
+  useGarminAutoSync();
 
   return (
     <Tabs

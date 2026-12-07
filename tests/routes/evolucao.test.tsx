@@ -33,6 +33,7 @@ let mockDb: TestDb;
 let mockOnline = true;
 
 jest.mock('@/features/training/use-training-sync', () => ({ useTrainingSync: jest.fn() }));
+jest.mock('@/features/garmin/use-garmin-auto-sync', () => ({ useGarminAutoSync: jest.fn() }));
 jest.mock('@/features/training/outbox', () => ({
   getLocalDb: () => mockDb,
   getOutbox: () => ({ kick: jest.fn(), subscribe: () => () => undefined }),

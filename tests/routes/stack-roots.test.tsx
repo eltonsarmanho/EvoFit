@@ -36,6 +36,7 @@ async function open(url: string, signedIn: boolean) {
 jest.mock('expo-secure-store', () => jest.requireActual('../support/fake-secure-store'));
 jest.mock('@/services/local-store/expo-sqlite-db', () => ({ openLocalDb: () => Promise.resolve(mockDb) }));
 jest.mock('@/features/training/use-training-sync', () => ({ useTrainingSync: jest.fn() }));
+jest.mock('@/features/garmin/use-garmin-auto-sync', () => ({ useGarminAutoSync: jest.fn() }));
 jest.mock('@/services/endpoints/diary', () => {
   const pending = () => new Promise(() => undefined);
   return {

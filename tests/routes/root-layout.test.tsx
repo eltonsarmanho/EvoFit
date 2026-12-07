@@ -18,6 +18,7 @@ import { resetAppForTest } from '../support/reset-app';
 // SecureStore is the in-memory fake and AsyncStorage is the global jest mock (tests/setup-async-storage.js).
 // The background sync (outbox, prefetch) has its own tests; these routes are about something else.
 jest.mock('@/features/training/use-training-sync', () => ({ useTrainingSync: jest.fn() }));
+jest.mock('@/features/garmin/use-garmin-auto-sync', () => ({ useGarminAutoSync: jest.fn() }));
 jest.mock('expo-splash-screen', () => ({
   preventAutoHideAsync: jest.fn(() => Promise.resolve(true)),
   hide: jest.fn(),

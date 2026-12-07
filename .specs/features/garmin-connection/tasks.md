@@ -89,8 +89,8 @@ T1 → T2 → T3 → T4 → T5 → T6 → T7 → T8
 **Requirement**: GARM-11, GARM-17
 **Done when**:
 
-- [ ] Intervalo, servidor antigo, sem internet e retorno ao app testados
-- [ ] Gate passa
+- [x] Intervalo, servidor antigo, sem internet e retorno ao app testados
+- [x] Gate passa
 
 **Tests**: unit
 **Gate**: build
