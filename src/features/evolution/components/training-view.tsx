@@ -57,8 +57,8 @@ import type { ThemeColors } from "@/theme/tokens";
 import { useTheme } from "@/theme/use-theme";
 
 export const EMPTY_TEXT =
-  "Sem atividades de dispositivo neste período. Conecte seu relógio pelo site para ver sua carga.";
-export const ADVICE_TEXT = "Orientação geral: fale com seu treinador.";
+  "Sem atividades de dispositivo neste período. Conecte seu relógio pelo site para ver seu esforço.";
+export const ADVICE_TEXT = "Orientação geral; fale com seu treinador.";
 
 const zoneColor = (zone: number) => `zone${zone}` as keyof ThemeColors;
 
@@ -379,7 +379,7 @@ function StatusBlock({ status, date, ratio }: StatusBlockProps) {
       {ratioLine ? (
         <Text style={[typography.body, { color: colors.text }]}>{ratioLine}</Text>
       ) : null}
-      {outdated ? null : (
+      {outdated || status === "high" ? null : (
         <Text style={[typography.caption, { color: colors.textMuted }]}>
           {ADVICE_TEXT}
         </Text>

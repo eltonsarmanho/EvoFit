@@ -309,11 +309,11 @@ Correções da primeira verificação (`validation.md`), em ordem. A lacuna 5 (c
 
 **Done when**:
 
-- [ ] ";" na orientação, sem repetição em `high`; "para ver seu esforço"
-- [ ] Gate (full) e commit atômico, sem push
+- [x] ";" na orientação, sem repetição em `high`; "para ver seu esforço"
+- [x] Gate (full) e commit atômico, sem push
 
 **Commit**: `fix(evolution): tidy the advice line and the empty training text`
-**Status**: Pending
+**Status**: Done
 
 ---
 

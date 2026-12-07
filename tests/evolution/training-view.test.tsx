@@ -190,7 +190,7 @@ describe("TrainingView with data (EVO-02..04, EVO-07)", () => {
     expect(screen.getByText("1,24× o seu habitual")).toBeTruthy();
     expect(screen.getByText("até o seu último treino, em 02/12")).toBeTruthy();
     expect(screen.getByText(ADVICE_TEXT)).toBeTruthy();
-    expect(ADVICE_TEXT).toBe("Orientação geral: fale com seu treinador.");
+    expect(ADVICE_TEXT).toBe("Orientação geral; fale com seu treinador.");
     expect(screen.getByText("Últimos 7 dias")).toBeTruthy();
     expect(screen.getByText("Média de 4 semanas")).toBeTruthy();
   });
@@ -281,6 +281,8 @@ describe("TrainingView with data (EVO-02..04, EVO-07)", () => {
     expect(await screen.findByText(text)).toBeTruthy();
     expect(screen.getByText(message)).toBeTruthy();
     expect(screen.getByText("1,10× o seu habitual")).toBeTruthy();
+    // The sentence of `high` already says to talk to the trainer, so the advice line is not repeated.
+    expect(screen.queryAllByText(ADVICE_TEXT)).toHaveLength(status === "high" ? 0 : 1);
   });
 });
 
@@ -365,7 +367,7 @@ describe("TrainingView states (EVO-06)", () => {
       expect(screen.getAllByText(EMPTY_TEXT)).toHaveLength(3),
     );
     expect(EMPTY_TEXT).toBe(
-      "Sem atividades de dispositivo neste período. Conecte seu relógio pelo site para ver sua carga.",
+      "Sem atividades de dispositivo neste período. Conecte seu relógio pelo site para ver seu esforço.",
     );
     expect(screen.queryByRole("image")).toBeNull();
   });
