@@ -126,23 +126,23 @@ O app não tem a aba Perfil prevista no plano. O aluno não vê nem corrige os p
 
 | Requirement ID | Story | Phase | Status |
 | -------------- | ----- | ----- | ------ |
-| PROF-01 | P1: Dados | T2 | Implementing |
-| PROF-02 | P1: Dados | T2 | Implementing |
-| PROF-03 | P1: Dados | T2 | Implementing |
-| PROF-04 | P1: Dados | T2 | Implementing |
-| PROF-05 | P1: Dados | T2 | Implementing |
-| PROF-06 | P1: Dados | T2 | Implementing |
-| PROF-07 | P1: Sair | T2 | Implementing |
-| PROF-08 | P1: Senha | T3 | Implementing |
-| PROF-09 | P1: Senha | T3 | Implementing |
-| PROF-10 | P1: Senha | T3 | Implementing |
-| PROF-11 | P1: Senha | T3 | Implementing |
-| PROF-12 | P1: Senha | T3 | Implementing |
-| PROF-13 | P2: Relógios | T4 | Implementing |
-| PROF-14 | P2: Relógios | T4 | Implementing |
-| PROF-15 | P2: Relógios | T4 | Implementing |
-| PROF-16 | P2: Relógios | T4 | Implementing |
-| PROF-17 | P2: Relógios | T4 | Implementing |
+| PROF-01 | P1: Dados | T2 | Verified |
+| PROF-02 | P1: Dados | T2 | Verified |
+| PROF-03 | P1: Dados | T2 | Verified |
+| PROF-04 | P1: Dados | T2 | Verified |
+| PROF-05 | P1: Dados | T2 | Verified |
+| PROF-06 | P1: Dados | T2 | Verified |
+| PROF-07 | P1: Sair | T2 | Verified |
+| PROF-08 | P1: Senha | T3 | Verified |
+| PROF-09 | P1: Senha | T3 | Verified |
+| PROF-10 | P1: Senha | T3 | Verified |
+| PROF-11 | P1: Senha | T3 | Verified |
+| PROF-12 | P1: Senha | T3 | Verified |
+| PROF-13 | P2: Relógios | T4 | Verified |
+| PROF-14 | P2: Relógios | T4 | Verified |
+| PROF-15 | P2: Relógios | T4 | Verified |
+| PROF-16 | P2: Relógios | T4 | Needs Fix |
+| PROF-17 | P2: Relógios | T4 | Needs Fix |
 
 **Coverage:** 17 total, 17 mapped to tasks, 0 unmapped
 

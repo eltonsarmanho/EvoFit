@@ -342,6 +342,42 @@ Seen once or not yet corroborated. Tracked, not trusted.
 - evidence: VID-12 video-player.tsx (ui)
 - last seen: 2026-12-07T15:07:45Z
 
+### L-056 - A one-call-at-a-time guard held in component state is lost when another view unmounts the component: keep it outside and test by leaving and returning during the call.
+- signal: `ac_gap` · recurrence: 1 feature(s) · scope: `ui` · harmful: 0
+- features: profile-devices
+- evidence: PROF-16 profile/polar.ts:20 (ui)
+- last seen: 2026-12-07T15:54:08Z
+
+### L-057 - Count password characters by code points as the server does, not by UTF-16 length, and test with characters outside the BMP.
+- signal: `ac_gap` · recurrence: 1 feature(s) · scope: `validation` · harmful: 0
+- features: profile-devices
+- evidence: PROF-09 profile/domain.ts:149 (validation)
+- last seen: 2026-12-07T15:54:08Z
+
+### L-058 - Prove a secret is never logged by spying the console through the real submit and endpoint, not by scanning one component source file.
+- signal: `surviving_mutant` · recurrence: 1 feature(s) · scope: `secrets` · harmful: 0
+- features: profile-devices
+- evidence: M4 endpoints/profile.ts:43 (secrets)
+- last seen: 2026-12-07T15:54:08Z
+
+### L-059 - For each guard that drops a late answer (other user, in-flight read), hold the promise in a test and release it after the state changed.
+- signal: `surviving_mutant` · recurrence: 1 feature(s) · scope: `async` · harmful: 0
+- features: profile-devices
+- evidence: M6 M7 profile/use-save-profile.ts:30 (async)
+- last seen: 2026-12-07T15:54:08Z
+
+### L-060 - State moved to a module store must be settled on every exit path, including a session change during the call: test sign out mid-call and sign in again.
+- signal: `ac_gap` · recurrence: 1 feature(s) · scope: `async` · harmful: 0
+- features: profile-devices
+- evidence: PROF-16 profile/polar.ts:36 (async)
+- last seen: 2026-12-07T16:12:55Z
+
+### L-061 - A per-user module store needs a test that renders as the second user while the first user's call is pending and after it answers.
+- signal: `surviving_mutant` · recurrence: 1 feature(s) · scope: `async` · harmful: 0
+- features: profile-devices
+- evidence: N2 N3 profile/polar.ts:59 (async)
+- last seen: 2026-12-07T16:12:55Z
+
 ## Quarantined (failed when applied - ignore)
 
 A confirmed lesson that recurred alongside failure. Kept for the maintainer to review.

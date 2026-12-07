@@ -3,7 +3,7 @@
   "promote_threshold": 2,
   "window_days": 45,
   "quarantine_threshold": 2,
-  "next_id": 56,
+  "next_id": 62,
   "lessons": [
     {
       "id": "L-001",
@@ -996,6 +996,114 @@
       ],
       "created": "2026-12-07T15:07:45Z",
       "last_seen": "2026-12-07T15:07:45Z"
+    },
+    {
+      "id": "L-056",
+      "key": "ac_gap::a one call at a time guard held in component state is lost when another view unmounts the component keep it outside and test by leaving and returning during the call",
+      "text": "A one-call-at-a-time guard held in component state is lost when another view unmounts the component: keep it outside and test by leaving and returning during the call.",
+      "signal": "ac_gap",
+      "scope": "ui",
+      "status": "candidate",
+      "features": [
+        "profile-devices"
+      ],
+      "recurrence": 1,
+      "harmful": 0,
+      "evidence": [
+        "PROF-16 profile/polar.ts:20 (ui)"
+      ],
+      "created": "2026-12-07T15:54:08Z",
+      "last_seen": "2026-12-07T15:54:08Z"
+    },
+    {
+      "id": "L-057",
+      "key": "ac_gap::count password characters by code points as the server does not by utf 16 length and test with characters outside the bmp",
+      "text": "Count password characters by code points as the server does, not by UTF-16 length, and test with characters outside the BMP.",
+      "signal": "ac_gap",
+      "scope": "validation",
+      "status": "candidate",
+      "features": [
+        "profile-devices"
+      ],
+      "recurrence": 1,
+      "harmful": 0,
+      "evidence": [
+        "PROF-09 profile/domain.ts:149 (validation)"
+      ],
+      "created": "2026-12-07T15:54:08Z",
+      "last_seen": "2026-12-07T15:54:08Z"
+    },
+    {
+      "id": "L-058",
+      "key": "surviving_mutant::prove a secret is never logged by spying the console through the real submit and endpoint not by scanning one component source file",
+      "text": "Prove a secret is never logged by spying the console through the real submit and endpoint, not by scanning one component source file.",
+      "signal": "surviving_mutant",
+      "scope": "secrets",
+      "status": "candidate",
+      "features": [
+        "profile-devices"
+      ],
+      "recurrence": 1,
+      "harmful": 0,
+      "evidence": [
+        "M4 endpoints/profile.ts:43 (secrets)"
+      ],
+      "created": "2026-12-07T15:54:08Z",
+      "last_seen": "2026-12-07T15:54:08Z"
+    },
+    {
+      "id": "L-059",
+      "key": "surviving_mutant::for each guard that drops a late answer other user in flight read hold the promise in a test and release it after the state changed",
+      "text": "For each guard that drops a late answer (other user, in-flight read), hold the promise in a test and release it after the state changed.",
+      "signal": "surviving_mutant",
+      "scope": "async",
+      "status": "candidate",
+      "features": [
+        "profile-devices"
+      ],
+      "recurrence": 1,
+      "harmful": 0,
+      "evidence": [
+        "M6 M7 profile/use-save-profile.ts:30 (async)"
+      ],
+      "created": "2026-12-07T15:54:08Z",
+      "last_seen": "2026-12-07T15:54:08Z"
+    },
+    {
+      "id": "L-060",
+      "key": "ac_gap::state moved to a module store must be settled on every exit path including a session change during the call test sign out mid call and sign in again",
+      "text": "State moved to a module store must be settled on every exit path, including a session change during the call: test sign out mid-call and sign in again.",
+      "signal": "ac_gap",
+      "scope": "async",
+      "status": "candidate",
+      "features": [
+        "profile-devices"
+      ],
+      "recurrence": 1,
+      "harmful": 0,
+      "evidence": [
+        "PROF-16 profile/polar.ts:36 (async)"
+      ],
+      "created": "2026-12-07T16:12:55Z",
+      "last_seen": "2026-12-07T16:12:55Z"
+    },
+    {
+      "id": "L-061",
+      "key": "surviving_mutant::a per user module store needs a test that renders as the second user while the first user s call is pending and after it answers",
+      "text": "A per-user module store needs a test that renders as the second user while the first user's call is pending and after it answers.",
+      "signal": "surviving_mutant",
+      "scope": "async",
+      "status": "candidate",
+      "features": [
+        "profile-devices"
+      ],
+      "recurrence": 1,
+      "harmful": 0,
+      "evidence": [
+        "N2 N3 profile/polar.ts:59 (async)"
+      ],
+      "created": "2026-12-07T16:12:55Z",
+      "last_seen": "2026-12-07T16:12:55Z"
     }
   ]
 }
