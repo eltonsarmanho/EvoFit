@@ -260,6 +260,42 @@ Seen once or not yet corroborated. Tracked, not trusted.
 - evidence: tests/evolution/use-update-delete-measurement.test.tsx:208,237 (15 of 60 isolated runs failed) (tests)
 - last seen: 2026-12-07T01:35:40Z
 
+### L-042 - Keep an in-flight lock until the request settles, or disable the action that resets it while the request runs.
+- signal: `ac_gap` · recurrence: 1 feature(s) · scope: `sync` · harmful: 0
+- features: garmin-connection
+- evidence: GARM-12 garmin-screen.tsx:47 (sync)
+- last seen: 2026-12-07T03:08:02Z
+
+### L-043 - When a flow moves from the web to the app, search the UI copy and its tests for the old web instruction.
+- signal: `ac_gap` · recurrence: 1 feature(s) · scope: `ui-copy` · harmful: 0
+- features: garmin-connection
+- evidence: training-view.tsx:62 (ui-copy)
+- last seen: 2026-12-07T03:08:02Z
+
+### L-044 - Test that a layout mounts each new hook, entry card and route guard, not only mock them away in route tests.
+- signal: `surviving_mutant` · recurrence: 1 feature(s) · scope: `routes` · harmful: 0
+- features: garmin-connection
+- evidence: M06 M07 M08 (routes)
+- last seen: 2026-12-07T03:08:02Z
+
+### L-045 - Test a cancel or abort-signal protection with a read held open while the invalidating action runs.
+- signal: `surviving_mutant` · recurrence: 1 feature(s) · scope: `offline-cache` · harmful: 0
+- features: garmin-connection
+- evidence: M04 M05 sync.ts (offline-cache)
+- last seen: 2026-12-07T03:08:02Z
+
+### L-046 - Test a throttle that records attempts with a failing call, not only a successful one.
+- signal: `surviving_mutant` · recurrence: 1 feature(s) · scope: `sync` · harmful: 0
+- features: garmin-connection
+- evidence: M11 sync.ts (sync)
+- last seen: 2026-12-07T03:08:02Z
+
+### L-047 - State in the spec what a destructive action does to an operation that is already running.
+- signal: `spec_precision_gap` · recurrence: 1 feature(s) · scope: `spec` · harmful: 0
+- features: garmin-connection
+- evidence: GARM-12 (spec)
+- last seen: 2026-12-07T03:08:02Z
+
 ## Quarantined (failed when applied - ignore)
 
 A confirmed lesson that recurred alongside failure. Kept for the maintainer to review.

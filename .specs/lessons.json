@@ -3,7 +3,7 @@
   "promote_threshold": 2,
   "window_days": 45,
   "quarantine_threshold": 2,
-  "next_id": 42,
+  "next_id": 48,
   "lessons": [
     {
       "id": "L-001",
@@ -742,6 +742,114 @@
       ],
       "created": "2026-12-07T01:35:40Z",
       "last_seen": "2026-12-07T01:35:40Z"
+    },
+    {
+      "id": "L-042",
+      "key": "ac_gap::keep an in flight lock until the request settles or disable the action that resets it while the request runs",
+      "text": "Keep an in-flight lock until the request settles, or disable the action that resets it while the request runs.",
+      "signal": "ac_gap",
+      "scope": "sync",
+      "status": "candidate",
+      "features": [
+        "garmin-connection"
+      ],
+      "recurrence": 1,
+      "harmful": 0,
+      "evidence": [
+        "GARM-12 garmin-screen.tsx:47 (sync)"
+      ],
+      "created": "2026-12-07T03:08:02Z",
+      "last_seen": "2026-12-07T03:08:02Z"
+    },
+    {
+      "id": "L-043",
+      "key": "ac_gap::when a flow moves from the web to the app search the ui copy and its tests for the old web instruction",
+      "text": "When a flow moves from the web to the app, search the UI copy and its tests for the old web instruction.",
+      "signal": "ac_gap",
+      "scope": "ui-copy",
+      "status": "candidate",
+      "features": [
+        "garmin-connection"
+      ],
+      "recurrence": 1,
+      "harmful": 0,
+      "evidence": [
+        "training-view.tsx:62 (ui-copy)"
+      ],
+      "created": "2026-12-07T03:08:02Z",
+      "last_seen": "2026-12-07T03:08:02Z"
+    },
+    {
+      "id": "L-044",
+      "key": "surviving_mutant::test that a layout mounts each new hook entry card and route guard not only mock them away in route tests",
+      "text": "Test that a layout mounts each new hook, entry card and route guard, not only mock them away in route tests.",
+      "signal": "surviving_mutant",
+      "scope": "routes",
+      "status": "candidate",
+      "features": [
+        "garmin-connection"
+      ],
+      "recurrence": 1,
+      "harmful": 0,
+      "evidence": [
+        "M06 M07 M08 (routes)"
+      ],
+      "created": "2026-12-07T03:08:02Z",
+      "last_seen": "2026-12-07T03:08:02Z"
+    },
+    {
+      "id": "L-045",
+      "key": "surviving_mutant::test a cancel or abort signal protection with a read held open while the invalidating action runs",
+      "text": "Test a cancel or abort-signal protection with a read held open while the invalidating action runs.",
+      "signal": "surviving_mutant",
+      "scope": "offline-cache",
+      "status": "candidate",
+      "features": [
+        "garmin-connection"
+      ],
+      "recurrence": 1,
+      "harmful": 0,
+      "evidence": [
+        "M04 M05 sync.ts (offline-cache)"
+      ],
+      "created": "2026-12-07T03:08:02Z",
+      "last_seen": "2026-12-07T03:08:02Z"
+    },
+    {
+      "id": "L-046",
+      "key": "surviving_mutant::test a throttle that records attempts with a failing call not only a successful one",
+      "text": "Test a throttle that records attempts with a failing call, not only a successful one.",
+      "signal": "surviving_mutant",
+      "scope": "sync",
+      "status": "candidate",
+      "features": [
+        "garmin-connection"
+      ],
+      "recurrence": 1,
+      "harmful": 0,
+      "evidence": [
+        "M11 sync.ts (sync)"
+      ],
+      "created": "2026-12-07T03:08:02Z",
+      "last_seen": "2026-12-07T03:08:02Z"
+    },
+    {
+      "id": "L-047",
+      "key": "spec_precision_gap::state in the spec what a destructive action does to an operation that is already running",
+      "text": "State in the spec what a destructive action does to an operation that is already running.",
+      "signal": "spec_precision_gap",
+      "scope": "spec",
+      "status": "candidate",
+      "features": [
+        "garmin-connection"
+      ],
+      "recurrence": 1,
+      "harmful": 0,
+      "evidence": [
+        "GARM-12 (spec)"
+      ],
+      "created": "2026-12-07T03:08:02Z",
+      "last_seen": "2026-12-07T03:08:02Z"
     }
   ]
 }
