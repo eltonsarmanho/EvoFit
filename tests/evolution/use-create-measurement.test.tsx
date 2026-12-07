@@ -235,3 +235,38 @@ describe('useBodyHistory (EVO-18)', () => {
     expect(third.result.current.data).toBeUndefined();
   });
 });
+
+describe('useCreateMeasurement: a read already on its way', () => {
+  it('does not put the old list back in the stored copy after the new measurement is confirmed', async () => {
+    create.mockResolvedValue(undefined as never);
+    const older = deferred<BodyHistory>();
+    const reader = await renderHook(() => useBodyHistory(), { wrapper });
+    await waitFor(() => expect(reader.result.current.data?.data).toEqual(before));
+    history.mockReturnValueOnce(older.promise).mockRejectedValue(new AppApiError('network'));
+    await act(async () => void reader.result.current.refetch());
+    const dropped = deferred<void>();
+    const run = mockDb.run.bind(mockDb);
+    jest.spyOn(mockDb, 'run').mockImplementation(async (sql, params) => {
+      const result = await run(sql, params);
+      if (sql.startsWith('DELETE')) await dropped.promise; // dropped, but the hook has not moved on yet
+      return result;
+    });
+    const { result } = await renderHook(() => useCreateMeasurement(), { wrapper });
+
+    let done!: Promise<unknown>;
+    await act(async () => {
+      done = result.current.register(REQUEST);
+    });
+    await act(async () => {
+      older.resolve(before);
+      await new Promise((resolve) => setTimeout(resolve, 20));
+    });
+    await act(async () => {
+      dropped.resolve();
+      await done;
+    });
+
+    expect((await getResponse(mockDb, '7', 'body-composition:history'))?.body).not.toEqual(before);
+  });
+});
+

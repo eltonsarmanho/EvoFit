@@ -50,6 +50,8 @@ export function useCreateMeasurement() {
           if (status === 422) return { ok: false, reason: 'invalid', message: MEASUREMENT_MESSAGES.invalid };
           return { ok: false, reason: 'error', message: MEASUREMENT_MESSAGES.generic };
         }
+        // A read still on its way carries the list from before: keep it off the stored copy.
+        await client.cancelQueries({ queryKey: evolutionKeys.body });
         if (userId !== null) await deleteResponse(getLocalDb(), userId, BODY_CACHE_KEY).catch(() => undefined);
         // The 2xx already confirmed the save: the reload runs on its own and never holds the button or turns into an error.
         void client.invalidateQueries({ queryKey: evolutionKeys.body, refetchType: 'all' }).catch(() => undefined);
