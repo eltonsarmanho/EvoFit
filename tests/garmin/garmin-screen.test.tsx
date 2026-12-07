@@ -3,7 +3,7 @@ import { act, fireEvent, render, screen, waitFor } from '@testing-library/react-
 import { Alert, type AlertButton } from 'react-native';
 
 import { GarminScreen } from '@/features/garmin/components/garmin-screen';
-import { resetGarminSync } from '@/features/garmin/sync';
+import { garminSyncStatus, resetGarminSync } from '@/features/garmin/sync';
 import { AppApiError } from '@/services/api/errors';
 import { connectGarmin, disconnectGarmin, getGarminState, syncGarminActivities } from '@/services/endpoints/garmin';
 import { queryClient } from '@/services/query/query-client';
@@ -17,8 +17,9 @@ let mockApiUrl = 'https://api.test/api';
 const mockSession = { session: { user: { id: 7 } } };
 
 jest.mock('@/features/training/connectivity', () => ({ useIsOnline: () => mockOnline, isOnline: () => mockOnline }));
+const mockWrites: unknown[] = [];
 jest.mock('@/features/training/outbox', () => ({
-  getLocalDb: () => ({ run: async () => undefined, first: async () => null, all: async () => [] }),
+  getLocalDb: () => ({ run: async (...args: unknown[]) => void mockWrites.push(args), first: async () => null, all: async () => [] }),
 }));
 jest.mock('@/features/auth/session', () => ({
   sessionManager: { getCurrent: () => mockSession },
@@ -158,6 +159,45 @@ it('só desconecta depois da confirmação (GARM-08)', async () => {
 
   expect(disconnect).toHaveBeenCalledTimes(1);
   expect(await screen.findByText('Não conectado')).toBeTruthy();
+});
+
+it('desconectar esquece o resultado da última sincronização', async () => {
+  state.mockResolvedValueOnce(CONNECTED).mockResolvedValueOnce(CONNECTED).mockResolvedValue(OFF);
+  sync.mockResolvedValue({ success: true, saved: 0, updated: 0 });
+  disconnect.mockResolvedValue();
+  const { buttons } = await askToDisconnect();
+  await press('Sincronizar agora');
+  await screen.findByText('Nenhuma atividade nova.');
+
+  await act(async () => buttons.find((b) => b.text === 'Desconectar')!.onPress!());
+
+  expect(garminSyncStatus().phase).toBe('idle');
+});
+
+it('não deixa e-mail, senha ou código em cache, armazenamento ou log (GARM-07)', async () => {
+  const logs = (['log', 'info', 'warn', 'error', 'debug'] as const).map((level) => jest.spyOn(console, level).mockImplementation(() => undefined));
+  state.mockResolvedValueOnce(OFF).mockResolvedValue(CONNECTED);
+  connect.mockResolvedValueOnce('mfa').mockResolvedValue('connected');
+  sync.mockResolvedValue({ success: true, saved: 1, updated: 0 });
+  mockWrites.length = 0;
+  await open();
+  await screen.findByText('Não conectado');
+
+  await fireEvent.changeText(screen.getByLabelText('E-mail da Garmin'), 'secreto@exemplo.com');
+  await fireEvent.changeText(screen.getByLabelText('Senha da Garmin'), 'senha-secreta');
+  await press('Conectar');
+  await fireEvent.changeText(screen.getByLabelText('Código de verificação'), '987654');
+  await press('Confirmar');
+  await screen.findByText('1 atividade nova.');
+
+  const kept = JSON.stringify([
+    queryClient.getQueryCache().getAll().map((q) => [q.queryKey, q.state.data]),
+    queryClient.getMutationCache().getAll().length,
+    mockWrites,
+    logs.map((log) => log.mock.calls),
+  ]);
+  expect(mockWrites.length).toBeGreaterThan(0);
+  expect(kept).not.toMatch(/secreto@exemplo|senha-secreta|987654/);
 });
 
 it('avisa quando a desconexão falha e continua conectado', async () => {

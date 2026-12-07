@@ -13,6 +13,7 @@ import { peekFakeSecureStore, resetFakeSecureStore, setItemAsync } from '../supp
 import { APP_DIR } from '../support/render-routes';
 import { shownTitles } from '../support/stack-header';
 import { resetAppForTest } from '../support/reset-app';
+import { useGarminAutoSync } from '@/features/garmin/use-garmin-auto-sync';
 
 // Mocks that must exist before the real root layout is imported: the splash module is replaced, the
 // SecureStore is the in-memory fake and AsyncStorage is the global jest mock (tests/setup-async-storage.js).
@@ -131,6 +132,35 @@ describe('initial route by stored session (AUTH-15, AUTH-16, AUTH-20)', () => {
     const others = fake.calls.map((call) => call.url).filter((url) => !url.includes('/auth/'));
     expect(others.every((url) => /\/diary\/calendar\/(month|cycle-trainings)|\/devices\/garmin\/credentials/.test(url))).toBe(true);
     gate.resolve();
+  });
+
+  it('garmin-connection: signed in, the tabs mount the automatic sync and the Início shows the watch card', async () => {
+    await seedStoredSession();
+    fake.on('GET', ME, { data: user });
+
+    await renderApp('/');
+    await waitFor(() => expect(homeVisible()).toBe(true));
+
+    expect(useGarminAutoSync).toHaveBeenCalled();
+    expect(screen.getByRole('button', { name: /^Relógio Garmin\./ })).toBeTruthy();
+  });
+
+  it('garmin-connection: the watch screen needs a session', async () => {
+    await renderApp('/relogio');
+
+    await waitFor(() => expect(screen).toHavePathname('/login'));
+    expect(screen.queryByLabelText('Senha da Garmin')).toBeNull();
+  });
+
+  it('garmin-connection: signed in, /relogio shows the watch screen with its bar', async () => {
+    await seedStoredSession();
+    fake.on('GET', ME, { data: user });
+    fake.on('GET', '/devices/garmin/credentials', { data: { has_credentials: false } });
+
+    await renderApp('/relogio');
+
+    expect(await screen.findByText('Não conectado')).toBeTruthy();
+    expect(shownTitles()).toEqual(['Relógio Garmin']);
   });
 
   it('calls /me exactly once per mount even under StrictMode', async () => {

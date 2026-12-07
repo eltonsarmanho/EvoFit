@@ -54,7 +54,6 @@ it('envia uma só vez, com o botão ocupado, e apaga a senha no sucesso (GARM-03
   await filled();
 
   await press('Conectar');
-  await act(async () => void fireEvent(screen.getByLabelText('Senha da Garmin'), 'submitEditing'));
   expect(screen.getByRole('button', { name: 'Conectar' }).props.accessibilityState.busy).toBe(true);
   await act(async () => release('connected'));
 
@@ -82,6 +81,20 @@ it('pede o código e reenvia com ele, avisando quando é recusado (GARM-04)', as
   await press('Confirmar');
   expect(connect).toHaveBeenLastCalledWith({ email: 'a@b.com', password: 'segredo', mfaCode: '222222' });
   expect(onConnected).toHaveBeenCalledTimes(1);
+  expect(screen.getByLabelText('Código de verificação').props.value).toBe('');
+});
+
+it('dois envios no mesmo instante fazem uma só chamada (GARM-03)', async () => {
+  connect.mockReturnValue(new Promise(() => undefined));
+  await filled();
+
+  const { onSubmitEditing } = screen.getByLabelText('Senha da Garmin').props;
+  await act(async () => {
+    onSubmitEditing();
+    onSubmitEditing();
+  });
+
+  expect(connect).toHaveBeenCalledTimes(1);
 });
 
 it('mantém o formulário e explica a falha (GARM-06)', async () => {
