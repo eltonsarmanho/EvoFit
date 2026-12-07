@@ -4,6 +4,7 @@ import path from 'path';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { fireEvent, render, screen } from '@testing-library/react-native';
 import type { ReactNode } from 'react';
+import { StyleSheet } from 'react-native';
 
 import { BodyView, EMPTY_BODY_TEXT } from '@/features/evolution/components/body-view';
 import { formatDate } from '@/features/evolution/domain/format';
@@ -30,6 +31,7 @@ jest.mock('@/services/endpoints/body-composition', () => ({
 
 const history = jest.mocked(getBodyHistory);
 const onRegister = jest.fn();
+const onEdit = jest.fn();
 
 const m = (id: number, date: string, weight: number | null, extra: Partial<Measurement> = {}): Measurement => ({
   id,
@@ -54,7 +56,7 @@ function wrapper({ children }: { children: ReactNode }) {
   return <QueryClientProvider client={client}>{children}</QueryClientProvider>;
 }
 function Harness() {
-  return <BodyView read={useBodyHistory()} onRegister={onRegister} />;
+  return <BodyView read={useBodyHistory()} onRegister={onRegister} onEdit={onEdit} />;
 }
 
 beforeEach(async () => {
@@ -63,6 +65,7 @@ beforeEach(async () => {
   client = new QueryClient();
   history.mockReset();
   onRegister.mockReset();
+  onEdit.mockReset();
 });
 afterEach(() => {
   client.clear();
@@ -117,14 +120,28 @@ describe('BodyView with data (EVO-08, EVO-09, EVO-11)', () => {
     expect(screen.getAllByTestId('point-Peso (kg)')).toHaveLength(2);
   });
 
-  it('gives every row an accessibility label with all its values', async () => {
+  it('makes every row a button "Editar medição de {data}" that still reads all its values (ECL-08)', async () => {
     history.mockResolvedValue(three);
     await render(<Harness />, { wrapper });
 
-    expect(
-      await screen.findByLabelText('Medição de 01/12/2026: peso 71,5 kg, gordura 18,2%, massa muscular 33,1 kg, cintura 80,0 cm.'),
-    ).toBeTruthy();
-    expect(screen.getByLabelText('Medição de 15/11/2026: sem valores.')).toBeTruthy();
+    const row = await screen.findByRole('button', { name: 'Editar medição de 01/12/2026' });
+    expect(row.props.accessibilityValue.text).toBe(
+      'Medição de 01/12/2026: peso 71,5 kg, gordura 18,2%, massa muscular 33,1 kg, cintura 80,0 cm.',
+    );
+    expect(screen.getByRole('button', { name: 'Editar medição de 15/11/2026' }).props.accessibilityValue.text).toBe(
+      'Medição de 15/11/2026: sem valores.',
+    );
+    expect(StyleSheet.flatten(row.props.style).minHeight).toBeGreaterThanOrEqual(44);
+  });
+
+  it('a tap on a row hands that measurement to the edit form (ECL-08)', async () => {
+    history.mockResolvedValue(three);
+    await render(<Harness />, { wrapper });
+
+    await fireEvent.press(await screen.findByRole('button', { name: 'Editar medição de 01/11/2026' }));
+
+    expect(onEdit).toHaveBeenCalledTimes(1);
+    expect(onEdit).toHaveBeenCalledWith(three.measurements[0]);
   });
 
   it('without any weight there is no summary and no chart, only the list', async () => {

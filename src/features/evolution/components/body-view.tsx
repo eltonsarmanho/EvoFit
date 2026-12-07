@@ -1,5 +1,12 @@
 import type { UseQueryResult } from "@tanstack/react-query";
-import { ActivityIndicator, StyleSheet, Text, View } from "react-native";
+import { Pencil } from "lucide-react-native";
+import {
+  ActivityIndicator,
+  Pressable,
+  StyleSheet,
+  Text,
+  View,
+} from "react-native";
 
 import { LineChart } from "@/components/charts/line-chart";
 import { Button } from "@/components/ui/button";
@@ -26,10 +33,12 @@ export const EMPTY_BODY_TEXT = "Nenhuma medição registrada ainda.";
 type BodyViewProps = {
   read: UseQueryResult<Sourced<BodyHistory>, unknown>;
   onRegister: () => void;
+  /** A tap on a row of the list (ECL-08). */
+  onEdit: (measurement: Measurement) => void;
 };
 
 /** The Corpo view: current weight, change and trend, the weight chart and the list of measurements (EVO-08..11). */
-export function BodyView({ read, onRegister }: BodyViewProps) {
+export function BodyView({ read, onRegister, onEdit }: BodyViewProps) {
   const { colors, spacing, typography } = useTheme();
 
   let body;
@@ -40,7 +49,7 @@ export function BodyView({ read, onRegister }: BodyViewProps) {
           {EMPTY_BODY_TEXT}
         </Text>
       ) : (
-        <History history={read.data.data} />
+        <History history={read.data.data} onEdit={onEdit} />
       );
   } else if (read.isError) {
     body = (
@@ -72,7 +81,13 @@ export function BodyView({ read, onRegister }: BodyViewProps) {
   );
 }
 
-function History({ history }: { history: BodyHistory }) {
+function History({
+  history,
+  onEdit,
+}: {
+  history: BodyHistory;
+  onEdit: (measurement: Measurement) => void;
+}) {
   const { colors, spacing, radius, typography } = useTheme();
   const list = sortMeasurements(history.measurements);
   const series = weightSeries(history.measurements);
@@ -146,14 +161,25 @@ function History({ history }: { history: BodyHistory }) {
           Medições
         </Text>
         {list.map((measurement) => (
-          <MeasurementRow key={measurement.id} measurement={measurement} />
+          <MeasurementRow
+            key={measurement.id}
+            measurement={measurement}
+            onPress={() => onEdit(measurement)}
+          />
         ))}
       </View>
     </View>
   );
 }
 
-function MeasurementRow({ measurement }: { measurement: Measurement }) {
+/** A row that opens the edit form: the pencil shows it can be tapped; the screen reader gets every value. */
+function MeasurementRow({
+  measurement,
+  onPress,
+}: {
+  measurement: Measurement;
+  onPress: () => void;
+}) {
   const { colors, spacing, radius, typography } = useTheme();
   const values = [
     measurement.body_fat_percentage != null &&
@@ -165,43 +191,53 @@ function MeasurementRow({ measurement }: { measurement: Measurement }) {
   ].filter(Boolean);
 
   return (
-    <View
-      accessible
-      accessibilityLabel={measurementLabel(measurement)}
-      style={[
+    <Pressable
+      accessibilityRole="button"
+      accessibilityLabel={`Editar medição de ${formatBrDate(measurement.measurement_date)}`}
+      accessibilityValue={{ text: measurementLabel(measurement) }}
+      onPress={onPress}
+      style={({ pressed }) => [
         styles.card,
+        styles.tappable,
         {
-          backgroundColor: colors.surface,
+          backgroundColor: pressed ? colors.surfaceMuted : colors.surface,
           borderColor: colors.border,
           borderRadius: radius.md,
           padding: spacing.md,
-          gap: spacing.xs,
+          gap: spacing.md,
         },
       ]}
     >
-      <View style={styles.row}>
-        <Text style={[typography.body, { color: colors.text }]}>
-          {formatBrDate(measurement.measurement_date)}
-        </Text>
-        <Text style={[typography.body, styles.strong, { color: colors.text }]}>
-          {measurement.weight != null
-            ? `${formatNumber(measurement.weight)} kg`
-            : "Sem peso"}
-        </Text>
+      <View style={[styles.values, { gap: spacing.xs }]}>
+        <View style={[styles.row, { columnGap: spacing.md }]}>
+          <Text style={[typography.body, { color: colors.text }]}>
+            {formatBrDate(measurement.measurement_date)}
+          </Text>
+          <Text style={[typography.body, styles.strong, { color: colors.text }]}>
+            {measurement.weight != null
+              ? `${formatNumber(measurement.weight)} kg`
+              : "Sem peso"}
+          </Text>
+        </View>
+        {values.length > 0 ? (
+          <Text style={[typography.caption, { color: colors.textMuted }]}>
+            {values.join(" · ")}
+          </Text>
+        ) : null}
       </View>
-      {values.length > 0 ? (
-        <Text style={[typography.caption, { color: colors.textMuted }]}>
-          {values.join(" · ")}
-        </Text>
-      ) : null}
-    </View>
+      <Pencil size={18} color={colors.textMuted} />
+    </Pressable>
   );
 }
 
 const styles = StyleSheet.create({
   card: { borderWidth: 1 },
+  tappable: { flexDirection: "row", alignItems: "center", minHeight: 44 },
+  values: { flex: 1 },
+  // Wraps instead of cutting the weight when the system font is large.
   row: {
     flexDirection: "row",
+    flexWrap: "wrap",
     justifyContent: "space-between",
     alignItems: "center",
   },

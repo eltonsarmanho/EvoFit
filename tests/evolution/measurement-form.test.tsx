@@ -4,11 +4,17 @@ import path from 'path';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { act, fireEvent, render, screen } from '@testing-library/react-native';
 import type { ReactNode } from 'react';
+import { Alert } from 'react-native';
 
-import { MeasurementForm } from '@/features/evolution/components/measurement-form';
+import { EditMeasurementForm, MeasurementForm } from '@/features/evolution/components/measurement-form';
 import { isOnline, useIsOnline } from '@/features/training/connectivity';
 import { AppApiError } from '@/services/api/errors';
-import { createMeasurement } from '@/services/endpoints/body-composition';
+import {
+  createMeasurement,
+  deleteMeasurement,
+  updateMeasurement,
+  type Measurement,
+} from '@/services/endpoints/body-composition';
 import { migrate } from '@/services/local-store/migrations';
 
 import { createSqliteDb, type TestDb } from '../support/sqlite-db';
@@ -26,6 +32,8 @@ jest.mock('@/features/auth/session', () => ({
 jest.mock('@/services/endpoints/body-composition', () => ({
   ...jest.requireActual('@/services/endpoints/body-composition'),
   createMeasurement: jest.fn(),
+  updateMeasurement: jest.fn(),
+  deleteMeasurement: jest.fn(),
   getBodyHistory: jest.fn(),
 }));
 
@@ -257,5 +265,203 @@ describe('MeasurementForm theme (EVO-21)', () => {
     expect(source).not.toMatch(/#[0-9a-fA-F]{3,8}\b/);
     expect(source).not.toMatch(/(rgb|hsl)a?\(/);
     expect(source).toContain('useTheme');
+  });
+});
+
+const stored: Measurement = {
+  id: 9,
+  measurement_date: '2026-12-01',
+  weight: 72.5,
+  body_fat_percentage: 18.2,
+  muscle_mass: 33.1,
+  waist_circumference: 80,
+};
+
+describe('EditMeasurementForm (ECL-08..14)', () => {
+  const update = jest.mocked(updateMeasurement);
+  const erase = jest.mocked(deleteMeasurement);
+  const onDone = jest.fn();
+  let alert: jest.SpyInstance;
+
+  const edit = (measurement: Measurement = stored, gone = false) =>
+    render(<EditMeasurementForm measurement={measurement} gone={gone} onDone={onDone} onCancel={onCancel} />, { wrapper });
+  const button = (name: string) => screen.getByRole('button', { name });
+  const disabled = (name: string) => button(name).props.accessibilityState.disabled;
+  /** The buttons of the last alert shown. */
+  const buttons = () => alert.mock.calls.at(-1)![2] as { text: string; style: string; onPress?: () => void }[];
+  const confirm = () => act(async () => buttons()[1].onPress!());
+
+  beforeEach(() => {
+    for (const mock of [update, erase, onDone]) mock.mockReset();
+    alert = jest.spyOn(Alert, 'alert').mockImplementation(() => undefined);
+  });
+  afterEach(() => alert.mockRestore());
+
+  it('opens filled with date, weight, fat and waist, the title and the three actions', async () => {
+    await edit();
+
+    expect(screen.getByRole('header', { name: 'Editar medição' })).toBeTruthy();
+    expect(screen.getByLabelText('Data (AAAA-MM-DD)').props.value).toBe('2026-12-01');
+    expect(screen.getByLabelText('Peso (kg)').props.value).toBe('72,5');
+    expect(screen.getByLabelText('Gordura corporal (%, opcional)').props.value).toBe('18,2');
+    expect(screen.getByLabelText('Cintura (cm, opcional)').props.value).toBe('80');
+    expect(button('Salvar alterações')).toBeTruthy();
+    expect(button('Cancelar')).toBeTruthy();
+    expect(button('Excluir medição')).toHaveStyle({ borderWidth: 1 }); // the destructive variant
+  });
+
+  it('keeps "Salvar alterações" disabled until something really changes', async () => {
+    await edit();
+    expect(disabled('Salvar alterações')).toBe(true);
+
+    await type('Peso (kg)', '71,5');
+    expect(disabled('Salvar alterações')).toBe(false);
+
+    await type('Peso (kg)', '72,5');
+    expect(disabled('Salvar alterações')).toBe(true);
+  });
+
+  it('applies the rules of a new measurement and sends nothing', async () => {
+    await edit();
+    await type('Peso (kg)', '0');
+
+    await fireEvent.press(button('Salvar alterações'));
+
+    expect(screen.getByText('O peso deve ser maior que 0 e até 500 kg.')).toBeTruthy();
+    expect(update).not.toHaveBeenCalled();
+    expect(onDone).not.toHaveBeenCalled();
+  });
+
+  it('sends once only what changed, and closes with "Medição atualizada." after the 2xx', async () => {
+    const gate = deferred<void>();
+    update.mockReturnValue(gate.promise);
+    await edit();
+    await type('Peso (kg)', '71,5');
+    await type('Cintura (cm, opcional)', '');
+
+    await fireEvent.press(button('Salvar alterações'));
+    await fireEvent.press(button('Salvar alterações'));
+
+    expect(update).toHaveBeenCalledTimes(1);
+    expect(update).toHaveBeenCalledWith(9, { weight: 71.5, bmi: null, waist_circumference: null });
+    expect(button('Salvar alterações').props.accessibilityState).toMatchObject({ busy: true });
+    expect(disabled('Excluir medição')).toBe(true);
+    expect(disabled('Cancelar')).toBe(true);
+    expect(onDone).not.toHaveBeenCalled();
+    await act(async () => {
+      gate.resolve();
+    });
+    expect(onDone).toHaveBeenCalledTimes(1);
+    expect(onDone).toHaveBeenCalledWith('Medição atualizada.', true);
+  });
+
+  it('asks before deleting, naming the date and the weight; "Cancelar" calls nothing', async () => {
+    await edit();
+
+    await fireEvent.press(button('Excluir medição'));
+
+    expect(alert).toHaveBeenCalledWith(
+      'Excluir medição?',
+      'A medição de 01/12/2026 (72,5 kg) será apagada e não pode ser recuperada.',
+      expect.anything(),
+      { cancelable: true },
+    );
+    expect(buttons().map(({ text, style }) => [text, style])).toEqual([
+      ['Cancelar', 'cancel'],
+      ['Excluir', 'destructive'],
+    ]);
+    expect(buttons()[0].onPress).toBeUndefined();
+    expect(erase).not.toHaveBeenCalled();
+  });
+
+  it('names a measurement without weight as such, and the stored values even after typing others', async () => {
+    await edit({ ...stored, weight: null });
+    await type('Peso (kg)', '90');
+
+    await fireEvent.press(button('Excluir medição'));
+
+    expect(alert.mock.calls[0][1]).toBe('A medição de 01/12/2026 (sem peso) será apagada e não pode ser recuperada.');
+  });
+
+  it('"Excluir" deletes once, shows the button busy and closes with "Medição excluída."', async () => {
+    const gate = deferred<void>();
+    erase.mockReturnValue(gate.promise);
+    await edit();
+    await fireEvent.press(button('Excluir medição'));
+
+    await confirm();
+    await confirm();
+
+    expect(erase).toHaveBeenCalledTimes(1);
+    expect(erase).toHaveBeenCalledWith(9);
+    expect(button('Excluir medição').props.accessibilityState).toMatchObject({ busy: true });
+    expect(onDone).not.toHaveBeenCalled();
+    await act(async () => {
+      gate.resolve();
+    });
+    expect(onDone).toHaveBeenCalledTimes(1);
+    expect(onDone).toHaveBeenCalledWith('Medição excluída.', true);
+  });
+
+  it('offline both actions are disabled with the reason in text', async () => {
+    jest.mocked(useIsOnline).mockReturnValue(false);
+    await edit();
+    await type('Peso (kg)', '71');
+
+    expect(screen.getByText('Editar e excluir precisam de internet.')).toBeTruthy();
+    expect(disabled('Salvar alterações')).toBe(true);
+    expect(disabled('Excluir medição')).toBe(true);
+    await fireEvent.press(button('Excluir medição'));
+    expect(alert).not.toHaveBeenCalled();
+  });
+
+  it.each([
+    ['a failed save', 'save', new AppApiError('network'), 'Não foi possível salvar as alterações. Tente de novo.'],
+    ['a 422', 'save', new AppApiError('http', { status: 422 }), 'Confira os valores informados.'],
+    ['a failed delete', 'delete', new AppApiError('http', { status: 500 }), 'Não foi possível excluir a medição. Tente de novo.'],
+  ])('%s keeps the form filled and says why', async (_name, action, error, message) => {
+    update.mockRejectedValue(error);
+    erase.mockRejectedValue(error);
+    await edit();
+    await type('Peso (kg)', '71');
+
+    if (action === 'save') await fireEvent.press(button('Salvar alterações'));
+    else {
+      await fireEvent.press(button('Excluir medição'));
+      await confirm();
+    }
+
+    expect(await screen.findByText(message)).toBeTruthy();
+    expect(onDone).not.toHaveBeenCalled();
+    expect(screen.getByLabelText('Peso (kg)').props.value).toBe('71');
+    expect(disabled('Salvar alterações')).toBe(false);
+  });
+
+  it('a 404 closes with "Esta medição não existe mais. Atualize a lista." as a failure', async () => {
+    update.mockRejectedValue(new AppApiError('http', { status: 404 }));
+    await edit();
+    await type('Peso (kg)', '71');
+
+    await fireEvent.press(button('Salvar alterações'));
+
+    expect(onDone).toHaveBeenCalledWith('Esta medição não existe mais. Atualize a lista.', false);
+  });
+
+  it('closes with the same message when the reloaded history no longer has the measurement', async () => {
+    await edit(stored, true);
+
+    expect(onDone).toHaveBeenCalledWith('Esta medição não existe mais. Atualize a lista.', false);
+  });
+
+  it('its own delete reload is not read as a vanished measurement', async () => {
+    erase.mockResolvedValue(undefined);
+    const view = await edit();
+    await fireEvent.press(button('Excluir medição'));
+    await confirm();
+
+    await view.rerender(<EditMeasurementForm measurement={stored} gone onDone={onDone} onCancel={onCancel} />);
+
+    expect(onDone).toHaveBeenCalledTimes(1);
+    expect(onDone).toHaveBeenCalledWith('Medição excluída.', true);
   });
 });

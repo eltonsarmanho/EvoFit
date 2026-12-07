@@ -46,6 +46,9 @@ O teste em aparelho da aba Evolução mostrou que um aluno leigo não entende os
 | Passo entre semanas | O cartão da semana tem os botões "Semana anterior" e "Próxima semana" (44 pt), além do toque na barra | Com 14 semanas cada barra fica com cerca de 14 pt de largura, abaixo dos 44 pt da Apple HIG (Buttons) e dos 48 dp do Material 3 (acessibilidade) | n |
 | Fonte do sistema nos gráficos | Os textos do eixo das barras crescem até 1,5× | Evita sobreposição com Dynamic Type (HIG, Typography); os valores exatos seguem em texto normal no cartão e nos rótulos | n |
 | Contraste do status | O token do status pinta o ícone e a borda lateral; o título usa a cor de texto | Texto na cor `warning` sobre branco fica em cerca de 3,2:1, abaixo de 4,5:1 (WCAG 2.1 AA, 1.4.3); ícones pedem 3:1 (1.4.11) | n |
+| Voltar do Android | Com um formulário de medição aberto, o voltar do sistema fecha o formulário em vez de sair da aba | No Android o voltar desfaz o passo mais recente (Android, "Principles of navigation"); no iOS o formulário não é tela empilhada, e "Cancelar" é a saída | n |
+| Teclado e rolagem | `KeyboardAvoidingView` com `padding` (como no login), arrastar fecha o teclado, e abrir ou fechar o formulário volta ao topo | O botão de salvar não pode ficar coberto e o teclado decimal do iOS não tem tecla de fechar (HIG, Virtual keyboards); o resultado precisa ficar visível | n |
+| Linha tocável | A linha da medição ganha um ícone de lápis, e os valores vão em `accessibilityValue` | O toque fica visível sem depender de cor e o leitor de tela continua ouvindo os valores (WCAG 4.1.2) | n |
 
 **Open questions:** none - the "n" rows are defaults the owner may change without invalidating the rest.
 

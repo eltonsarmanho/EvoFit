@@ -229,16 +229,16 @@ T8 → T9
 
 **Done when**:
 
-- [ ] Fluxo editar: abrir preenchido, salvar só o alterado, mensagem e lista atualizada
-- [ ] Fluxo excluir: alerta com texto exato, Cancelar não chama a API, Excluir chama uma vez e a linha some
-- [ ] Offline desabilita os dois botões com o texto; 404 e 422 com as mensagens; medição que some fecha o formulário
-- [ ] Registro novo continua igual e abre limpo depois de uma edição
-- [ ] Gate (full) e commit atômico, sem push
+- [x] Fluxo editar: abrir preenchido, salvar só o alterado, mensagem e lista atualizada
+- [x] Fluxo excluir: alerta com texto exato, Cancelar não chama a API, Excluir chama uma vez e a linha some
+- [x] Offline desabilita os dois botões com o texto; 404 e 422 com as mensagens; medição que some fecha o formulário
+- [x] Registro novo continua igual e abre limpo depois de uma edição
+- [x] Gate (full) e commit atômico, sem push
 
 **Tests**: integration
 **Gate**: full
 **Commit**: `feat(evolution): edit and delete body measurements`
-**Status**: Pending
+**Status**: Done
 
 ---
 

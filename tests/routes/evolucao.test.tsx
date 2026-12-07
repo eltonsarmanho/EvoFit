@@ -4,10 +4,17 @@ import path from 'path';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { Slot } from 'expo-router';
 import { act, fireEvent, renderRouter, screen, waitFor } from 'expo-router/testing-library';
+import { Alert, BackHandler } from 'react-native';
 
 import { sessionManager } from '@/features/auth/session';
 import { AppApiError } from '@/services/api/errors';
-import { createMeasurement, getBodyHistory, type BodyHistory } from '@/services/endpoints/body-composition';
+import {
+  createMeasurement,
+  deleteMeasurement,
+  getBodyHistory,
+  updateMeasurement,
+  type BodyHistory,
+} from '@/services/endpoints/body-composition';
 import { getIntensity, getLoadSeries, getWeeklyLoad } from '@/services/endpoints/charts';
 import { migrate } from '@/services/local-store/migrations';
 import { getResponse, putResponse } from '@/services/local-store/response-cache-repo';
@@ -41,6 +48,8 @@ jest.mock('@/services/endpoints/body-composition', () => ({
   ...jest.requireActual('@/services/endpoints/body-composition'),
   getBodyHistory: jest.fn(),
   createMeasurement: jest.fn(),
+  updateMeasurement: jest.fn(),
+  deleteMeasurement: jest.fn(),
 }));
 
 const loadMock = jest.mocked(getLoadSeries);
@@ -48,6 +57,8 @@ const intensityMock = jest.mocked(getIntensity);
 const weeklyMock = jest.mocked(getWeeklyLoad);
 const historyMock = jest.mocked(getBodyHistory);
 const createMock = jest.mocked(createMeasurement);
+const updateMock = jest.mocked(updateMeasurement);
+const deleteMock = jest.mocked(deleteMeasurement);
 
 const load = {
   data: [{ date: '2026-12-01', trimp_diario: 10, carga_aguda: 5, carga_cronica: 4, acwr: 1.2, status: 'optimal' as const }],
@@ -92,7 +103,7 @@ beforeEach(async () => {
   mockDb = await createSqliteDb();
   await migrate(mockDb);
   mockOnline = true;
-  for (const mock of [loadMock, intensityMock, weeklyMock, historyMock, createMock]) mock.mockReset();
+  for (const mock of [loadMock, intensityMock, weeklyMock, historyMock, createMock, updateMock, deleteMock]) mock.mockReset();
   loadMock.mockResolvedValue(load);
   intensityMock.mockResolvedValue(intensity);
   weeklyMock.mockResolvedValue(weekly);
@@ -351,5 +362,116 @@ describe('EVO-12, EVO-14, EVO-15: registering from Corpo', () => {
 
     expect(await screen.findByText('Nenhuma medição registrada ainda.')).toBeTruthy();
     expect(createMock).not.toHaveBeenCalled();
+  });
+});
+
+describe('ECL-08..14: editing and deleting from Corpo', () => {
+  const edited: BodyHistory = {
+    ...oneMeasurement,
+    measurements: [{ ...oneMeasurement.measurements[0], weight: 71.5 }],
+    latest_weight: 71.5,
+  };
+  const ROW = 'Editar medição de 04/12/2026';
+  const GONE = 'Esta medição não existe mais. Atualize a lista.';
+  const openEdit = async () => {
+    historyMock.mockResolvedValue(oneMeasurement);
+    await open();
+    await screen.findByText('Ritmo equilibrado');
+    await fireEvent.press(screen.getByRole('tab', { name: 'Corpo' }));
+    await fireEvent.press(await screen.findByRole('button', { name: ROW }));
+  };
+
+  it('opens filled, saves only the change, says "Medição atualizada." and shows the reloaded list', async () => {
+    updateMock.mockResolvedValue(undefined);
+    await openEdit();
+    expect(screen.getByLabelText('Data (AAAA-MM-DD)').props.value).toBe('2026-12-04');
+    expect(screen.getByLabelText('Peso (kg)').props.value).toBe('72,5');
+    historyMock.mockResolvedValue(edited);
+
+    await fireEvent.changeText(screen.getByLabelText('Peso (kg)'), '71,5');
+    await fireEvent.press(screen.getByRole('button', { name: 'Salvar alterações' }));
+
+    expect(await screen.findByText('Medição atualizada.')).toBeTruthy();
+    expect(updateMock).toHaveBeenCalledTimes(1);
+    expect(updateMock).toHaveBeenCalledWith(1, { weight: 71.5, bmi: null });
+    expect(screen.queryByText('Editar medição')).toBeNull();
+    await waitFor(() => expect(screen.getAllByText('71,5 kg')).toHaveLength(2));
+    expect(screen.queryByText('72,5 kg')).toBeNull();
+    expect(await getResponse(mockDb, '7', 'body-composition:history')).toMatchObject({ body: edited });
+  });
+
+  it('deletes after the confirmation: "Medição excluída." and the row and the chart are gone', async () => {
+    deleteMock.mockResolvedValue(undefined);
+    const alert = jest.spyOn(Alert, 'alert').mockImplementation(() => undefined);
+    await openEdit();
+    historyMock.mockResolvedValue(emptyHistory);
+
+    await fireEvent.press(screen.getByRole('button', { name: 'Excluir medição' }));
+    expect(deleteMock).not.toHaveBeenCalled();
+    await act(async () => alert.mock.calls[0][2]![1].onPress!());
+
+    expect(await screen.findByText('Medição excluída.')).toBeTruthy();
+    expect(deleteMock).toHaveBeenCalledTimes(1);
+    expect(deleteMock).toHaveBeenCalledWith(1);
+    expect(await screen.findByText('Nenhuma medição registrada ainda.')).toBeTruthy();
+    expect(screen.queryByRole('button', { name: ROW })).toBeNull();
+    expect(screen.queryByRole('image')).toBeNull();
+    expect(screen.queryByText(GONE)).toBeNull();
+  });
+
+  it('a 404 closes the form with the message and reloads the history', async () => {
+    updateMock.mockRejectedValue(new AppApiError('http', { status: 404 }));
+    await openEdit();
+    historyMock.mockResolvedValue(emptyHistory);
+
+    await fireEvent.changeText(screen.getByLabelText('Peso (kg)'), '71,5');
+    await fireEvent.press(screen.getByRole('button', { name: 'Salvar alterações' }));
+
+    expect(await screen.findByText(GONE)).toBeTruthy();
+    expect(await screen.findByText('Nenhuma medição registrada ainda.')).toBeTruthy();
+    expect(screen.queryByText('Editar medição')).toBeNull();
+  });
+
+  it('closes the form when a reload no longer has the measurement', async () => {
+    await openEdit();
+    historyMock.mockResolvedValue(emptyHistory);
+
+    await act(async () => {
+      control().props.onRefresh();
+    });
+
+    expect(await screen.findByText(GONE)).toBeTruthy();
+    expect(screen.queryByText('Editar medição')).toBeNull();
+    expect(updateMock).not.toHaveBeenCalled();
+    expect(deleteMock).not.toHaveBeenCalled();
+  });
+
+  it('a new measurement opened after an edit starts clean', async () => {
+    await openEdit();
+    await fireEvent.press(screen.getByRole('button', { name: 'Cancelar' }));
+
+    await fireEvent.press(await screen.findByRole('button', { name: 'Registrar medição' }));
+
+    expect(screen.getByLabelText('Peso (kg)').props.value).toBe('');
+    expect(screen.getByLabelText('Data (AAAA-MM-DD)').props.value).toBe('2026-12-04');
+    expect(screen.queryByRole('button', { name: 'Excluir medição' })).toBeNull();
+  });
+
+  it('the Android system back closes the open form and is not listened to once it is closed', async () => {
+    const remove = jest.fn();
+    const listen = jest.spyOn(BackHandler, 'addEventListener').mockReturnValue({ remove });
+    await openEdit();
+    const handler = listen.mock.calls.at(-1)![1];
+
+    let handled: unknown;
+    await act(async () => {
+      handled = handler({} as never);
+    });
+
+    expect(handled).toBe(true);
+    expect(await screen.findByRole('button', { name: ROW })).toBeTruthy();
+    expect(screen.queryByText('Editar medição')).toBeNull();
+    expect(remove).toHaveBeenCalled();
+    expect(updateMock).not.toHaveBeenCalled();
   });
 });
