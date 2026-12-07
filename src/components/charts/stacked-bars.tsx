@@ -139,17 +139,23 @@ export function StackedBars({ columns, formatValue, unit, axisCaption, selectedI
                       >
                         {column.segments
                           .filter((segment) => segment.value > 0)
-                          .map((segment) => (
-                            <View
-                              key={segment.key}
-                              testID={`segment-${column.key}-${segment.key}`}
-                              style={{
-                                height: (segment.value / axis.max) * AREA_HEIGHT,
-                                minHeight: 2,
-                                backgroundColor: colors[segment.color],
-                              }}
-                            />
-                          ))}
+                          .map((segment, position, drawn) => {
+                            const size = (segment.value / axis.max) * AREA_HEIGHT;
+                            return (
+                              <View
+                                key={segment.key}
+                                testID={`segment-${column.key}-${segment.key}`}
+                                style={{
+                                  height: size,
+                                  minHeight: 2,
+                                  backgroundColor: colors[segment.color],
+                                  // A gap to the segment above, except where it would erase a thin one.
+                                  borderTopWidth: position < drawn.length - 1 && size > 4 ? 2 : 0,
+                                  borderTopColor: colors.surface,
+                                }}
+                              />
+                            );
+                          })}
                       </View>
                     </Pressable>
                   );

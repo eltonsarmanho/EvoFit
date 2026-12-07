@@ -10,6 +10,7 @@ import {
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
+import { refreshAction } from '@/components/ui/refresh-action';
 import { StatusMessage } from '@/components/ui/status-message';
 import { SegmentedControl } from '@/components/ui/segmented-control';
 import { StaleLabel } from '@/features/diary/components/stale-label';
@@ -140,6 +141,7 @@ export function EvolutionScreen() {
           }
         >
           <Text
+            {...refreshAction(() => void onRefresh())}
             accessibilityRole="header"
             style={[typography.title, { color: colors.text }]}
           >

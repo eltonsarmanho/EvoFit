@@ -14,6 +14,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { StackHeader } from '@/components/navigation/stack-header';
 import { Button } from '@/components/ui/button';
+import { useReduceMotion } from '@/components/ui/use-reduce-motion';
 import { ExerciseCard } from '@/features/training/components/exercise-card';
 import { OfflineBanner } from '@/features/training/components/offline-banner';
 import { ProgressBar } from '@/features/training/components/progress-bar';
@@ -41,6 +42,7 @@ export default function TrainingRoute() {
   // With a large font the progress and the navigation scroll with the card, which would be squeezed otherwise.
   const large = useFontScale() >= largeText;
   const focused = useIsFocused();
+  const reduceMotion = useReduceMotion();
 
   const listRef = useRef<FlatList<DayExercise>>(null);
   const [index, setIndex] = useState(0);
@@ -69,9 +71,9 @@ export default function TrainingRoute() {
       if (target < 0 || target >= total) return;
       setFocusCard(null);
       setIndex(target);
-      listRef.current?.scrollToIndex({ index: target, animated: true });
+      listRef.current?.scrollToIndex({ index: target, animated: !reduceMotion });
     },
-    [total],
+    [total, reduceMotion],
   );
 
   // Every block pads itself horizontally: the pager must span the full screen width to page correctly.

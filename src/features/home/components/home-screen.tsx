@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { RefreshControl, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
+import { refreshAction } from '@/components/ui/refresh-action';
 import { StaleLabel } from '@/features/diary/components/stale-label';
 import { greeting } from '@/features/auth/greeting';
 import { useSession } from '@/features/auth/session';
@@ -52,7 +53,7 @@ export function HomeScreen() {
         contentContainerStyle={{ padding: spacing.lg, gap: spacing.lg }}
         refreshControl={<RefreshControl refreshing={refreshing} onRefresh={() => void onRefresh()} tintColor={colors.primary} />}>
         <View style={{ gap: spacing.xs }}>
-          <Text accessibilityRole="header" style={[typography.title, { color: colors.text }]}>
+          <Text {...refreshAction(() => void onRefresh())} accessibilityRole="header" style={[typography.title, { color: colors.text }]}>
             {greeting(name)}
           </Text>
           {/* No line limit: a long name wraps instead of being cut, also with large fonts. */}

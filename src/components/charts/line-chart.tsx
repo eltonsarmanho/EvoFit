@@ -129,9 +129,21 @@ export function LineChart({
         })}
       </Svg>
       <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: spacing.md }}>
-        {series.map((s) => (
+        {series.map((s, index) => (
           <View key={s.name} style={{ flexDirection: 'row', alignItems: 'center', gap: spacing.xs }}>
-            <View style={{ width: 12, height: 12, borderRadius: 6, backgroundColor: colors[s.color] }} />
+            {/* The legend repeats the stroke, so the lines are told apart without color. */}
+            <Svg width={24} height={12}>
+              <Line
+                testID={`legend-${s.name}`}
+                x1={0}
+                x2={24}
+                y1={6}
+                y2={6}
+                stroke={colors[s.color]}
+                strokeWidth={3}
+                strokeDasharray={index === 1 ? '6 4' : undefined}
+              />
+            </Svg>
             <Text style={[typography.caption, { color: colors.text }]}>{s.name}</Text>
           </View>
         ))}

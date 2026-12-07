@@ -1,3 +1,4 @@
+import { HowToRead } from '@/components/ui/how-to-read';
 import { SegmentedControl } from '@/components/ui/segmented-control';
 import { useQueryClient } from '@tanstack/react-query';
 import { router, useFocusEffect, type Href } from 'expo-router';
@@ -12,6 +13,7 @@ import { MonthSummary } from '@/features/diary/components/month-summary';
 import { ProgressionList } from '@/features/diary/components/progression-list';
 import { StaleLabel } from '@/features/diary/components/stale-label';
 import { shiftMonth, type MonthRef } from '@/features/diary/domain/calendar';
+import { CALENDAR_HELP } from '@/features/diary/domain/zones';
 import { useCalendarMonth } from '@/features/diary/queries';
 import { useDoneDates } from '@/features/diary/use-done-dates';
 import { OfflineBanner } from '@/features/training/components/offline-banner';
@@ -112,6 +114,7 @@ export default function DiaryRoute() {
           <>
             <MonthHeader view={view} today={current} onShift={(delta) => setView((previous) => shiftMonth(previous, delta))} />
             {body}
+            <HowToRead subject="calendário" text={CALENDAR_HELP} />
           </>
         ) : (
           progression

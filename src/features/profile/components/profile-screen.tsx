@@ -4,6 +4,7 @@ import { useCallback, useRef, useState, type ComponentRef } from 'react';
 import { BackHandler, KeyboardAvoidingView, RefreshControl, ScrollView, StyleSheet, Text } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
+import { refreshAction } from '@/components/ui/refresh-action';
 import { StatusMessage } from '@/components/ui/status-message';
 import { Button } from '@/components/ui/button';
 import { StaleLabel } from '@/features/diary/components/stale-label';
@@ -84,7 +85,7 @@ export function ProfileScreen() {
           refreshControl={
             <RefreshControl refreshing={refreshing} onRefresh={() => void onRefresh()} tintColor={colors.primary} />
           }>
-          <Text accessibilityRole="header" style={[typography.title, { color: colors.text }]}>
+          <Text {...refreshAction(() => void onRefresh())} accessibilityRole="header" style={[typography.title, { color: colors.text }]}>
             Perfil
           </Text>
           <OfflineBanner message={PROFILE_COPY.offline} />

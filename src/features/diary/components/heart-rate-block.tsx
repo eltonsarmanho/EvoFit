@@ -1,5 +1,6 @@
 import { StyleSheet, Text, View } from 'react-native';
 
+import { HowToRead } from '@/components/ui/how-to-read';
 import type { CalendarDay } from '@/services/endpoints/diary';
 import { useTheme } from '@/theme/use-theme';
 
@@ -45,6 +46,9 @@ export function HeartRateBlock({ day, trained = false }: { day: CalendarDay | nu
           {line}
         </Text>
       ))}
+      {day.has_heart_rate_data ? (
+        <HowToRead subject="frequência cardíaca" text="FC é a frequência cardíaca, em batimentos por minuto (bpm)." />
+      ) : null}
     </View>
   );
 }

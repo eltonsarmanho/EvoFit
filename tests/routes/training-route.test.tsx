@@ -1,4 +1,4 @@
-import { AccessibilityInfo } from 'react-native';
+import { AccessibilityInfo, FlatList } from 'react-native';
 import path from 'path';
 
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
@@ -317,6 +317,19 @@ describe('TRAIN-10, TRAIN-11, TRAIN-12: one exercise at a time', () => {
     } finally {
       (globalThis as { testFontScale?: number }).testFontScale = undefined;
     }
+  });
+
+  it('changes page without animation when the system asks to reduce motion', async () => {
+    jest.spyOn(AccessibilityInfo, 'isReduceMotionEnabled').mockResolvedValue(true);
+    const scroll = jest.spyOn(FlatList.prototype, 'scrollToIndex').mockImplementation(() => undefined);
+    await openReady();
+    await settle();
+
+    await fireEvent.press(screen.getByRole('button', { name: 'Próximo' }));
+
+    expect(scroll).toHaveBeenLastCalledWith({ index: 1, animated: false });
+    scroll.mockRestore();
+    jest.mocked(AccessibilityInfo.isReduceMotionEnabled).mockResolvedValue(false);
   });
 
   it('concluding an exercise queues it and moves to the next one', async () => {
