@@ -77,6 +77,12 @@ export function VideoPlayer({ id, onFailure }: VideoPlayerProps) {
           allowFileAccessFromFileURLs: false,
           allowUniversalAccessFromFileURLs: false,
           mixedContentMode: 'never',
+          // The app accepts no cookies (VID-12). The embed is third party to the player page, so refusing third
+          // party cookies refuses all of YouTube's; nothing is kept on the device (iOS: non-persistent store,
+          // Android: no cache and old cookies erased). The app itself authenticates with tokens, never cookies.
+          incognito: true,
+          thirdPartyCookiesEnabled: false,
+          sharedCookiesEnabled: false,
         }}
       />
     </View>

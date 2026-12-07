@@ -72,6 +72,15 @@ describe('react-native-youtube-bridge: behaviour the player relies on (G3)', () 
     expect(props.allowsInlineMediaPlayback).toBe(true);
   });
 
+  it('VID-12: the WebView accepts and keeps no cookies', async () => {
+    await render(<VideoPlayer id={ID} onFailure={jest.fn()} />);
+
+    const props = webView();
+    expect(props.incognito).toBe(true);
+    expect(props.thirdPartyCookiesEnabled).toBe(false);
+    expect(props.sharedCookiesEnabled).toBe(false);
+  });
+
   it('a "ready" message from the page is the ready of the player (no timeout failure)', async () => {
     jest.useFakeTimers();
     try {

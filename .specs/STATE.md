@@ -58,6 +58,14 @@
 - **Date**: 2026-12-07
 - **Status**: active
 
+### AD-008
+- **Decision**: O app não aceita cookies. Todo WebView recusa cookies de terceiros e compartilhados e não persiste dados. A autenticação com a API usa só token.
+- **Reason**: Decisão do responsável sobre privacidade.
+- **Trade-off**: O YouTube pode pedir confirmação ou recusar algum vídeo sem cookies. O embed continua em `www.youtube.com`.
+- **Scope**: `src/features/training/components/video-player.tsx` e qualquer WebView futuro.
+- **Date**: 2026-12-07
+- **Status**: active
+
 ## Handoff
 
 - **Feature**: `.specs/features/garmin-connection`
