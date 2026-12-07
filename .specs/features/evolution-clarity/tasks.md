@@ -263,3 +263,150 @@ T8 → T9
 **Status**: Done
 
 ---
+
+## Delta: verifier gaps
+
+Correções da primeira verificação (`validation.md`), em ordem. A lacuna 5 (campos derivados) fica como item aberto no backend.
+
+### F1: Status só com treino recente
+
+**Where**: `training-view.tsx, domain/copy.ts`
+**Requirement**: ECL-02, ECL-03 (lacuna 1)
+**Test file**: tests/evolution/training-view.test.tsx, tests/evolution/copy-domain.test.ts
+
+**Done when**:
+
+- [ ] Mais de 7 dias sem registro: estado neutro; até 7 dias: status com "até o seu último treino"
+- [ ] "Como ler" diz até onde vai a comparação e as primeiras semanas
+- [ ] Gate (full) e commit atômico, sem push
+
+**Commit**: `fix(evolution): hide the rhythm status after a week without records`
+**Status**: Pending
+
+---
+
+### F2: Razão com duas casas
+
+**Where**: `domain/copy.ts`
+**Requirement**: ECL-02, ECL-03 (lacuna 2)
+**Test file**: tests/evolution/copy-domain.test.ts
+
+**Done when**:
+
+- [ ] "1,46× o seu habitual"; limites da ajuda iguais aos do servidor
+- [ ] Gate (full) e commit atômico, sem push
+
+**Commit**: `fix(evolution): show the load ratio with two decimals`
+**Status**: Pending
+
+---
+
+### F3: Linha de orientação e texto de vazio
+
+**Where**: `training-view.tsx`
+**Requirement**: ECL-02, EVO-06 (lacuna 10)
+**Test file**: tests/evolution/training-view.test.tsx
+
+**Done when**:
+
+- [ ] ";" na orientação, sem repetição em `high`; "para ver seu esforço"
+- [ ] Gate (full) e commit atômico, sem push
+
+**Commit**: `fix(evolution): tidy the advice line and the empty training text`
+**Status**: Pending
+
+---
+
+### F4: Explicação honesta das zonas
+
+**Where**: `domain/copy.ts`
+**Requirement**: ECL-04 (lacunas 7 e 10)
+**Test file**: tests/evolution/copy-domain.test.ts
+
+**Done when**:
+
+- [ ] Máxima do próprio treino, só atividades do relógio, nomes técnicos
+- [ ] Gate (full) e commit atômico, sem push
+
+**Commit**: `fix(evolution): explain what the heart-rate zones really compare`
+**Status**: Pending
+
+---
+
+### F5: Semanas sem treino no gráfico
+
+**Where**: `domain/charts.ts, training-view.tsx`
+**Requirement**: ECL-06 (lacuna 6)
+**Test file**: tests/evolution/charts-domain.test.ts, tests/evolution/training-view.test.tsx
+
+**Done when**:
+
+- [ ] Barras zero até hoje (cópia: até o dia dela); cartão "0 pontos" com a frase
+- [ ] Gate (full) e commit atômico, sem push
+
+**Commit**: `fix(evolution): show the weeks without training as empty bars`
+**Status**: Pending
+
+---
+
+### F6: Sempre três marcas no eixo
+
+**Where**: `components/charts/scale.ts`
+**Requirement**: ECL-01, ECL-05 (lacuna 8)
+**Test file**: tests/ui/chart-scale.test.ts
+
+**Done when**:
+
+- [ ] `[0, passo, 2 × passo]` para qualquer máximo, testado com 450
+- [ ] Gate (full) e commit atômico, sem push
+
+**Commit**: `fix(ui): keep three value marks for any chart maximum`
+**Status**: Pending
+
+---
+
+### F7: Formulário preso durante a chamada
+
+**Where**: `evolution-screen.tsx, measurement-form.tsx, segmented-control.tsx`
+**Requirement**: ECL-13 (lacuna 3)
+**Test file**: tests/routes/evolucao.test.tsx
+
+**Done when**:
+
+- [ ] Seletor e voltar não saem; falha aparece; um só envio
+- [ ] Gate (full) e commit atômico, sem push
+
+**Commit**: `fix(evolution): keep the form open while a save or delete runs`
+**Status**: Pending
+
+---
+
+### F8: Lista ajustada no 2xx
+
+**Where**: `use-measurement-action.ts, domain/body.ts`
+**Requirement**: ECL-10, ECL-12 (lacuna 4)
+**Test file**: tests/evolution/use-update-delete-measurement.test.tsx, tests/routes/evolucao.test.tsx
+
+**Done when**:
+
+- [ ] Recarga que falha não mostra a linha excluída; resumo não inventado
+- [ ] Gate (full) e commit atômico, sem push
+
+**Commit**: `fix(evolution): apply a confirmed change to the list at once`
+**Status**: Pending
+
+---
+
+### F9: Testes que faltavam
+
+**Where**: `tests/`
+**Requirement**: ECL-14, ECL-15 (lacuna 9)
+**Test file**: tests/routes/evolucao.test.tsx, tests/evolution/measurement-form.test.tsx, tests/api/body-composition-endpoints.test.ts
+
+**Done when**:
+
+- [ ] Matam M17, M19 e M22
+- [ ] Gate (full) e commit atômico, sem push
+
+**Commit**: `test(evolution): cover the stored copy, logging and scroll cases`
+**Status**: Pending

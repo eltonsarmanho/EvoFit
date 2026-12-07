@@ -44,7 +44,7 @@ O aluno treina, mas o app ainda não mostra se está evoluindo: não há gráfic
 | Registro duplicado no mesmo dia | O app não impede: o servidor aceita várias medições; depois do sucesso a lista recarrega | O backend não define unicidade por dia; não inventar regra | y |
 | Cópia guardada | `readThrough` com chaves `charts:<endpoint>:<days>` e `body-composition:history`, por usuário, mesmas regras do Diário (só rede e 5xx caem na cópia); o registro nunca fica numa fila offline | AD-004; registrar offline exigiria uma fila e uma regra de conflito que não existe | y |
 | Número no gráfico | Valores em pt-BR (vírgula decimal), unidade no rótulo, no máximo uma casa decimal para TRIMP e peso | Consistência com o texto do app | y |
-| Dado sem dispositivo | Os gráficos de treino vêm vazios (`data: []` ou `distribution: []`): estado vazio "Sem atividades de dispositivo neste período. Conecte seu relógio pelo site para ver sua carga." | Polar e Garmin só conectam pela web (CLAUDE.md) | y |
+| Dado sem dispositivo | Os gráficos de treino vêm vazios (`data: []` ou `distribution: []`): estado vazio "Sem atividades de dispositivo neste período. Conecte seu relógio pelo site para ver seu esforço." | Polar e Garmin só conectam pela web (CLAUDE.md) | y |
 
 **Open questions:** none - the "n" rows are defaults the owner may change without invalidating the rest.
 
@@ -65,7 +65,7 @@ O aluno treina, mas o app ainda não mostra se está evoluindo: não há gráfic
 3. The system SHALL ler `intensity-distribution` do período e exibir as sessões por zona em barras horizontais ordenadas da Zona 0 à Zona 5, com a quantidade ao lado de cada barra e a cor do token `zone0..zone5`.  <!-- EVO-03 -->
 4. The system SHALL ler `training-load` agrupado por semana e exibir barras empilhadas por zona com o total de TRIMP de cada semana.  <!-- EVO-04 -->
 5. WHEN o período muda THEN the system SHALL pedir os três gráficos do novo período, manter os atuais até a resposta chegar e SHALL NOT misturar dados de períodos diferentes (a chave de consulta carrega o período).  <!-- EVO-05 -->
-6. IF um gráfico vem sem dados THEN the system SHALL exibir "Sem atividades de dispositivo neste período. Conecte seu relógio pelo site para ver sua carga." no lugar do gráfico; IF ainda carrega THEN the system SHALL exibir o indicador de carregamento; IF falhou sem cópia THEN the system SHALL exibir a mensagem de erro do bloco com "Tentar de novo", sem afetar os outros blocos.  <!-- EVO-06 -->
+6. IF um gráfico vem sem dados THEN the system SHALL exibir "Sem atividades de dispositivo neste período. Conecte seu relógio pelo site para ver seu esforço." no lugar do gráfico; IF ainda carrega THEN the system SHALL exibir o indicador de carregamento; IF falhou sem cópia THEN the system SHALL exibir a mensagem de erro do bloco com "Tentar de novo", sem afetar os outros blocos.  <!-- EVO-06 -->
 7. The system SHALL oferecer para cada gráfico uma alternativa em texto lida por leitor de tela (resumo com período, extremos e último valor) e SHALL NOT depender só de cor para distinguir zonas (rótulo "Zona N" em cada barra ou legenda).  <!-- EVO-07 -->
 
 **Independent Test**: Com atividades sincronizadas, abrir Evolução > Treino, ver as linhas aguda e crônica com o status, as barras por zona e as barras semanais; trocar para 90 dias e ver os dados mudarem sem misturar; sem atividades ver o estado vazio.
