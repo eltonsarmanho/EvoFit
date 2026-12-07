@@ -167,6 +167,18 @@ describe('EVO-01, EVO-21: the tab and its selector', () => {
   });
 });
 
+describe('HARD-07: "Atualizar" for the screen reader', () => {
+  it('on the title reloads the view on screen', async () => {
+    await open();
+    await screen.findByText('Ritmo equilibrado');
+    loadMock.mockClear();
+
+    await act(async () => void fireEvent(screen.getByRole('header', { name: 'Evolução' }), 'accessibilityAction'));
+
+    await waitFor(() => expect(loadMock).toHaveBeenCalled());
+  });
+});
+
 describe('EVO-18: offline and stored copies', () => {
   it('reads the stored copy, shows "Atualizado há" once and the offline banner, and both go away after a reload', async () => {
     mockOnline = false;

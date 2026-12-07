@@ -5,6 +5,7 @@ import { ZoneChip } from '@/features/diary/components/zone-chip';
 import { longDate } from '@/features/diary/domain/calendar';
 import { zoneChip } from '@/features/diary/domain/zones';
 import type { CalendarDay } from '@/services/endpoints/diary';
+import { minTouch } from '@/theme/tokens';
 import { useTheme } from '@/theme/use-theme';
 
 type DayCellProps = {
@@ -63,7 +64,7 @@ export function DayCell({ date, data, done = false, today = false, row = false, 
 
 const styles = StyleSheet.create({
   cell: { flex: 1, minHeight: 64, borderWidth: 1, alignItems: 'center' },
-  row: { minHeight: 48, borderWidth: 1, justifyContent: 'center' },
+  row: { minHeight: minTouch, borderWidth: 1, justifyContent: 'center' },
   marks: { flexDirection: 'row', alignItems: 'center', minHeight: 14 },
   dot: { width: 8, height: 8, borderRadius: 4 },
 });

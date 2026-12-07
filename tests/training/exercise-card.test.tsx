@@ -411,3 +411,15 @@ describe('HARD-07: the result of sending is heard', () => {
     ]);
   });
 });
+
+it('HARD-07: the result of "Tentar de novo" is heard too', async () => {
+  const spoken = jest.mocked(AccessibilityInfo.announceForAccessibilityWithOptions);
+  spoken.mockClear();
+  draft({ status: 'attention' });
+  const view = await render(<ExerciseCard exercise={exercise} />);
+  await fireEvent.press(screen.getByRole('button', { name: 'Tentar de novo' }));
+  draft({ status: 'saved' });
+  await view.rerender(<ExerciseCard exercise={exercise} />);
+
+  expect(spoken).toHaveBeenCalledWith(`${exercise.exercise_name}: Salvo no servidor`, { queue: true });
+});

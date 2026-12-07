@@ -46,19 +46,24 @@ export function EditProfileForm({ profile, onSaved, onCancel, onBusyChange }: Ed
   const birthdateInput = useRef<TextFieldRef>(null);
   const heightInput = useRef<TextFieldRef>(null);
   const weightInput = useRef<TextFieldRef>(null);
-  useAnnounce(Object.values(errors)[0]);
+  const [refused, setRefused] = useState<string>();
+  useAnnounce(refused);
 
   useEffect(() => {
     onBusyChange(pending);
     return () => onBusyChange(false);
   }, [pending, onBusyChange]);
 
-  const set = (key: keyof ProfileForm) => (value: string) => setForm((old) => ({ ...old, [key]: value }));
+  const set = (key: keyof ProfileForm) => (value: string) => {
+    setRefused(undefined);
+    setForm((old) => ({ ...old, [key]: value }));
+  };
 
   const submit = async () => {
     if (!online || pending) return;
     const { patch, errors: found } = profileChanges(initial, form, new Date());
     setErrors(found);
+    setRefused(Object.values(found)[0]);
     setFailure(null);
     const refused = (['name', 'birthdate', 'height', 'weight'] as const).find((key) => found[key]);
     if (refused) {

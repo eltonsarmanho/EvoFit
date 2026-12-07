@@ -1,3 +1,6 @@
+import { readdirSync, readFileSync } from 'node:fs';
+import path from 'node:path';
+
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { render, screen } from '@testing-library/react-native';
 import { AccessibilityInfo, StyleSheet } from 'react-native';
@@ -54,4 +57,13 @@ it('HARD-09: asks 48 dp on Android', () => {
 
     expect(require('@/theme/tokens').minTouch).toBe(48);
   });
+});
+
+it('HARD-09: no size of 44 or 48 is written by hand, so Android gets its own from the token', () => {
+  const root = path.join(__dirname, '..', '..', 'src');
+  const written = (readdirSync(root, { recursive: true }) as string[])
+    .filter((file) => /\.tsx?$/.test(file))
+    .filter((file) => /\b(width|height|minWidth|minHeight): 4[48]\b/.test(readFileSync(path.join(root, file), 'utf8')));
+
+  expect(written).toEqual([]);
 });

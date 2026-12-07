@@ -8,7 +8,13 @@ const system = Platform.OS;
 const on = (os: 'ios' | 'android') => Object.defineProperty(Platform, 'OS', { configurable: true, get: () => os });
 
 beforeEach(() => announce.mockReset());
-const frame = () => act(() => new Promise<void>((resolve) => requestAnimationFrame(() => resolve())));
+// The frames run only when the test says, so a slow machine cannot run one early.
+let frames: FrameRequestCallback[] = [];
+beforeEach(() => {
+  frames = [];
+  jest.spyOn(global, 'requestAnimationFrame').mockImplementation((callback) => frames.push(callback));
+});
+const frame = () => act(async () => frames.splice(0).forEach((callback) => callback(0)));
 afterEach(() => on(system as 'ios'));
 
 it('speaks each new message on iOS, once', async () => {

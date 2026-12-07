@@ -2,7 +2,7 @@ import { Eye, EyeOff } from 'lucide-react-native';
 import { useEffect, useRef, useState } from 'react';
 import { AppState, Pressable, StyleSheet, Text, View } from 'react-native';
 
-import { StatusMessage, useAnnounce } from '@/components/ui/status-message';
+import { StatusMessage } from '@/components/ui/status-message';
 import { Button } from '@/components/ui/button';
 import { TextField, type TextFieldRef } from '@/components/ui/text-field';
 import { connectErrorMessage, GARMIN_COPY } from '@/features/garmin/domain';
@@ -30,7 +30,6 @@ export function ConnectForm({ onConnected, onFailed }: { onConnected: () => void
   const [error, setError] = useState<string | null>(null);
   const inFlight = useRef(false);
   const passwordRef = useRef<TextFieldRef>(null);
-  useAnnounce(needsCode ? CODE_PROMPT : null);
 
   // Never leave the password readable in the app switcher.
   useEffect(() => {
@@ -113,11 +112,7 @@ export function ConnectForm({ onConnected, onFailed }: { onConnected: () => void
           </Pressable>
         }
       />
-      {needsCode ? (
-        <Text accessibilityLiveRegion="polite" style={[typography.body, { color: colors.text }]}>
-          {CODE_PROMPT}
-        </Text>
-      ) : null}
+      <StatusMessage message={needsCode ? CODE_PROMPT : null} />
       {needsCode ? (
         <TextField
           label="Código de verificação"

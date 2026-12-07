@@ -1,6 +1,7 @@
 import { ActivityIndicator, StyleSheet, Text, View } from 'react-native';
 
 import { Button } from '@/components/ui/button';
+import { StatusMessage } from '@/components/ui/status-message';
 import { PROFILE_COPY, profileRows } from '@/features/profile/domain';
 import type { useProfile } from '@/features/profile/queries';
 import { useTheme } from '@/theme/use-theme';
@@ -17,9 +18,7 @@ export function PersonalData({ read, onEdit }: PersonalDataProps) {
   if (!read.data) {
     return read.isError ? (
       <View style={{ gap: spacing.md }}>
-        <Text accessibilityRole="alert" accessibilityLiveRegion="polite" style={[typography.body, { color: colors.text }]}>
-          {PROFILE_COPY.loadFailed}
-        </Text>
+        <StatusMessage message={PROFILE_COPY.loadFailed} />
         <Button label="Tentar de novo" onPress={() => void read.refetch()} />
       </View>
     ) : (

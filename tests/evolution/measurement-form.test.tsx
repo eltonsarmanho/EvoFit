@@ -498,5 +498,10 @@ describe('HARD-07: a refused save', () => {
     await type('Peso (kg)', '70');
 
     expect(announce).toHaveBeenCalledTimes(1);
+    await type('Peso (kg)', '0');
+    await save();
+
+    // The same refusal as before is spoken again after a correction.
+    expect(announce).toHaveBeenCalledTimes(2);
   });
 });

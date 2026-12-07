@@ -355,3 +355,16 @@ it('HARD-07: "Atualizar" on the title reads the profile again', async () => {
 
   await waitFor(() => expect(read).toHaveBeenCalled());
 });
+
+it('HARD-07: the same refusal is spoken again after a correction', async () => {
+  const announce = jest.spyOn(AccessibilityInfo, 'announceForAccessibility');
+  await edit();
+  announce.mockClear();
+
+  await type('Altura (cm)', '10');
+  await press('Salvar');
+  await type('Altura (cm)', '11');
+  await press('Salvar');
+
+  expect(announce.mock.calls).toEqual([['A altura deve ficar entre 50 e 250 cm.'], ['A altura deve ficar entre 50 e 250 cm.']]);
+});

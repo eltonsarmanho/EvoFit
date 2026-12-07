@@ -64,7 +64,8 @@ export function ExerciseCard({ exercise, onConcluded, active = true, takeFocus =
     void draft.toggleSet(index);
   };
 
-  // Spoken only for what the student sent here, queued behind the move to the next exercise.
+  // Spoken only for what the student sent here. Queued, so on iOS it does not cut another announcement. Whether the
+  // move to the next exercise cuts it can only be heard on a device.
   const sent = useRef(false);
   useEffect(() => {
     if (!sent.current || draft.status === 'not_done' || draft.status === 'sending') return;

@@ -6,6 +6,7 @@ import { screen } from 'expo-router/testing-library';
 
 import { sessionManager } from '@/features/auth/session';
 import { getOutbox } from '@/features/training/outbox';
+import { useOfflineAnnouncement } from '@/features/training/use-offline-announcement';
 import { migrate } from '@/services/local-store/migrations';
 import { enqueue } from '@/services/local-store/outbox-repo';
 
@@ -16,6 +17,7 @@ import { createSqliteDb, type TestDb } from '../support/sqlite-db';
 
 let mockDb: TestDb;
 
+jest.mock('@/features/training/use-offline-announcement', () => ({ useOfflineAnnouncement: jest.fn() }));
 jest.mock('expo-secure-store', () => jest.requireActual('../support/fake-secure-store'));
 jest.mock('@/services/local-store/expo-sqlite-db', () => ({ openLocalDb: () => Promise.resolve(mockDb) }));
 
@@ -38,6 +40,7 @@ describe('(tabs) layout (AUTH-18 support, AUTH-55)', () => {
     expect(screen).toHavePathname('/');
     expect(screen.getByText('Início')).toBeTruthy();
     expect(screen.getByText('Olá, Maria!')).toBeTruthy();
+    expect(useOfflineAnnouncement).toHaveBeenCalled();
   });
 
   it('hides the navigation header: the title "Início" appears only once, in the tab bar', async () => {

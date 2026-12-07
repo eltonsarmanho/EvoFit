@@ -2,7 +2,7 @@ import fs from 'fs';
 import path from 'path';
 
 import { act, fireEvent, render, screen } from '@testing-library/react-native';
-import { AppState, type AppStateStatus } from 'react-native';
+import { AccessibilityInfo, AppState, type AppStateStatus } from 'react-native';
 
 import { PasswordForm } from '@/features/profile/components/password-form';
 import { AppApiError } from '@/services/api/errors';
@@ -110,4 +110,12 @@ it('hides the passwords when the app leaves the screen', async () => {
   await act(async () => listeners.forEach((listener) => listener('background')));
 
   expect(screen.getByLabelText('Senha atual').props.secureTextEntry).toBe(true);
+});
+
+it('HARD-07: takes the screen reader to its title when it opens', async () => {
+  const moved = jest.spyOn(AccessibilityInfo, 'sendAccessibilityEvent').mockImplementation(() => undefined);
+  await filled();
+
+  expect(screen.getByRole('header', { name: 'Trocar senha' })).toBeTruthy();
+  expect(moved).toHaveBeenCalledWith(expect.anything(), 'focus');
 });

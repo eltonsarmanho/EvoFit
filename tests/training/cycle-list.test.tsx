@@ -192,3 +192,10 @@ describe('theme tokens', () => {
     expect(source).toContain('useTheme');
   });
 });
+
+it('HARD-09: the card that opens a training has the minimum touch target', async () => {
+  useCycles.mockReturnValue(ok(cycles));
+  await renderList();
+
+  expect(screen.getByRole('button', { name: /^Treino B/ })).toHaveStyle({ minHeight: 44 });
+});
