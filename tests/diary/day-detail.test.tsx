@@ -319,3 +319,28 @@ describe('theme', () => {
     expect(source).toContain('useTheme');
   });
 });
+
+describe('DIARY-22: a workout done without a watch', () => {
+  const exercise = { id: 1, exercise_name: 'Supino', category: null, details: null, weight: '88kg', last_session_weight: null, last_session_date: null, planned_sets: 3, planned_reps: '10', urls: null, order: 1 };
+  const MESSAGE = 'Atividade registrada sem frequência cardíaca';
+  const noWatch = { date: '2026-12-02', has_heart_rate_data: false };
+
+  it.each([
+    ['registered', { kind: 'registered', text: '40kg', sets: 3 }],
+    ['pending', { kind: 'pending', text: '40kg', sets: 3 }],
+  ] as const)('a %s load counts as trained', async (_name, load) => {
+    await show(ready({ heartRate: noWatch, rows: [{ exercise, load }] }));
+
+    expect(screen.getByText(MESSAGE)).toBeTruthy();
+  });
+
+  it.each([
+    ['none', { kind: 'none' }],
+    ['unknown', { kind: 'unknown' }],
+  ] as const)('a %s load does not claim a workout', async (_name, load) => {
+    await show(ready({ heartRate: noWatch, rows: [{ exercise, load }] }));
+
+    expect(screen.queryByText(MESSAGE)).toBeNull();
+  });
+});
+

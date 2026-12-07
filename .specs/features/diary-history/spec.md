@@ -57,14 +57,14 @@ Explicitamente excluído para evitar crescimento de escopo.
 | Dia sem treino agendado | O detalhe abre e mostra "Nenhum treino agendado para este dia." (mais o bloco de FC se houver atividade) | Atividade do relógio pode existir sem treino | n |
 | Resumo do mês | Campo ausente de `summary` mostra 0; `summary` ausente não mostra o resumo | 0 é o que o backend quer dizer; sem resumo não há o que afirmar. Um campo ausente e um 0 real parecem iguais | n |
 | Idade do selo "Atualizado há" | Calculada na montagem do selo, sem relógio vivo | Rótulo grosseiro; a tela remonta o selo a cada reabertura | n |
-| Atividade sem FC (DIARY-22) | `has_heart_rate_data` falso e (zona "Sem FC" ou `calories` presente) | O spec não define "atividade"; padrão razoável | **a confirmar com o usuário** |
+| Atividade sem FC (DIARY-22) | O aluno treinou sem usar relógio (há carga registrada ou pendente de envio no dia), ou o relógio registrou a atividade sem FC (zona "Sem FC" ou `calories` presente). É um cenário normal, sem zona | Definido pelo usuário em 2026-12-07 | y |
 | Zona fora de 0 a 5 | Oculta (chip e linha de zona) | Segue DIARY-07 ao pé da letra | n |
 | Ordem das mensagens vazias da progressão | Sem ciclo: "Nenhum ciclo ativo." vence "Disponível depois da atualização do servidor." | Sem ciclos não dá para saber a versão do backend | n |
 | Botão "Voltar" em `diario/[date]` | A pilha não tem cabeçalho, então a tela traz "Voltar": volta se há histórico, senão vai para `/diario` | Sem ele não haveria saída visível da tela | n |
 | Falha da progressão | "Não foi possível carregar a progressão. Tente de novo." com "Tentar de novo" | Texto não previsto nos critérios; segue o padrão dos demais erros | n |
 | FC arredondada | FC média e máxima arredondadas ao inteiro mais próximo (DIARY-21) | Valores fracionários do relógio | n |
 
-**Open questions:** o que conta como "atividade sem FC" (DIARY-22) fica a confirmar com o usuário; o resto está resolvido ou registrado acima.
+**Open questions:** none - all resolved or logged above.
 
 ---
 
@@ -112,7 +112,7 @@ Explicitamente excluído para evitar crescimento de escopo.
 6. WHERE o aparelho tem um exercício concluído desse dia ainda não confirmado pelo servidor THEN the system SHALL exibir a carga do rascunho com o selo "Pendente de envio" no lugar de "Sem carga registrada".  <!-- DIARY-19 -->
 7. IF a resposta de `exercises/{date}` é 404, vazia ou não passa na validação THEN the system SHALL exibir "Nenhum treino agendado para este dia." sem botão "Abrir treino".  <!-- DIARY-20 -->
 8. WHERE o dia tem `has_heart_rate_data` THEN the system SHALL exibir "FC média <avg_hr> bpm · máxima <max_hr> bpm" (FC média e máxima arredondadas ao inteiro mais próximo), a zona por extenso (por exemplo "Zona 3") e, quando existir, "<calories> kcal" arredondado.  <!-- DIARY-21 -->
-9. WHERE o dia tem atividade sem FC THEN the system SHALL exibir "Atividade registrada sem frequência cardíaca" e, quando existir, "<calories> kcal".  <!-- DIARY-22 -->
+9. WHERE o dia tem atividade sem FC (treino registrado sem relógio, ou atividade do relógio sem FC) THEN the system SHALL exibir "Atividade registrada sem frequência cardíaca" e, quando existir, "<calories> kcal", sem zona.  <!-- DIARY-22 -->
 10. WHERE existe treino para a data THEN the system SHALL exibir o botão "Abrir treino", que navega para `training/<date>`, inclusive para datas passadas.  <!-- DIARY-23 -->
 11. IF a carga das execuções falha mas os exercícios carregaram THEN the system SHALL listar os exercícios, exibir "Não foi possível carregar as cargas registradas." e o botão "Tentar de novo", e SHALL NOT exibir "Sem carga registrada".  <!-- DIARY-24 -->
 12. IF o carregamento do dia falha e não há cópia guardada THEN the system SHALL exibir "Não foi possível carregar o dia. Tente de novo." com "Tentar de novo".  <!-- DIARY-25 -->

@@ -10,10 +10,11 @@ function finite(value: number | null | undefined): value is number {
 }
 
 /**
- * Heart rate, zone and calories of the day (DIARY-21, DIARY-22). An activity without heart rate is a day
- * the server marks "Sem FC" or that still carries calories; a day with neither renders nothing.
+ * Heart rate, zone and calories of the day (DIARY-21, DIARY-22). An activity without heart rate is a workout
+ * the student registered without wearing a watch (`trained`), or a watch activity that the server marks
+ * "Sem FC" or that still carries calories. It is a normal day and never shows a zone.
  */
-export function HeartRateBlock({ day }: { day: CalendarDay | null }) {
+export function HeartRateBlock({ day, trained = false }: { day: CalendarDay | null; trained?: boolean }) {
   const { colors, spacing, radius, typography } = useTheme();
   if (!day) return null;
 
@@ -25,7 +26,7 @@ export function HeartRateBlock({ day }: { day: CalendarDay | null }) {
     const rate = [avg, max].filter(Boolean).join(' · ');
     if (rate) lines.push(rate);
     if (day.intensity_zone && ZONE.test(day.intensity_zone)) lines.push(day.intensity_zone);
-  } else if (day.intensity_zone === 'Sem FC' || calories) {
+  } else if (trained || day.intensity_zone === 'Sem FC' || calories) {
     lines.push('Atividade registrada sem frequência cardíaca');
   } else {
     return null;

@@ -101,7 +101,10 @@ export function DayDetail({ date, detail, onOpenTraining, removal }: DayDetailPr
           <ExerciseLoadRow key={row.exercise.id} name={row.exercise.exercise_name} load={row.load} />
         ))}
       </View>
-      <HeartRateBlock day={detail.heartRate} />
+      <HeartRateBlock
+        day={detail.heartRate}
+        trained={detail.rows.some((row) => row.load.kind === 'registered' || row.load.kind === 'pending')}
+      />
       <Button label="Abrir treino" onPress={() => onOpenTraining(date)} />
       {removal?.state === 'removable' ? (
         <View style={{ gap: spacing.sm }}>

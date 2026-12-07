@@ -49,6 +49,27 @@ describe('DIARY-21: heart-rate data', () => {
 });
 
 describe('DIARY-22: activity without heart rate', () => {
+  it('a workout registered without a watch shows the message, with no zone and no calories', async () => {
+    await render(<HeartRateBlock day={day({ has_heart_rate_data: false })} trained />);
+
+    expect(screen.getByText('Atividade registrada sem frequência cardíaca')).toBeTruthy();
+    expect(screen.queryByText(/Zona/)).toBeNull();
+    expect(screen.queryByText('kcal', { exact: false })).toBeNull();
+  });
+
+  it('a day without a registered workout and without watch data shows nothing', async () => {
+    await render(<HeartRateBlock day={day({ has_heart_rate_data: false })} />);
+
+    expect(screen.queryByText('Atividade registrada sem frequência cardíaca')).toBeNull();
+  });
+
+  it('a workout with heart rate data shows the numbers, not the message', async () => {
+    await render(<HeartRateBlock day={day({ has_heart_rate_data: true, avg_hr: 130, max_hr: 160 })} trained />);
+
+    expect(screen.getByText('FC média 130 bpm · máxima 160 bpm')).toBeTruthy();
+    expect(screen.queryByText('Atividade registrada sem frequência cardíaca')).toBeNull();
+  });
+
   it('shows the message and the calories when they exist', async () => {
     await render(<HeartRateBlock day={day({ has_heart_rate_data: false, intensity_zone: 'Sem FC', calories: 300 })} />);
 
