@@ -457,24 +457,53 @@ describe('ECL-08..14: editing and deleting from Corpo', () => {
     expect(screen.queryByRole('button', { name: 'Excluir medição' })).toBeNull();
   });
 
-  it('a save that ends after the student left its form does not close the one opened next', async () => {
-    let finish!: () => void;
-    updateMock.mockReturnValue(
-      new Promise<void>((resolve) => {
-        finish = resolve;
-      }),
-    );
+  const TABS = ['Treino', 'Corpo'];
+  const tabsDisabled = () => TABS.map((name) => screen.getByRole('tab', { name }).props.accessibilityState.disabled);
+
+  it.each([
+    ['save', 'Editar medição', 'Não foi possível salvar as alterações. Tente de novo.'],
+    ['delete', 'Editar medição', 'Não foi possível excluir a medição. Tente de novo.'],
+    ['register', 'Registrar medição', 'Não foi possível registrar a medição. Tente de novo.'],
+  ])('while a %s runs, neither the selector nor the Android back leaves the form', async (action, title, failure) => {
+    let fail!: () => void;
+    const call = new Promise<never>((_, reject) => {
+      fail = () => reject(new AppApiError('network'));
+    });
+    const mock = { save: updateMock, delete: deleteMock, register: createMock }[action]!;
+    mock.mockReturnValue(call);
+    const alert = jest.spyOn(Alert, 'alert').mockImplementation(() => undefined);
+    const listen = jest.spyOn(BackHandler, 'addEventListener').mockReturnValue({ remove: jest.fn() });
     await openEdit();
-    await fireEvent.changeText(screen.getByLabelText('Peso (kg)'), '71,5');
-    await fireEvent.press(screen.getByRole('button', { name: 'Salvar alterações' }));
-    await fireEvent.press(screen.getByRole('tab', { name: 'Corpo' })); // leaves the form while the call runs
-    await fireEvent.press(await screen.findByRole('button', { name: 'Registrar medição' }));
+    if (action === 'register') {
+      await fireEvent.press(screen.getByRole('button', { name: 'Cancelar' }));
+      await fireEvent.press(await screen.findByRole('button', { name: 'Registrar medição' }));
+    }
+    if (action === 'delete') {
+      await fireEvent.press(screen.getByRole('button', { name: 'Excluir medição' }));
+      await act(async () => alert.mock.calls[0][2]![1].onPress!());
+    } else {
+      await fireEvent.changeText(screen.getByLabelText('Peso (kg)'), '71,5');
+      await fireEvent.press(
+        screen.getByRole('button', { name: action === 'save' ? 'Salvar alterações' : 'Salvar medição' }),
+      );
+    }
+
+    expect(tabsDisabled()).toEqual([true, true]);
+    for (const name of TABS) await fireEvent.press(screen.getByRole('tab', { name }));
+    let handled: unknown;
+    await act(async () => {
+      handled = listen.mock.calls.at(-1)![1]({} as never);
+    });
+    expect(handled).toBe(true);
+    expect(screen.getByRole('header', { name: title })).toBeTruthy();
 
     await act(async () => {
-      finish();
+      fail();
     });
 
-    expect(screen.getByRole('button', { name: 'Salvar medição' })).toBeTruthy();
+    expect(await screen.findByText(failure)).toBeTruthy();
+    expect(mock).toHaveBeenCalledTimes(1);
+    expect(tabsDisabled()).not.toContain(true);
   });
 
   it('the Android system back closes the open form and is not listened to once it is closed', async () => {

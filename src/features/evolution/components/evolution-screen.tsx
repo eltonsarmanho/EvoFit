@@ -51,6 +51,8 @@ export function EvolutionScreen() {
   );
   const scroll = useRef<ComponentRef<typeof ScrollView>>(null);
   const [refreshing, setRefreshing] = useState(false);
+  // A save or delete in flight holds its form: the selector and the Android back do nothing (ECL-13).
+  const [busy, setBusy] = useState(false);
   const reads = useTrainingReads(days);
   const body = useBodyHistory();
 
@@ -91,14 +93,9 @@ export function EvolutionScreen() {
     setNotice(result);
     scroll.current?.scrollTo({ y: 0, animated: false });
   }, []);
-  // The result of a save or delete: it closes the form it came from, never one opened after it.
   const onDone = useCallback(
-    (text: string, ok: boolean) => {
-      setNotice({ text, ok });
-      setForm((current) => (current === form ? null : current));
-      if (form) scroll.current?.scrollTo({ y: 0, animated: false });
-    },
-    [form],
+    (text: string, ok: boolean) => closeForm({ text, ok }),
+    [closeForm],
   );
 
   // Android's system back closes an open form instead of leaving the tab (Android navigation guidelines).
@@ -109,12 +106,12 @@ export function EvolutionScreen() {
       const subscription = BackHandler.addEventListener(
         "hardwareBackPress",
         () => {
-          closeForm(null);
+          if (!busy) closeForm(null);
           return true;
         },
       );
       return () => subscription.remove();
-    }, [formOpen, closeForm]),
+    }, [formOpen, busy, closeForm]),
   );
 
   // Only a fresh answer of the server proves a measurement is gone, never the stored copy.
@@ -155,7 +152,12 @@ export function EvolutionScreen() {
               onRetry={() => void reload()}
             />
           ) : null}
-          <SegmentedControl options={MODES} value={mode} onChange={changeMode} />
+          <SegmentedControl
+            options={MODES}
+            value={mode}
+            onChange={changeMode}
+            disabled={busy}
+          />
           {mode === "training" ? (
             <TrainingView days={days} onChangeDays={setDays} reads={reads} />
           ) : editing ? (
@@ -165,11 +167,13 @@ export function EvolutionScreen() {
               gone={gone}
               onDone={onDone}
               onCancel={() => closeForm(null)}
+              onBusyChange={setBusy}
             />
           ) : form ? (
             <MeasurementForm
               onCancel={() => closeForm(null)}
               onRegistered={(message) => onDone(message, true)}
+              onBusyChange={setBusy}
             />
           ) : (
             <>

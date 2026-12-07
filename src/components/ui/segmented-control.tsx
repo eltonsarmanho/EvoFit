@@ -12,6 +12,7 @@ type SegmentedControlProps<T extends string | number> = {
   options: readonly Option<T>[];
   value: T;
   onChange: (id: T) => void;
+  disabled?: boolean;
 };
 
 /** A row of exclusive choices (`tab` role, 44 pt targets), the same look as the Diário mode switch. */
@@ -19,6 +20,7 @@ export function SegmentedControl<T extends string | number>({
   options,
   value,
   onChange,
+  disabled = false,
 }: SegmentedControlProps<T>) {
   const { colors, spacing, radius, typography } = useTheme();
 
@@ -31,7 +33,8 @@ export function SegmentedControl<T extends string | number>({
             key={id}
             accessibilityRole="tab"
             accessibilityLabel={accessibilityLabel ?? label}
-            accessibilityState={{ selected }}
+            accessibilityState={{ selected, disabled }}
+            disabled={disabled}
             onPress={() => onChange(id)}
             style={[
               styles.option,
@@ -40,6 +43,7 @@ export function SegmentedControl<T extends string | number>({
                 borderColor: selected ? colors.primary : colors.border,
                 borderRadius: radius.md,
                 paddingVertical: spacing.sm,
+                opacity: disabled ? 0.4 : 1,
               },
             ]}
           >

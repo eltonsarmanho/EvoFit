@@ -119,7 +119,16 @@ function CancelButton({ onPress, disabled }: { onPress: () => void; disabled: bo
   );
 }
 
+/** Tells the screen a call is running, so nothing closes or swaps the form meanwhile (ECL-13). */
+function useReportBusy(busy: boolean, report?: (busy: boolean) => void) {
+  useEffect(() => {
+    report?.(busy);
+    return () => report?.(false);
+  }, [busy, report]);
+}
+
 type MeasurementFormProps = {
+  onBusyChange?: (busy: boolean) => void;
   /** Called with "Medição registrada." only after the server confirmed (EVO-14). */
   onRegistered: (message: string) => void;
   onCancel: () => void;
@@ -129,10 +138,12 @@ type MeasurementFormProps = {
 export function MeasurementForm({
   onRegistered,
   onCancel,
+  onBusyChange,
 }: MeasurementFormProps) {
   const { colors, spacing, typography } = useTheme();
   const online = useIsOnline();
   const { register, pending } = useCreateMeasurement();
+  useReportBusy(pending, onBusyChange);
   // The date is read once: it stays what the student sees even if midnight passes (spec, edge case).
   const fields = useFields(() => ({
     date: localIsoDate(new Date()),
@@ -187,6 +198,7 @@ type EditMeasurementFormProps = {
   /** Closes the form with what happened: `ok` after the server confirmed, not when the measurement is gone. */
   onDone: (message: string, ok: boolean) => void;
   onCancel: () => void;
+  onBusyChange?: (busy: boolean) => void;
 };
 
 /** Edits or deletes a stored measurement (ECL-08..14). It keeps the measurement as it was opened. */
@@ -195,6 +207,7 @@ export function EditMeasurementForm({
   gone,
   onDone,
   onCancel,
+  onBusyChange,
 }: EditMeasurementFormProps) {
   const { colors, spacing, typography } = useTheme();
   const online = useIsOnline();
@@ -206,6 +219,7 @@ export function EditMeasurementForm({
   // Set while an action runs and kept after it succeeds, so its own reload is not read as a vanished measurement.
   const acting = useRef(false);
   const busy = saving || deleting;
+  useReportBusy(busy, onBusyChange);
   const { changed } = evaluateEdit(original, fields.input, localIsoDate(new Date()));
 
   useEffect(() => {

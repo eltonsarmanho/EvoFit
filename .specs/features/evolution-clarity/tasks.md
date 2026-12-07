@@ -373,11 +373,11 @@ Correções da primeira verificação (`validation.md`), em ordem. A lacuna 5 (c
 
 **Done when**:
 
-- [ ] Seletor e voltar não saem; falha aparece; um só envio
-- [ ] Gate (full) e commit atômico, sem push
+- [x] Seletor e voltar não saem; falha aparece; um só envio
+- [x] Gate (full) e commit atômico, sem push
 
 **Commit**: `fix(evolution): keep the form open while a save or delete runs`
-**Status**: Pending
+**Status**: Done
 
 ---
 
