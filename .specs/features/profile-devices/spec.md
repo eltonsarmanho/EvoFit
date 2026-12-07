@@ -141,8 +141,8 @@ O app não tem a aba Perfil prevista no plano. O aluno não vê nem corrige os p
 | PROF-13 | P2: Relógios | T4 | Verified |
 | PROF-14 | P2: Relógios | T4 | Verified |
 | PROF-15 | P2: Relógios | T4 | Verified |
-| PROF-16 | P2: Relógios | T4 | Needs Fix |
-| PROF-17 | P2: Relógios | T4 | Needs Fix |
+| PROF-16 | P2: Relógios | T4 | Verified |
+| PROF-17 | P2: Relógios | T4 | Verified |
 
 **Coverage:** 17 total, 17 mapped to tasks, 0 unmapped
 

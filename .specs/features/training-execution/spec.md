@@ -272,73 +272,73 @@ O backend não muda. O app usa as rotas de `diary` já existentes; o envio é um
 
 | Requirement ID | Story | Phase | Status |
 | -------------- | ----- | ----- | ------ |
-| TRAIN-01 | P1: Executar o treino do dia | Specify | Pending |
-| TRAIN-02 | P1: Executar o treino do dia | Specify | Pending |
-| TRAIN-03 | P1: Executar o treino do dia | Specify | Pending |
-| TRAIN-04 | P1: Executar o treino do dia | Specify | Pending |
-| TRAIN-05 | P1: Executar o treino do dia | Specify | Pending |
-| TRAIN-06 | P1: Executar o treino do dia | Specify | Pending |
-| TRAIN-07 | P1: Executar o treino do dia | Specify | Pending |
-| TRAIN-08 | P1: Executar o treino do dia | Specify | Pending |
-| TRAIN-09 | P1: Executar o treino do dia | Specify | Pending |
-| TRAIN-10 | P1: Executar o treino do dia | Specify | Pending |
-| TRAIN-11 | P1: Executar o treino do dia | Specify | Pending |
-| TRAIN-12 | P1: Executar o treino do dia | Specify | Pending |
-| TRAIN-13 | P1: Executar o treino do dia | Specify | Pending |
-| TRAIN-14 | P1: Executar o treino do dia | Specify | Pending |
-| TRAIN-15 | P1: Executar o treino do dia | Specify | Pending |
-| TRAIN-16 | P1: Rascunho local que sobrevive ao fechamento do app | Specify | Pending |
-| TRAIN-17 | P1: Rascunho local que sobrevive ao fechamento do app | Specify | Pending |
-| TRAIN-18 | P1: Rascunho local que sobrevive ao fechamento do app | Specify | Pending |
-| TRAIN-19 | P1: Rascunho local que sobrevive ao fechamento do app | Specify | Pending |
-| TRAIN-20 | P1: Rascunho local que sobrevive ao fechamento do app | Specify | Pending |
-| TRAIN-21 | P1: Rascunho local que sobrevive ao fechamento do app | Specify | Pending |
-| TRAIN-22 | P1: Rascunho local que sobrevive ao fechamento do app | Specify | Pending |
-| TRAIN-23 | P1: Rascunho local que sobrevive ao fechamento do app | Specify | Pending |
-| TRAIN-24 | P1: Enviar os registros com fila offline | Specify | Pending |
-| TRAIN-25 | P1: Enviar os registros com fila offline | Specify | Pending |
-| TRAIN-26 | P1: Enviar os registros com fila offline | Specify | Pending |
-| TRAIN-27 | P1: Enviar os registros com fila offline | Specify | Pending |
-| TRAIN-28 | P1: Enviar os registros com fila offline | Specify | Pending |
-| TRAIN-29 | P1: Enviar os registros com fila offline | Specify | Pending |
-| TRAIN-30 | P1: Enviar os registros com fila offline | Specify | Pending |
-| TRAIN-31 | P1: Enviar os registros com fila offline | Specify | Pending |
-| TRAIN-32 | P1: Enviar os registros com fila offline | Specify | Pending |
-| TRAIN-33 | P1: Enviar os registros com fila offline | Specify | Pending |
-| TRAIN-34 | P1: Enviar os registros com fila offline | Specify | Pending |
-| TRAIN-35 | P1: Enviar os registros com fila offline | Specify | Pending |
-| TRAIN-36 | P1: Enviar os registros com fila offline | Specify | Pending |
-| TRAIN-37 | P1: Enviar os registros com fila offline | Specify | Pending |
-| TRAIN-38 | P1: Enviar os registros com fila offline | Specify | Pending |
-| TRAIN-39 | P1: Sair da conta com registros pendentes | Specify | Pending |
-| TRAIN-40 | P1: Sair da conta com registros pendentes | Specify | Pending |
-| TRAIN-41 | P1: Sair da conta com registros pendentes | Specify | Pending |
-| TRAIN-42 | P1: Sair da conta com registros pendentes | Specify | Pending |
-| TRAIN-43 | P1: Sair da conta com registros pendentes | Specify | Pending |
-| TRAIN-44 | P2: Timer de descanso | Specify | Pending |
-| TRAIN-45 | P2: Timer de descanso | Specify | Pending |
-| TRAIN-46 | P2: Timer de descanso | Specify | Pending |
-| TRAIN-47 | P2: Timer de descanso | Specify | Pending |
-| TRAIN-48 | P2: Timer de descanso | Specify | Pending |
-| TRAIN-49 | P2: Timer de descanso | Specify | Pending |
-| TRAIN-50 | P2: Timer de descanso | Specify | Pending |
-| TRAIN-51 | P2: Timer de descanso | Specify | Pending |
-| TRAIN-52 | P2: Ver ciclos e treinos ativos | Specify | Pending |
-| TRAIN-53 | P2: Ver ciclos e treinos ativos | Specify | Pending |
-| TRAIN-54 | P2: Ver ciclos e treinos ativos | Specify | Pending |
-| TRAIN-55 | P2: Ver ciclos e treinos ativos | Specify | Pending |
-| TRAIN-56 | P2: Ver ciclos e treinos ativos | Specify | Pending |
-| TRAIN-57 | P2: Ver ciclos e treinos ativos | Specify | Pending |
-| TRAIN-58 | P2: Agendar um treino | Specify | Pending |
-| TRAIN-59 | P2: Agendar um treino | Specify | Pending |
-| TRAIN-60 | P2: Agendar um treino | Specify | Pending |
-| TRAIN-61 | P2: Agendar um treino | Specify | Pending |
-| TRAIN-62 | P2: Agendar um treino | Specify | Pending |
-| TRAIN-63 | P2: Agendar um treino | Specify | Pending |
-| TRAIN-64 | P3: Vídeos de demonstração | Specify | Pending |
-| TRAIN-65 | P3: Vídeos de demonstração | Specify | Pending |
+| TRAIN-01 | P1: Executar o treino do dia | Specify | Verified |
+| TRAIN-02 | P1: Executar o treino do dia | Specify | Verified |
+| TRAIN-03 | P1: Executar o treino do dia | Specify | Verified |
+| TRAIN-04 | P1: Executar o treino do dia | Specify | Verified |
+| TRAIN-05 | P1: Executar o treino do dia | Specify | Verified |
+| TRAIN-06 | P1: Executar o treino do dia | Specify | Verified |
+| TRAIN-07 | P1: Executar o treino do dia | Specify | Verified |
+| TRAIN-08 | P1: Executar o treino do dia | Specify | Verified |
+| TRAIN-09 | P1: Executar o treino do dia | Specify | Verified |
+| TRAIN-10 | P1: Executar o treino do dia | Specify | Verified |
+| TRAIN-11 | P1: Executar o treino do dia | Specify | Verified |
+| TRAIN-12 | P1: Executar o treino do dia | Specify | Verified |
+| TRAIN-13 | P1: Executar o treino do dia | Specify | Verified (um limite sem teste) |
+| TRAIN-14 | P1: Executar o treino do dia | Specify | Verified |
+| TRAIN-15 | P1: Executar o treino do dia | Specify | Verified |
+| TRAIN-16 | P1: Rascunho local que sobrevive ao fechamento do app | Specify | Verified |
+| TRAIN-17 | P1: Rascunho local que sobrevive ao fechamento do app | Specify | Verified |
+| TRAIN-18 | P1: Rascunho local que sobrevive ao fechamento do app | Specify | Verified |
+| TRAIN-19 | P1: Rascunho local que sobrevive ao fechamento do app | Specify | Verified |
+| TRAIN-20 | P1: Rascunho local que sobrevive ao fechamento do app | Specify | Verified |
+| TRAIN-21 | P1: Rascunho local que sobrevive ao fechamento do app | Specify | Verified |
+| TRAIN-22 | P1: Rascunho local que sobrevive ao fechamento do app | Specify | Verified |
+| TRAIN-23 | P1: Rascunho local que sobrevive ao fechamento do app | Specify | Verified |
+| TRAIN-24 | P1: Enviar os registros com fila offline | Specify | Verified |
+| TRAIN-25 | P1: Enviar os registros com fila offline | Specify | Verified |
+| TRAIN-26 | P1: Enviar os registros com fila offline | Specify | Verified |
+| TRAIN-27 | P1: Enviar os registros com fila offline | Specify | Verified |
+| TRAIN-28 | P1: Enviar os registros com fila offline | Specify | Verified |
+| TRAIN-29 | P1: Enviar os registros com fila offline | Specify | Verified |
+| TRAIN-30 | P1: Enviar os registros com fila offline | Specify | Verified |
+| TRAIN-31 | P1: Enviar os registros com fila offline | Specify | Verified |
+| TRAIN-32 | P1: Enviar os registros com fila offline | Specify | Verified |
+| TRAIN-33 | P1: Enviar os registros com fila offline | Specify | Verified |
+| TRAIN-34 | P1: Enviar os registros com fila offline | Specify | Verified |
+| TRAIN-35 | P1: Enviar os registros com fila offline | Specify | Verified |
+| TRAIN-36 | P1: Enviar os registros com fila offline | Specify | Verified |
+| TRAIN-37 | P1: Enviar os registros com fila offline | Specify | Verified |
+| TRAIN-38 | P1: Enviar os registros com fila offline | Specify | Verified |
+| TRAIN-39 | P1: Sair da conta com registros pendentes | Specify | Verified |
+| TRAIN-40 | P1: Sair da conta com registros pendentes | Specify | Verified |
+| TRAIN-41 | P1: Sair da conta com registros pendentes | Specify | Verified |
+| TRAIN-42 | P1: Sair da conta com registros pendentes | Specify | Verified |
+| TRAIN-43 | P1: Sair da conta com registros pendentes | Specify | Verified |
+| TRAIN-44 | P2: Timer de descanso | Specify | Verified |
+| TRAIN-45 | P2: Timer de descanso | Specify | Verified |
+| TRAIN-46 | P2: Timer de descanso | Specify | Verified |
+| TRAIN-47 | P2: Timer de descanso | Specify | Verified |
+| TRAIN-48 | P2: Timer de descanso | Specify | Verified |
+| TRAIN-49 | P2: Timer de descanso | Specify | Verified |
+| TRAIN-50 | P2: Timer de descanso | Specify | Verified (um limite sem teste) |
+| TRAIN-51 | P2: Timer de descanso | Specify | Verified |
+| TRAIN-52 | P2: Ver ciclos e treinos ativos | Specify | Verified |
+| TRAIN-53 | P2: Ver ciclos e treinos ativos | Specify | Verified |
+| TRAIN-54 | P2: Ver ciclos e treinos ativos | Specify | Verified |
+| TRAIN-55 | P2: Ver ciclos e treinos ativos | Specify | Verified |
+| TRAIN-56 | P2: Ver ciclos e treinos ativos | Specify | Verified |
+| TRAIN-57 | P2: Ver ciclos e treinos ativos | Specify | Verified |
+| TRAIN-58 | P2: Agendar um treino | Specify | Verified |
+| TRAIN-59 | P2: Agendar um treino | Specify | Verified |
+| TRAIN-60 | P2: Agendar um treino | Specify | Verified |
+| TRAIN-61 | P2: Agendar um treino | Specify | Verified |
+| TRAIN-62 | P2: Agendar um treino | Specify | Verified |
+| TRAIN-63 | P2: Agendar um treino | Specify | Verified |
+| TRAIN-64 | P3: Vídeos de demonstração | Specify | Verified |
+| TRAIN-65 | P3: Vídeos de demonstração | Specify | Verified |
 
-**Coverage:** 65 total, 0 mapped to tasks, 65 unmapped (a fase Tasks ainda não rodou)
+**Coverage:** 65 total, 63 verified, 2 com um limite sem teste (TRAIN-13 e TRAIN-50, `validation.md`)
 
 ## Success Criteria
 
