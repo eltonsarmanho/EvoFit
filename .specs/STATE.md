@@ -50,7 +50,28 @@
 - **Date**: 2026-12-06
 - **Status**: active
 
+### AD-007
+- **Decision**: O relógio Garmin é conectado pelo próprio app, com as rotas que a web já usa. A senha passa pelo app só para essa chamada e nunca é guardada. A sincronização automática acontece só com o app aberto, no máximo uma vez por hora, e só quando o servidor informa `last_successful_sync`.
+- **Reason**: O aluno não deve depender do site, e a API oficial da Garmin exige programa de acesso e segredo no servidor.
+- **Trade-off**: Login não oficial, que pode parar quando a Garmin mudar. Sem sincronização com o app fechado.
+- **Scope**: `src/features/garmin`, substitui a regra anterior de conectar o Garmin pela web.
+- **Date**: 2026-12-07
+- **Status**: active
+
 ## Handoff
+
+- **Feature**: `.specs/features/garmin-connection`
+- **Phase / Task**: T1-T8 concluídas, aguarda a verificação independente
+- **Completed**: endpoints, regras, sincronização (manual, após conectar e ao abrir o app), formulário, tela "Relógio Garmin", cartão na Início e botão na Evolução
+- **Next step**: Verifier de `garmin-connection`, depois teste no aparelho (conectar com conta real, abrir o app duas vezes seguidas, desconectar). Pendentes de verificação: `home-dashboard`, `navigation-ux`, `diary-unschedule`
+- **UX ideas (fora do spec, não implementadas)**: anunciar o resultado da sincronização com `AccessibilityInfo.announceForAccessibility` (iOS não anuncia o papel `alert` sozinho); avaliar o preenchimento automático da senha quando houver domínio associado; puxar para atualizar na Início também sincronizar o relógio
+- **Blockers**: teste no aparelho
+- **Branch**: main
+
+---
+
+### Handoff anterior
+
 
 - **Feature**: `.specs/features/evolution-clarity`
 - **Phase / Task**: `evolution-clarity` com F1-F9 e G1-G4 aplicadas, aguarda a terceira verificação independente

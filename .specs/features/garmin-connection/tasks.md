@@ -150,8 +150,8 @@ T1 → T2 → T3 → T4 → T5 → T6 → T7 → T8
 **Requirement**: GARM-01
 **Done when**:
 
-- [ ] `CLAUDE.md` e `.specs/STATE.md` descrevem o que foi construído
-- [ ] Gate passa
+- [x] `CLAUDE.md` e `.specs/STATE.md` descrevem o que foi construído
+- [x] Gate passa
 
 **Tests**: none
 **Gate**: build
