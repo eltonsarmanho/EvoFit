@@ -109,20 +109,20 @@ Hoje o aluno só conecta o relógio Garmin pelo site, e as atividades só chegam
 
 | Requirement ID | Story | Phase | Status |
 | -------------- | ----- | ----- | ------ |
-| GARM-01 | P1: Conectar e desconectar | T2 | Implementing |
+| GARM-01 | P1: Conectar e desconectar | T6 | Implementing |
 | GARM-02 | P1: Conectar e desconectar | T5 | Implementing |
 | GARM-03 | P1: Conectar e desconectar | T5 | Implementing |
 | GARM-04 | P1: Conectar e desconectar | T5 | Implementing |
-| GARM-05 | P1: Conectar e desconectar | - | Pending |
+| GARM-05 | P1: Conectar e desconectar | T6 | Implementing |
 | GARM-06 | P1: Conectar e desconectar | T5 | Implementing |
 | GARM-07 | P1: Conectar e desconectar | T5 | Implementing |
-| GARM-08 | P1: Conectar e desconectar | - | Pending |
-| GARM-09 | P1: Conectar e desconectar | T5 | Implementing |
-| GARM-10 | P1: Conectar e desconectar | T2 | Implementing |
+| GARM-08 | P1: Conectar e desconectar | T6 | Implementing |
+| GARM-09 | P1: Conectar e desconectar | T6 | Implementing |
+| GARM-10 | P1: Conectar e desconectar | T6 | Implementing |
 | GARM-11 | P1: Sincronizar ao abrir | T4 | Implementing |
-| GARM-12 | P1: Sincronizar ao abrir | T3 | Implementing |
-| GARM-13 | P1: Sincronizar ao abrir | T3 | Implementing |
-| GARM-14 | P1: Sincronizar ao abrir | T3 | Implementing |
+| GARM-12 | P1: Sincronizar ao abrir | T6 | Implementing |
+| GARM-13 | P1: Sincronizar ao abrir | T6 | Implementing |
+| GARM-14 | P1: Sincronizar ao abrir | T6 | Implementing |
 | GARM-15 | P1: Sincronizar ao abrir | T3 | Implementing |
 | GARM-16 | P1: Sincronizar ao abrir | T3 | Implementing |
 | GARM-17 | P1: Sincronizar ao abrir | T4 | Implementing |

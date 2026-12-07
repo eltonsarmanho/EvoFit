@@ -119,9 +119,9 @@ T1 → T2 → T3 → T4 → T5 → T6 → T7 → T8
 **Requirement**: GARM-01, GARM-05, GARM-08, GARM-09, GARM-10, GARM-12, GARM-13, GARM-14
 **Done when**:
 
-- [ ] Estados, mensagens e casos de borda testados
-- [ ] Rota `relogio` protegida pela sessão
-- [ ] Gate passa
+- [x] Estados, mensagens e casos de borda testados
+- [x] Rota `relogio` protegida pela sessão
+- [x] Gate passa
 
 **Tests**: integration
 **Gate**: build
