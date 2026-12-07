@@ -111,6 +111,7 @@ it('"Sincronizar agora" avisa enquanto roda e depois o resultado (GARM-12, 13)',
 
   await press('Sincronizar agora');
   expect(screen.getByText('Sincronizando seu relógio…')).toBeTruthy();
+  expect(disabled('Desconectar relógio')).toBe(true);
   await act(async () => release());
 
   expect(await screen.findByText('Nenhuma atividade nova.')).toBeTruthy();

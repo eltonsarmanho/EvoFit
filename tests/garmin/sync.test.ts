@@ -87,6 +87,7 @@ it.each([
   ['o servidor responde success: false', () => sync.mockResolvedValue({ success: false, saved: 0, updated: 0 })],
   ['a chamada falha', () => sync.mockRejectedValue(new AppApiError('network'))],
 ])('marca falha quando %s (GARM-14)', async (_name, arrange) => {
+  state.mockResolvedValue({ has_credentials: true });
   arrange();
 
   await syncGarmin('7');
@@ -115,6 +116,46 @@ it('num 404 sem estado legível marca falha', async () => {
   await syncGarmin('7');
 
   expect(garminSyncStatus().phase).toBe('failed');
+});
+
+it('registra a tentativa antes da resposta, mesmo que a chamada falhe (GARM-11)', async () => {
+  let duringCall: number | null = null;
+  sync.mockImplementation(async () => {
+    duringCall = await readLastAttempt('7');
+    throw new AppApiError('network');
+  });
+
+  await syncGarmin('7');
+
+  expect(duringCall).not.toBeNull();
+  await expect(readLastAttempt('7')).resolves.toBe(duringCall);
+});
+
+it('um success: false de um relógio removido em outro lugar não fica como falha', async () => {
+  sync.mockResolvedValue({ success: false, saved: 0, updated: 0 });
+  state.mockResolvedValue({ has_credentials: false });
+
+  await syncGarmin('7');
+
+  expect(garminSyncStatus().phase).toBe('idle');
+  expect(queryClient.getQueryData(garminKeys.state)).toEqual({ has_credentials: false });
+});
+
+it('continua uma por vez mesmo depois de esquecer o resultado (GARM-12)', async () => {
+  let release!: (value: ReturnType<typeof ok>) => void;
+  sync.mockImplementation(() => new Promise((resolve) => (release = resolve)));
+  const first = syncGarmin('7');
+  await new Promise(setImmediate);
+
+  resetGarminSync();
+  await syncGarmin('7');
+  expect(sync).toHaveBeenCalledTimes(1);
+  release(ok(0));
+  await first;
+
+  sync.mockResolvedValue(ok(0));
+  await syncGarmin('7');
+  expect(sync).toHaveBeenCalledTimes(2);
 });
 
 it('ignora o resultado quando outro aluno entrou (GARM-16)', async () => {

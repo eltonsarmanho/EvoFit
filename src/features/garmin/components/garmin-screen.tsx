@@ -110,7 +110,7 @@ export function GarminScreen() {
               variant="destructive"
               onPress={confirmDisconnect}
               loading={disconnecting}
-              disabled={!online}
+              disabled={!online || sync.phase === 'syncing'}
             />
           </>
         ) : canSendPassword(env.apiUrl, __DEV__) ? (

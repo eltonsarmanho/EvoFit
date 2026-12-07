@@ -59,17 +59,36 @@ async function refreshCharts(userId: string): Promise<void> {
   void queryClient.invalidateQueries({ queryKey: ['charts'], refetchType: 'all' }).catch(() => undefined);
 }
 
+/** Students with a call on its way: one at a time holds even after the result was forgotten (GARM-12). */
+const running = new Set<string>();
+
 /**
- * Syncs the watch of `userId`, one call at a time (GARM-12). The progress lives in a store read by the card
- * and the screen; it never throws. A result that arrives after another student signed in is dropped (GARM-16).
+ * Syncs the watch of `userId`. The progress lives in a store read by the card and the screen; it never throws.
+ * A result that arrives after another student signed in is dropped (GARM-16).
  */
 export async function syncGarmin(userId: string): Promise<void> {
-  const before = store.getState();
-  if ((before.phase === 'syncing' && before.userId === userId) || currentUserId() !== userId) return;
-  const run = before.run + 1;
+  if (running.has(userId) || currentUserId() !== userId) return;
+  running.add(userId);
+  try {
+    await sync(userId);
+  } finally {
+    running.delete(userId);
+  }
+}
+
+async function sync(userId: string): Promise<void> {
+  const run = store.getState().run + 1;
   store.setState({ userId, run, phase: 'syncing', newCount: 0 });
   const finish = (phase: SyncPhase, newCount = 0) => {
     if (store.getState().run === run) store.setState({ phase, newCount });
+  };
+  /** A refusal may mean the watch changed elsewhere: read the state again to know what to tell. */
+  const settle = async (whenConnected: SyncPhase) => {
+    const state = await queryClient
+      .fetchQuery({ queryKey: garminKeys.state, queryFn: getGarminState, staleTime: 0 })
+      .catch(() => null);
+    if (currentUserId() !== userId) return finish('idle');
+    finish(state === null ? 'failed' : connectionOf(state) === 'connected' ? whenConnected : 'idle');
   };
 
   await putResponse(getLocalDb(), userId, ATTEMPT_KEY, null, Date.now()).catch(() => undefined);
@@ -77,18 +96,15 @@ export async function syncGarmin(userId: string): Promise<void> {
   try {
     const result = await syncGarminActivities();
     if (currentUserId() !== userId) return finish('idle');
-    if (!result.success) return finish('failed');
+    if (!result.success) return await settle('failed');
     if (result.saved + result.updated > 0) await refreshCharts(userId);
     void queryClient.invalidateQueries({ queryKey: garminKeys.state }).catch(() => undefined);
     finish('done', result.saved);
   } catch (error) {
     if (currentUserId() !== userId) return finish('idle');
     if (!(error instanceof AppApiError && error.kind === 'http' && error.status === 404)) return finish('failed');
-    // 404 is either a student without profile or a watch removed elsewhere: the state tells which.
-    const state = await queryClient
-      .fetchQuery({ queryKey: garminKeys.state, queryFn: getGarminState, staleTime: 0 })
-      .catch(() => null);
-    finish(state === null ? 'failed' : connectionOf(state) === 'connected' ? 'no_profile' : 'idle');
+    // 404 with the watch still connected means the student has no profile.
+    await settle('no_profile');
   }
 }
 

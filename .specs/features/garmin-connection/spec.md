@@ -89,6 +89,8 @@ Hoje o aluno só conecta o relógio Garmin pelo site, e as atividades só chegam
 - IF o aluno não tem perfil de aluno THEN the system SHALL exibir "Seu perfil de aluno ainda não foi criado. Fale com seu treinador.".
 - IF o estado da conexão não carrega THEN the system SHALL exibir "Não foi possível verificar o relógio." com "Tentar de novo", e não sincronizar.
 - IF o servidor volta a pedir o código depois de um envio com código THEN the system SHALL exibir "Código não aceito. Confira o código e tente de novo.".
+- WHILE uma sincronização está em andamento the system SHALL desabilitar "Desconectar relógio".
+- IF a sincronização responde `success: false` ou 404 THEN the system SHALL reler o estado da conexão e mostrar a falha só quando o relógio continua conectado.
 - IF o aluno sai da tela durante a conexão THEN the system SHALL concluir a chamada sem reabrir a tela nem guardar o resultado secreto.
 
 ## Implicit-requirement dimensions (closure sweep)
