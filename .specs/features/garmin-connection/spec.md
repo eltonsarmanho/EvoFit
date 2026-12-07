@@ -108,10 +108,10 @@ Hoje o aluno só conecta o relógio Garmin pelo site, e as atividades só chegam
 
 | Requirement ID | Story | Phase | Status |
 | -------------- | ----- | ----- | ------ |
-| GARM-01 | P1: Conectar e desconectar | - | Pending |
+| GARM-01 | P1: Conectar e desconectar | T1 | Implementing |
 | GARM-02 | P1: Conectar e desconectar | - | Pending |
-| GARM-03 | P1: Conectar e desconectar | - | Pending |
-| GARM-04 | P1: Conectar e desconectar | - | Pending |
+| GARM-03 | P1: Conectar e desconectar | T1 | Implementing |
+| GARM-04 | P1: Conectar e desconectar | T1 | Implementing |
 | GARM-05 | P1: Conectar e desconectar | - | Pending |
 | GARM-06 | P1: Conectar e desconectar | - | Pending |
 | GARM-07 | P1: Conectar e desconectar | - | Pending |

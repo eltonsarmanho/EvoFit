@@ -44,8 +44,8 @@ T1 → T2 → T3 → T4 → T5 → T6 → T7 → T8
 **Requirement**: GARM-01, GARM-03, GARM-04
 **Done when**:
 
-- [ ] Caminhos, corpos e tempos limite conferidos em teste
-- [ ] Gate passa
+- [x] Caminhos, corpos e tempos limite conferidos em teste
+- [x] Gate passa
 
 **Tests**: unit
 **Gate**: build
