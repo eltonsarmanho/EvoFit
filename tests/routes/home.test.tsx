@@ -141,6 +141,8 @@ jest.mock('@/services/endpoints/profile', () => ({
   getProfile: jest.fn(() => new Promise(() => undefined)),
 }));
 
+jest.mock('@/services/endpoints/polar', () => ({ getPolarState: jest.fn(() => new Promise(() => undefined)) }));
+
 beforeEach(async () => {
   jest.useFakeTimers({ now: NOW, doNotFake: ['nextTick', 'setImmediate', 'queueMicrotask', 'setTimeout', 'clearTimeout'] });
   mockDb = await createSqliteDb();

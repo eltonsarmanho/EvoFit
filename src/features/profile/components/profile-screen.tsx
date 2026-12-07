@@ -6,17 +6,19 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { Button } from '@/components/ui/button';
 import { StaleLabel } from '@/features/diary/components/stale-label';
+import { GarminCard } from '@/features/garmin/components/garmin-card';
 import { useAnnounce } from '@/features/garmin/hooks';
 import { EditProfileForm } from '@/features/profile/components/edit-profile-form';
 import { PasswordForm } from '@/features/profile/components/password-form';
 import { PersonalData } from '@/features/profile/components/personal-data';
+import { PolarCard } from '@/features/profile/components/polar-card';
 import { PASSWORD_COPY, PROFILE_COPY } from '@/features/profile/domain';
 import { useProfile } from '@/features/profile/queries';
 import { OfflineBanner } from '@/features/training/components/offline-banner';
 import { useSignOut } from '@/features/training/use-sign-out';
 import { useTheme } from '@/theme/use-theme';
 
-/** The Perfil tab: the student's data, the password and the way out of the account. */
+/** The Perfil tab: the student's data, the password, the watches and the way out of the account. */
 export function ProfileScreen() {
   const { colors, spacing, typography } = useTheme();
   const client = useQueryClient();
@@ -107,6 +109,11 @@ export function ProfileScreen() {
               ) : null}
               <PersonalData read={profile} onEdit={() => openForm('data')} />
               {data?.data.has_password ? <Button label="Trocar senha" onPress={() => openForm('password')} /> : null}
+              <Text accessibilityRole="header" style={[typography.body, styles.section, { color: colors.text }]}>
+                Meus relógios
+              </Text>
+              <GarminCard />
+              <PolarCard />
               <Button label="Sair" variant="destructive" onPress={() => void requestSignOut()} />
             </>
           )}
@@ -118,4 +125,5 @@ export function ProfileScreen() {
 
 const styles = StyleSheet.create({
   fill: { flex: 1 },
+  section: { fontWeight: '600' },
 });

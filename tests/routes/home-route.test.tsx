@@ -1,7 +1,7 @@
 import fs from 'fs';
 import path from 'path';
 
-import { screen } from 'expo-router/testing-library';
+import { fireEvent, screen } from 'expo-router/testing-library';
 
 import { getHealth } from '@/services/endpoints/health';
 
@@ -33,6 +33,8 @@ jest.mock('@/services/endpoints/profile', () => ({
   ...jest.requireActual('@/services/endpoints/profile'),
   getProfile: jest.fn(() => new Promise(() => undefined)),
 }));
+
+jest.mock('@/services/endpoints/polar', () => ({ getPolarState: jest.fn(() => new Promise(() => undefined)) }));
 
 beforeEach(async () => {
   resetFakeSecureStore();
@@ -72,4 +74,12 @@ describe('home route replaces the connectivity screen (AUTH-55, AUTH-39)', () =>
     expect(urls.filter((url, index) => urls.indexOf(url) !== index)).toEqual([]);
     expect(urls.filter((url) => url === '/')).toHaveLength(1);
   });
+});
+
+it('the Perfil lists the watches, the Garmin one opening its screen (PROF-13)', async () => {
+  await renderRoutes('/perfil', { session: studentUser });
+
+  expect(screen.getByRole('header', { name: 'Meus relógios' })).toBeTruthy();
+  await fireEvent.press(screen.getByRole('button', { name: /^Relógio Garmin/ }));
+  expect(screen).toHavePathname('/relogio');
 });

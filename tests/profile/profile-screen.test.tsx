@@ -25,10 +25,13 @@ jest.mock('@/features/training/queries', () => ({
   ...jest.requireActual('@/features/training/queries'),
   shouldRetry: () => false,
 }));
+jest.mock('@/features/profile/components/polar-card', () => ({ PolarCard: () => null }));
 jest.mock('expo-router', () => ({
   ...jest.requireActual('expo-router'),
   useFocusEffect: (effect: () => void | (() => void)) => jest.requireActual('react').useEffect(effect, [effect]),
 }));
+// The watch cards have tests of their own.
+jest.mock('@/features/garmin/components/garmin-card', () => ({ GarminCard: () => null }));
 let mockOnline = true;
 jest.mock('@/features/training/connectivity', () => ({
   useIsOnline: () => mockOnline,

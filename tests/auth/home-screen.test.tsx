@@ -39,6 +39,7 @@ jest.mock('@/features/garmin/components/garmin-card', () => ({ GarminCard: () =>
 
 // "Sair" lives in the Perfil (PROF-07); the data of that screen has tests of its own (tests/profile).
 jest.mock('@/features/profile/queries', () => ({ useProfile: () => ({ data: undefined, isError: false }) }));
+jest.mock('@/features/profile/components/polar-card', () => ({ PolarCard: () => null }));
 jest.mock('expo-router', () => ({ ...jest.requireActual('expo-router'), useFocusEffect: jest.fn() }));
 
 // Only the sign-out gate tests below put a database behind the screen; the rest keep the real opener.

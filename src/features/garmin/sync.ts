@@ -47,8 +47,8 @@ export async function readLastAttempt(userId: string): Promise<number | null> {
   return row?.fetchedAt ?? null;
 }
 
-/** New activities change the charts: the stored copies go and the views reload (GARM-15). */
-async function refreshCharts(userId: string): Promise<void> {
+/** New activities change the charts: the stored copies go and the views reload (GARM-15, PROF-16). */
+export async function refreshCharts(userId: string): Promise<void> {
   // A read still on its way carries the data from before: keep it off the screen and the stored copy.
   await queryClient.cancelQueries({ queryKey: ['charts'] });
   for (const days of PERIODS) {
