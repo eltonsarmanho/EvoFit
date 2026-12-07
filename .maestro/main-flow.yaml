@@ -1,0 +1,54 @@
+# HARD-13: sign in, register a load, see the day in the diary, open the evolution and sign out.
+# maestro test -e EMAIL=... -e PASSWORD=... .maestro/main-flow.yaml
+# Needs a TEST account on a test server with a workout scheduled today: at least two exercises,
+# the first one without pyramid loads. Android only (it uses the system back). Safe to run again.
+appId: com.eltonsarmanho.evofit
+---
+- launchApp:
+    clearState: true
+- tapOn: "E-mail"
+- inputText: ${EMAIL}
+- tapOn: "Senha"
+- inputText: ${PASSWORD}
+- hideKeyboard
+- tapOn: "Entrar"
+- extendedWaitUntil:
+    visible: "Olá, .*"
+    timeout: 30000
+
+- tapOn: "Diário.*"
+- tapOn: ".*, hoje.*"
+- extendedWaitUntil:
+    visible: "Abrir treino"
+    timeout: 30000
+- tapOn: "Abrir treino"
+- tapOn: "Carga \\(kg\\)"
+- eraseText
+- inputText: "42"
+- hideKeyboard
+- scrollUntilVisible:
+    element: "Concluir exercício"
+- tapOn: "Concluir exercício"
+- tapOn: "Anterior"
+- extendedWaitUntil:
+    visible: "Salvo no servidor"
+    timeout: 30000
+
+- back
+- extendedWaitUntil:
+    visible: ".*42 ?kg.*"
+    timeout: 30000
+- back
+
+- tapOn: "Evolução.*"
+- assertVisible: "Corpo"
+
+- tapOn: "Perfil.*"
+- scrollUntilVisible:
+    element: "Sair"
+- tapOn: "Sair"
+- assertVisible: "Sair da conta\\?"
+- tapOn: "Sair"
+- extendedWaitUntil:
+    visible: "Entrar"
+    timeout: 30000

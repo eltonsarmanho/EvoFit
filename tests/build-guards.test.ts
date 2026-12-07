@@ -55,3 +55,17 @@ describe('HARD-05: no log outside development', () => {
     expect(matches(/\bconsole\.\w+\(/).filter((line) => !line.includes('if (__DEV__) console.'))).toEqual([]);
   });
 });
+
+describe('HARD-13: the end to end flow', () => {
+  const flow = readFileSync(path.join(root, '.maestro', 'main-flow.yaml'), 'utf8');
+
+  it('takes the account from the command line, never from the file', () => {
+    expect(flow.match(/inputText: .*/g)).toEqual(['inputText: ${EMAIL}', 'inputText: ${PASSWORD}', 'inputText: "42"']);
+  });
+
+  it('goes through the five steps in order', () => {
+    const at = ['"Entrar"', '"Diário.*"', '"Concluir exercício"', '"Evolução.*"', '"Sair da conta'].map((step) => flow.indexOf(step));
+    expect(at).not.toContain(-1);
+    expect(at).toEqual([...at].sort((a, b) => a - b));
+  });
+});
