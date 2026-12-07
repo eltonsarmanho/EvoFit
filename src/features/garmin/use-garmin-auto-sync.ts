@@ -1,9 +1,6 @@
-import { useEffect } from 'react';
-import { AppState } from 'react-native';
-
-import { useSession } from '@/features/auth/session';
 import { shouldAutoSync } from '@/features/garmin/domain';
 import { garminKeys, readLastAttempt, syncGarmin } from '@/features/garmin/sync';
+import { useOnAppOpen } from '@/features/garmin/use-on-app-open';
 import { isOnline } from '@/features/training/connectivity';
 import { getGarminState } from '@/services/endpoints/garmin';
 import { queryClient } from '@/services/query/query-client';
@@ -21,18 +18,5 @@ export async function autoSyncGarmin(userId: string): Promise<void> {
 
 /** Runs the automatic sync when the app opens and each time it returns to the foreground (GARM-11). */
 export function useGarminAutoSync(): void {
-  const userId = useSession((state) => (state.status === 'authenticated' ? String(state.session.user.id) : null));
-
-  useEffect(() => {
-    if (userId === null) return;
-    void autoSyncGarmin(userId);
-
-    let previous = AppState.currentState;
-    const subscription = AppState.addEventListener('change', (next) => {
-      const returned = next === 'active' && previous !== 'active';
-      previous = next;
-      if (returned) void autoSyncGarmin(userId);
-    });
-    return () => subscription.remove();
-  }, [userId]);
+  useOnAppOpen(autoSyncGarmin);
 }

@@ -35,8 +35,13 @@ export function connectionOf(state: GarminState): Connection {
  * sync, and more than an hour since both that sync and this device's last attempt.
  */
 export function shouldAutoSync(state: GarminState, lastAttempt: number | null, now: number): boolean {
-  if (connectionOf(state) !== 'connected' || state.last_successful_sync === undefined) return false;
-  const success = state.last_successful_sync === null ? NaN : Date.parse(state.last_successful_sync);
+  return connectionOf(state) === 'connected' && syncIsDue(state.last_successful_sync, lastAttempt, now);
+}
+
+/** The one hour rule of both watches. `undefined` is a server that cannot tell, so never. */
+export function syncIsDue(lastSuccess: string | null | undefined, lastAttempt: number | null, now: number): boolean {
+  if (lastSuccess === undefined) return false;
+  const success = lastSuccess === null ? NaN : Date.parse(lastSuccess);
   const old = (at: number | null) => at === null || Number.isNaN(at) || now - at > AUTO_SYNC_INTERVAL_MS;
   return old(success) && old(lastAttempt);
 }
