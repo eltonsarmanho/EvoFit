@@ -107,7 +107,7 @@ async function openTraining() {
 }
 
 async function conclude(position: number) {
-  const buttons = await screen.findAllByRole('button', { name: 'Concluir exercício' });
+  const buttons = await screen.findAllByRole('button', { name: 'Concluir exercício', includeHiddenElements: true });
   await fireEvent.press(buttons[position]);
   await flush();
 }
@@ -153,8 +153,8 @@ describe('TRAIN-24, TRAIN-25, TRAIN-26, TRAIN-35: offline workout and reconnecti
     await conclude(0);
     await conclude(1);
 
-    expect(screen.getAllByText('Pendente de envio')).toHaveLength(2);
-    expect(screen.queryByText('Salvo no servidor')).toBeNull();
+    expect(screen.getAllByText('Pendente de envio', { includeHiddenElements: true })).toHaveLength(2);
+    expect(screen.queryByText('Salvo no servidor', { includeHiddenElements: true })).toBeNull();
     expect(posts()).toHaveLength(0);
 
     const first = Promise.withResolvers<void>();
@@ -165,18 +165,18 @@ describe('TRAIN-24, TRAIN-25, TRAIN-26, TRAIN-35: offline workout and reconnecti
 
     // The first request is on the wire and unanswered: nothing is saved yet, the second has not been sent.
     expect(keysOf()).toEqual(['10:1']);
-    expect(screen.queryByText('Salvo no servidor')).toBeNull();
-    expect(screen.getAllByText('Enviando…')).toHaveLength(1);
+    expect(screen.queryByText('Salvo no servidor', { includeHiddenElements: true })).toBeNull();
+    expect(screen.getAllByText('Enviando…', { includeHiddenElements: true })).toHaveLength(1);
 
     first.resolve();
-    await waitFor(() => expect(screen.getAllByText('Salvo no servidor')).toHaveLength(1));
+    await waitFor(() => expect(screen.getAllByText('Salvo no servidor', { includeHiddenElements: true })).toHaveLength(1));
     await waitFor(() => expect(posts()).toHaveLength(2));
     expect(keysOf()).toEqual(['10:1', '10:2']);
-    expect(screen.getAllByText('Salvo no servidor')).toHaveLength(1); // the second still awaits its answer
+    expect(screen.getAllByText('Salvo no servidor', { includeHiddenElements: true })).toHaveLength(1); // the second still awaits its answer
 
     second.resolve();
-    await waitFor(() => expect(screen.getAllByText('Salvo no servidor')).toHaveLength(2));
-    expect(screen.queryByText('Pendente de envio')).toBeNull();
+    await waitFor(() => expect(screen.getAllByText('Salvo no servidor', { includeHiddenElements: true })).toHaveLength(2));
+    expect(screen.queryByText('Pendente de envio', { includeHiddenElements: true })).toBeNull();
     expect(await rowCount('outbox', '7')).toBe(0);
     expect(screen.queryByText(OFFLINE_NOTICE)).toBeNull();
   });
@@ -190,8 +190,8 @@ describe('TRAIN-24, TRAIN-25, TRAIN-26, TRAIN-35: offline workout and reconnecti
 
     await waitFor(() => expect(posts()).toHaveLength(1));
     await flush();
-    expect(screen.queryByText('Salvo no servidor')).toBeNull();
-    expect(screen.getAllByText('Pendente de envio')).toHaveLength(1);
+    expect(screen.queryByText('Salvo no servidor', { includeHiddenElements: true })).toBeNull();
+    expect(screen.getAllByText('Pendente de envio', { includeHiddenElements: true })).toHaveLength(1);
   });
 });
 
@@ -240,7 +240,7 @@ describe('TRAIN-34, TRAIN-33: restarting the app with pending items', () => {
     await flush();
     await setConnection(true);
     await openTraining();
-    await waitFor(() => expect(screen.getAllByText('Salvo no servidor')).toHaveLength(1));
+    await waitFor(() => expect(screen.getAllByText('Salvo no servidor', { includeHiddenElements: true })).toHaveLength(1));
     expect(keysOf()).toEqual(['10:1']);
   });
 });
@@ -325,10 +325,10 @@ describe('TRAIN-36, TRAIN-37, TRAIN-18: another user on the same device', () => 
     // B opens the very same training: it starts untouched, with no concluded exercise of A.
     fake.on('GET', DAY_PATH, { data: day });
     await openTraining();
-    await screen.findAllByRole('button', { name: 'Concluir exercício' });
-    expect(screen.queryByText('Pendente de envio')).toBeNull();
-    expect(screen.queryByText('Salvo no servidor')).toBeNull();
-    expect(screen.getAllByText('Não concluído')).toHaveLength(3);
+    await screen.findAllByRole('button', { name: 'Concluir exercício', includeHiddenElements: true });
+    expect(screen.queryByText('Pendente de envio', { includeHiddenElements: true })).toBeNull();
+    expect(screen.queryByText('Salvo no servidor', { includeHiddenElements: true })).toBeNull();
+    expect(screen.getAllByText('Não concluído', { includeHiddenElements: true })).toHaveLength(3);
     expect(selectStatus(draftStore.getState(), 1)).toBe('not_done');
     expect(draftStore.getState().userId).toBe('8');
     expect(posts()).toHaveLength(0);

@@ -431,20 +431,20 @@ describe('VID-02, VID-03, VID-08, VID-09, VID-11: the video in the exercise card
     await openWorkoutWithVideos();
 
     // The pager holds the three cards: exercise 1 has a YouTube link and one other https link, exercise 2 one YouTube link.
-    expect(screen.getAllByRole('button', { name: 'Ver vídeo' })).toHaveLength(2);
-    expect(screen.getAllByRole('button', { name: 'Abrir vídeo' })).toHaveLength(1); // OTHER_URL; the http one has no button
+    expect(screen.getAllByRole('button', { name: 'Ver vídeo', includeHiddenElements: true })).toHaveLength(2);
+    expect(screen.getAllByRole('button', { name: 'Abrir vídeo', includeHiddenElements: true })).toHaveLength(1); // OTHER_URL; the http one has no button
     expect(screen.queryByTestId('youtube-player')).toBeNull();
 
-    await fireEvent.press(screen.getAllByRole('button', { name: 'Ver vídeo' })[0]);
+    await fireEvent.press(screen.getAllByRole('button', { name: 'Ver vídeo', includeHiddenElements: true })[0]);
     expect(screen.getByTestId('youtube-player').props.player.videoId).toBe('dQw4w9WgXcQ');
     expect(screen.getByRole('button', { name: 'Fechar vídeo' })).toBeTruthy();
-    expect(screen.getAllByRole('button', { name: 'Ver vídeo' })).toHaveLength(1); // only exercise 2 still offers it
+    expect(screen.getAllByRole('button', { name: 'Ver vídeo', includeHiddenElements: true })).toHaveLength(1); // only exercise 2 still offers it
 
     await fireEvent.press(screen.getByRole('button', { name: 'Fechar vídeo' }));
     expect(screen.queryByTestId('youtube-player')).toBeNull();
-    expect(screen.getAllByRole('button', { name: 'Ver vídeo' })).toHaveLength(2);
+    expect(screen.getAllByRole('button', { name: 'Ver vídeo', includeHiddenElements: true })).toHaveLength(2);
 
-    await fireEvent.press(screen.getByRole('button', { name: 'Abrir vídeo' }));
+    await fireEvent.press(screen.getByRole('button', { name: 'Abrir vídeo', includeHiddenElements: true }));
     expect(WebBrowser.openBrowserAsync).toHaveBeenCalledTimes(1);
     expect(WebBrowser.openBrowserAsync).toHaveBeenCalledWith(OTHER_URL);
     expect(screen.queryByTestId('youtube-player')).toBeNull();
@@ -454,7 +454,7 @@ describe('VID-02, VID-03, VID-08, VID-09, VID-11: the video in the exercise card
   it('VID-11: opening the video, changing a load and closing the video keeps the load', async () => {
     await openWorkoutWithVideos();
 
-    await fireEvent.press(screen.getAllByRole('button', { name: 'Ver vídeo' })[0]);
+    await fireEvent.press(screen.getAllByRole('button', { name: 'Ver vídeo', includeHiddenElements: true })[0]);
     await fireEvent.changeText(screen.getAllByLabelText('Carga (kg)')[0], '55');
     expect(screen.getAllByLabelText('Carga (kg)')[0].props.value).toBe('55');
     await fireEvent.press(screen.getByRole('button', { name: 'Fechar vídeo' }));
@@ -466,7 +466,7 @@ describe('VID-02, VID-03, VID-08, VID-09, VID-11: the video in the exercise card
 
   it('VID-04: the player closes when the exercise changes, and does not come back by itself', async () => {
     await openWorkoutWithVideos();
-    await fireEvent.press(screen.getAllByRole('button', { name: 'Ver vídeo' })[0]);
+    await fireEvent.press(screen.getAllByRole('button', { name: 'Ver vídeo', includeHiddenElements: true })[0]);
     expect(screen.getAllByTestId('youtube-player')).toHaveLength(1);
 
     await fireEvent.press(screen.getByRole('button', { name: 'Próximo' }));
@@ -482,7 +482,7 @@ describe('VID-02, VID-03, VID-08, VID-09, VID-11: the video in the exercise card
     await openWorkoutWithVideos();
     await setConnection(false);
 
-    await fireEvent.press(screen.getAllByRole('button', { name: 'Ver vídeo' })[0]);
+    await fireEvent.press(screen.getAllByRole('button', { name: 'Ver vídeo', includeHiddenElements: true })[0]);
 
     expect(screen.getByText('Vídeo precisa de internet.')).toBeTruthy();
     expect(screen.queryByTestId('youtube-player')).toBeNull();
@@ -491,14 +491,14 @@ describe('VID-02, VID-03, VID-08, VID-09, VID-11: the video in the exercise card
 
   it('VID-07: a player that fails offers "Abrir vídeo" for the address', async () => {
     await openWorkoutWithVideos();
-    await fireEvent.press(screen.getAllByRole('button', { name: 'Ver vídeo' })[0]);
+    await fireEvent.press(screen.getAllByRole('button', { name: 'Ver vídeo', includeHiddenElements: true })[0]);
 
     await act(async () => screen.getByTestId('youtube-player').props.player.emit('error', { code: 101, message: 'x' }));
 
     expect(screen.getByText('Não foi possível carregar o vídeo (código 101).')).toBeTruthy();
     expect(logged.filter((line) => line.includes('[video]'))).toEqual(["'[video] erro 101'"]);
     expect(screen.queryByTestId('youtube-player')).toBeNull();
-    await fireEvent.press(screen.getAllByRole('button', { name: 'Abrir vídeo' })[0]);
+    await fireEvent.press(screen.getAllByRole('button', { name: 'Abrir vídeo', includeHiddenElements: true })[0]);
     expect(WebBrowser.openBrowserAsync).toHaveBeenCalledWith(YOUTUBE_URL);
     expectCleanConsole();
   });

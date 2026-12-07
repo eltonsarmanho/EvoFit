@@ -1,4 +1,5 @@
-import { StyleSheet, Text, View } from 'react-native';
+import { useEffect, useRef, type ComponentRef } from 'react';
+import { AccessibilityInfo, Alert, StyleSheet, Text, View } from 'react-native';
 
 import { StatusMessage } from '@/components/ui/status-message';
 import { Button } from '@/components/ui/button';
@@ -20,6 +21,8 @@ type ExerciseCardProps = {
   onConcluded?: () => void;
   /** False when the card is not the page in view: an open video is closed (VID-04). */
   active?: boolean;
+  /** The screen advanced to this card: the screen reader moves to its name (HARD-07). */
+  takeFocus?: boolean;
 };
 
 /** `2026-11-27` becomes `27/11/2026`; anything else is shown as received. */
@@ -29,11 +32,27 @@ function formatDate(value: string): string {
 }
 
 /** One exercise of the workout (TRAIN-04, TRAIN-05, TRAIN-12, TRAIN-15): presentation over the draft hook. */
-export function ExerciseCard({ exercise, onConcluded, active = true }: ExerciseCardProps) {
+export function ExerciseCard({ exercise, onConcluded, active = true, takeFocus = false }: ExerciseCardProps) {
   const { colors, spacing, radius, typography } = useTheme();
   const draft = useExerciseDraft(exercise.id);
   const restSeconds = parseRestSeconds(exercise.details);
   const timer = useRestTimer(restSeconds);
+  const title = useRef<ComponentRef<typeof Text>>(null);
+
+  useEffect(() => {
+    if (takeFocus && title.current) AccessibilityInfo.sendAccessibilityEvent(title.current, 'focus');
+  }, [takeFocus]);
+
+  const askDiscard = () =>
+    Alert.alert(
+      'Descartar as cargas?',
+      `As cargas digitadas de ${exercise.exercise_name} serão apagadas.`,
+      [
+        { text: 'Cancelar', style: 'cancel' },
+        { text: 'Descartar', style: 'destructive', onPress: () => void draft.discard() },
+      ],
+      { cancelable: true },
+    );
 
   const pyramid = isPyramid(exercise.planned_reps);
   const sets = setCount(exercise);
@@ -57,7 +76,7 @@ export function ExerciseCard({ exercise, onConcluded, active = true }: ExerciseC
   return (
     <View style={[styles.card, { backgroundColor: colors.surface, borderColor: colors.border, borderRadius: radius.lg, padding: spacing.lg, gap: spacing.md }]}>
       <View style={{ gap: spacing.xs }}>
-        <Text accessibilityRole="header" style={[typography.heading, { color: colors.text }]}>
+        <Text ref={title} accessibilityRole="header" style={[typography.heading, { color: colors.text }]}>
           {exercise.exercise_name}
         </Text>
         {exercise.category ? <Text style={[typography.caption, { color: colors.textMuted }]}>{exercise.category}</Text> : null}
@@ -96,7 +115,7 @@ export function ExerciseCard({ exercise, onConcluded, active = true }: ExerciseC
         <View style={{ gap: spacing.sm }}>
           <StatusMessage message="Este exercício não pôde ser salvo. Toque para tentar de novo." tone="danger" variant="caption" />
           <Button label="Tentar de novo" onPress={() => void draft.retry()} />
-          <Button label="Descartar" onPress={() => void draft.discard()} />
+          <Button label="Descartar" variant="destructive" onPress={askDiscard} />
         </View>
       ) : null}
 

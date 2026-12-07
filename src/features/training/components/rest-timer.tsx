@@ -1,5 +1,6 @@
 import { Timer } from 'lucide-react-native';
-import { StyleSheet, Text, View } from 'react-native';
+import { useEffect } from 'react';
+import { AccessibilityInfo, StyleSheet, Text, View } from 'react-native';
 
 import { Button } from '@/components/ui/button';
 import type { useRestTimer } from '@/features/training/use-rest-timer';
@@ -14,11 +15,16 @@ type RestTimerProps = {
 /** The rest countdown of an exercise (TRAIN-45, TRAIN-47, TRAIN-48); its state lives in `useRestTimer`. */
 export function RestTimer({ seconds, timer }: RestTimerProps) {
   const { colors, spacing, radius, typography } = useTheme();
-  if (seconds === null || (!timer.running && !timer.finished)) return null;
+  const phase = seconds === null ? null : timer.running ? 'running' : timer.finished ? 'finished' : null;
+  // Spoken at the start and at the end only: a live region would read every second (HARD-07).
+  useEffect(() => {
+    if (!phase) return;
+    AccessibilityInfo.announceForAccessibility(phase === 'running' ? `Descanso de ${seconds} segundos.` : 'Descanso concluído');
+  }, [phase, seconds]);
+  if (!phase) return null;
 
   return (
     <View
-      accessibilityLiveRegion="polite"
       style={[styles.box, { backgroundColor: colors.surfaceMuted, borderRadius: radius.md, padding: spacing.md, gap: spacing.sm }]}>
       <View style={[styles.row, { gap: spacing.sm }]}>
         <Timer size={20} color={colors.primary} />

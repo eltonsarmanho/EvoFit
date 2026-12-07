@@ -1,3 +1,4 @@
+import { AccessibilityInfo } from 'react-native';
 import path from 'path';
 
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
@@ -158,7 +159,7 @@ describe('TRAIN-01, TRAIN-02, TRAIN-03, TRAIN-22: screen states', () => {
     await open();
 
     expect(screen.getByText(message)).toBeTruthy();
-    expect(screen.queryByRole('button', { name: 'Concluir exercício' })).toBeNull();
+    expect(screen.queryByRole('button', { name: 'Concluir exercício', includeHiddenElements: true })).toBeNull();
   });
 
   it.each(['error', 'offline-empty'] as const)('%s offers "Tentar de novo", which refetches', async (status) => {
@@ -288,11 +289,27 @@ describe('TRAIN-10, TRAIN-11, TRAIN-12: one exercise at a time', () => {
     expect(screen.getAllByLabelText('Carga (kg)')[0].props.value).toBe('55');
   });
 
+  it('hides the pages out of view from the screen reader and moves it to the next exercise (HARD-07)', async () => {
+    const focus = jest.spyOn(AccessibilityInfo, 'sendAccessibilityEvent').mockImplementation(() => undefined);
+    await openReady();
+    await settle();
+    const hidden = (position: number) =>
+      screen.getByTestId(`exercise-page-${position}`, { includeHiddenElements: true }).props.accessibilityElementsHidden;
+    expect([hidden(0), hidden(1)]).toEqual([false, true]);
+    expect(focus).not.toHaveBeenCalled();
+
+    await fireEvent.press(screen.getByRole('button', { name: 'Concluir exercício' }));
+    await settle();
+
+    expect([hidden(0), hidden(1)]).toEqual([true, false]);
+    expect(focus).toHaveBeenCalledTimes(1);
+  });
+
   it('concluding an exercise queues it and moves to the next one', async () => {
     await openReady();
     await settle();
 
-    await fireEvent.press(screen.getAllByRole('button', { name: 'Concluir exercício' })[0]);
+    await fireEvent.press(screen.getAllByRole('button', { name: 'Concluir exercício', includeHiddenElements: true })[0]);
     await settle();
 
     await waitFor(() => expect(screen.getByText('Exercício 2 de 3')).toBeTruthy());
@@ -305,7 +322,7 @@ describe('TRAIN-10, TRAIN-11, TRAIN-12: one exercise at a time', () => {
     await settle();
     await swipeTo(2);
 
-    await fireEvent.press(screen.getAllByRole('button', { name: 'Concluir exercício' })[2]);
+    await fireEvent.press(screen.getAllByRole('button', { name: 'Concluir exercício', includeHiddenElements: true })[2]);
     await settle();
 
     expect(await getOutboxItem(mockDb, '7', 10, 3)).toMatchObject({ status: 'pending' });
@@ -332,7 +349,7 @@ describe('VID-04: the video closes when the exercise changes or the screen is le
     getDay.mockResolvedValue(withVideos);
     await open();
     await screen.findByText('Exercício 1 de 3');
-    await fireEvent.press(screen.getAllByRole('button', { name: 'Ver vídeo' })[0]);
+    await fireEvent.press(screen.getAllByRole('button', { name: 'Ver vídeo', includeHiddenElements: true })[0]);
     expect(screen.getAllByTestId('youtube-player')).toHaveLength(1);
   }
 
@@ -382,7 +399,7 @@ describe('VID-04: the video closes when the exercise changes or the screen is le
     getDay.mockResolvedValue(withVideos);
     await open(`/training/${DATE}`, StackLayout);
     await screen.findByText('Exercício 1 de 3');
-    await fireEvent.press(screen.getAllByRole('button', { name: 'Ver vídeo' })[0]);
+    await fireEvent.press(screen.getAllByRole('button', { name: 'Ver vídeo', includeHiddenElements: true })[0]);
     const { player: fake } = screen.getByTestId('youtube-player').props;
 
     await act(async () => router.push('/nowhere' as never));
@@ -391,7 +408,7 @@ describe('VID-04: the video closes when the exercise changes or the screen is le
     await act(async () => router.back());
     await screen.findByText('Exercício 1 de 3');
     expect(screen.queryByTestId('youtube-player')).toBeNull();
-    expect(screen.getAllByRole('button', { name: 'Ver vídeo' })[0]).toBeTruthy();
+    expect(screen.getAllByRole('button', { name: 'Ver vídeo', includeHiddenElements: true })[0]).toBeTruthy();
   });
 
   it('leaving the screen unmounts the player', async () => {
@@ -427,6 +444,7 @@ describe('TRAIN-14: "Treino concluído"', () => {
 
     expect(await screen.findByText('Treino concluído')).toBeTruthy();
     expect(screen.queryByRole('button', { name: 'Próximo' })).toBeNull();
+    expect(AccessibilityInfo.announceForAccessibility).toHaveBeenCalledWith('Treino concluído');
   });
 
   it('does not show it while one exercise is not saved', async () => {
@@ -504,7 +522,7 @@ describe('navigation-ux: the native bar of the workout', () => {
 
     expect(shownTitles()).toHaveLength(1); // the bar is there, so its "Voltar" is the only one
     expect(screen.getAllByRole('button', { name: 'Voltar' })).toHaveLength(1);
-    expect(screen.queryAllByRole('button', { name: 'Tentar de novo' })).toHaveLength(retry ? 1 : 0);
+    expect(screen.queryAllByRole('button', { name: 'Tentar de novo', includeHiddenElements: true })).toHaveLength(retry ? 1 : 0);
   });
 
   it('NAV-19: "Treino concluído" keeps "Revisar exercícios" and has no "Voltar" in the body', async () => {

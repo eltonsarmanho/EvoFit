@@ -122,7 +122,7 @@ async function signInAndOpen() {
   fake.on('GET', `/diary/exercises/${DATE}`, { data: day });
   const layout = () => createElement(QueryClientProvider, { client }, createElement(Slot));
   const view = await renderRouter({ appDir: APP_DIR, overrides: { _layout: layout } }, { initialUrl: `/training/${DATE}` });
-  await screen.findAllByRole('button', { name: 'Concluir exercício' });
+  await screen.findAllByRole('button', { name: 'Concluir exercício', includeHiddenElements: true });
   return view;
 }
 
@@ -135,14 +135,14 @@ async function runWorkoutFlow() {
   await flush();
   expect(await concludeExercise(2)).toEqual({ ok: true }); // sent: 422, needs attention
   await flush();
-  await waitFor(() => expect(screen.getAllByText('Precisa de atenção')).toHaveLength(1));
+  await waitFor(() => expect(screen.getAllByText('Precisa de atenção', { includeHiddenElements: true })).toHaveLength(1));
   expect(await retryExercise(2)).toBe(true); // sent: 200
   await flush();
   await act(async () => {
     await getOutbox().flushNow(5000); // exercise 1 again: 200
   });
   await flush();
-  await waitFor(() => expect(screen.getAllByText('Salvo no servidor')).toHaveLength(2));
+  await waitFor(() => expect(screen.getAllByText('Salvo no servidor', { includeHiddenElements: true })).toHaveLength(2));
 }
 
 describe('TRAIN-38: console output', () => {

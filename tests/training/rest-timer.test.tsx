@@ -2,6 +2,7 @@ import fs from 'fs';
 import path from 'path';
 
 import { fireEvent, render, screen } from '@testing-library/react-native';
+import { AccessibilityInfo } from 'react-native';
 
 import { RestTimer } from '@/features/training/components/rest-timer';
 
@@ -63,4 +64,18 @@ it('colors come only from the theme (no hexadecimal in the file)', () => {
 
   expect(source).not.toMatch(/#[0-9a-fA-F]{3,8}/);
   expect(source).toContain('useTheme');
+});
+
+describe('HARD-07: the rest is spoken at the start and at the end only', () => {
+  it('announces twice for one rest, whatever the seconds that pass', async () => {
+    const announce = jest.spyOn(AccessibilityInfo, 'announceForAccessibility');
+    announce.mockReset();
+    const view = await render(<RestTimer seconds={60} timer={counting(60)} />);
+    await view.rerender(<RestTimer seconds={60} timer={counting(59)} />);
+    await view.rerender(<RestTimer seconds={60} timer={counting(1)} />);
+    await view.rerender(<RestTimer seconds={60} timer={done()} />);
+
+    expect(announce.mock.calls).toEqual([['Descanso de 60 segundos.'], ['Descanso concluído']]);
+    expect(screen.toJSON()).not.toHaveProperty('props.accessibilityLiveRegion');
+  });
 });

@@ -1,7 +1,8 @@
 import fs from 'fs';
 import path from 'path';
 
-import { fireEvent, render, screen } from '@testing-library/react-native';
+import { act, fireEvent, render, screen } from '@testing-library/react-native';
+import { AccessibilityInfo, Alert } from 'react-native';
 
 import { ExerciseCard } from '@/features/training/components/exercise-card';
 import { useExerciseDraft } from '@/features/training/draft-store';
@@ -269,7 +270,11 @@ describe('TRAIN-29 to TRAIN-31: needs attention', () => {
 
     expect(screen.getByText('Este exercício não pôde ser salvo. Toque para tentar de novo.')).toBeTruthy();
     await fireEvent.press(screen.getByRole('button', { name: 'Tentar de novo' }));
+    const alert = jest.spyOn(Alert, 'alert').mockImplementation(() => undefined);
     await fireEvent.press(screen.getByRole('button', { name: 'Descartar' }));
+    // Nothing is erased before the student confirms (HARD-07, WCAG 3.3.4).
+    expect(actions.discard).not.toHaveBeenCalled();
+    await act(async () => alert.mock.calls[0][2]?.find((button) => button.text === 'Descartar')?.onPress?.());
 
     expect(actions.retry).toHaveBeenCalledTimes(1);
     expect(actions.discard).toHaveBeenCalledTimes(1);
@@ -366,3 +371,17 @@ it('colors come only from the theme (no hexadecimal in the file)', () => {
   expect(source).toContain('useTheme');
 });
 
+
+describe('HARD-07: the screen reader follows the workout', () => {
+  it('moves to the exercise name when the screen advances to this card', async () => {
+    const focus = jest.spyOn(AccessibilityInfo, 'sendAccessibilityEvent').mockImplementation(() => undefined);
+    draft();
+    const view = await render(<ExerciseCard exercise={exercise} />);
+    expect(focus).not.toHaveBeenCalled();
+
+    await view.rerender(<ExerciseCard exercise={exercise} takeFocus />);
+
+    expect(focus).toHaveBeenCalledTimes(1);
+    expect(focus).toHaveBeenCalledWith(expect.anything(), 'focus');
+  });
+});

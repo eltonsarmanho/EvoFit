@@ -1,6 +1,15 @@
 import { useIsFocused, useLocalSearchParams } from 'expo-router';
 import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react';
-import { ActivityIndicator, FlatList, ScrollView, StyleSheet, Text, View, useWindowDimensions } from 'react-native';
+import {
+  AccessibilityInfo,
+  ActivityIndicator,
+  FlatList,
+  ScrollView,
+  StyleSheet,
+  Text,
+  View,
+  useWindowDimensions,
+} from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { StackHeader } from '@/components/navigation/stack-header';
@@ -32,6 +41,12 @@ export default function TrainingRoute() {
   const listRef = useRef<FlatList<DayExercise>>(null);
   const [index, setIndex] = useState(0);
   const [reviewing, setReviewing] = useState(false);
+  // The card the screen reader should move to, after an exercise is concluded.
+  const [focusCard, setFocusCard] = useState<number | null>(null);
+  const finished = workout.status === 'ready' && workout.allSaved && !reviewing;
+  useEffect(() => {
+    if (finished) AccessibilityInfo.announceForAccessibility('Treino concluído');
+  }, [finished]);
 
   // Leaving the screen forgets the open workout; the stored draft stays on the device.
   useEffect(() => closeWorkout, []);
@@ -48,6 +63,7 @@ export default function TrainingRoute() {
   const goTo = useCallback(
     (target: number) => {
       if (target < 0 || target >= total) return;
+      setFocusCard(null);
       setIndex(target);
       listRef.current?.scrollToIndex({ index: target, animated: true });
     },
@@ -122,9 +138,22 @@ export default function TrainingRoute() {
           setIndex(Math.min(Math.max(next, 0), Math.max(0, total - 1)));
         }}
         renderItem={({ item, index: position }) => (
-          <View style={{ width }}>
+          // The pages out of view are hidden from the screen reader, which would read repeated names.
+          <View
+            testID={`exercise-page-${position}`}
+            style={{ width }}
+            accessibilityElementsHidden={position !== current}
+            importantForAccessibility={position === current ? 'auto' : 'no-hide-descendants'}>
             <ScrollView keyboardShouldPersistTaps="handled" contentContainerStyle={side}>
-              <ExerciseCard exercise={item} onConcluded={() => goTo(position + 1)} active={position === current && focused} />
+              <ExerciseCard
+                exercise={item}
+                onConcluded={() => {
+                  goTo(position + 1);
+                  if (position + 1 < total) setFocusCard(position + 1);
+                }}
+                active={position === current && focused}
+                takeFocus={focusCard === position}
+              />
             </ScrollView>
           </View>
         )}
