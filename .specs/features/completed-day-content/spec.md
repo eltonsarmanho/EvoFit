@@ -1,6 +1,6 @@
 # completed-day-content Specification
 
-**Status: aguardando aprovação** (escrita em 2026-12-07). Muda o servidor (repositório privado) e o banco. O app não muda.
+**Status: aprovada em 2026-12-07**. Muda o servidor (repositório privado) e o banco. O app não muda.
 
 ## Problem Statement
 
@@ -27,11 +27,11 @@ A marca de concluído já é permanente, mas o conteúdo do dia não. Se o profe
 | --------------------- | -------------- | --------- | ---------- |
 | Conteúdo do dia concluído | Guardado no momento da conclusão | Decisão do responsável em 2026-12-07 | y |
 | Registros do dia concluído | Podem ser corrigidos, não apagados | Decisão do responsável em 2026-12-07 | y |
-| Nome do treino, nome e vídeo do exercício | Mostram os atuais | Corrigir um nome ou trocar um vídeo ruim deve valer também no histórico | n |
-| Deixar a carga em branco | É uma correção permitida | Em branco significa peso do corpo | n |
-| Datas já concluídas na publicação | Guardam os exercícios atuais do treino e os que têm registro no dia | É a única informação que existe sobre elas | n |
+| Nome do treino, nome e vídeo do exercício | Mostram os atuais | Corrigir um nome ou trocar um vídeo ruim deve valer também no histórico | y |
+| Deixar a carga em branco | É uma correção permitida | Em branco significa peso do corpo | y |
+| Datas já concluídas na publicação | Guardam os exercícios atuais do treino e os que têm registro no dia | É a única informação que existe sobre elas | y |
 
-**Open questions:** none - all resolved or logged above. As linhas com "n" precisam do seu aceite.
+**Open questions:** none - all resolved or logged above. Todas aceitas pelo responsável.
 
 ---
 
@@ -82,15 +82,15 @@ A marca de concluído já é permanente, mas o conteúdo do dia não. Se o profe
 
 | Requirement ID | Story | Phase | Status |
 | -------------- | ----- | ----- | ------ |
-| DAY-01 | P1: Congelado | - | Pending |
-| DAY-02 | P1: Congelado | - | Pending |
-| DAY-03 | P1: Congelado | - | Pending |
-| DAY-04 | P1: Congelado | - | Pending |
-| DAY-05 | P1: Congelado | - | Pending |
-| DAY-06 | P1: Congelado | - | Pending |
-| DAY-07 | P1: Congelado | - | Pending |
+| DAY-01 | P1: Congelado | Execute | Implemented (não publicado) |
+| DAY-02 | P1: Congelado | Execute | Implemented (não publicado) |
+| DAY-03 | P1: Congelado | Execute | Implemented (não publicado) |
+| DAY-04 | P1: Congelado | Execute | Implemented (não publicado) |
+| DAY-05 | P1: Congelado | Execute | Implemented (não publicado) |
+| DAY-06 | P1: Congelado | Execute | Implemented (não publicado) |
+| DAY-07 | P1: Congelado | Execute | Implemented (não publicado) |
 
-**Coverage:** 7 total, 0 mapped to tasks, 7 unmapped
+**Coverage:** 7 total, 7 mapped to tasks, 0 unmapped
 
 ---
 
