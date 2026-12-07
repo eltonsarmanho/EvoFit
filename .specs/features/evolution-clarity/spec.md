@@ -104,6 +104,18 @@ O teste em aparelho da aba Evolução mostrou que um aluno leigo não entende os
 
 ---
 
+### P2: Escolher a data sem digitar
+
+**User Story**: As a aluno, I want escolher a data no calendário do celular so that eu não precise saber o formato.
+
+**Acceptance Criteria**:
+
+1. WHEN o aluno registra ou edita uma medição THEN the system SHALL oferecer a data no seletor nativo (compacto no iPhone, calendário em janela no Android, conforme [HIG](https://developer.apple.com/design/human-interface-guidelines/pickers) e [Material 3](https://m3.material.io/components/date-pickers/overview)), sem permitir um dia futuro.  <!-- ECL-16 -->
+
+**Independent Test**: registrar uma medição de ontem sem usar o teclado para a data.
+
+---
+
 ## Edge Cases
 
 - IF o aluno abre a edição e a medição some do histórico recarregado THEN the system SHALL fechar o formulário e mostrar "Esta medição não existe mais. Atualize a lista.".
@@ -151,5 +163,6 @@ O teste em aparelho da aba Evolução mostrou que um aluno leigo não entende os
 | ECL-13 | P1: Corrigir e excluir | Execute | Verified |
 | ECL-14 | P1: Corrigir e excluir | Execute | Verified |
 | ECL-15 | P1: Corrigir e excluir | Execute | Verified |
+| ECL-16 | P2: Escolher a data | Execute | Implemented |
 
 **Coverage:** 15 total, 15 mapped to tasks (T1-T8), 0 unmapped, 15 verified (`validation.md`).

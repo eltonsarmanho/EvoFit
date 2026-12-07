@@ -3,6 +3,7 @@ import { Alert, Text, View } from 'react-native';
 
 import { Button } from '@/components/ui/button';
 import { CancelButton } from '@/components/ui/cancel-button';
+import { DateField } from '@/components/ui/date-field';
 import { TextField } from '@/components/ui/text-field';
 import {
   editInitial,
@@ -45,14 +46,7 @@ function Fields({
 }: Pick<ReturnType<typeof useFields>, 'input' | 'errors' | 'change'>) {
   return (
     <>
-      <TextField
-        label="Data (AAAA-MM-DD)"
-        value={input.date}
-        onChangeText={change('date')}
-        error={errors.date}
-        keyboardType="numbers-and-punctuation"
-        autoCorrect={false}
-      />
+      <DateField label="Data da medição" value={input.date} onChange={change('date')} error={errors.date} />
       <TextField
         label="Peso (kg)"
         value={input.weight}

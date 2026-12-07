@@ -1,3 +1,4 @@
+import { localIsoDate } from '@/features/training/domain/dates';
 import fs from 'fs';
 import path from 'path';
 
@@ -19,6 +20,9 @@ import { migrate } from '@/services/local-store/migrations';
 
 import { createSqliteDb, type TestDb } from '../support/sqlite-db';
 import { unrefQueryTimers } from '../support/unref-query-timers';
+
+/** The day the native picker is showing. */
+const chosenDate = () => localIsoDate(screen.getByTestId('date-picker').props.value);
 
 unrefQueryTimers();
 
@@ -84,7 +88,7 @@ describe('MeasurementForm fields (EVO-12)', () => {
   it('has visible labels, today as the date, numeric keyboards and the save button', async () => {
     await open();
 
-    expect(screen.getByLabelText('Data (AAAA-MM-DD)').props.value).toBe('2026-12-06');
+    expect(chosenDate()).toBe('2026-12-06');
     expect(screen.getByText('Peso (kg)')).toBeTruthy();
     expect(screen.getByText('Gordura corporal (%, opcional)')).toBeTruthy();
     expect(screen.getByText('Cintura (cm, opcional)')).toBeTruthy();
@@ -99,7 +103,7 @@ describe('MeasurementForm fields (EVO-12)', () => {
     jest.setSystemTime(new Date(2026, 11, 7, 0, 5, 0));
     await type('Peso (kg)', '72');
 
-    expect(screen.getByLabelText('Data (AAAA-MM-DD)').props.value).toBe('2026-12-06');
+    expect(chosenDate()).toBe('2026-12-06');
   });
 
   it('"Cancelar" closes without calling the API', async () => {
@@ -126,7 +130,6 @@ describe('MeasurementForm validation (EVO-13)', () => {
     ['Peso (kg)', 'abc', 'Peso inválido.'],
     ['Gordura corporal (%, opcional)', '100,1', 'A gordura deve ficar entre 0 e 100%.'],
     ['Cintura (cm, opcional)', '301', 'A cintura deve ficar entre 0 e 300 cm.'],
-    ['Data (AAAA-MM-DD)', '2026-12-07', 'A data não pode ser futura.'],
   ])('%s = "%s" shows "%s" next to the field and does not send', async (label, value, message) => {
     await open();
     if (label !== 'Peso (kg)') await type('Peso (kg)', '72');
@@ -137,6 +140,17 @@ describe('MeasurementForm validation (EVO-13)', () => {
     expect(screen.getByText(message)).toBeTruthy();
     expect(create).not.toHaveBeenCalled();
     expect(onRegistered).not.toHaveBeenCalled();
+  });
+
+  it('a future day that reaches the form shows "A data não pode ser futura." and does not send', async () => {
+    await open();
+    await type('Peso (kg)', '72');
+    await fireEvent(screen.getByTestId('date-picker'), 'valueChange', {}, new Date(2026, 11, 7));
+
+    await save();
+
+    expect(screen.getByText('A data não pode ser futura.')).toBeTruthy();
+    expect(create).not.toHaveBeenCalled();
   });
 
   it('editing a field clears its error', async () => {
@@ -301,7 +315,7 @@ describe('EditMeasurementForm (ECL-08..14)', () => {
     await edit();
 
     expect(screen.getByRole('header', { name: 'Editar medição' })).toBeTruthy();
-    expect(screen.getByLabelText('Data (AAAA-MM-DD)').props.value).toBe('2026-12-01');
+    expect(chosenDate()).toBe('2026-12-01');
     expect(screen.getByLabelText('Peso (kg)').props.value).toBe('72,5');
     expect(screen.getByLabelText('Gordura corporal (%, opcional)').props.value).toBe('18,2');
     expect(screen.getByLabelText('Cintura (cm, opcional)').props.value).toBe('80');

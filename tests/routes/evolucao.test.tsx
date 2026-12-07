@@ -1,3 +1,4 @@
+import { localIsoDate } from '@/features/training/domain/dates';
 import fs from 'fs';
 import path from 'path';
 
@@ -23,6 +24,9 @@ import { queryClient } from '@/services/query/query-client';
 import { shownTitles } from '../support/stack-header';
 import { createSqliteDb, type TestDb } from '../support/sqlite-db';
 import { unrefQueryTimers } from '../support/unref-query-timers';
+
+/** The day the native picker is showing. */
+const chosenDate = () => localIsoDate(screen.getByTestId('date-picker').props.value);
 
 unrefQueryTimers();
 
@@ -322,7 +326,7 @@ describe('EVO-12, EVO-14, EVO-15: registering from Corpo', () => {
   it('opens the form with today, sends once, closes with "Medição registrada." and reloads the history', async () => {
     createMock.mockResolvedValue(undefined);
     await openForm();
-    expect(screen.getByLabelText('Data (AAAA-MM-DD)').props.value).toBe('2026-12-04');
+    expect(chosenDate()).toBe('2026-12-04');
     historyMock.mockClear();
     historyMock.mockResolvedValue(oneMeasurement);
 
@@ -386,7 +390,7 @@ describe('ECL-08..14: editing and deleting from Corpo', () => {
   it('opens filled, saves only the change, says "Medição atualizada." and shows the reloaded list', async () => {
     updateMock.mockResolvedValue(undefined);
     await openEdit();
-    expect(screen.getByLabelText('Data (AAAA-MM-DD)').props.value).toBe('2026-12-04');
+    expect(chosenDate()).toBe('2026-12-04');
     expect(screen.getByLabelText('Peso (kg)').props.value).toBe('72,5');
     historyMock.mockResolvedValue(edited);
 
@@ -504,7 +508,7 @@ describe('ECL-08..14: editing and deleting from Corpo', () => {
     await fireEvent.press(await screen.findByRole('button', { name: 'Registrar medição' }));
 
     expect(screen.getByLabelText('Peso (kg)').props.value).toBe('');
-    expect(screen.getByLabelText('Data (AAAA-MM-DD)').props.value).toBe('2026-12-04');
+    expect(chosenDate()).toBe('2026-12-04');
     expect(screen.queryByRole('button', { name: 'Excluir medição' })).toBeNull();
   });
 
