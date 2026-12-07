@@ -45,8 +45,8 @@ import {
   ratioText,
   statusCopy,
   WEEK_HELP,
-  zoneTitle,
   ZONE_HELP,
+  zoneTitle,
   type StatusIcon,
 } from "@/features/evolution/domain/copy";
 import { formatDate, formatNumber } from "@/features/evolution/domain/format";
@@ -59,7 +59,7 @@ import { useTheme } from "@/theme/use-theme";
 
 export const EMPTY_TEXT =
   "Sem atividades de dispositivo neste período. Conecte seu relógio pelo site para ver seu esforço.";
-export const ADVICE_TEXT = "Orientação geral; fale com seu treinador.";
+export const ADVICE_TEXT = "Orientação geral: fale com seu treinador.";
 
 const zoneColor = (zone: number) => `zone${zone}` as keyof ThemeColors;
 
@@ -313,9 +313,14 @@ export function TrainingView({ days, onChangeDays, reads }: TrainingViewProps) {
         render={(data, period) => {
           // A stored copy knows nothing about the days after it was read.
           const until = new Date(
-            weekly?.read.source === "cache" ? weekly.read.fetchedAt : Date.now(),
+            weekly?.read.source === "cache"
+              ? weekly.read.fetchedAt
+              : Date.now(),
           );
-          const stacks = fillWeeks(weeklyStacks(data.data), localIsoDate(until));
+          const stacks = fillWeeks(
+            weeklyStacks(data.data),
+            localIsoDate(until),
+          );
           if (stacks.length === 0) return null;
           return {
             summary: weeklySummary(stacks, period),
@@ -364,13 +369,22 @@ function StatusBlock({ status, date, ratio }: StatusBlockProps) {
     <View
       style={[
         styles.status,
-        { borderLeftColor: colors[color], paddingLeft: spacing.md, gap: spacing.xs },
+        {
+          borderLeftColor: colors[color],
+          paddingLeft: spacing.md,
+          gap: spacing.xs,
+        },
       ]}
     >
       <View style={[styles.statusRow, { gap: spacing.sm }]}>
         <Icon size={20} color={colors[color]} />
         <Text
-          style={[typography.body, styles.strong, styles.fill, { color: colors.text }]}
+          style={[
+            typography.body,
+            styles.strong,
+            styles.fill,
+            { color: colors.text },
+          ]}
         >
           {title}
         </Text>
@@ -382,7 +396,9 @@ function StatusBlock({ status, date, ratio }: StatusBlockProps) {
       )}
       <Text style={[typography.body, { color: colors.text }]}>{message}</Text>
       {ratioLine ? (
-        <Text style={[typography.body, { color: colors.text }]}>{ratioLine}</Text>
+        <Text style={[typography.body, { color: colors.text }]}>
+          {ratioLine}
+        </Text>
       ) : null}
       {outdated || status === "high" ? null : (
         <Text style={[typography.caption, { color: colors.textMuted }]}>
@@ -470,9 +486,14 @@ function WeeklyContent({ stacks }: { stacks: WeekStack[] }) {
         {detail.rows.map((row) => (
           <View key={row.zone} style={[styles.statusRow, { gap: spacing.sm }]}>
             <View
-              style={[styles.dot, { backgroundColor: colors[zoneColor(row.zone)] }]}
+              style={[
+                styles.dot,
+                { backgroundColor: colors[zoneColor(row.zone)] },
+              ]}
             />
-            <Text style={[typography.body, styles.fill, { color: colors.text }]}>
+            <Text
+              style={[typography.body, styles.fill, { color: colors.text }]}
+            >
               {row.text}
             </Text>
           </View>
@@ -516,5 +537,10 @@ const styles = StyleSheet.create({
   status: { borderLeftWidth: 4 },
   statusRow: { flexDirection: "row", alignItems: "center" },
   dot: { width: 12, height: 12, borderRadius: 6 },
-  step: { width: 44, height: 44, alignItems: "center", justifyContent: "center" },
+  step: {
+    width: 44,
+    height: 44,
+    alignItems: "center",
+    justifyContent: "center",
+  },
 });

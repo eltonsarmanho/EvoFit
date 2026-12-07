@@ -425,11 +425,11 @@ Correções da segunda verificação (`validation.md`). A lacuna dos ícones de 
 
 **Done when**:
 
-- [ ] Diz o que cada status sugere e que no limite o número arredondado pode parecer da faixa ao lado; ícones asseridos
-- [ ] Gate (full) e commit atômico, sem push
+- [x] Diz o que cada status sugere e que no limite o número arredondado pode parecer da faixa ao lado; ícones asseridos
+- [x] Gate (full) e commit atômico, sem push
 
 **Commit**: `fix(evolution): complete the load help`
-**Status**: Pending
+**Status**: Done
 
 ---
 

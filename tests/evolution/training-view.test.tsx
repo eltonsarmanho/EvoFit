@@ -190,7 +190,7 @@ describe("TrainingView with data (EVO-02..04, EVO-07)", () => {
     expect(screen.getByText("1,24× o seu habitual")).toBeTruthy();
     expect(screen.getByText("até o seu último treino, em 02/12")).toBeTruthy();
     expect(screen.getByText(ADVICE_TEXT)).toBeTruthy();
-    expect(ADVICE_TEXT).toBe("Orientação geral; fale com seu treinador.");
+    expect(ADVICE_TEXT).toBe("Orientação geral: fale com seu treinador.");
     expect(screen.getByText("Últimos 7 dias")).toBeTruthy();
     expect(screen.getByText("Média de 4 semanas")).toBeTruthy();
   });
@@ -256,57 +256,86 @@ describe("TrainingView with data (EVO-02..04, EVO-07)", () => {
 
     expect(await screen.findByText("Ainda sem referência")).toBeTruthy();
     expect(
-      screen.getByText("São necessárias algumas semanas de treino para comparar."),
+      screen.getByText(
+        "São necessárias algumas semanas de treino para comparar.",
+      ),
     ).toBeTruthy();
     expect(screen.getByText("até o seu último treino, em 01/12")).toBeTruthy();
     expect(screen.queryByText(/× o seu habitual/)).toBeNull();
   });
 
   it.each([
-    ["optimal", "Ritmo equilibrado", "Seu esforço recente está de acordo com o que você vem treinando."],
-    ["low", "Abaixo do seu ritmo", "Você treinou menos que o habitual. Pode retomar aos poucos."],
-    ["moderate", "Esforço subindo", "Seu esforço recente passou um pouco do habitual. Evite aumentar mais por enquanto."],
+    [
+      "optimal",
+      "Ritmo equilibrado",
+      "Seu esforço recente está de acordo com o que você vem treinando.",
+    ],
+    [
+      "low",
+      "Abaixo do seu ritmo",
+      "Você treinou menos que o habitual. Pode retomar aos poucos.",
+    ],
+    [
+      "moderate",
+      "Esforço subindo",
+      "Seu esforço recente passou um pouco do habitual. Evite aumentar mais por enquanto.",
+    ],
     [
       "high",
       "Esforço muito acima do habitual",
       "Aumentos bruscos de esforço podem aumentar a chance de lesão e de cansaço excessivo. Considere aliviar e fale com seu treinador.",
     ],
-  ] as const)('shows the status %s as "%s" with its sentence (ECL-02)', async (status, text, message) => {
-    answer(30, {
-      ...happy,
-      load: { data: [point("2026-12-01", 5, 4, 1.1, status)] },
-    });
-    await render(<Harness />, { wrapper });
+  ] as const)(
+    'shows the status %s as "%s" with its sentence (ECL-02)',
+    async (status, text, message) => {
+      answer(30, {
+        ...happy,
+        load: { data: [point("2026-12-01", 5, 4, 1.1, status)] },
+      });
+      await render(<Harness />, { wrapper });
 
-    expect(await screen.findByText(text)).toBeTruthy();
-    expect(screen.getByText(message)).toBeTruthy();
-    expect(screen.getByText("1,10× o seu habitual")).toBeTruthy();
-    // The sentence of `high` already says to talk to the trainer, so the advice line is not repeated.
-    expect(screen.queryAllByText(ADVICE_TEXT)).toHaveLength(status === "high" ? 0 : 1);
-  });
+      expect(await screen.findByText(text)).toBeTruthy();
+      expect(screen.getByText(message)).toBeTruthy();
+      expect(screen.getByText("1,10× o seu habitual")).toBeTruthy();
+      // The sentence of `high` already says to talk to the trainer, so the advice line is not repeated.
+      expect(screen.queryAllByText(ADVICE_TEXT)).toHaveLength(
+        status === "high" ? 0 : 1,
+      );
+    },
+  );
 });
 
 describe("TrainingView status and the age of the last record (ECL-02)", () => {
   const OUTDATED = "Sem treinos recentes";
 
   it("more than 7 days without records: a neutral state, no server status, ratio or advice", async () => {
-    answer(30, { ...happy, load: { data: [point("2026-11-24", 5, 4, 1.0, "optimal")] } });
+    answer(30, {
+      ...happy,
+      load: { data: [point("2026-11-24", 5, 4, 1.0, "optimal")] },
+    });
     await render(<Harness />, { wrapper });
 
     const title = await screen.findByText(OUTDATED);
     expect(
-      screen.getByText("Seu último registro foi em 24/11. O ritmo volta a ser calculado quando você treinar de novo."),
+      screen.getByText(
+        "Seu último registro foi em 24/11. O ritmo volta a ser calculado quando você treinar de novo.",
+      ),
     ).toBeTruthy();
     expect(screen.queryByText("Ritmo equilibrado")).toBeNull();
     expect(screen.queryByText(/× o seu habitual/)).toBeNull();
     expect(screen.queryByText(/até o seu último treino, em/)).toBeNull();
     expect(screen.queryByText(ADVICE_TEXT)).toBeNull();
     expect(title.parent!.children.length).toBe(2); // the icon and the title
-    expect(StyleSheet.flatten(title.parent!.parent!.props.style).borderLeftColor).toBe(palette.light.textMuted);
+    expect(
+      StyleSheet.flatten(title.parent!.parent!.props.style).borderLeftColor,
+    ).toBe(palette.light.textMuted);
   });
 
   it("exactly 7 days old is still recent: the status, dated by the last workout", async () => {
-    answer(30, { ...happy, load: { data: [point("2026-11-25", 5, 4, 1.0, "optimal")] } });
+    answer(30, {
+      ...happy,
+      load: { data: [point("2026-11-25", 5, 4, 1.0, "optimal")] },
+    });
     await render(<Harness />, { wrapper });
 
     expect(await screen.findByText("Ritmo equilibrado")).toBeTruthy();
@@ -404,7 +433,9 @@ describe("TrainingView states (EVO-06)", () => {
     expect(
       await screen.findByText("Não foi possível carregar este gráfico."),
     ).toBeTruthy();
-    expect(screen.getByLabelText("Carregando Esforço dos seus treinos")).toBeTruthy();
+    expect(
+      screen.getByLabelText("Carregando Esforço dos seus treinos"),
+    ).toBeTruthy();
     expect(screen.getByLabelText(/^Semana de 30\/11/)).toBeTruthy();
     expect(screen.getAllByText("Tentar de novo")).toHaveLength(1);
   });
@@ -515,7 +546,9 @@ describe("TrainingView period (EVO-01, EVO-05)", () => {
     ).toBeTruthy();
     // the 30 day value is gone: in 90 days that week is only the empty bar up to today (ECL-06)
     expect(screen.queryByLabelText(/^Semana de 30\/11: 12 /)).toBeNull();
-    expect(screen.getByLabelText("Semana de 30/11: 0 pontos de esforço")).toBeTruthy();
+    expect(
+      screen.getByLabelText("Semana de 30/11: 0 pontos de esforço"),
+    ).toBeTruthy();
     expect(
       screen.getAllByRole("header", { name: /nos últimos 90 dias/ }),
     ).toHaveLength(2);
@@ -644,7 +677,10 @@ describe("TrainingView theme (EVO-21)", () => {
 
 const weekly3: WeeklyLoad = {
   data: [
-    { date: "2026-11-16", zones: [{ zona: "Recuperação Ativa (Zona 1)", trimp: 40 }] },
+    {
+      date: "2026-11-16",
+      zones: [{ zona: "Recuperação Ativa (Zona 1)", trimp: 40 }],
+    },
     {
       date: "2026-11-23",
       zones: [
@@ -652,12 +688,16 @@ const weekly3: WeeklyLoad = {
         { zona: "Recuperação Ativa (Zona 1)", trimp: 408 },
       ],
     },
-    { date: "2026-11-30", zones: [{ zona: "Aeróbico Leve (Zona 2)", trimp: 12 }] },
+    {
+      date: "2026-11-30",
+      zones: [{ zona: "Aeróbico Leve (Zona 2)", trimp: 12 }],
+    },
   ],
 };
 const LATEST_HEADING = "Semana de 30/11 a 06/12: 12 pontos";
 const MIDDLE_HEADING = "Semana de 23/11 a 29/11: 528 pontos";
-const FORBIDDEN = /ACWR|Risco alto|Carga aguda|Carga crônica|Carga por semana|Carga de treino/;
+const FORBIDDEN =
+  /ACWR|Risco alto|Carga aguda|Carga crônica|Carga por semana|Carga de treino/;
 
 describe("TrainingView plain language (ECL-01, ECL-02, ECL-04, ECL-05)", () => {
   it("names the three blocks and says what each one shows, with the unit", async () => {
@@ -666,18 +706,25 @@ describe("TrainingView plain language (ECL-01, ECL-02, ECL-04, ECL-05)", () => {
     await screen.findByText("Ritmo equilibrado");
 
     for (const [title, subtitle] of [
-      ["Esforço dos seus treinos", "Compara os últimos 7 dias com a sua média das últimas 4 semanas."],
+      [
+        "Esforço dos seus treinos",
+        "Compara os últimos 7 dias com a sua média das últimas 4 semanas.",
+      ],
       ["Intensidade", "Quantas sessões em cada nível de esforço do coração."],
       [
         "Esforço por semana",
         "Pontos de esforço de cada semana, divididos por nível de esforço do coração.",
       ],
     ]) {
-      expect(screen.getByRole("header", { name: new RegExp(`^${title}`) })).toBeTruthy();
+      expect(
+        screen.getByRole("header", { name: new RegExp(`^${title}`) }),
+      ).toBeTruthy();
       expect(screen.getByText(subtitle)).toBeTruthy();
     }
     expect(screen.getByText("pontos de esforço")).toBeTruthy(); // weekly axis unit
-    const unit = screen.getByTestId("y-unit").children[0] as unknown as { props: { content: string } };
+    const unit = screen.getByTestId("y-unit").children[0] as unknown as {
+      props: { content: string };
+    };
     expect(unit.props.content).toBe("pontos de esforço"); // load axis unit
   });
 
@@ -697,7 +744,10 @@ describe("TrainingView plain language (ECL-01, ECL-02, ECL-04, ECL-05)", () => {
   );
 
   it("marks each status with an icon besides its title and a token color on the accent", async () => {
-    answer(30, { ...happy, load: { data: [point("2026-12-01", 5, 4, 1.6, "high")] } });
+    answer(30, {
+      ...happy,
+      load: { data: [point("2026-12-01", 5, 4, 1.6, "high")] },
+    });
     await render(<Harness />, { wrapper });
 
     const title = await screen.findByText("Esforço muito acima do habitual");
@@ -724,20 +774,33 @@ describe('TrainingView "Como ler" (ECL-03, ECL-04)', () => {
 
     const buttons = screen.getAllByRole("button", { name: /^Como ler/ });
     expect(buttons).toHaveLength(3);
-    for (const button of buttons) expect(button.props.accessibilityState.expanded).toBe(false);
+    for (const button of buttons)
+      expect(button.props.accessibilityState.expanded).toBe(false);
     expect(screen.queryByText(/ACWR/)).toBeNull();
 
-    await fireEvent.press(screen.getByRole("button", { name: "Como ler: esforço dos seus treinos" }));
+    await fireEvent.press(
+      screen.getByRole("button", {
+        name: "Como ler: esforço dos seus treinos",
+      }),
+    );
     expect(screen.getByText(/ACWR/)).toBeTruthy();
     expect(screen.getByText(/TRIMP/)).toBeTruthy();
 
-    await fireEvent.press(screen.getByRole("button", { name: "Como ler: zonas de esforço do coração" }));
+    await fireEvent.press(
+      screen.getByRole("button", {
+        name: "Como ler: zonas de esforço do coração",
+      }),
+    );
     expect(
-      screen.getByText(/compara a frequência cardíaca média da sessão com a frequência máxima da própria sessão/),
+      screen.getByText(
+        /compara a frequência cardíaca média da sessão com a frequência máxima da própria sessão/,
+      ),
     ).toBeTruthy();
     expect(screen.getByText(/90% ou mais/)).toBeTruthy();
 
-    await fireEvent.press(screen.getByRole("button", { name: "Como ler: esforço por semana" }));
+    await fireEvent.press(
+      screen.getByRole("button", { name: "Como ler: esforço por semana" }),
+    );
     expect(screen.getByText(/Cada barra é uma semana/)).toBeTruthy();
   });
 });
@@ -751,7 +814,9 @@ describe("TrainingView weekly detail (ECL-05, ECL-06, ECL-07)", () => {
     expect(screen.getByText("(semana em andamento)")).toBeTruthy();
     expect(screen.getAllByText("Zona 2 · Leve: 12 pontos")).toHaveLength(1);
     expect(screen.queryByText(/Zona 3 · Moderada: /)).toBeNull();
-    expect(screen.getByTestId("column-2026-11-30").props.accessibilityState.selected).toBe(true);
+    expect(
+      screen.getByTestId("column-2026-11-30").props.accessibilityState.selected,
+    ).toBe(true);
   });
 
   it("a tap on another week changes the card, the selection and drops the in-progress note", async () => {
@@ -766,8 +831,12 @@ describe("TrainingView weekly detail (ECL-05, ECL-06, ECL-07)", () => {
     expect(screen.getByText("Zona 1 · Muito leve: 408 pontos")).toBeTruthy();
     expect(screen.getByText("Zona 3 · Moderada: 120 pontos")).toBeTruthy();
     expect(screen.queryByText("(semana em andamento)")).toBeNull();
-    expect(screen.getByTestId("column-2026-11-23").props.accessibilityState.selected).toBe(true);
-    expect(screen.getByTestId("column-2026-11-30").props.accessibilityState.selected).toBe(false);
+    expect(
+      screen.getByTestId("column-2026-11-23").props.accessibilityState.selected,
+    ).toBe(true);
+    expect(
+      screen.getByTestId("column-2026-11-30").props.accessibilityState.selected,
+    ).toBe(false);
   });
 
   it("the previous and next buttons (44 pt) move the selection and stop at the ends", async () => {
@@ -775,17 +844,33 @@ describe("TrainingView weekly detail (ECL-05, ECL-06, ECL-07)", () => {
     await render(<Harness />, { wrapper });
     await screen.findByText(LATEST_HEADING);
 
-    expect(screen.getByRole("button", { name: "Próxima semana" }).props.accessibilityState.disabled).toBe(true);
-    expect(StyleSheet.flatten(screen.getByRole("button", { name: "Semana anterior" }).props.style)).toMatchObject({
+    expect(
+      screen.getByRole("button", { name: "Próxima semana" }).props
+        .accessibilityState.disabled,
+    ).toBe(true);
+    expect(
+      StyleSheet.flatten(
+        screen.getByRole("button", { name: "Semana anterior" }).props.style,
+      ),
+    ).toMatchObject({
       width: 44,
       height: 44,
     });
-    await fireEvent.press(screen.getByRole("button", { name: "Semana anterior" }));
+    await fireEvent.press(
+      screen.getByRole("button", { name: "Semana anterior" }),
+    );
     expect(screen.getByText(MIDDLE_HEADING)).toBeTruthy();
-    await fireEvent.press(screen.getByRole("button", { name: "Semana anterior" }));
+    await fireEvent.press(
+      screen.getByRole("button", { name: "Semana anterior" }),
+    );
     expect(screen.getByText("Semana de 16/11 a 22/11: 40 pontos")).toBeTruthy();
-    expect(screen.getByRole("button", { name: "Semana anterior" }).props.accessibilityState.disabled).toBe(true);
-    await fireEvent.press(screen.getByRole("button", { name: "Próxima semana" }));
+    expect(
+      screen.getByRole("button", { name: "Semana anterior" }).props
+        .accessibilityState.disabled,
+    ).toBe(true);
+    await fireEvent.press(
+      screen.getByRole("button", { name: "Próxima semana" }),
+    );
     expect(screen.getByText(MIDDLE_HEADING)).toBeTruthy();
   });
 
@@ -795,21 +880,36 @@ describe("TrainingView weekly detail (ECL-05, ECL-06, ECL-07)", () => {
 
     expect(await screen.findByText(LATEST_HEADING)).toBeTruthy();
     expect(screen.getAllByTestId(/^column-/)).toHaveLength(1);
-    expect(screen.getByRole("button", { name: "Próxima semana" }).props.accessibilityState.disabled).toBe(true);
-    expect(screen.getByRole("button", { name: "Semana anterior" }).props.accessibilityState.disabled).toBe(true);
+    expect(
+      screen.getByRole("button", { name: "Próxima semana" }).props
+        .accessibilityState.disabled,
+    ).toBe(true);
+    expect(
+      screen.getByRole("button", { name: "Semana anterior" }).props
+        .accessibilityState.disabled,
+    ).toBe(true);
   });
 
   const NO_WORKOUT = "Nenhum treino com frequência cardíaca nesta semana.";
-  const columns = () => screen.getAllByTestId(/^column-/).map((column) => column.props.testID);
+  const columns = () =>
+    screen.getAllByTestId(/^column-/).map((column) => column.props.testID);
 
   it("shows the weeks without training as empty bars up to today, each saying so", async () => {
     answer(30, { ...happy, weekly: { data: [weekly3.data[0]] } });
     await render(<Harness />, { wrapper });
 
-    expect(await screen.findByText("Semana de 30/11 a 06/12: 0 pontos")).toBeTruthy();
+    expect(
+      await screen.findByText("Semana de 30/11 a 06/12: 0 pontos"),
+    ).toBeTruthy();
     expect(screen.getByText(NO_WORKOUT)).toBeTruthy();
-    expect(columns()).toEqual(["column-2026-11-16", "column-2026-11-23", "column-2026-11-30"]);
-    expect(screen.getByLabelText("Semana de 23/11: 0 pontos de esforço")).toBeTruthy();
+    expect(columns()).toEqual([
+      "column-2026-11-16",
+      "column-2026-11-23",
+      "column-2026-11-30",
+    ]);
+    expect(
+      screen.getByLabelText("Semana de 23/11: 0 pontos de esforço"),
+    ).toBeTruthy();
 
     await fireEvent.press(screen.getByTestId("column-2026-11-16"));
     expect(screen.getByText("Semana de 16/11 a 22/11: 40 pontos")).toBeTruthy();
@@ -818,12 +918,20 @@ describe("TrainingView weekly detail (ECL-05, ECL-06, ECL-07)", () => {
 
   it("a stored copy is filled only up to the week of the day it was read", async () => {
     const at = new Date(2026, 10, 25, 12, 0, 0).getTime();
-    await putResponse(mockDb, "7", "charts:training-load:30", { data: [weekly3.data[0]] }, at);
+    await putResponse(
+      mockDb,
+      "7",
+      "charts:training-load:30",
+      { data: [weekly3.data[0]] },
+      at,
+    );
     answer(30, happy);
     weeklyMock.mockRejectedValue(new AppApiError("network"));
     await render(<Harness />, { wrapper });
 
-    expect(await screen.findByText("Semana de 23/11 a 29/11: 0 pontos")).toBeTruthy();
+    expect(
+      await screen.findByText("Semana de 23/11 a 29/11: 0 pontos"),
+    ).toBeTruthy();
     expect(columns()).toEqual(["column-2026-11-16", "column-2026-11-23"]);
   });
 
@@ -843,7 +951,16 @@ describe("TrainingView weekly detail (ECL-05, ECL-06, ECL-07)", () => {
     loadMock.mockResolvedValue(load30);
     intensityMock.mockResolvedValue(intensity30);
     weeklyMock.mockImplementation((days) =>
-      Promise.resolve(days === 90 ? { data: [...weekly3.data, { date: "2026-11-09", zones: weekly3.data[0].zones }] } : weekly3),
+      Promise.resolve(
+        days === 90
+          ? {
+              data: [
+                ...weekly3.data,
+                { date: "2026-11-09", zones: weekly3.data[0].zones },
+              ],
+            }
+          : weekly3,
+      ),
     );
     await render(<Harness />, { wrapper });
     await screen.findByText(LATEST_HEADING);
@@ -852,13 +969,19 @@ describe("TrainingView weekly detail (ECL-05, ECL-06, ECL-07)", () => {
 
     await fireEvent.press(screen.getByRole("tab", { name: "90 dias" }));
 
-    await waitFor(() => expect(screen.getByTestId("column-2026-11-09")).toBeTruthy());
+    await waitFor(() =>
+      expect(screen.getByTestId("column-2026-11-09")).toBeTruthy(),
+    );
     expect(screen.getByText(LATEST_HEADING)).toBeTruthy();
-    expect(screen.getByTestId("column-2026-11-30").props.accessibilityState.selected).toBe(true);
+    expect(
+      screen.getByTestId("column-2026-11-30").props.accessibilityState.selected,
+    ).toBe(true);
 
     // going back to the first period does not bring the old pick back
     await fireEvent.press(screen.getByRole("tab", { name: "30 dias" }));
-    await waitFor(() => expect(screen.queryByTestId("column-2026-11-09")).toBeNull());
+    await waitFor(() =>
+      expect(screen.queryByTestId("column-2026-11-09")).toBeNull(),
+    );
     expect(screen.getByText(LATEST_HEADING)).toBeTruthy();
   });
 
@@ -875,6 +998,8 @@ describe("TrainingView weekly detail (ECL-05, ECL-06, ECL-07)", () => {
 
     expect(screen.getAllByTestId(/^column-/)).toHaveLength(14);
     for (const column of screen.getAllByTestId(/^column-/))
-      expect(within(column).queryAllByText(/./, { includeHiddenElements: true })).toEqual([]);
+      expect(
+        within(column).queryAllByText(/./, { includeHiddenElements: true }),
+      ).toEqual([]);
   });
 });
