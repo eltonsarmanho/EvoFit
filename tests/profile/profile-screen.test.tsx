@@ -5,7 +5,7 @@ import { BackHandler } from 'react-native';
 import { sessionManager } from '@/features/auth/session';
 import { ProfileScreen } from '@/features/profile/components/profile-screen';
 import { AppApiError } from '@/services/api/errors';
-import { getProfile, type Profile, updateProfile } from '@/services/endpoints/profile';
+import { getProfile, type Profile, setPassword, updateProfile } from '@/services/endpoints/profile';
 import { migrate } from '@/services/local-store/migrations';
 import { getResponse, putResponse } from '@/services/local-store/response-cache-repo';
 import { queryClient } from '@/services/query/query-client';
@@ -18,6 +18,7 @@ jest.mock('@/services/endpoints/profile', () => ({
   ...jest.requireActual('@/services/endpoints/profile'),
   getProfile: jest.fn(),
   updateProfile: jest.fn(),
+  setPassword: jest.fn(),
 }));
 // A failed read is shown at once; the retry policy is shared and tested with the training reads.
 jest.mock('@/features/training/queries', () => ({
@@ -205,4 +206,27 @@ it('the Android back closes the form without leaving the tab', async () => {
 
   expect(handled).toBe(true);
   await waitFor(() => expect(screen.getByRole('button', { name: 'Editar dados' })).toBeTruthy());
+});
+
+it('offers "Trocar senha" only to an account with a password (PROF-08)', async () => {
+  read.mockResolvedValue({ ...profile, has_password: false });
+  await open();
+  await screen.findByRole('button', { name: 'Editar dados' });
+  expect(screen.queryByRole('button', { name: 'Trocar senha' })).toBeNull();
+});
+
+it('a confirmed change closes the form with "Senha alterada." and keeps the session (PROF-10)', async () => {
+  jest.mocked(setPassword).mockResolvedValue();
+  await open();
+  await screen.findByRole('button', { name: 'Trocar senha' });
+  await press('Trocar senha');
+  await type('Senha atual', 'antiga123');
+  await type('Nova senha', 'nova12345');
+  await type('Repita a nova senha', 'nova12345');
+
+  await press('Salvar nova senha');
+
+  expect(screen.getByText('Senha alterada.')).toBeTruthy();
+  expect(screen.queryByLabelText('Nova senha')).toBeNull();
+  expect(sessionManager.getCurrent()?.session.accessToken).toBe('a.b.c');
 });

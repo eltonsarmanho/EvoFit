@@ -8,42 +8,49 @@ import { Button } from '@/components/ui/button';
 import { StaleLabel } from '@/features/diary/components/stale-label';
 import { useAnnounce } from '@/features/garmin/hooks';
 import { EditProfileForm } from '@/features/profile/components/edit-profile-form';
+import { PasswordForm } from '@/features/profile/components/password-form';
 import { PersonalData } from '@/features/profile/components/personal-data';
-import { PROFILE_COPY } from '@/features/profile/domain';
+import { PASSWORD_COPY, PROFILE_COPY } from '@/features/profile/domain';
 import { useProfile } from '@/features/profile/queries';
 import { OfflineBanner } from '@/features/training/components/offline-banner';
 import { useSignOut } from '@/features/training/use-sign-out';
 import { useTheme } from '@/theme/use-theme';
 
-/** The Perfil tab: the student's data and the way out of the account. */
+/** The Perfil tab: the student's data, the password and the way out of the account. */
 export function ProfileScreen() {
   const { colors, spacing, typography } = useTheme();
   const client = useQueryClient();
   const profile = useProfile();
   const { requestSignOut } = useSignOut();
   const scroll = useRef<ComponentRef<typeof ScrollView>>(null);
-  const [editing, setEditing] = useState(false);
+  const [form, setForm] = useState<'data' | 'password' | null>(null);
   const [busy, setBusy] = useState(false);
-  const [saved, setSaved] = useState(false);
+  const [notice, setNotice] = useState<string | null>(null);
   const [refreshing, setRefreshing] = useState(false);
-  useAnnounce(saved ? PROFILE_COPY.saved : null);
+  useAnnounce(notice);
 
-  const closeForm = useCallback((done: boolean) => {
-    setEditing(false);
-    setSaved(done);
+  const openForm = (which: 'data' | 'password') => {
+    setNotice(null);
+    setForm(which);
+    scroll.current?.scrollTo({ y: 0, animated: false });
+  };
+  /** `done` is what the server confirmed, or `null` when the form was only closed. */
+  const closeForm = useCallback((done: string | null) => {
+    setForm(null);
+    setNotice(done);
     scroll.current?.scrollTo({ y: 0, animated: false });
   }, []);
 
   // Android's system back closes the form instead of leaving the tab (Android navigation guidelines).
   useFocusEffect(
     useCallback(() => {
-      if (!editing) return;
+      if (form === null) return;
       const subscription = BackHandler.addEventListener('hardwareBackPress', () => {
-        if (!busy) closeForm(false);
+        if (!busy) closeForm(null);
         return true;
       });
       return () => subscription.remove();
-    }, [editing, busy, closeForm]),
+    }, [form, busy, closeForm]),
   );
 
   const onRefresh = async () => {
@@ -75,30 +82,31 @@ export function ProfileScreen() {
           </Text>
           <OfflineBanner />
           {stale !== null ? <StaleLabel key={stale} fetchedAt={stale} onRetry={() => void profile.refetch()} /> : null}
-          {editing && data ? (
+          {form === 'data' && data ? (
             <EditProfileForm
               profile={data.data}
-              onSaved={() => closeForm(true)}
-              onCancel={() => closeForm(false)}
+              onSaved={() => closeForm(PROFILE_COPY.saved)}
+              onCancel={() => closeForm(null)}
+              onBusyChange={setBusy}
+            />
+          ) : form === 'password' ? (
+            <PasswordForm
+              onChanged={() => closeForm(PASSWORD_COPY.changed)}
+              onCancel={() => closeForm(null)}
               onBusyChange={setBusy}
             />
           ) : (
             <>
-              {saved ? (
+              {notice ? (
                 <Text
                   accessibilityRole="alert"
                   accessibilityLiveRegion="polite"
                   style={[typography.body, { color: colors.success }]}>
-                  {PROFILE_COPY.saved}
+                  {notice}
                 </Text>
               ) : null}
-              <PersonalData
-                read={profile}
-                onEdit={() => {
-                  setSaved(false);
-                  setEditing(true);
-                }}
-              />
+              <PersonalData read={profile} onEdit={() => openForm('data')} />
+              {data?.data.has_password ? <Button label="Trocar senha" onPress={() => openForm('password')} /> : null}
               <Button label="Sair" variant="destructive" onPress={() => void requestSignOut()} />
             </>
           )}

@@ -133,11 +133,11 @@ O app não tem a aba Perfil prevista no plano. O aluno não vê nem corrige os p
 | PROF-05 | P1: Dados | T2 | Implementing |
 | PROF-06 | P1: Dados | T2 | Implementing |
 | PROF-07 | P1: Sair | T2 | Implementing |
-| PROF-08 | P1: Senha | - | Pending |
-| PROF-09 | P1: Senha | - | Pending |
-| PROF-10 | P1: Senha | - | Pending |
-| PROF-11 | P1: Senha | - | Pending |
-| PROF-12 | P1: Senha | - | Pending |
+| PROF-08 | P1: Senha | T3 | Implementing |
+| PROF-09 | P1: Senha | T3 | Implementing |
+| PROF-10 | P1: Senha | T3 | Implementing |
+| PROF-11 | P1: Senha | T3 | Implementing |
+| PROF-12 | P1: Senha | T3 | Implementing |
 | PROF-13 | P2: Relógios | - | Pending |
 | PROF-14 | P2: Relógios | - | Pending |
 | PROF-15 | P2: Relógios | - | Pending |
