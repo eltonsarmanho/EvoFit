@@ -129,22 +129,21 @@ O app funciona no Expo Go, mas não está pronto para os alunos usarem no dia a 
 
 | Requirement ID | Story | Phase | Status |
 | -------------- | ----- | ----- | ------ |
-| HARD-01 | P1: Instalar | - | Pending |
-| HARD-02 | P1: Instalar | - | Pending |
-| HARD-03 | P1: Instalar | - | Pending |
-| HARD-04 | P1: Falhas | - | Pending |
-| HARD-05 | P1: Falhas | - | Pending |
-| HARD-06 | P1: Acessibilidade | - | Pending |
-| HARD-07 | P1: Acessibilidade | - | Pending |
-| HARD-08 | P1: Acessibilidade | - | Pending |
-| HARD-09 | P1: Acessibilidade | - | Pending |
-| HARD-10 | P2: Sem internet | - | Pending |
-| HARD-11 | P2: Sem internet | - | Pending |
-| HARD-12 | P2: Sem internet | - | Pending |
-| HARD-13 | P2: Ponta a ponta | - | Pending |
-| HARD-14 | P2: Ponta a ponta | - | Pending |
-
-**Coverage:** 14 total, 0 mapped to tasks, 14 unmapped
+| HARD-01 | P1: Instalar | - | Verified (APK testado pelo responsável no Android) |
+| HARD-02 | P1: Instalar | - | Implemented |
+| HARD-03 | P1: Instalar | - | Implemented |
+| HARD-04 | P1: Falhas | - | Implemented |
+| HARD-05 | P1: Falhas | - | Implemented |
+| HARD-06 | P1: Acessibilidade | - | Implemented |
+| HARD-07 | P1: Acessibilidade | - | Implemented |
+| HARD-08 | P1: Acessibilidade | - | Implemented |
+| HARD-09 | P1: Acessibilidade | - | Implemented |
+| HARD-10 | P2: Sem internet | - | Implemented |
+| HARD-11 | P2: Sem internet | - | Implemented |
+| HARD-12 | P2: Sem internet | - | Pending (medição em aparelho, do responsável) |
+| HARD-13 | P2: Ponta a ponta | - | Implemented (roteiro ainda não rodado em aparelho) |
+| HARD-14 | P2: Ponta a ponta | - | Implemented |
+**Coverage:** 14 total, 13 mapped to tasks (HARD-12 é medição em aparelho), HARD-01 feito pelo responsável
 
 ---
 

@@ -100,21 +100,21 @@ Uma fatia e um commit por tarefa, na ordem. Toda tarefa termina com typecheck, l
 | ID | Tarefa (achados) | Pronto quando | Como testar |
 | -- | ---------------- | ------------- | ----------- |
 | T00 | Linha de base em aparelho | Roteiro rodado antes de qualquer mudança, F01, F02, F03 e F06 confirmados ou corrigidos aqui | Seção 7 em um iPhone e um Android |
-| T01 | Tokens de contraste (F05, F04, F09) | Ajustes da seção 4 em `tokens.ts` | Teste automático de contraste, olhar os dois temas |
-| T02 | Caixa de série e campos visíveis (F04) | Número da série dentro da caixa, contorno com `borderStrong` | Jest: texto e estilo. Aparelho sob luz forte |
+| T01 | ✅ Tokens de contraste (F05, F04, F09) | Ajustes da seção 4 em `tokens.ts` | Teste automático de contraste, olhar os dois temas |
+| T02 | ✅ Caixa de série e campos visíveis (F04) | Número da série dentro da caixa, contorno com `borderStrong` | Jest: texto e estilo. Aparelho sob luz forte |
 | T03 | ✅ Mensagem de estado única (F01), em `components/ui/status-message.tsx` | Um componente em `components/ui` anuncia no iOS ([`announceForAccessibility`](https://reactnative.dev/docs/accessibilityinfo)) e usa região viva no Android, sempre montada. `useAnnounce` sai de `features/garmin`. Todos os pontos de F01 e o Perfil o usam | Jest nas duas plataformas, TalkBack e VoiceOver em login errado, salvar, remover, enviar |
-| T04 | Descanso falado sem repetição (F03) | Anuncia só início (com a duração) e fim. O contador fica legível ao focar | Jest com relógio falso: 2 anúncios por descanso |
-| T05 | Foco no treino (F02) | Após concluir, foco no nome do próximo exercício (`sendAccessibilityEvent` com `focus`). Páginas fora de vista escondidas do leitor. "Treino concluído" anunciado | Jest: props das páginas. Aparelho: concluir 2 exercícios sem olhar |
-| T06 | Confirmar "Descartar" (F07) | Alerta diz o exercício e que as cargas serão apagadas, botão com estilo destrutivo | Jest: nada some antes de confirmar |
-| T07 | Alvos de toque (F11) | 44 pt no iOS e 48 dp no Android por um token. Colunas estreitas e células do calendário em 320 pt registradas como exceção, com pelo menos 24 | Jest: estilo declarado. [Scanner de Acessibilidade](https://developer.android.com/guide/topics/ui/accessibility/apps) no Android |
-| T08 | Nomes, estados e títulos (F12, F18) | "hoje" no nome do dia, nomes únicos, títulos com `header`, eixo escondido do leitor | Jest com `getByRole` e nome |
-| T09 | Fonte grande no treino (F06) | Cabeçalho e navegação rolam junto ou empilham em fonte grande, botões lado a lado quebram ou empilham | Aparelho pequeno, fonte máxima, sem e com aviso offline |
-| T10 | Fonte grande no resto (F06) | Saudação sem corte, calendário legível ou em lista, círculos e gráficos crescem, seletores sem quebrar palavra | Captura de cada tela em 100% e 200% |
-| T11 | Formulários (F10) | Erro no `accessibilityHint` do campo, foco no primeiro erro e no título ao abrir, data DD/MM/AAAA com máscara (mesmo padrão do Perfil) | Jest e leitor de tela em "Registrar medição" |
-| T12 | Gráficos sem depender de cor (F09) | Legenda mostra traço cheio e tracejado, segmentos separados por 2 pt, zona identificada por número | Jest e escala de cinza do aparelho |
+| T04 | ✅ Descanso falado sem repetição (F03) | Anuncia só início (com a duração) e fim. O contador fica legível ao focar | Jest com relógio falso: 2 anúncios por descanso |
+| T05 | ✅ Foco no treino (F02) | Após concluir, foco no nome do próximo exercício (`sendAccessibilityEvent` com `focus`). Páginas fora de vista escondidas do leitor. "Treino concluído" anunciado | Jest: props das páginas. Aparelho: concluir 2 exercícios sem olhar |
+| T06 | ✅ Confirmar "Descartar" (F07) | Alerta diz o exercício e que as cargas serão apagadas, botão com estilo destrutivo | Jest: nada some antes de confirmar |
+| T07 | ✅ Alvos de toque (F11) | 44 pt no iOS e 48 dp no Android por um token. Colunas estreitas e células do calendário em 320 pt registradas como exceção, com pelo menos 24 | Jest: estilo declarado. [Scanner de Acessibilidade](https://developer.android.com/guide/topics/ui/accessibility/apps) no Android |
+| T08 | ✅ Nomes, estados e títulos (F12, F18) | "hoje" no nome do dia, nomes únicos, títulos com `header`, eixo escondido do leitor | Jest com `getByRole` e nome |
+| T09 | ✅ Fonte grande no treino (F06) | Cabeçalho e navegação rolam junto ou empilham em fonte grande, botões lado a lado quebram ou empilham | Aparelho pequeno, fonte máxima, sem e com aviso offline |
+| T10 | ✅ Fonte grande no resto (F06) | Saudação sem corte, calendário legível ou em lista, círculos e gráficos crescem, seletores sem quebrar palavra | Captura de cada tela em 100% e 200% |
+| T11 | ✅ Formulários (F10) | Erro no `accessibilityHint` do campo, foco no primeiro erro e no título ao abrir, data DD/MM/AAAA com máscara (mesmo padrão do Perfil) | Jest e leitor de tela em "Registrar medição" |
+| T12 | ✅ Gráficos sem depender de cor (F09) | Legenda mostra traço cheio e tracejado, segmentos separados por 2 pt, zona identificada por número | Jest e escala de cinza do aparelho |
 | T13 | Orientação (F08) | Decisão registrada (`AD-NNN`): liberar paisagem ou justificar por que retrato é essencial. Se liberar, telas rolam e o pager se realinha ao girar | Girar em cada tela, com treino em andamento |
-| T14 | Vídeo e instrução (F13) | Orientação ao treinador para vídeos legendados em português, e confirmação de que as instruções escritas bastam sem o vídeo | Revisar 3 exercícios reais sem som e sem imagem |
-| T15 | Acabamentos (F14 a F18) | Sem animação com Reduzir movimento, idioma pt-BR declarado, ação "Atualizar" para leitor de tela, siglas explicadas, "Cancelar" desabilitado distinto | Jest e roteiro |
+| T14 | Orientação no README, revisão dos 3 exercícios pendente. Vídeo e instrução (F13) | Orientação ao treinador para vídeos legendados em português, e confirmação de que as instruções escritas bastam sem o vídeo | Revisar 3 exercícios reais sem som e sem imagem |
+| T15 | ✅ Acabamentos (F14 a F18) | Sem animação com Reduzir movimento, idioma pt-BR declarado, ação "Atualizar" para leitor de tela, siglas explicadas, "Cancelar" desabilitado distinto | Jest e roteiro |
 
 Se o tempo for curto, T01 a T06 removem as barreiras de maior impacto. T07 a T12 fecham HARD-06 a HARD-09. A aba Perfil entra em todas as verificações quando estiver pronta.
 
