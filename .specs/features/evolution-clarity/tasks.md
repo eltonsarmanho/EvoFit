@@ -207,15 +207,15 @@ T8 → T9
 
 **Done when**:
 
-- [ ] Sucesso de cada ação: uma chamada, mensagem só depois do 2xx, cópia apagada, recarga sem `await`
-- [ ] 404, 422, falha e rede com as mensagens exatas; toque duplo ignorado; offline sem chamada
-- [ ] Nada do payload em chave de consulta, log ou rota
-- [ ] Gate (quick) e commit atômico, sem push
+- [x] Sucesso de cada ação: uma chamada, mensagem só depois do 2xx, cópia apagada, recarga sem `await`
+- [x] 404, 422, falha e rede com as mensagens exatas; toque duplo ignorado; offline sem chamada
+- [x] Nada do payload em chave de consulta, log ou rota
+- [x] Gate (quick) e commit atômico, sem push
 
 **Tests**: unit
 **Gate**: quick
 **Commit**: `feat(evolution): add the update and delete measurement flows`
-**Status**: Pending
+**Status**: Done
 
 ---
 
