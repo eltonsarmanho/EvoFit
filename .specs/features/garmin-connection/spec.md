@@ -74,7 +74,7 @@ Hoje o aluno só conecta o relógio Garmin pelo site, e as atividades só chegam
 
 1. WHEN o app abre ou volta ao primeiro plano com sessão ativa, internet, relógio conectado, `last_successful_sync` presente no estado e mais de 1 hora desde a última sincronização e a última tentativa THEN the system SHALL enviar um `POST /devices/sync` sem bloquear a navegação.  <!-- GARM-11 -->
 2. WHILE uma sincronização está em andamento the system SHALL NOT iniciar outra, e SHALL exibir "Sincronizando seu relógio…" no cartão da Início e na tela do relógio.  <!-- GARM-12 -->
-3. WHEN o aluno toca em "Sincronizar agora" THEN the system SHALL sincronizar sem respeitar o intervalo e exibir "{n} atividades novas." ou "Nenhuma atividade nova.".  <!-- GARM-13 -->
+3. WHEN o aluno toca em "Sincronizar agora" THEN the system SHALL sincronizar sem respeitar o intervalo e exibir "{n} atividades novas." ("1 atividade nova." quando for uma) ou "Nenhuma atividade nova.".  <!-- GARM-13 -->
 4. IF a resposta traz `success: false` ou a chamada falha THEN the system SHALL exibir "Não foi possível sincronizar o relógio." no cartão e na tela, sem alerta que interrompa o aluno.  <!-- GARM-14 -->
 5. WHEN uma sincronização traz atividades novas THEN the system SHALL descartar as cópias guardadas dos gráficos de Treino e recarregá-los.  <!-- GARM-15 -->
 6. IF outro aluno entra no aparelho antes da resposta THEN the system SHALL ignorar o resultado da sincronização anterior.  <!-- GARM-16 -->
