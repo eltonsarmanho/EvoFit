@@ -3,7 +3,7 @@
   "promote_threshold": 2,
   "window_days": 45,
   "quarantine_threshold": 2,
-  "next_id": 28,
+  "next_id": 35,
   "lessons": [
     {
       "id": "L-001",
@@ -490,6 +490,132 @@
       ],
       "created": "2026-12-06T23:29:36Z",
       "last_seen": "2026-12-06T23:29:36Z"
+    },
+    {
+      "id": "L-028",
+      "key": "ac_gap::before writing explanatory copy about a server metric run the server calculation on empty short and stale histories and compare the rounded value shown with the thresholds stated",
+      "text": "Before writing explanatory copy about a server metric, run the server calculation on empty, short and stale histories and compare the rounded value shown with the thresholds stated.",
+      "signal": "ac_gap",
+      "scope": "copy",
+      "status": "candidate",
+      "features": [
+        "evolution-clarity"
+      ],
+      "recurrence": 1,
+      "harmful": 0,
+      "evidence": [
+        "ECL-02 ECL-03 copy.ts:95 (server claims) (copy)"
+      ],
+      "created": "2026-12-07T00:46:35Z",
+      "last_seen": "2026-12-07T00:46:35Z"
+    },
+    {
+      "id": "L-029",
+      "key": "ac_gap::test a fixed axis tick count over many maxima not only round ones",
+      "text": "Test a fixed axis tick count over many maxima, not only round ones.",
+      "signal": "ac_gap",
+      "scope": "charts",
+      "status": "candidate",
+      "features": [
+        "evolution-clarity"
+      ],
+      "recurrence": 1,
+      "harmful": 0,
+      "evidence": [
+        "ECL-05 scale.ts:40 (charts)"
+      ],
+      "created": "2026-12-07T00:46:35Z",
+      "last_seen": "2026-12-07T00:46:35Z"
+    },
+    {
+      "id": "L-030",
+      "key": "ac_gap::while a write is in flight block every way of leaving its form or report the failure on the screen that remains",
+      "text": "While a write is in flight, block every way of leaving its form or report the failure on the screen that remains.",
+      "signal": "ac_gap",
+      "scope": "forms",
+      "status": "candidate",
+      "features": [
+        "evolution-clarity"
+      ],
+      "recurrence": 1,
+      "harmful": 0,
+      "evidence": [
+        "ECL-13 probe: failure after leaving the form (forms)"
+      ],
+      "created": "2026-12-07T00:46:35Z",
+      "last_seen": "2026-12-07T00:46:35Z"
+    },
+    {
+      "id": "L-031",
+      "key": "surviving_mutant::pair every network only proof rule with a negative test using data read from the stored copy",
+      "text": "Pair every network-only proof rule with a negative test using data read from the stored copy.",
+      "signal": "surviving_mutant",
+      "scope": "offline-cache",
+      "status": "candidate",
+      "features": [
+        "evolution-clarity"
+      ],
+      "recurrence": 1,
+      "harmful": 0,
+      "evidence": [
+        "M17 evolution-screen.tsx:124 (offline-cache)"
+      ],
+      "created": "2026-12-07T00:46:35Z",
+      "last_seen": "2026-12-07T00:46:35Z"
+    },
+    {
+      "id": "L-032",
+      "key": "surviving_mutant::spy on the console in the screen and endpoint flows that handle personal values not only in the hook with the endpoint mocked",
+      "text": "Spy on the console in the screen and endpoint flows that handle personal values, not only in the hook with the endpoint mocked.",
+      "signal": "surviving_mutant",
+      "scope": "privacy",
+      "status": "candidate",
+      "features": [
+        "evolution-clarity"
+      ],
+      "recurrence": 1,
+      "harmful": 0,
+      "evidence": [
+        "M19 measurement-form.tsx:233 (privacy)"
+      ],
+      "created": "2026-12-07T00:46:35Z",
+      "last_seen": "2026-12-07T00:46:35Z"
+    },
+    {
+      "id": "L-033",
+      "key": "surviving_mutant::assert each ux side effect recorded in the spec assumptions such as scrolling not only the acceptance criteria",
+      "text": "Assert each UX side effect recorded in the spec assumptions, such as scrolling, not only the acceptance criteria.",
+      "signal": "surviving_mutant",
+      "scope": "screens",
+      "status": "candidate",
+      "features": [
+        "evolution-clarity"
+      ],
+      "recurrence": 1,
+      "harmful": 0,
+      "evidence": [
+        "M22 evolution-screen.tsx:87 (screens)"
+      ],
+      "created": "2026-12-07T00:46:35Z",
+      "last_seen": "2026-12-07T00:46:35Z"
+    },
+    {
+      "id": "L-034",
+      "key": "spec_precision_gap::state exact thresholds and boundary inclusion in the criterion whenever the screen explains a classification",
+      "text": "State exact thresholds and boundary inclusion in the criterion whenever the screen explains a classification.",
+      "signal": "spec_precision_gap",
+      "scope": "spec",
+      "status": "candidate",
+      "features": [
+        "evolution-clarity"
+      ],
+      "recurrence": 1,
+      "harmful": 0,
+      "evidence": [
+        "ECL-03 spec.md thresholds (spec)"
+      ],
+      "created": "2026-12-07T00:46:35Z",
+      "last_seen": "2026-12-07T00:46:35Z"
     }
   ]
 }

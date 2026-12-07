@@ -176,6 +176,48 @@ Seen once or not yet corroborated. Tracked, not trusted.
 - evidence: EVO-22 line-chart.tsx:63 (probe: date 'abc' crashes the chart) (endpoints)
 - last seen: 2026-12-06T23:29:36Z
 
+### L-028 - Before writing explanatory copy about a server metric, run the server calculation on empty, short and stale histories and compare the rounded value shown with the thresholds stated.
+- signal: `ac_gap` · recurrence: 1 feature(s) · scope: `copy` · harmful: 0
+- features: evolution-clarity
+- evidence: ECL-02 ECL-03 copy.ts:95 (server claims) (copy)
+- last seen: 2026-12-07T00:46:35Z
+
+### L-029 - Test a fixed axis tick count over many maxima, not only round ones.
+- signal: `ac_gap` · recurrence: 1 feature(s) · scope: `charts` · harmful: 0
+- features: evolution-clarity
+- evidence: ECL-05 scale.ts:40 (charts)
+- last seen: 2026-12-07T00:46:35Z
+
+### L-030 - While a write is in flight, block every way of leaving its form or report the failure on the screen that remains.
+- signal: `ac_gap` · recurrence: 1 feature(s) · scope: `forms` · harmful: 0
+- features: evolution-clarity
+- evidence: ECL-13 probe: failure after leaving the form (forms)
+- last seen: 2026-12-07T00:46:35Z
+
+### L-031 - Pair every network-only proof rule with a negative test using data read from the stored copy.
+- signal: `surviving_mutant` · recurrence: 1 feature(s) · scope: `offline-cache` · harmful: 0
+- features: evolution-clarity
+- evidence: M17 evolution-screen.tsx:124 (offline-cache)
+- last seen: 2026-12-07T00:46:35Z
+
+### L-032 - Spy on the console in the screen and endpoint flows that handle personal values, not only in the hook with the endpoint mocked.
+- signal: `surviving_mutant` · recurrence: 1 feature(s) · scope: `privacy` · harmful: 0
+- features: evolution-clarity
+- evidence: M19 measurement-form.tsx:233 (privacy)
+- last seen: 2026-12-07T00:46:35Z
+
+### L-033 - Assert each UX side effect recorded in the spec assumptions, such as scrolling, not only the acceptance criteria.
+- signal: `surviving_mutant` · recurrence: 1 feature(s) · scope: `screens` · harmful: 0
+- features: evolution-clarity
+- evidence: M22 evolution-screen.tsx:87 (screens)
+- last seen: 2026-12-07T00:46:35Z
+
+### L-034 - State exact thresholds and boundary inclusion in the criterion whenever the screen explains a classification.
+- signal: `spec_precision_gap` · recurrence: 1 feature(s) · scope: `spec` · harmful: 0
+- features: evolution-clarity
+- evidence: ECL-03 spec.md thresholds (spec)
+- last seen: 2026-12-07T00:46:35Z
+
 ## Quarantined (failed when applied - ignore)
 
 A confirmed lesson that recurred alongside failure. Kept for the maintainer to review.
