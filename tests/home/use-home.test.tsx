@@ -394,7 +394,9 @@ describe('HOME-18: nothing about the workouts in logs or query keys', () => {
       jest.spyOn(console, level).mockImplementation(() => undefined),
     );
 
-    await renderHook(() => useHome(), { wrapper });
+    const { result } = await renderHook(() => useHome(), { wrapper });
+    // Wait for the data itself: asserting before it arrives would prove nothing.
+    await waitFor(() => expect(result.current.next).not.toBeNull());
     await idle();
 
     expect(logs.flatMap((log) => log.mock.calls)).toEqual([]);
