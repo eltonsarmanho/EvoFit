@@ -59,8 +59,8 @@ T1 → T2 → T3 → T4 → T5 → T6 → T7 → T8
 **Requirement**: GARM-01, GARM-06, GARM-10, GARM-11, GARM-13
 **Done when**:
 
-- [ ] Cada ramo e o limite de 1 hora testados
-- [ ] Gate passa
+- [x] Cada ramo e o limite de 1 hora testados
+- [x] Gate passa
 
 **Tests**: unit
 **Gate**: build
