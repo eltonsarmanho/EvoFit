@@ -193,4 +193,4 @@ A aba Início ainda é um placeholder provisório (saudação e "Sair"). O aluno
 | HOME-20 | P1: Saber quem é o professor | - | Implemented |
 | HOME-21 | P2: Puxar traz os treinos | - | Implemented |
 
-**Coverage:** 19 total, 19 mapped to tasks (T1-T9), 0 unmapped, 19 verified (`validation.md`). HOME-20, pedida depois, vem do campo `trainer_name` de `GET /users/profile` (servidor publicado necessário).
+**Coverage:** 21 total, 19 mapped to tasks (T1-T9) and verified (`validation.md`). HOME-20 and HOME-21 are verified in `hardening/validation.md`. HOME-20, pedida depois, vem do campo `trainer_name` de `GET /users/profile` (servidor publicado necessário).

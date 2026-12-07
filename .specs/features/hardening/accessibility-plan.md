@@ -1,6 +1,6 @@
 # Plano de acessibilidade do EvoFit
 
-Data: 2026-12-07. Só planejamento, nada foi alterado no app. Auditoria por leitura do código (caminhos relativos a `src/`) e cálculo de contraste dos tokens. Nada foi medido em aparelho. A aba Perfil estava em construção e não foi julgada, por isso linhas de `home-screen.tsx` e `measurement-form.tsx` podem ter mudado.
+Data: 2026-12-07. A auditoria abaixo é a de antes das mudanças (✅ marca o que já foi feito, na seção 5). Auditoria por leitura do código (caminhos relativos a `src/`) e cálculo de contraste dos tokens. Nada foi medido em aparelho. A aba Perfil estava em construção e não foi julgada, por isso linhas de `home-screen.tsx` e `measurement-form.tsx` podem ter mudado.
 
 ## 1. Meta e normas
 

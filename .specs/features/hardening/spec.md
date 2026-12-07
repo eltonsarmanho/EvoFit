@@ -72,7 +72,7 @@ O app funciona no Expo Go, mas não está pronto para os alunos usarem no dia a 
 1. WHILE a fonte do sistema está em 200% the system SHALL manter todo texto legível e toda ação alcançável nas abas, no treino e na tela do relógio.  <!-- HARD-06 -->
 2. WHILE o leitor de tela está ativo the system SHALL anunciar o nome, o papel e o estado de cada ação, e o resultado de salvar, remover, sincronizar e enviar.  <!-- HARD-07 -->
 3. The system SHALL manter contraste mínimo de 4,5:1 em texto e de 3:1 em ícones e barras de gráfico, nos temas claro e escuro.  <!-- HARD-08 -->
-4. The system SHALL dar a toda ação um alvo de toque de pelo menos 44 pt.  <!-- HARD-09 -->
+4. The system SHALL dar a toda ação um alvo de toque de pelo menos 44 pt no iOS e 48 dp no Android.  <!-- HARD-09 -->
 
 **Independent Test**: roteiro com VoiceOver e TalkBack, do login a um treino registrado.
 

@@ -165,4 +165,4 @@ O teste em aparelho da aba Evolução mostrou que um aluno leigo não entende os
 | ECL-15 | P1: Corrigir e excluir | Execute | Verified |
 | ECL-16 | P2: Escolher a data | Execute | Implemented |
 
-**Coverage:** 15 total, 15 mapped to tasks (T1-T8), 0 unmapped, 15 verified (`validation.md`).
+**Coverage:** 16 total, 15 mapped to tasks (T1-T8) and verified (`validation.md`). ECL-16 is verified in `hardening/validation.md`.
