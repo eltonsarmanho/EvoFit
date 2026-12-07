@@ -1,7 +1,7 @@
 import { installAuthInterceptors } from '@/services/api/auth-interceptors';
 import { apiClient } from '@/services/api/client';
 import { AppApiError } from '@/services/api/errors';
-import { createMeasurement, getBodyHistory } from '@/services/endpoints/body-composition';
+import { createMeasurement, deleteMeasurement, getBodyHistory, updateMeasurement } from '@/services/endpoints/body-composition';
 
 import { installFakeAdapter, type FakeAdapter } from '../support/fake-adapter';
 
@@ -164,5 +164,60 @@ describe('createMeasurement (EVO-14, EVO-16)', () => {
     expect(await rejection(createMeasurement({ measurement_date: '2026-12-06', weight: 70 }))).toMatchObject({
       kind: 'network',
     });
+  });
+});
+
+describe('updateMeasurement (ECL-10)', () => {
+  it('PUTs exactly the patch to /body-composition/{id}, with null and bmi null, and no google_id', async () => {
+    fake.on('PUT', '/body-composition/9', { status: 200, data: { id: 9 } });
+    await expect(
+      updateMeasurement(9, { weight: 71.5, body_fat_percentage: null, waist_circumference: 79, bmi: null }),
+    ).resolves.toBeUndefined();
+
+    expect(fake.calls).toHaveLength(1);
+    expect(fake.calls[0].method).toBe('PUT');
+    expect(fake.calls[0].url).toBe('http://api.test/api/body-composition/9');
+    expect(fake.calls[0].json).toEqual({ weight: 71.5, body_fat_percentage: null, waist_circumference: 79, bmi: null });
+    expect(fake.calls[0].data as string).not.toContain('google_id');
+  });
+
+  it('sends only the date when only the date changed, and drops undefined fields', async () => {
+    fake.on('PUT', '/body-composition/9', { status: 200 });
+    await updateMeasurement(9, { measurement_date: '2026-12-02', weight: undefined });
+    expect(fake.calls[0].json).toEqual({ measurement_date: '2026-12-02' });
+  });
+
+  it('keeps a zero value (0 is informed, not absent)', async () => {
+    fake.on('PUT', '/body-composition/9', { status: 200 });
+    await updateMeasurement(9, { waist_circumference: 0 });
+    expect(fake.calls[0].json).toEqual({ waist_circumference: 0 });
+  });
+
+  it.each([404, 422])('rejects a %i as AppApiError http with that status', async (status) => {
+    fake.on('PUT', '/body-composition/9', { status, data: { detail: 'x' } });
+    expect(await rejection(updateMeasurement(9, { weight: 70 }))).toMatchObject({ kind: 'http', status });
+  });
+
+  it('a network failure arrives as AppApiError network', async () => {
+    fake.on('PUT', '/body-composition/9', { networkError: true });
+    expect(await rejection(updateMeasurement(9, { weight: 70 }))).toMatchObject({ kind: 'network' });
+  });
+});
+
+describe('deleteMeasurement (ECL-12)', () => {
+  it('DELETEs /body-composition/{id} with only the numeric id in the route and accepts 204', async () => {
+    fake.on('DELETE', '/body-composition/9', { status: 204 });
+    await expect(deleteMeasurement(9)).resolves.toBeUndefined();
+
+    expect(fake.calls).toHaveLength(1);
+    expect(fake.calls[0].method).toBe('DELETE');
+    expect(fake.calls[0].url).toBe('http://api.test/api/body-composition/9');
+    expect(fake.calls[0].params).toBeUndefined();
+    expect(JSON.stringify(fake.calls[0])).not.toContain('google_id');
+  });
+
+  it.each([404, 422])('rejects a %i as AppApiError http with that status', async (status) => {
+    fake.on('DELETE', '/body-composition/9', { status, data: { detail: 'x' } });
+    expect(await rejection(deleteMeasurement(9))).toMatchObject({ kind: 'http', status });
   });
 });

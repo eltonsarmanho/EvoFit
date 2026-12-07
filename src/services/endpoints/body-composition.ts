@@ -48,3 +48,29 @@ export async function createMeasurement(request: MeasurementRequest): Promise<vo
   if (request.waist_circumference !== undefined) body.waist_circumference = request.waist_circumference;
   await apiClient.post('/body-composition', body);
 }
+
+/**
+ * Body of `PUT /body-composition/{id}`: only the fields that changed. The server applies just what is sent
+ * and `null` clears a field; `bmi: null` makes it recompute the BMI when the weight changes (ECL-10).
+ */
+export type MeasurementPatch = {
+  measurement_date?: string;
+  weight?: number;
+  body_fat_percentage?: number | null;
+  waist_circumference?: number | null;
+  bmi?: null;
+};
+
+const PATCH_FIELDS = ['measurement_date', 'weight', 'body_fat_percentage', 'waist_circumference', 'bmi'] as const;
+
+/** Edits a measurement; needs connectivity. Any 2xx confirms: the response body is never read. */
+export async function updateMeasurement(id: number, patch: MeasurementPatch): Promise<void> {
+  const body: Record<string, unknown> = {};
+  for (const field of PATCH_FIELDS) if (patch[field] !== undefined) body[field] = patch[field];
+  await apiClient.put(`/body-composition/${id}`, body);
+}
+
+/** Deletes a measurement (204); needs connectivity. The server only finds measurements of the token's student. */
+export async function deleteMeasurement(id: number): Promise<void> {
+  await apiClient.delete(`/body-composition/${id}`);
+}

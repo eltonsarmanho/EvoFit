@@ -95,15 +95,15 @@ T8 → T9
 
 **Done when**:
 
-- [ ] `PUT` envia exatamente o patch (incluindo `null` e `bmi: null`) e nenhum `google_id`
-- [ ] `DELETE` aceita 204; 404 e 422 chegam com `status`
-- [ ] Parâmetro de rota é só o id numérico
-- [ ] Gate (quick) e commit atômico, sem push
+- [x] `PUT` envia exatamente o patch (incluindo `null` e `bmi: null`) e nenhum `google_id`
+- [x] `DELETE` aceita 204; 404 e 422 chegam com `status`
+- [x] Parâmetro de rota é só o id numérico
+- [x] Gate (quick) e commit atômico, sem push
 
 **Tests**: unit
 **Gate**: quick
 **Commit**: `feat(evolution): add the update and delete measurement endpoints`
-**Status**: Pending
+**Status**: Done
 
 ---
 
