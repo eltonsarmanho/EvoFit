@@ -13,7 +13,7 @@ O app não tem a aba Perfil prevista no plano. O aluno não vê nem corrige os p
 
 | Feature | Reason |
 | ------- | ------ |
-| Conectar ou desconectar o Polar no app | A autorização do Polar volta para o site |
+| Conectar ou desconectar o Polar no app | A autorização do Polar volta para o site. Passou a ser feito por `polar-connection` |
 | Foto de perfil e troca de e-mail | O servidor não oferece |
 | Excluir a conta pelo app | O servidor não oferece ao aluno. Tratado em `hardening` como requisito de loja |
 | Criar a primeira senha (conta só com Google) | O app entra com e-mail e senha |
@@ -88,7 +88,7 @@ O app não tem a aba Perfil prevista no plano. O aluno não vê nem corrige os p
 
 1. WHEN o Perfil abre THEN the system SHALL exibir "Relógio Garmin" com o estado da conexão, e tocar nele SHALL abrir a tela "Relógio Garmin".  <!-- PROF-13 -->
 2. WHEN o Perfil abre THEN the system SHALL exibir "Relógio Polar" como "Conectado" ou "Não conectado".  <!-- PROF-14 -->
-3. WHILE o Polar não está conectado the system SHALL exibir "Conecte o Polar pelo site do EvoFit.", e WHERE o endereço do site está configurado SHALL oferecer "Abrir o site".  <!-- PROF-15 -->
+3. WHILE o Polar não está conectado the system SHALL exibir "Conecte o Polar pelo site do EvoFit.", e WHERE o endereço do site está configurado SHALL oferecer "Abrir o site".  <!-- PROF-15 --> (substituído por polar-connection, POL-01)
 4. WHEN o aluno toca em "Sincronizar Polar" THEN the system SHALL fazer uma única chamada por vez com o andamento visível, informar a quantidade de atividades novas e recarregar os gráficos quando houver mudança.  <!-- PROF-16 -->
 5. IF a sincronização do Polar falha THEN the system SHALL exibir "Não foi possível sincronizar o Polar." e permitir tentar de novo.  <!-- PROF-17 -->
 
