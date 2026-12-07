@@ -185,3 +185,22 @@ describe('HOME-08, HOME-09, HOME-11: weekSummary', () => {
     expect(summary.doneCount).toBe(1);
   });
 });
+
+describe('DIARY-40: an unfinished workout in the week', () => {
+  const states = (done: string[] | null) =>
+    weekSummary({
+      days: weekDays('2026-12-09'),
+      today: '2026-12-09',
+      scheduled: ['2026-12-07', '2026-12-08', '2026-12-10'],
+      done: done && new Set(done),
+      started: new Set(['2026-12-07', '2026-12-10']),
+    }).days.map((day) => day.state);
+
+  it('a past day with part of it registered is incomplete, neither concluded nor missed', () => {
+    expect(states([])).toEqual(['free', 'incomplete', 'missed', 'today', 'scheduled', 'free', 'free']);
+  });
+
+  it('is only scheduled when the conclusion is unknown', () => {
+    expect(states(null)[1]).toBe('scheduled');
+  });
+});

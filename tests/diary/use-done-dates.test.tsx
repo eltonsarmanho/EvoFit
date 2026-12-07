@@ -29,7 +29,7 @@ jest.mock('@/services/endpoints/diary', () => ({
 
 const getCycles = jest.mocked(getCycleTrainings);
 
-function cycles(dates?: { date: string; has_executions: boolean }[]): CycleTrainings {
+function cycles(dates?: { date: string; has_executions: boolean; completed?: boolean }[]): CycleTrainings {
   return [
     {
       cycle_id: 1,
@@ -42,7 +42,7 @@ function cycles(dates?: { date: string; has_executions: boolean }[]): CycleTrain
           name: 'Treino A',
           level: 1,
           frequency: null,
-          exercise_count: 5,
+          exercise_count: 2,
           scheduled_count: 3,
           scheduled_dates: dates,
         },
@@ -82,15 +82,19 @@ afterEach(() => {
 });
 
 describe('DIARY-06: server and device dates', () => {
-  it('unites the has_executions dates with the dates concluded on the device', async () => {
+  it('unites the completed dates with those completed on the device', async () => {
     getCycles.mockResolvedValue(
       cycles([
-        { date: '2026-12-02', has_executions: true },
-        { date: '2026-12-09', has_executions: false },
+        { date: '2026-12-02', has_executions: true, completed: true },
+        { date: '2026-12-05', has_executions: false, completed: false },
+        { date: '2026-12-06', has_executions: false, completed: false },
+        { date: '2026-12-09', has_executions: false, completed: false },
       ]),
     );
     await upsertDraft(mockDb, '7', draft('2026-12-05', 1));
-    await upsertDraft(mockDb, '7', draft('2026-12-06', 0, 2));
+    await upsertDraft(mockDb, '7', draft('2026-12-05', 1, 2));
+    await upsertDraft(mockDb, '7', draft('2026-12-06', 1, 3));
+    await upsertDraft(mockDb, '7', draft('2026-12-06', 0, 4));
 
     const { result } = await renderHook(() => useDoneDates(), { wrapper });
 
@@ -100,8 +104,9 @@ describe('DIARY-06: server and device dates', () => {
   });
 
   it('a date concluded on the device shows without the server having confirmed it', async () => {
-    getCycles.mockResolvedValue(cycles([{ date: '2026-12-09', has_executions: false }]));
+    getCycles.mockResolvedValue(cycles([{ date: '2026-12-09', has_executions: false, completed: false }]));
     await upsertDraft(mockDb, '7', draft('2026-12-09', 1));
+    await upsertDraft(mockDb, '7', draft('2026-12-09', 1, 2));
 
     const { result } = await renderHook(() => useDoneDates(), { wrapper });
 

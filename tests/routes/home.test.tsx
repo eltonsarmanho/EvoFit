@@ -79,10 +79,10 @@ function cyclesWith(todayDone: boolean): CycleTrainings {
           exercise_count: 8,
           scheduled_count: 4,
           scheduled_dates: [
-            { date: '2026-11-30', has_executions: true },
-            { date: '2026-12-02', has_executions: true },
-            { date: '2026-12-05', has_executions: false },
-            { date: '2026-12-09', has_executions: false },
+            { date: '2026-11-30', has_executions: true, completed: true },
+            { date: '2026-12-02', has_executions: true, completed: true },
+            { date: '2026-12-05', has_executions: false, completed: false },
+            { date: '2026-12-09', has_executions: false, completed: false },
           ],
         },
         {
@@ -92,7 +92,7 @@ function cyclesWith(todayDone: boolean): CycleTrainings {
           frequency: null,
           exercise_count: 6,
           scheduled_count: 1,
-          scheduled_dates: [{ date: '2026-12-04', has_executions: todayDone }],
+          scheduled_dates: [{ date: '2026-12-04', has_executions: todayDone, completed: todayDone }],
         },
       ],
     },

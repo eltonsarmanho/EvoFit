@@ -282,8 +282,8 @@ describe('getCycleTrainings (TRAIN-52)', () => {
 
 describe('cycle trainings scheduled_dates (UNSCH-02, UNSCH-14)', () => {
   const dates = [
-    { date: '2026-12-07', has_executions: true },
-    { date: '2026-12-09', has_executions: false },
+    { date: '2026-12-07', has_executions: true, completed: true },
+    { date: '2026-12-09', has_executions: false, completed: false },
   ];
 
   it('UNSCH-02: keeps scheduled_dates when present', async () => {
@@ -302,7 +302,7 @@ describe('cycle trainings scheduled_dates (UNSCH-02, UNSCH-14)', () => {
     ['not a list', 'x'],
     ['an item without has_executions', [{ date: '2026-12-07' }]],
     ['an item with a string has_executions', [{ date: '2026-12-07', has_executions: 'no' }]],
-    ['an item without date', [{ has_executions: false }]],
+    ['an item without date', [{ has_executions: false, completed: false }]],
   ])('UNSCH-02: rejects scheduled_dates that is %s as invalid_response', async (_label, bad) => {
     fake.on('GET', '/diary/calendar/cycle-trainings', {
       data: [{ ...cycle, trainings: [{ ...training, scheduled_dates: bad }] }],
@@ -320,7 +320,7 @@ describe('getAvailableTrainings (TRAIN-57)', () => {
     scheduled_template_id: 21,
     scheduled_cycle_id: 7,
     scheduled_training: 'Inferior A',
-    scheduled_has_executions: false,
+    scheduled_has_executions: false, completed: false,
   };
 
   it('GETs /diary/calendar/available-trainings sending only the date as a parameter', async () => {

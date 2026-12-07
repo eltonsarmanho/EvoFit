@@ -1,8 +1,8 @@
 import { longDate, type MonthRef } from '@/features/diary/domain/calendar';
 import { addDaysIso } from '@/features/training/domain/dates';
 
-/** `done` concluded, `scheduled` still to come, `missed` past and not concluded, `today`, `free` nothing scheduled. */
-export type WeekDayState = 'done' | 'scheduled' | 'missed' | 'today' | 'free';
+/** `done` concluded, `scheduled` still to come, `incomplete` past with part of it registered, `missed` past with nothing, `today`, `free`. */
+export type WeekDayState = 'done' | 'scheduled' | 'incomplete' | 'missed' | 'today' | 'free';
 
 export type WeekDay = { date: string; state: WeekDayState };
 
@@ -35,25 +35,29 @@ export function weekMonths(days: readonly string[]): MonthRef[] {
 /**
  * State of each day and the totals (HOME-08, HOME-09, HOME-11). `scheduled` is every date with a training,
  * repeats included: a day counts once. A concluded day counts as scheduled, since its conclusion proves the
- * training. With `done` null nothing is `done` or `missed`.
+ * training. With `done` null nothing is `done`, `incomplete` or `missed`.
  */
 export function weekSummary({
   days,
   today,
   scheduled,
   done,
+  started = new Set(),
 }: {
   days: readonly string[];
   today: string;
   scheduled: Iterable<string>;
   done: ReadonlySet<string> | null;
+  /** Dates with any exercise registered. */
+  started?: ReadonlySet<string>;
 }): WeekSummary {
   const planned = new Set(scheduled);
   const week = days.map((date): WeekDay => {
     if (done?.has(date)) return { date, state: 'done' };
     if (date === today) return { date, state: 'today' };
     if (!planned.has(date)) return { date, state: 'free' };
-    return { date, state: date < today && done ? 'missed' : 'scheduled' };
+    if (date > today || !done) return { date, state: 'scheduled' };
+    return { date, state: started.has(date) ? 'incomplete' : 'missed' };
   });
   const doneCount = done ? week.filter((day) => day.state === 'done').length : null;
   const scheduledCount = week.filter((day) => day.state === 'done' || planned.has(day.date)).length;

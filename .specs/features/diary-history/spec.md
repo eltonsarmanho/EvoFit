@@ -83,14 +83,14 @@ Explicitamente excluído para evitar crescimento de escopo.
 3. WHILE o mês exibido é o 24º mês antes do atual, the system SHALL manter "Mês anterior" desabilitado; WHILE é o 12º depois do atual, SHALL manter "Próximo mês" desabilitado.  <!-- DIARY-03 -->
 4. WHEN o aluno troca de mês THEN the system SHALL carregar o novo mês e exibir somente o resultado do mês escolhido por último, mesmo que uma resposta de outro mês chegue depois.  <!-- DIARY-04 -->
 5. WHERE o dia tem `scheduled_training` THEN the system SHALL marcar o dia com um ponto decorativo, sem texto próprio, e SHALL incluir o nome do treino no rótulo de acessibilidade da célula (por exemplo "<data por extenso>, Treino A"), que é o que anuncia o treino agendado.  <!-- DIARY-05 -->
-6. WHERE o dia está concluído (assumption) THEN the system SHALL exibir um ícone de check e o rótulo de acessibilidade "Treino concluído".  <!-- DIARY-06 -->
+6. WHERE o dia está concluído (DIARY-40) THEN the system SHALL exibir um ícone de check e o rótulo de acessibilidade "Treino concluído".  <!-- DIARY-06 -->
 7. WHERE o dia tem `intensity_zone` entre "Zona 0" e "Zona 5" THEN the system SHALL exibir um chip com o texto `Z0` a `Z5`; WHERE vale "Sem FC" THEN SHALL exibir o chip `S/FC`; para qualquer outro valor SHALL NOT exibir chip.  <!-- DIARY-07 -->
 8. The system SHALL colorir o chip da zona somente com tokens do tema e SHALL NOT usar `zone_color` do servidor.  <!-- DIARY-08 -->
 9. The system SHALL destacar o dia de hoje e SHALL expor em cada célula o rótulo de acessibilidade com a data por extenso, "hoje" no dia atual, o treino, "concluído" e a zona, quando existirem.  <!-- DIARY-09 -->
 10. WHEN o mês carrega THEN the system SHALL exibir "Treinos agendados: N" e "Atividades: M" a partir de `summary.total_days_scheduled` e `summary.total_activities`, e SHALL NOT exibir `total_workouts_logged` nem `completion_rate`.  <!-- DIARY-10 -->
 11. WHEN o aluno toca em um dia THEN the system SHALL abrir a rota `diario/<YYYY-MM-DD>` com a data como único parâmetro.  <!-- DIARY-11 -->
 12. IF o carregamento do mês falha por erro do servidor ou rede e não há cópia guardada THEN the system SHALL exibir "Não foi possível carregar o mês. Tente de novo." com o botão "Tentar de novo" no lugar da grade, mantendo o cabeçalho e os botões de mês.  <!-- DIARY-12 -->
-13. IF `cycle-trainings` falha ou não traz `scheduled_dates` THEN the system SHALL exibir a grade sem marcas de "concluído" e sem mensagem de erro, mantendo ponto, chip e resumo.  <!-- DIARY-13 -->
+13. IF `cycle-trainings` falha ou não traz `scheduled_dates` com `completed` THEN the system SHALL exibir a grade sem marcas de "concluído" e sem mensagem de erro, mantendo ponto, chip e resumo.  <!-- DIARY-13 -->
 
 **Independent Test**: Abrir a aba, ver dezembro de 2026 com pontos nos dias de treino, check no dia concluído e `Z3` no dia com relógio; tocar em "Mês anterior" e ver novembro.
 
@@ -132,7 +132,7 @@ Explicitamente excluído para evitar crescimento de escopo.
 
 1. The system SHALL oferecer na aba Diário a alternância "Calendário" e "Progressão".  <!-- DIARY-27 -->
 2. WHEN o aluno abre "Progressão" e `cycle-trainings` traz `scheduled_dates` THEN the system SHALL listar cada ciclo ativo com nome e período `dd/mm/aaaa a dd/mm/aaaa` e, por treino, "<nome> — <C> de <A> concluídos", onde C conta as datas concluídas (assumption) e A é `scheduled_count`.  <!-- DIARY-28 -->
-3. IF `cycle-trainings` não traz `scheduled_dates` THEN the system SHALL exibir "Disponível depois da atualização do servidor." no lugar da lista, sem erro.  <!-- DIARY-29 -->
+3. IF `cycle-trainings` não traz `scheduled_dates` com `completed` THEN the system SHALL exibir "Disponível depois da atualização do servidor." no lugar da lista, sem erro.  <!-- DIARY-29 -->
 4. IF não há ciclo ativo THEN the system SHALL exibir "Nenhum ciclo ativo."; IF um treino do ciclo não tem nenhuma data concluída THEN SHALL exibir "Nenhuma carga registrada neste ciclo ainda." nesse treino (a regra é por treino, não pelo ciclo inteiro).  <!-- DIARY-30 -->
 5. WHEN o aluno toca em um treino com datas concluídas THEN the system SHALL carregar apenas essas datas, no máximo 3 de cada vez, e exibir por exercício, na ordem do treino, as sessões da mais antiga à mais recente como "dd/mm — <actual_weight>".  <!-- DIARY-31 -->
 6. WHEN há duas sessões consecutivas com número em `actual_weight` THEN the system SHALL exibir a variação do maior valor de uma para a outra como "+2,5 kg", "−5 kg" ou "igual", com vírgula decimal; sem número SHALL exibir "Peso corporal" e nenhuma variação.  <!-- DIARY-32 -->
@@ -158,6 +158,16 @@ Explicitamente excluído para evitar crescimento de escopo.
 5. WHEN outro usuário entra no aparelho THEN the system SHALL NOT exibir nenhuma cópia do usuário anterior (AD-004).  <!-- DIARY-39 -->
 
 **Independent Test**: Abrir dezembro e o dia 02/12 com rede, ligar o modo avião, reabrir e ver os mesmos dados com "Atualizado há 1 min".
+
+---
+
+## Mudança de 2026-12-07: o que é um treino concluído
+
+Pedido do responsável após testar o APK: com 7 de 8 exercícios marcados, o dia aparecia como concluído.
+
+**Acceptance Criteria**:
+
+1. The system SHALL tratar uma data como concluída somente WHEN todos os exercícios do treino foram concluídos: o servidor informa `completed` na data, ou o aparelho concluiu tantos exercícios quanto `exercise_count`. A regra vale no calendário, no Início, em Treinos e em Progressão. Um treino só iniciado continua protegido contra remoção.  <!-- DIARY-40 -->
 
 ---
 
@@ -215,8 +225,9 @@ Explicitamente excluído para evitar crescimento de escopo.
 | DIARY-37 | P2: Leitura offline do diário | Tasks | Verified |
 | DIARY-38 | P2: Leitura offline do diário | Tasks | Verified |
 | DIARY-39 | P2: Leitura offline do diário | Tasks | Verified |
+| DIARY-40 | Mudança: treino concluído | Execute | Implemented |
 
-**Coverage:** 39 total, 39 mapped to tasks, 0 unmapped, 39 verified (`validation.md`)
+**Coverage:** 40 total, 39 verified (`validation.md`), DIARY-40 aguarda o servidor publicado e o teste no aparelho
 
 ### Implicit-requirement dimensions
 

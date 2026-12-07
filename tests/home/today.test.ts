@@ -19,36 +19,36 @@ const cycle = (trainings: CycleTraining[], id = 1): CycleTrainings[number] => ({
   end_date: '2026-12-31',
   trainings,
 });
-const entry = (date: string, has_executions = false) => ({ date, has_executions });
+const entry = (date: string, has_executions = false) => ({ date, has_executions, completed: has_executions });
 const scheduledDay: CalendarDay = { date: TODAY, scheduled_training: 'Treino B' };
 
 describe('HOME-01, HOME-05, HOME-06: todayState', () => {
   it('is unknown while the month loads, whatever else is known', () => {
-    expect(todayState({ today: TODAY, status: 'loading', day: undefined, done: NONE, localConcluded: NONE })).toEqual({ kind: 'unknown' });
-    expect(todayState({ today: TODAY, status: 'loading', day: scheduledDay, done: new Set([TODAY]), localConcluded: NONE })).toEqual({
+    expect(todayState({ today: TODAY, status: 'loading', day: undefined, done: NONE, started: NONE })).toEqual({ kind: 'unknown' });
+    expect(todayState({ today: TODAY, status: 'loading', day: scheduledDay, done: new Set([TODAY]), started: NONE })).toEqual({
       kind: 'unknown',
     });
   });
 
   it('is unknown when the read failed: never rest, never concluded', () => {
-    expect(todayState({ today: TODAY, status: 'error', day: undefined, done: new Set([TODAY]), localConcluded: new Set([TODAY]) })).toEqual({
+    expect(todayState({ today: TODAY, status: 'error', day: undefined, done: new Set([TODAY]), started: new Set([TODAY]) })).toEqual({
       kind: 'unknown',
     });
   });
 
   it('no training today is rest', () => {
-    expect(todayState({ today: TODAY, status: 'ready', day: undefined, done: NONE, localConcluded: NONE })).toEqual({ kind: 'rest' });
+    expect(todayState({ today: TODAY, status: 'ready', day: undefined, done: NONE, started: NONE })).toEqual({ kind: 'rest' });
   });
 
   it('a calendar entry without a scheduled training (activity only) or with an empty name is rest', () => {
-    expect(todayState({ today: TODAY, status: 'ready', day: { date: TODAY }, done: NONE, localConcluded: NONE })).toEqual({ kind: 'rest' });
-    expect(todayState({ today: TODAY, status: 'ready', day: { date: TODAY, scheduled_training: '' }, done: NONE, localConcluded: NONE })).toEqual({
+    expect(todayState({ today: TODAY, status: 'ready', day: { date: TODAY }, done: NONE, started: NONE })).toEqual({ kind: 'rest' });
+    expect(todayState({ today: TODAY, status: 'ready', day: { date: TODAY, scheduled_training: '' }, done: NONE, started: NONE })).toEqual({
       kind: 'rest',
     });
   });
 
   it('a scheduled training not concluded is scheduled with its name and no resume', () => {
-    expect(todayState({ today: TODAY, status: 'ready', day: scheduledDay, done: NONE, localConcluded: NONE })).toEqual({
+    expect(todayState({ today: TODAY, status: 'ready', day: scheduledDay, done: NONE, started: NONE })).toEqual({
       kind: 'scheduled',
       name: 'Treino B',
       resume: false,
@@ -56,7 +56,7 @@ describe('HOME-01, HOME-05, HOME-06: todayState', () => {
   });
 
   it('a scheduled training with an exercise concluded only on the device, not yet in done, is scheduled with resume', () => {
-    expect(todayState({ today: TODAY, status: 'ready', day: scheduledDay, done: NONE, localConcluded: new Set([TODAY]) })).toEqual({
+    expect(todayState({ today: TODAY, status: 'ready', day: scheduledDay, done: NONE, started: new Set([TODAY]) })).toEqual({
       kind: 'scheduled',
       name: 'Treino B',
       resume: true,
@@ -64,21 +64,21 @@ describe('HOME-01, HOME-05, HOME-06: todayState', () => {
   });
 
   it('a date in done is concluded, with the name of the training', () => {
-    expect(todayState({ today: TODAY, status: 'ready', day: scheduledDay, done: new Set([TODAY]), localConcluded: NONE })).toEqual({
+    expect(todayState({ today: TODAY, status: 'ready', day: scheduledDay, done: new Set([TODAY]), started: NONE })).toEqual({
       kind: 'concluded',
       name: 'Treino B',
     });
   });
 
   it('a concluded day the calendar does not name still shows "Treino"', () => {
-    expect(todayState({ today: TODAY, status: 'ready', day: undefined, done: new Set([TODAY]), localConcluded: NONE })).toEqual({
+    expect(todayState({ today: TODAY, status: 'ready', day: undefined, done: new Set([TODAY]), started: NONE })).toEqual({
       kind: 'concluded',
       name: 'Treino',
     });
   });
 
   it('a conclusion on another date does not conclude today', () => {
-    expect(todayState({ today: TODAY, status: 'ready', day: scheduledDay, done: new Set(['2026-12-08']), localConcluded: NONE })).toEqual({
+    expect(todayState({ today: TODAY, status: 'ready', day: scheduledDay, done: new Set(['2026-12-08']), started: NONE })).toEqual({
       kind: 'scheduled',
       name: 'Treino B',
       resume: false,
@@ -86,12 +86,12 @@ describe('HOME-01, HOME-05, HOME-06: todayState', () => {
   });
 
   it('done null (server without scheduled_dates) never asserts conclusion: scheduled, with resume from the device', () => {
-    expect(todayState({ today: TODAY, status: 'ready', day: scheduledDay, done: null, localConcluded: NONE })).toEqual({
+    expect(todayState({ today: TODAY, status: 'ready', day: scheduledDay, done: null, started: NONE })).toEqual({
       kind: 'scheduled',
       name: 'Treino B',
       resume: false,
     });
-    expect(todayState({ today: TODAY, status: 'ready', day: scheduledDay, done: null, localConcluded: new Set([TODAY]) })).toEqual({
+    expect(todayState({ today: TODAY, status: 'ready', day: scheduledDay, done: null, started: new Set([TODAY]) })).toEqual({
       kind: 'scheduled',
       name: 'Treino B',
       resume: true,
@@ -99,7 +99,7 @@ describe('HOME-01, HOME-05, HOME-06: todayState', () => {
   });
 
   it('done null and no training today is rest', () => {
-    expect(todayState({ today: TODAY, status: 'ready', day: undefined, done: null, localConcluded: NONE })).toEqual({ kind: 'rest' });
+    expect(todayState({ today: TODAY, status: 'ready', day: undefined, done: null, started: NONE })).toEqual({ kind: 'rest' });
   });
 });
 

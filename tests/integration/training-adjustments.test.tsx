@@ -95,7 +95,7 @@ async function flush(rounds = 300) {
 
 // ---- A tiny stateful backend for the schedule endpoints; every other route goes to the fake adapter. ----
 
-type Scheduled = { date: string; has_executions: boolean };
+type Scheduled = { date: string; has_executions: boolean; completed?: boolean };
 const server = {
   scheduled: [] as Scheduled[],
   deleteMode: 'ok' as 'ok' | 'conflict',
@@ -154,7 +154,7 @@ function installServer() {
     if (method === 'POST' && path === '/diary/calendar/schedule') {
       server.calls.push('POST schedule');
       const body = JSON.parse(String(config.data)) as { training_date: string };
-      server.scheduled.push({ date: body.training_date, has_executions: false });
+      server.scheduled.push({ date: body.training_date, has_executions: false, completed: false });
       return respond(config, 200, { schedule_id: 9, training_date: body.training_date });
     }
     const remove = /^\/diary\/calendar\/schedule\/(\d{4}-\d{2}-\d{2})$/.exec(path);
@@ -162,7 +162,7 @@ function installServer() {
       server.calls.push('DELETE schedule');
       if (server.holdDelete) await server.holdDelete;
       if (server.deleteMode === 'conflict') {
-        for (const entry of server.scheduled) if (entry.date === remove[1]) entry.has_executions = true;
+        for (const entry of server.scheduled) if (entry.date === remove[1]) Object.assign(entry, { has_executions: true, completed: true });
         return respond(config, 409, { detail: 'has executions' });
       }
       server.scheduled = server.scheduled.filter((entry) => entry.date !== remove[1]);
@@ -341,7 +341,7 @@ describe('UNSCH-03, UNSCH-04, UNSCH-06, UNSCH-08: schedule, remove, and the list
 
 describe('UNSCH-08: the local copy goes only after the server confirms', () => {
   it('while the DELETE is unanswered nothing local is erased; after the 2xx the date loses its copy and unconcluded drafts, and nothing else', async () => {
-    server.scheduled = [{ date: OTHER, has_executions: false }];
+    server.scheduled = [{ date: OTHER, has_executions: false, completed: false }];
     await seedLocalData(OTHER);
     const hold = Promise.withResolvers<void>();
     server.holdDelete = hold.promise;
@@ -369,7 +369,7 @@ describe('UNSCH-08: the local copy goes only after the server confirms', () => {
 
 describe('UNSCH-10: the server refuses with 409', () => {
   it('shows the spec message, reloads the list to "Treino concluído" and erases nothing local', async () => {
-    server.scheduled = [{ date: OTHER, has_executions: false }];
+    server.scheduled = [{ date: OTHER, has_executions: false, completed: false }];
     server.deleteMode = 'conflict';
     await seedLocalData(OTHER);
     await openRoute('/treinos/3/5');
@@ -394,7 +394,7 @@ describe('UNSCH-10: the server refuses with 409', () => {
 
 describe('UNSCH-05: loads concluded on the device', () => {
   it('concluding an exercise of the date hides the button before sending, and a confirmation already open is refused without calling the server', async () => {
-    server.scheduled = [{ date: OTHER, has_executions: false }];
+    server.scheduled = [{ date: OTHER, has_executions: false, completed: false }];
     fake.on('POST', EXECUTE, { networkError: true });
     await openRoute('/treinos/3/5');
     const dialog = await askRemoval(OTHER_BR); // the dialog opens while nothing is concluded
@@ -405,7 +405,8 @@ describe('UNSCH-05: loads concluded on the device', () => {
     await flush();
 
     // Concluded on the device, not delivered: the line says so and offers no removal.
-    await waitFor(() => expect(screen.getByText('Treino concluído')).toBeTruthy());
+    await waitFor(() => expect(screen.getByText('Treino iniciado. Não pode ser removido.')).toBeTruthy());
+    expect(screen.queryByText('Treino concluído')).toBeNull();
     expect(screen.queryByRole('button', { name: `Remover agendamento de ${OTHER_BR}` })).toBeNull();
     expect(await rowCount("SELECT COUNT(*) AS total FROM outbox WHERE user_id = '7'")).toBe(1);
 

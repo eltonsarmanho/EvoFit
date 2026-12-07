@@ -66,7 +66,7 @@ const december: CalendarMonth = {
 const decemberCrossing: CalendarMonth = { days: [{ date: '2026-12-02', scheduled_training: 'Treino B' }, { date: '2026-12-04', scheduled_training: 'Treino A' }] };
 const november: CalendarMonth = { days: [{ date: '2026-11-30', scheduled_training: 'Treino A' }] };
 
-function cycles(scheduledDates?: { date: string; has_executions: boolean }[]): CycleTrainings {
+function cycles(scheduledDates?: { date: string; has_executions: boolean; completed?: boolean }[]): CycleTrainings {
   return [
     {
       cycle_id: 1,
@@ -106,7 +106,7 @@ beforeEach(async () => {
   getMonth.mockReset();
   getCycles.mockReset();
   getMonth.mockResolvedValue(december);
-  getCycles.mockResolvedValue(cycles([{ date: '2026-12-07', has_executions: true }, { date: '2026-12-11', has_executions: false }]));
+  getCycles.mockResolvedValue(cycles([{ date: '2026-12-07', has_executions: true, completed: true }, { date: '2026-12-11', has_executions: false, completed: false }]));
 });
 afterEach(async () => {
   await settle();
@@ -186,7 +186,7 @@ describe('HOME-05, HOME-10: loading, error and data per block', () => {
   it('a week across two months asks for both and sums them', async () => {
     at(CROSSING);
     getMonth.mockImplementation((year, month) => Promise.resolve(month === 11 ? november : decemberCrossing));
-    getCycles.mockResolvedValue(cycles([{ date: '2026-11-30', has_executions: true }]));
+    getCycles.mockResolvedValue(cycles([{ date: '2026-11-30', has_executions: true, completed: true }]));
 
     const { result } = await renderHook(() => useHome(), { wrapper });
 
@@ -260,7 +260,7 @@ describe('HOME-06, HOME-13: conclusion unknown or cycles failed', () => {
   });
 
   it('today concluded by the server is concluded', async () => {
-    getCycles.mockResolvedValue(cycles([{ date: '2026-12-09', has_executions: true }]));
+    getCycles.mockResolvedValue(cycles([{ date: '2026-12-09', has_executions: true, completed: true }]));
 
     const { result } = await renderHook(() => useHome(), { wrapper });
 
@@ -271,7 +271,7 @@ describe('HOME-06, HOME-13: conclusion unknown or cycles failed', () => {
 describe('HOME-14: stored copies are labelled', () => {
   it('reads from the stored copy when the network is down and reports the oldest age', async () => {
     await putResponse(mockDb, '7', 'calendar:2026-12', december, 5_000);
-    await putResponse(mockDb, '7', 'cycle-trainings', cycles([{ date: '2026-12-07', has_executions: true }]), 9_000);
+    await putResponse(mockDb, '7', 'cycle-trainings', cycles([{ date: '2026-12-07', has_executions: true, completed: true }]), 9_000);
     getMonth.mockRejectedValue(new AppApiError('network'));
     getCycles.mockRejectedValue(new AppApiError('network'));
 
@@ -283,7 +283,7 @@ describe('HOME-14: stored copies are labelled', () => {
   });
 
   it('with only the cycles from the copy the age is the cycles copy', async () => {
-    await putResponse(mockDb, '7', 'cycle-trainings', cycles([{ date: '2026-12-07', has_executions: true }]), 9_000);
+    await putResponse(mockDb, '7', 'cycle-trainings', cycles([{ date: '2026-12-07', has_executions: true, completed: true }]), 9_000);
     getCycles.mockRejectedValue(new AppApiError('network'));
 
     const { result } = await renderHook(() => useHome(), { wrapper });
@@ -417,5 +417,16 @@ describe('HOME-19: no workout reads', () => {
 
     expect(getDayExercises).not.toHaveBeenCalled();
     expect(getExecutions).not.toHaveBeenCalled();
+  });
+});
+
+describe('DIARY-40: an unfinished workout of today', () => {
+  it('asks to continue it, without calling it concluded', async () => {
+    getMonth.mockResolvedValue({ days: [{ date: '2026-12-09', scheduled_training: 'Treino B' }] });
+    getCycles.mockResolvedValue(cycles([{ date: '2026-12-09', has_executions: true, completed: false }]));
+
+    const { result } = await renderHook(() => useHome(), { wrapper });
+
+    await waitFor(() => expect(result.current.todayCard).toEqual({ kind: 'scheduled', name: 'Treino B', resume: true }));
   });
 });

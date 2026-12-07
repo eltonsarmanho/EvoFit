@@ -3,10 +3,11 @@ import { Alert, ScrollView, Text, View } from 'react-native';
 
 import { StatusMessage } from '@/components/ui/status-message';
 import { Button } from '@/components/ui/button';
+import { isDone } from '@/features/diary/domain/done-dates';
 import { DayPicker } from '@/features/training/components/day-picker';
 import { ScheduledDates } from '@/features/training/components/scheduled-dates';
 import { formatBrDate } from '@/features/training/domain/dates';
-import { useLocalConcludedDates } from '@/features/training/use-local-concluded-dates';
+import { useLocalConcludedCounts, useLocalConcludedDates } from '@/features/training/use-local-concluded-dates';
 import { useScheduleTraining } from '@/features/training/use-schedule';
 import { REMOVE_MESSAGES, useUnscheduleTraining } from '@/features/training/use-unschedule';
 import type { Cycle, CycleTraining } from '@/services/endpoints/diary';
@@ -30,7 +31,11 @@ export function TrainingDetail({ cycle, training, onExecute }: TrainingDetailPro
   const [error, setError] = useState<string | null>(null);
   const [scheduledOn, setScheduledOn] = useState<string | null>(null);
   const { unschedule, pendingDate } = useUnscheduleTraining();
+  const localCounts = useLocalConcludedCounts();
   const concludedLocally = useLocalConcludedDates();
+  const done = new Set(
+    (training.scheduled_dates ?? []).filter((entry) => isDone(training, entry, localCounts)).map((entry) => entry.date),
+  );
   const [removal, setRemoval] = useState<{ ok: boolean; text: string } | null>(null);
 
   const choose = (next: string) => {
@@ -81,6 +86,7 @@ export function TrainingDetail({ cycle, training, onExecute }: TrainingDetailPro
 
       <ScheduledDates
         dates={training.scheduled_dates}
+        done={done}
         concludedLocally={concludedLocally}
         pendingDate={pendingDate}
         onRemove={askRemoval}

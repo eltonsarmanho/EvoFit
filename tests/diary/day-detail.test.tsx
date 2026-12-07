@@ -177,7 +177,7 @@ describe('DUNS-02..05: remove action', () => {
   it('loading shows neither the button nor the notice', async () => {
     await show(ready(), '2026-12-02', jest.fn(), removalOf({ state: 'loading' }));
     expect(screen.queryByRole('button', { name: 'Remover agendamento' })).toBeNull();
-    expect(screen.queryByText('Treino concluído. Não pode ser desagendado.')).toBeNull();
+    expect(screen.queryByText('Este treino já tem exercícios registrados. Não pode ser desagendado.')).toBeNull();
   });
 
   it('unsupported: a muted explanation instead of the button (DUNS-03)', async () => {
@@ -185,7 +185,7 @@ describe('DUNS-02..05: remove action', () => {
 
     expect(screen.queryByRole('button', { name: 'Remover agendamento' })).toBeNull();
     expect(colorOf(screen.getByText('Remover agendamento ainda não está disponível.'))).toBe(colors.textMuted);
-    expect(screen.queryByText('Treino concluído. Não pode ser desagendado.')).toBeNull();
+    expect(screen.queryByText('Este treino já tem exercícios registrados. Não pode ser desagendado.')).toBeNull();
   });
 
   it('unknown_loads: a muted explanation instead of the button (DUNS-19)', async () => {
@@ -248,7 +248,7 @@ describe('DUNS-02..05: remove action', () => {
     expect(screen.queryByRole('button', { name: 'Remover agendamento' })).toBeNull();
     expect(screen.queryByText('Remover agendamento ainda não está disponível.')).toBeNull();
     expect(screen.queryByText('Não foi possível confirmar as cargas do dia. Tente de novo mais tarde.')).toBeNull();
-    expect(screen.queryByText('Treino concluído. Não pode ser desagendado.')).toBeNull();
+    expect(screen.queryByText('Este treino já tem exercícios registrados. Não pode ser desagendado.')).toBeNull();
   });
 
   it('no removal prop shows no action', async () => {
@@ -260,7 +260,7 @@ describe('DUNS-02..05: remove action', () => {
     await show(ready(), '2026-12-02', jest.fn(), removalOf({ state: 'concluded' }));
 
     expect(screen.queryByRole('button', { name: 'Remover agendamento' })).toBeNull();
-    expect(colorOf(screen.getByText('Treino concluído. Não pode ser desagendado.'))).toBe(colors.textMuted);
+    expect(colorOf(screen.getByText('Este treino já tem exercícios registrados. Não pode ser desagendado.'))).toBe(colors.textMuted);
   });
 
   it('busy: the button is loading and blocks the tap (DUNS-09)', async () => {

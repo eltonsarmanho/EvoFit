@@ -1,4 +1,4 @@
-import { Check, X } from 'lucide-react-native';
+import { Check, Minus, X } from 'lucide-react-native';
 import { ActivityIndicator, StyleSheet, Text, View } from 'react-native';
 
 import { Button } from '@/components/ui/button';
@@ -18,6 +18,7 @@ const INITIALS = ['D', 'S', 'T', 'Q', 'Q', 'S', 'S'] as const;
 const STATE_LABEL: Record<WeekDayState, string> = {
   done: 'treino concluído',
   scheduled: 'treino agendado',
+  incomplete: 'treino incompleto',
   missed: 'treino perdido',
   today: 'hoje',
   free: 'sem treino',
@@ -79,6 +80,8 @@ export function WeekCard({ status, week, onRetry }: WeekCardProps) {
                   ]}>
                   {state === 'done' ? (
                     <Check testID="week-check" size={16} color={colors.onPrimary} />
+                  ) : state === 'incomplete' ? (
+                    <Minus testID="week-partial" size={16} color={tone} />
                   ) : state === 'missed' ? (
                     <X testID="week-cross" size={16} color={tone} />
                   ) : (

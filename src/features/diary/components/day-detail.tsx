@@ -32,7 +32,7 @@ export type DayRemoval = {
 
 /** Why the day offers no removal (DUNS-03, DUNS-04, DUNS-19, DUNS-20); `loading`, `none` and `removable` say nothing. */
 const REMOVAL_NOTICES: Partial<Record<DayRemoval['state'], string>> = {
-  concluded: 'Treino concluído. Não pode ser desagendado.',
+  concluded: 'Este treino já tem exercícios registrados. Não pode ser desagendado.',
   unsupported: 'Remover agendamento ainda não está disponível.',
   unconfirmed: 'Não foi possível confirmar agora. Tente de novo mais tarde.',
   unknown_loads: 'Não foi possível confirmar as cargas do dia. Tente de novo mais tarde.',

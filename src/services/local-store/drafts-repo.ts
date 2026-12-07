@@ -105,6 +105,15 @@ export async function concludedDraftDates(db: LocalDb, userId: string): Promise<
   return rows.map((row) => row.workout_date);
 }
 
+/** How many exercises `userId` concluded, per workout date (DIARY-40). */
+export async function concludedDraftCounts(db: LocalDb, userId: string): Promise<Map<string, number>> {
+  const rows = await db.all<{ workout_date: string; total: number }>(
+    'SELECT workout_date, COUNT(*) AS total FROM drafts WHERE user_id = ? AND concluded_version > 0 GROUP BY workout_date',
+    [userId],
+  );
+  return new Map(rows.map((row) => [row.workout_date, row.total]));
+}
+
 /** Deletes the never concluded drafts of `userId` on `date`; concluded ones stay (UNSCH-08). */
 export async function deleteUnconcludedDraftsOnDate(db: LocalDb, userId: string, date: string): Promise<void> {
   await db.run('DELETE FROM drafts WHERE user_id = ? AND workout_date = ? AND concluded_version = 0', [userId, date]);

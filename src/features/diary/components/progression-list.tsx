@@ -4,10 +4,10 @@ import { ActivityIndicator, Pressable, StyleSheet, Text, View } from 'react-nati
 import { Button } from '@/components/ui/button';
 import { SessionLoadList } from '@/features/diary/components/session-load-list';
 import { StaleLabel } from '@/features/diary/components/stale-label';
-import { doneCount, doneDates } from '@/features/diary/domain/done-dates';
+import { doneCount, doneDates, type LocalCounts } from '@/features/diary/domain/done-dates';
 import { useProgression } from '@/features/diary/use-progression';
 import { formatBrDate } from '@/features/training/domain/dates';
-import { useLocalConcludedDates } from '@/features/training/use-local-concluded-dates';
+import { useLocalConcludedCounts } from '@/features/training/use-local-concluded-dates';
 import type { CycleTraining, CycleTrainings } from '@/services/endpoints/diary';
 import { minTouch } from '@/theme/tokens';
 import { useTheme } from '@/theme/use-theme';
@@ -17,7 +17,7 @@ type ProgressionListProps = { cycles: CycleTrainings };
 /** Active cycles with, per training, the concluded count and the loads of its concluded sessions (DIARY-28..34). */
 export function ProgressionList({ cycles }: ProgressionListProps) {
   const { colors, spacing, typography } = useTheme();
-  const local = useLocalConcludedDates();
+  const local = useLocalConcludedCounts();
   const message = (text: string) => (
     <Text style={[typography.body, styles.centered, { color: colors.text }]}>{text}</Text>
   );
@@ -46,12 +46,15 @@ export function ProgressionList({ cycles }: ProgressionListProps) {
   );
 }
 
-function TrainingProgression({ training, local }: { training: CycleTraining; local: ReadonlySet<string> }) {
+function TrainingProgression({ training, local }: { training: CycleTraining; local: LocalCounts }) {
   const { colors, spacing, radius, typography } = useTheme();
   const [open, setOpen] = useState(false);
   const [attempt, setAttempt] = useState(0);
-  const concluded = doneCount(training, local);
-  const label = `${training.name} — ${concluded} de ${training.scheduled_count} concluídos`;
+  const label = `${training.name} — ${doneCount(training, local)} de ${training.scheduled_count} concluídos`;
+  // An unfinished session counts as not concluded, but the loads registered in it are shown.
+  const recorded = (training.scheduled_dates ?? [])
+    .filter((entry) => entry.has_executions || local.has(entry.date))
+    .map((entry) => entry.date);
 
   return (
     <View
@@ -59,7 +62,7 @@ function TrainingProgression({ training, local }: { training: CycleTraining; loc
         styles.card,
         { backgroundColor: colors.surface, borderColor: colors.border, borderRadius: radius.md, padding: spacing.md, gap: spacing.md },
       ]}>
-      {concluded === 0 ? (
+      {recorded.length === 0 ? (
         <>
           <Text style={[typography.body, styles.title, { color: colors.text }]}>{label}</Text>
           <Text style={[typography.body, { color: colors.textMuted }]}>Nenhuma carga registrada neste ciclo ainda.</Text>
@@ -75,7 +78,7 @@ function TrainingProgression({ training, local }: { training: CycleTraining; loc
             <Text style={[typography.body, styles.title, { color: colors.text }]}>{label}</Text>
           </Pressable>
           {open ? (
-            <Sessions key={attempt} training={training} local={local} onReload={() => setAttempt((previous) => previous + 1)} />
+            <Sessions key={attempt} dates={recorded} onReload={() => setAttempt((previous) => previous + 1)} />
           ) : null}
         </>
       )}
@@ -83,12 +86,9 @@ function TrainingProgression({ training, local }: { training: CycleTraining; loc
   );
 }
 
-/** Mounted only when the training is open, so only then are its concluded dates loaded (DIARY-31); a new `key` reloads all. */
-function Sessions({ training, local, onReload }: { training: CycleTraining; local: ReadonlySet<string>; onReload: () => void }) {
+/** Mounted only when the training is open, so only then are its recorded dates loaded (DIARY-31); a new `key` reloads all. */
+function Sessions({ dates, onReload }: { dates: string[]; onReload: () => void }) {
   const { colors, spacing, typography } = useTheme();
-  const dates = (training.scheduled_dates ?? [])
-    .filter((entry) => entry.has_executions || local.has(entry.date))
-    .map((entry) => entry.date);
   const progression = useProgression(dates);
   const failedCount = progression.failed.length;
   const stale = progression.source === 'cache' && !progression.loading;

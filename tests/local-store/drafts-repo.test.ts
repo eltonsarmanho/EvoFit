@@ -1,4 +1,5 @@
 import {
+  concludedDraftCounts,
   concludedDraftDates,
   deleteDraft,
   deleteUnconcludedDraftsOnDate,
@@ -174,6 +175,16 @@ describe('deleteDraft (TRAIN-31)', () => {
       [11, 1],
     ]);
     expect(await all('u2')).toHaveLength(1);
+  });
+});
+
+describe('concludedDraftCounts (DIARY-40)', () => {
+  it('counts the concluded exercises per date, of that user only', async () => {
+    await upsertDraft(db, 'u1', draft({ exercise_id: 1, workout_date: '2026-12-07', concluded_version: 1 }));
+    await upsertDraft(db, 'u1', draft({ exercise_id: 2, workout_date: '2026-12-07', concluded_version: 3 }));
+    await upsertDraft(db, 'u1', draft({ exercise_id: 3, workout_date: '2026-12-07', concluded_version: 0 }));
+    await upsertDraft(db, 'u2', draft({ exercise_id: 4, workout_date: '2026-12-07', concluded_version: 1 }));
+    expect([...(await concludedDraftCounts(db, 'u1'))]).toEqual([['2026-12-07', 2]]);
   });
 });
 

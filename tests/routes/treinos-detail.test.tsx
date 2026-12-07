@@ -162,12 +162,12 @@ describe('TRAIN-62: schedule then "Executar agora"', () => {
 });
 
 describe('UNSCH-03..05, UNSCH-08, UNSCH-10, UNSCH-14: remove a schedule', () => {
-  const withDates = (dates: { date: string; has_executions: boolean }[]): CycleTrainings => [
+  const withDates = (dates: { date: string; has_executions: boolean; completed?: boolean }[]): CycleTrainings => [
     { ...cycles[0], trainings: [{ ...cycles[0].trainings[0], scheduled_count: dates.length, scheduled_dates: dates }, cycles[0].trainings[1]] },
   ];
   const both = withDates([
-    { date: '2026-12-07', has_executions: false },
-    { date: '2026-12-09', has_executions: true },
+    { date: '2026-12-07', has_executions: false, completed: false },
+    { date: '2026-12-09', has_executions: true, completed: true },
   ]);
   const removeButton = (date: string) => screen.queryByRole('button', { name: `Remover agendamento de ${date}` });
   let alertSpy: jest.SpyInstance;
@@ -211,12 +211,14 @@ describe('UNSCH-03..05, UNSCH-08, UNSCH-10, UNSCH-14: remove a schedule', () => 
     await open('/treinos/3/5');
 
     expect(await screen.findByText('Agendado para 07/12/2026')).toBeTruthy();
-    await waitFor(() => expect(screen.getAllByText('Treino concluído')).toHaveLength(2));
+    // One exercise of 8: started, not concluded (DIARY-40).
+    expect(await screen.findByText('Treino iniciado. Não pode ser removido.')).toBeTruthy();
+    expect(screen.getAllByText('Treino concluído')).toHaveLength(1);
     expect(removeButton('07/12/2026')).toBeNull();
   });
 
   it('UNSCH-08: confirming removes the line after the list is reloaded', async () => {
-    getCycles.mockResolvedValueOnce(both).mockResolvedValue(withDates([{ date: '2026-12-09', has_executions: true }]));
+    getCycles.mockResolvedValueOnce(both).mockResolvedValue(withDates([{ date: '2026-12-09', has_executions: true, completed: true }]));
     unschedule.mockResolvedValue(undefined);
     await open('/treinos/3/5');
     await screen.findByText('Agendado para 07/12/2026');
@@ -233,8 +235,8 @@ describe('UNSCH-03..05, UNSCH-08, UNSCH-10, UNSCH-14: remove a schedule', () => 
   it('UNSCH-10: a 409 shows the message and the line becomes "Treino concluído"', async () => {
     getCycles.mockResolvedValueOnce(both).mockResolvedValue(
       withDates([
-        { date: '2026-12-07', has_executions: true },
-        { date: '2026-12-09', has_executions: true },
+        { date: '2026-12-07', has_executions: true, completed: true },
+        { date: '2026-12-09', has_executions: true, completed: true },
       ]),
     );
     unschedule.mockRejectedValue(new AppApiError('http', { status: 409 }));

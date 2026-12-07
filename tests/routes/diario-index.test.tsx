@@ -65,8 +65,8 @@ const cycles: CycleTrainings = [
         exercise_count: 8,
         scheduled_count: 2,
         scheduled_dates: [
-          { date: '2026-12-02', has_executions: true },
-          { date: '2026-12-09', has_executions: false },
+          { date: '2026-12-02', has_executions: true, completed: true },
+          { date: '2026-12-09', has_executions: false, completed: false },
         ],
       },
     ],

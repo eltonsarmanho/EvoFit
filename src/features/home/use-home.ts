@@ -45,6 +45,13 @@ export function useHome() {
   const weekStatus: ReadStatus = cyclesPending ? 'loading' : blockStatus(weekReads);
 
   const cyclesData = cycles.data?.data;
+  // Dates with any exercise registered, here or on the server: an unfinished workout is continued, not started.
+  const started = new Set(localConcluded);
+  for (const cycle of cyclesData ?? []) {
+    for (const training of cycle.trainings) {
+      for (const entry of training.scheduled_dates ?? []) if (entry.has_executions) started.add(entry.date);
+    }
+  }
   // Only the days of the month each read was asked for; a stray date of another month is ignored.
   const calendarDays = weekReads.flatMap((read, index) => {
     const prefix = `${months[index].year}-${String(months[index].month).padStart(2, '0')}-`;
@@ -56,7 +63,7 @@ export function useHome() {
     status: todayStatus,
     day: calendarDays.find((day) => day.date === today),
     done,
-    localConcluded,
+    started,
   });
 
   const week: WeekSummary | null =
@@ -66,6 +73,7 @@ export function useHome() {
           today,
           scheduled: calendarDays.filter((day) => day.scheduled_training).map((day) => day.date),
           done,
+          started,
         })
       : null;
 

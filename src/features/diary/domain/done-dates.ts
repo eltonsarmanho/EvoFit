@@ -1,28 +1,37 @@
 import type { CycleTraining, CycleTrainings } from '@/services/endpoints/diary';
 
+type ScheduledDate = NonNullable<CycleTraining['scheduled_dates']>[number];
+
+/** How many exercises this device concluded, per date. */
+export type LocalCounts = ReadonlyMap<string, number>;
+
 /**
- * Dates with a concluded workout: `has_executions` of every training's `scheduled_dates` plus the dates
- * concluded on this device (DIARY-06). `null` when the server sent no `scheduled_dates` (older backend)
- * or no cycles, so the UI hides the mark instead of showing a wrong one (DIARY-13, DIARY-29).
+ * Every exercise of the date was concluded: the server says so, or this device concluded as many as the
+ * training has, which may not be sent yet (DIARY-06, DIARY-40). One exercise short is not concluded.
  */
-export function doneDates(
-  cycles: CycleTrainings | null | undefined,
-  localConcluded: ReadonlySet<string>,
-): ReadonlySet<string> | null {
-  const trainings = (cycles ?? []).flatMap((cycle) => cycle.trainings);
-  if (!trainings.some((training) => training.scheduled_dates !== undefined)) return null;
-  const done = new Set(localConcluded);
-  for (const training of trainings) {
-    for (const entry of training.scheduled_dates ?? []) {
-      if (entry.has_executions) done.add(entry.date);
-    }
-  }
-  return done;
+export function isDone(training: CycleTraining, entry: ScheduledDate, local: LocalCounts): boolean {
+  if (entry.completed) return true;
+  return training.exercise_count > 0 && (local.get(entry.date) ?? 0) >= training.exercise_count;
 }
 
-/** Concluded scheduled dates of one training, by the server or by this device (DIARY-28). */
-export function doneCount(training: CycleTraining, localConcluded: ReadonlySet<string>): number {
-  return (training.scheduled_dates ?? []).filter(
-    (entry) => entry.has_executions || localConcluded.has(entry.date),
-  ).length;
+/**
+ * The dates with a concluded workout. `null` when the server cannot say (no `scheduled_dates` or no `completed`:
+ * an older backend or an older stored copy) or there are no cycles, so the UI hides the mark instead of showing a
+ * wrong one (DIARY-13, DIARY-29).
+ */
+export function doneDates(cycles: CycleTrainings | null | undefined, local: LocalCounts): ReadonlySet<string> | null {
+  const trainings = (cycles ?? []).flatMap((cycle) => cycle.trainings);
+  const entries = trainings.flatMap((training) => training.scheduled_dates ?? []);
+  if (!trainings.some((training) => training.scheduled_dates !== undefined)) return null;
+  if (entries.some((entry) => entry.completed === undefined)) return null;
+  return new Set(
+    trainings.flatMap((training) =>
+      (training.scheduled_dates ?? []).filter((entry) => isDone(training, entry, local)).map((entry) => entry.date),
+    ),
+  );
+}
+
+/** Concluded scheduled dates of one training (DIARY-28). */
+export function doneCount(training: CycleTraining, local: LocalCounts): number {
+  return (training.scheduled_dates ?? []).filter((entry) => isDone(training, entry, local)).length;
 }

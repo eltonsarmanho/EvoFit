@@ -20,26 +20,27 @@ export type TodayState =
 /**
  * What the card of today shows (HOME-01, HOME-06). `unknown` while the month loads or failed: neither rest
  * nor conclusion is asserted. Only `done` (server plus device, null when the server cannot say) proves a
- * conclusion; a device exercise concluded today without that proof is `resume` of a `scheduled` workout.
+ * conclusion; a workout started today and not concluded is `resume` of a `scheduled` workout.
  */
 export function todayState({
   today,
   status,
   day,
   done,
-  localConcluded,
+  started,
 }: {
   today: string;
   status: ReadStatus;
   day: CalendarDay | undefined;
   done: ReadonlySet<string> | null;
-  localConcluded: ReadonlySet<string>;
+  /** Dates with any exercise registered, on this device or on the server. */
+  started: ReadonlySet<string>;
 }): TodayState {
   if (status !== 'ready') return { kind: 'unknown' };
   const name = day?.scheduled_training || DEFAULT_WORKOUT_NAME;
   if (done?.has(today)) return { kind: 'concluded', name };
   if (!day?.scheduled_training) return { kind: 'rest' };
-  return { kind: 'scheduled', name, resume: localConcluded.has(today) };
+  return { kind: 'scheduled', name, resume: started.has(today) };
 }
 
 /** The earliest scheduled day after `today` and the name of its training; a repeated date keeps the first name (HOME-04). */

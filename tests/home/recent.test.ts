@@ -14,7 +14,7 @@ const training = (over: Partial<CycleTraining> = {}): CycleTraining => ({
 const cycles = (trainings: CycleTraining[]): CycleTrainings => [
   { cycle_id: 1, cycle_name: 'Ciclo 1', start_date: '2026-11-01', end_date: '2026-12-31', trainings },
 ];
-const entry = (date: string, has_executions = true) => ({ date, has_executions });
+const entry = (date: string, has_executions = true) => ({ date, has_executions, completed: has_executions });
 
 describe('HOME-12, HOME-13: recentWorkouts', () => {
   it('is null when the conclusion is unknown (done null), so the block is hidden', () => {

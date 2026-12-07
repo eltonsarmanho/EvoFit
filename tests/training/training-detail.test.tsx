@@ -25,6 +25,8 @@ let mockConcluded = new Set<string>();
 jest.mock('@/features/training/use-local-concluded-dates', () => ({
   ...jest.requireActual('@/features/training/use-local-concluded-dates'),
   useLocalConcludedDates: () => mockConcluded,
+  // One exercise concluded here: the date has records but is not concluded.
+  useLocalConcludedCounts: () => new Map([...mockConcluded].map((date) => [date, 1])),
 }));
 
 const schedule = jest.mocked(scheduleTraining);
@@ -192,8 +194,8 @@ describe('UNSCH-03..14: removing a schedule', () => {
   const withDates: CycleTraining = {
     ...training,
     scheduled_dates: [
-      { date: '2026-12-07', has_executions: false },
-      { date: '2026-12-09', has_executions: true },
+      { date: '2026-12-07', has_executions: false, completed: false },
+      { date: '2026-12-09', has_executions: true, completed: true },
     ],
   };
   const removeButton = () => screen.getByRole('button', { name: 'Remover agendamento de 07/12/2026' });

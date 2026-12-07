@@ -82,7 +82,7 @@ const cycles: CycleTrainings = [
         frequency: null,
         exercise_count: 8,
         scheduled_count: 2,
-        scheduled_dates: [{ date: DATE, has_executions: true }],
+        scheduled_dates: [{ date: DATE, has_executions: true, completed: true }],
       },
     ],
   },

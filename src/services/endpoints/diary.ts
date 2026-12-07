@@ -68,7 +68,9 @@ const cycleTrainingSchema = z.object({
   exercise_count: z.number().int(),
   scheduled_count: z.number().int(),
   /** Absent on a backend without UNSCH-02; the UI then hides the dates (UNSCH-14). */
-  scheduled_dates: z.array(z.object({ date: z.string(), has_executions: z.boolean() })).optional(),
+  scheduled_dates: z
+    .array(z.object({ date: z.string(), has_executions: z.boolean(), completed: z.boolean().optional() }))
+    .optional(),
 });
 
 const cycleSchema = z.object({

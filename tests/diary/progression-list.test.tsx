@@ -4,14 +4,14 @@ import { ProgressionList } from '@/features/diary/components/progression-list';
 import type { Progression } from '@/features/diary/use-progression';
 import type { CycleTrainings } from '@/services/endpoints/diary';
 
-let mockLocal: ReadonlySet<string> = new Set();
+let mockLocal: ReadonlyMap<string, number> = new Map();
 let mockProgression: Progression;
 const mockUseProgression = jest.fn((dates: readonly string[]) => {
   void dates;
   return mockProgression;
 });
 
-jest.mock('@/features/training/use-local-concluded-dates', () => ({ useLocalConcludedDates: () => mockLocal }));
+jest.mock('@/features/training/use-local-concluded-dates', () => ({ useLocalConcludedCounts: () => mockLocal }));
 jest.mock('@/features/diary/use-progression', () => ({ useProgression: (dates: readonly string[]) => mockUseProgression(dates) }));
 
 const progressionOf = (overrides: Partial<Progression> = {}): Progression => ({
@@ -41,9 +41,9 @@ const cycles: CycleTrainings = [
         exercise_count: 8,
         scheduled_count: 3,
         scheduled_dates: [
-          { date: '2026-12-02', has_executions: true },
-          { date: '2026-12-09', has_executions: true },
-          { date: '2026-12-16', has_executions: false },
+          { date: '2026-12-02', has_executions: true, completed: true },
+          { date: '2026-12-09', has_executions: true, completed: true },
+          { date: '2026-12-16', has_executions: false, completed: false },
         ],
       },
       {
@@ -54,8 +54,8 @@ const cycles: CycleTrainings = [
         exercise_count: 6,
         scheduled_count: 2,
         scheduled_dates: [
-          { date: '2026-12-03', has_executions: false },
-          { date: '2026-12-10', has_executions: false },
+          { date: '2026-12-03', has_executions: false, completed: false },
+          { date: '2026-12-10', has_executions: false, completed: false },
         ],
       },
     ],
@@ -63,7 +63,7 @@ const cycles: CycleTrainings = [
 ];
 
 beforeEach(() => {
-  mockLocal = new Set();
+  mockLocal = new Map();
   mockProgression = progressionOf();
   mockUseProgression.mockClear();
 });
@@ -78,10 +78,28 @@ describe('DIARY-28: cycles and adherence', () => {
   });
 
   it('counts a date concluded only on this device', async () => {
-    mockLocal = new Set(['2026-12-16']);
+    mockLocal = new Map([['2026-12-16', 8]]);
     await render(<ProgressionList cycles={cycles} />);
 
     expect(screen.getByText('Treino A — 3 de 3 concluídos')).toBeTruthy();
+  });
+});
+
+describe('DIARY-40: an unfinished session', () => {
+  it('does not count as concluded, but its loads can be opened', async () => {
+    const started: CycleTrainings = [
+      {
+        ...cycles[0],
+        trainings: [
+          { ...cycles[0].trainings[0], scheduled_dates: [{ date: '2026-12-02', has_executions: true, completed: false }] },
+        ],
+      },
+    ];
+    await render(<ProgressionList cycles={started} />);
+
+    await fireEvent.press(screen.getByRole('button', { name: 'Treino A — 0 de 3 concluídos' }));
+
+    expect(mockUseProgression).toHaveBeenLastCalledWith(['2026-12-02']);
   });
 });
 

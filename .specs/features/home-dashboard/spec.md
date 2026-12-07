@@ -30,7 +30,7 @@ A aba Início ainda é um placeholder provisório (saudação e "Sair"). O aluno
 | Assumption / decision | Chosen default | Rationale | Confirmed? |
 | --------------------- | -------------- | --------- | ---------- |
 | Fontes de dados | `getCalendarMonth` (agendado por dia), `cycle-trainings` (`scheduled_dates` com `has_executions`) e as datas concluídas no aparelho (`useDoneDates`); nenhum endpoint novo | O plano manda compor os endpoints existentes; AD-004 e a regra do Diário já definem "concluído" | y |
-| "Concluído" | Igual ao Diário (`useDoneDates`): `has_executions` do servidor ou concluído no aparelho; `null` (servidor sem `scheduled_dates`) significa que o app não sabe e não afirma conclusão | Consistência (DIARY-06, DIARY-13) e sem afirmação falsa | y |
+| "Concluído" | Igual ao Diário (`useDoneDates`, DIARY-40): todos os exercícios concluídos; `null` (servidor sem `completed`) significa que o app não sabe e não afirma conclusão | Consistência (DIARY-06, DIARY-13) e sem afirmação falsa | y |
 | Semana | Domingo a sábado do dia local de hoje, como a grade do Diário; pode cruzar dois meses, então carrega o mês de cada ponta | Consistência com o calendário; o mês anterior/seguinte só é pedido quando a semana o cruza | n |
 | Atividades de dispositivos na Início | Ficam fora; "últimos treinos" são os treinos de musculação concluídos | Plano lista "últimas atividades"; sem dispositivo muitos alunos teriam bloco vazio, e o dado é de `evolution` | n |
 | Atalhos | Não há bloco de atalhos separado: o cartão de hoje já leva à execução ou a Treinos, os últimos treinos levam ao dia do Diário e as abas já cobrem o resto | Evita duplicar a barra de abas; menos telas e menos texto | n |
@@ -75,8 +75,8 @@ A aba Início ainda é um placeholder provisório (saudação e "Sair"). O aluno
 **Acceptance Criteria**:
 
 1. The system SHALL calcular a semana (domingo a sábado) do dia local de hoje por uma função pura, com os sete dias `YYYY-MM-DD`, atravessando virada de mês e de ano e mudança de horário.  <!-- HOME-07 -->
-2. The system SHALL exibir "Semana" com "{concluídos} de {agendados} treinos" (no singular: "0 de 1 treino", "1 treino agendado"; um dia concluído conta como agendado) e sete marcadores (D S T Q Q S S) na ordem da semana, cada um com estado `concluído`, `agendado`, `perdido` (agendado, no passado e não concluído), `hoje` e `livre`, com rótulo de acessibilidade por dia ("domingo, 6 de dezembro: treino concluído").  <!-- HOME-08 -->
-3. IF a conclusão é desconhecida (HOME-06) THEN the system SHALL exibir "{agendados} treinos agendados" e os marcadores `agendado`/`livre`, sem `concluído` nem `perdido`.  <!-- HOME-09 -->
+2. The system SHALL exibir "Semana" com "{concluídos} de {agendados} treinos" (no singular: "0 de 1 treino", "1 treino agendado"; um dia concluído conta como agendado) e sete marcadores (D S T Q Q S S) na ordem da semana, cada um com estado `concluído`, `agendado`, `incompleto` (no passado, com só parte dos exercícios), `perdido` (agendado, no passado e sem nada registrado), `hoje` e `livre`, com rótulo de acessibilidade por dia ("domingo, 6 de dezembro: treino concluído").  <!-- HOME-08 -->
+3. IF a conclusão é desconhecida (HOME-06) THEN the system SHALL exibir "{agendados} treinos agendados" e os marcadores `agendado`/`livre`, sem `concluído`, `incompleto` nem `perdido`.  <!-- HOME-09 -->
 4. WHEN a semana cruza dois meses THEN the system SHALL ler o calendário dos dois; IF um deles, ou `cycle-trainings`, ainda não chegou THEN the system SHALL exibir o carregamento do bloco, e IF falhou sem cópia THEN the system SHALL exibir "Não foi possível carregar a semana." com "Tentar de novo".  <!-- HOME-10 -->
 5. IF nenhum dia da semana tem treino agendado THEN the system SHALL exibir "Nenhum treino agendado esta semana." em vez de "0 de 0".  <!-- HOME-11 -->
 
@@ -145,7 +145,7 @@ A aba Início ainda é um placeholder provisório (saudação e "Sair"). O aluno
 ## Edge Cases
 
 - WHEN o app fica aberto de um dia para o outro THEN the system SHALL mostrar o novo dia ao voltar ao primeiro plano (HOME-16).
-- IF hoje está agendado mas a conclusão é só do aparelho (envio pendente) THEN the system SHALL mostrar `concluded` (mesma regra do Diário, DIARY-06).
+- IF hoje está agendado e o aparelho concluiu todos os exercícios ainda não enviados THEN the system SHALL mostrar `concluded`, e IF só parte deles foi concluída THEN SHALL oferecer "Continuar treino" (DIARY-40).
 - IF `cycle-trainings` falhou mas o calendário carregou THEN the system SHALL mostrar o treino de hoje pelo calendário como `scheduled` sem afirmar conclusão, e omitir próximo treino e últimos treinos (HOME-06, HOME-13).
 - IF o aluno não tem ciclo ativo (`cycle-trainings` vazio) e não há treino hoje THEN the system SHALL mostrar "Hoje é dia de descanso." sem próximo treino e o botão "Ver treinos".
 - IF dois treinos estão agendados no mesmo dia (entradas repetidas em `scheduled_dates`) THEN the system SHALL contar um dia, nunca dois, e usar o primeiro nome.

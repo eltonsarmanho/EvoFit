@@ -4,7 +4,7 @@ import type { CycleTrainings } from '@/services/endpoints/diary';
 
 const DATE = '2026-12-07';
 
-function cycles(scheduled: { date: string; has_executions: boolean }[] | undefined): CycleTrainings {
+function cycles(scheduled: { date: string; has_executions: boolean; completed?: boolean }[] | undefined): CycleTrainings {
   return [
     {
       cycle_id: 1,
@@ -20,7 +20,7 @@ const rows = (...loads: DayLoad[]): DayRow[] =>
   loads.map((load, index) => ({ exercise: { id: index + 1 } as DayRow['exercise'], load }));
 const none = rows({ kind: 'none' }, { kind: 'none' });
 const free = new Set<string>();
-const open = cycles([{ date: DATE, has_executions: false }]);
+const open = cycles([{ date: DATE, has_executions: false, completed: false }]);
 const ok = (data: CycleTrainings, source: 'network' | 'cache' = 'network'): CyclesInput => ({ status: 'ok', data, source });
 type Src = 'network' | 'cache';
 const st = (
@@ -39,7 +39,7 @@ describe('removalState (DUNS-01..04, DUNS-19, DUNS-20)', () => {
   });
 
   it.each([
-    ['the date is in no list (ended cycle, other training)', cycles([{ date: '2026-12-08', has_executions: false }])],
+    ['the date is in no list (ended cycle, other training)', cycles([{ date: '2026-12-08', has_executions: false, completed: false }])],
     ['the lists are empty but defined', cycles([])],
   ])('removable when the server has the rule and %s', (_name, input) => {
     expect(st(none, ok(input), free)).toBe('removable');
@@ -74,7 +74,7 @@ describe('removalState (DUNS-01..04, DUNS-19, DUNS-20)', () => {
   });
 
   it.each([
-    ['the server says has_executions', none, ok(cycles([{ date: DATE, has_executions: true }])), free],
+    ['the server says has_executions', none, ok(cycles([{ date: DATE, has_executions: true, completed: true }])), free],
     ['a load is registered', rows({ kind: 'registered', text: '40kg', sets: 3 }, { kind: 'none' }), ok(open), free],
     ['a load is pending', rows({ kind: 'pending', text: '40kg', sets: 3 }, { kind: 'none' }), ok(open), free],
     ['the device concluded an exercise of the date', none, ok(open), new Set([DATE])],
@@ -86,8 +86,8 @@ describe('removalState (DUNS-01..04, DUNS-19, DUNS-20)', () => {
   });
 
   it.each([
-    ['the concluded entry is the second of the same training', [{ date: DATE, has_executions: false }, { date: DATE, has_executions: true }], undefined],
-    ['the concluded entry is in the second training', [{ date: DATE, has_executions: false }], [{ date: DATE, has_executions: true }]],
+    ['the concluded entry is the second of the same training', [{ date: DATE, has_executions: false, completed: false }, { date: DATE, has_executions: true, completed: true }], undefined],
+    ['the concluded entry is in the second training', [{ date: DATE, has_executions: false, completed: false }], [{ date: DATE, has_executions: true, completed: true }]],
   ])('concluded when the date repeats and %s', (_name, first, second) => {
     const input = cycles(first);
     if (second) input[0].trainings.push({ ...input[0].trainings[0], template_id: 6, scheduled_dates: second });
@@ -99,15 +99,15 @@ describe('removalState (DUNS-01..04, DUNS-19, DUNS-20)', () => {
   });
 
   it('has_executions on another date does not block this one', () => {
-    expect(st(none, ok(cycles([{ date: '2026-12-08', has_executions: true }])), free)).toBe('removable');
+    expect(st(none, ok(cycles([{ date: '2026-12-08', has_executions: true, completed: true }])), free)).toBe('removable');
   });
 
   it('concluded wins over unknown loads when the server already says has_executions', () => {
-    expect(st(rows({ kind: 'unknown' }), ok(cycles([{ date: DATE, has_executions: true }])), free)).toBe('concluded');
+    expect(st(rows({ kind: 'unknown' }), ok(cycles([{ date: DATE, has_executions: true, completed: true }])), free)).toBe('concluded');
   });
 
   it('finds the date in any training of any cycle', () => {
-    const two = [...cycles([{ date: '2026-12-02', has_executions: false }]), ...open];
+    const two = [...cycles([{ date: '2026-12-02', has_executions: false, completed: false }]), ...open];
     expect(st(none, ok(two), free)).toBe('removable');
   });
 
@@ -140,7 +140,7 @@ describe('removalState (DUNS-01..04, DUNS-19, DUNS-20)', () => {
     });
 
     it.each([
-      ['the server says has_executions', none, ok(cycles([{ date: DATE, has_executions: true }]), 'cache'), free],
+      ['the server says has_executions', none, ok(cycles([{ date: DATE, has_executions: true, completed: true }]), 'cache'), free],
       ['a load is registered', rows({ kind: 'registered', text: '40kg', sets: 3 }), ok(open), free],
       ['the device concluded the date', none, ok(open, 'cache'), new Set([DATE])],
     ])('concluded still wins with a stored copy when %s', (_name, dayRows, input, local) => {

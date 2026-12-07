@@ -118,3 +118,11 @@ describe('HOME-10: loading and error', () => {
     expect(onRetry).toHaveBeenCalledTimes(1);
   });
 });
+
+it('DIARY-40: an unfinished past day says "treino incompleto" with its own mark', async () => {
+  await show(weekSummary({ days: DAYS, today: TODAY, scheduled: ['2026-12-08'], done: new Set(), started: new Set(['2026-12-08']) }));
+
+  expect(screen.getByLabelText('terça-feira, 8 de dezembro: treino incompleto')).toBeTruthy();
+  expect(screen.getAllByTestId('week-partial', { includeHiddenElements: true })).toHaveLength(1);
+  expect(screen.queryByTestId('week-cross', { includeHiddenElements: true })).toBeNull();
+});

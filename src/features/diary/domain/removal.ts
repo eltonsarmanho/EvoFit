@@ -10,7 +10,7 @@ export type CyclesInput = { status: 'loading' | 'error' | 'ok'; data?: CycleTrai
 
 /**
  * What the day offers about removing its schedule (DUNS-01..04, DUNS-19, AD-005). The precedence is
- * `concluded` (the server, a load or this device says the workout was done, any entry of the date),
+ * `concluded` (the server, a load or this device says some exercise was registered, any entry of the date),
  * `loading`, `unconfirmed` (`cycle-trainings`, the day or its executions were read from the stored copy, which
  * proves nothing about the server now, DUNS-20), `unsupported` (no training carries `scheduled_dates`, so the
  * server lacks the rule that refuses to delete loads, or the query failed), `unknown_loads` (a load could not
