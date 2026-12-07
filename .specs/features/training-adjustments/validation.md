@@ -1,6 +1,6 @@
 # training-adjustments Validation
 
-## Validation: training-adjustments - PASS-WITH-GAPS (vídeo sem cookies aprovado pelo responsável em Android e iPhone e `URL` do aparelho verificado aqui, resta um resíduo de cookies no Android não observado)
+## Validation: training-adjustments - PASS (2026-12-07: VID-12 conferido com o texto aplicado, resíduo do Android aceito pelo responsável)
 
 **Date**: 2026-12-05
 **Spec**: `.specs/features/training-adjustments/spec.md` (UNSCH-01..14, VID-01..11)
@@ -516,3 +516,29 @@ Pedido ao responsável: tocar dois ou três vídeos de exercício em Android e i
 ### Única lacuna
 
 O resíduo no Android descrito na seção anterior (cookie gravado pela própria página `https://localhost/` e escrita em disco do cache). A aprovação cobre a reprodução, não o que fica gravado. Para fechar, uma das duas: inspecionar o WebView do player em desenvolvimento no Android (`chrome://inspect`, conferir cookies de `localhost`), ou o responsável aceitar o resíduo (ou restringir o texto do VID-12 a cookies de terceiros e armazenamento local).
+
+---
+
+## Resíduo aceito e texto do VID-12 (2026-12-07)
+
+O responsável escolheu aceitar o resíduo e restringir o requisito (resposta "aceito", repassada pelo coordenador). Fica **aceito, fora das lacunas**: no Android, um cookie criado pela própria página local do player (`https://localhost/`) não é recusado, e não foi provado que desligar o cache impede escrita em disco. Registrado também na linha "Cookies" das suposições do `spec.md`. Código, testes e dependências iguais aos de `f3da053`, então o gate anterior vale (149 suítes, 2558 testes).
+
+Conferência da nova redação contra o código:
+
+| Trecho do VID-12 | Evidência | Resultado |
+| ---------------- | --------- | --------- |
+| recusar cookies compartilhados | `sharedCookiesEnabled: false` (no Android o recurso não existe) | confere |
+| no Android, cookies de terceiros (os do YouTube) | `thirdPartyCookiesEnabled: false`, `RNCWebViewManagerImpl.kt:709-711` | confere |
+| sem cache | `cacheEnabled: false` e `incognito: true` como opções de abertura, escrita em disco coberta pelo resíduo aceito | confere |
+| no Android, sem armazenamento local | `domStorageEnabled: false`, `RNCWebViewManagerImpl.kt:587-589` | confere |
+| armazenamento não persistente (sem dizer o sistema) | só o iOS recebe um armazenamento não persistente (`RNCWebViewImpl.m:462-463`). No Android o `incognito` apaga cookies antigos e pede para não usar cache (`RNCWebViewManagerImpl.kt:469-488`), o armazenamento continua persistente | **vale só para o iOS** |
+
+**Para fechar** (texto, sem código): o final do VID-12 passar a "e SHALL abrir o WebView em `incognito` e sem cache, com armazenamento não persistente no iOS e sem armazenamento local no Android". Essa redação já está conferida, então o veredito passa a PASS quando for aplicada.
+
+Texto fora do requisito que ainda afirma mais que o resíduo aceito: a AD-008 ("Todo WebView não persiste dados") e o comentário de `video-player.tsx` ("nothing kept on the device").
+
+---
+
+## Fechamento (2026-12-07)
+
+O VID-12 traz a redação conferida na seção anterior, sem alteração. A AD-008 e o comentário de `video-player.tsx` agora citam o resíduo aceito e o limite do iOS. No código só mudou comentário. Gate: typecheck 0, lint 0, 149 suítes e 2558 testes passaram. Nenhuma lacuna aberta.

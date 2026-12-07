@@ -59,7 +59,7 @@
 - **Status**: active
 
 ### AD-008
-- **Decision**: O app não aceita cookies. Todo WebView não persiste dados (`incognito`, sem cache, sem armazenamento local), recusa cookies compartilhados e, no Android, os de terceiros. No iOS não há opção para recusar cookies em memória. A autenticação com a API usa só token.
+- **Decision**: O app não aceita cookies. Todo WebView abre em `incognito` e sem cache, recusa cookies compartilhados e, no Android, os de terceiros, sem armazenamento local. No iOS o armazenamento é só em memória, sem opção para recusar cookies. Resíduo aceito: no Android, um cookie da própria página local não é recusado. A autenticação com a API usa só token.
 - **Reason**: Decisão do responsável sobre privacidade.
 - **Trade-off**: O YouTube pode pedir confirmação ou recusar algum vídeo sem cookies. O embed continua em `www.youtube.com`.
 - **Scope**: `src/features/training/components/video-player.tsx` e qualquer WebView futuro.
@@ -71,7 +71,7 @@
 - **Feature**: `.specs/features/garmin-connection`
 - **Phase / Task**: T1-T8 e correções concluídas, verificação independente aprovada na segunda rodada (2026-12-07)
 - **Completed**: endpoints, regras, sincronização (manual, após conectar e ao abrir o app), formulário, tela "Relógio Garmin", cartão na Início e botão na Evolução
-- **Next step**: VoiceOver, TalkBack, fonte grande e modo escuro (não testados). Teste no aparelho aprovado: conectar, desconectar, reconectar, teclado sem cobrir "Conectar", sem nova sincronização antes de 1 hora, sem duplicadas. Reverificação de 2026-12-07: todas PASS, menos `training-adjustments`: vídeo aprovado no aparelho com cookies recusados. Resta um ponto estreito: no Android, um cookie da própria página do player (`https://localhost/`) não seria recusado, e não foi provado que sem cache não há escrita em disco. O responsável aceita ou pede inspeção com build de desenvolvimento. Voltar do Android (NAV-24) confirmado. Próximas features do roadmap, ainda sem spec: `profile-devices`, `ai-reports`, `hardening`. Com o responsável: teste no Android (inclusive o voltar do sistema), offline, fonte grande, tema escuro e leitor de tela
+- **Next step**: VoiceOver, TalkBack, fonte grande e modo escuro (não testados). Teste no aparelho aprovado: conectar, desconectar, reconectar, teclado sem cobrir "Conectar", sem nova sincronização antes de 1 hora, sem duplicadas. Reverificação de 2026-12-07: todas as features PASS. Resíduo do player no Android aceito pelo responsável. Voltar do Android (NAV-24) confirmado. Próximas features do roadmap, ainda sem spec: `profile-devices`, `ai-reports`, `hardening`. Com o responsável: teste no Android (inclusive o voltar do sistema), offline, fonte grande, tema escuro e leitor de tela
 - **UX ideas (fora do spec, não implementadas)**: anunciar o resultado da sincronização com `AccessibilityInfo.announceForAccessibility` (iOS não anuncia o papel `alert` sozinho); avaliar o preenchimento automático da senha quando houver domínio associado; puxar para atualizar na Início também sincronizar o relógio
 - **Blockers**: none
 - **Branch**: main
