@@ -7,7 +7,7 @@ Implement these tasks with the `tlc-spec-driven` skill: activate it by name and 
 ---
 
 **Design**: `.specs/features/garmin-connection/design.md`
-**Status**: In Progress
+**Status**: Done
 
 ## Test Coverage Matrix
 

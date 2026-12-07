@@ -127,7 +127,7 @@ Hoje o aluno só conecta o relógio Garmin pelo site, e as atividades só chegam
 | GARM-16 | P1: Sincronizar ao abrir | T3 | Implementing |
 | GARM-17 | P1: Sincronizar ao abrir | T4 | Implementing |
 
-**Coverage:** 17 total, 0 mapped to tasks, 17 unmapped
+**Coverage:** 17 total, 17 mapped to tasks, 0 unmapped
 
 ## Success Criteria
 
