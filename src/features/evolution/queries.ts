@@ -41,7 +41,7 @@ export function chartCacheKey(endpoint: 'calories-over-time' | 'intensity-distri
 export function useLoadSeries(days: number) {
   return useQuery({
     queryKey: evolutionKeys.load(days),
-    queryFn: () => readThrough(chartCacheKey('calories-over-time', days), loadSeriesSchema, () => getLoadSeries(days)),
+    queryFn: ({ signal }) => readThrough(chartCacheKey('calories-over-time', days), loadSeriesSchema, () => getLoadSeries(days), signal),
     networkMode: 'always',
     retry: shouldRetry,
   });
@@ -51,7 +51,7 @@ export function useLoadSeries(days: number) {
 export function useIntensity(days: number) {
   return useQuery({
     queryKey: evolutionKeys.intensity(days),
-    queryFn: () => readThrough(chartCacheKey('intensity-distribution', days), intensitySchema, () => getIntensity(days)),
+    queryFn: ({ signal }) => readThrough(chartCacheKey('intensity-distribution', days), intensitySchema, () => getIntensity(days), signal),
     networkMode: 'always',
     retry: shouldRetry,
   });
@@ -61,7 +61,7 @@ export function useIntensity(days: number) {
 export function useWeeklyLoad(days: number) {
   return useQuery({
     queryKey: evolutionKeys.weekly(days),
-    queryFn: () => readThrough(chartCacheKey('training-load', days), weeklyLoadSchema, () => getWeeklyLoad(days)),
+    queryFn: ({ signal }) => readThrough(chartCacheKey('training-load', days), weeklyLoadSchema, () => getWeeklyLoad(days), signal),
     networkMode: 'always',
     retry: shouldRetry,
   });

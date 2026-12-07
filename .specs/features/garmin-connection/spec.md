@@ -119,11 +119,11 @@ Hoje o aluno só conecta o relógio Garmin pelo site, e as atividades só chegam
 | GARM-09 | P1: Conectar e desconectar | - | Pending |
 | GARM-10 | P1: Conectar e desconectar | T2 | Implementing |
 | GARM-11 | P1: Sincronizar ao abrir | T2 | Implementing |
-| GARM-12 | P1: Sincronizar ao abrir | - | Pending |
-| GARM-13 | P1: Sincronizar ao abrir | T2 | Implementing |
-| GARM-14 | P1: Sincronizar ao abrir | - | Pending |
-| GARM-15 | P1: Sincronizar ao abrir | - | Pending |
-| GARM-16 | P1: Sincronizar ao abrir | - | Pending |
+| GARM-12 | P1: Sincronizar ao abrir | T3 | Implementing |
+| GARM-13 | P1: Sincronizar ao abrir | T3 | Implementing |
+| GARM-14 | P1: Sincronizar ao abrir | T3 | Implementing |
+| GARM-15 | P1: Sincronizar ao abrir | T3 | Implementing |
+| GARM-16 | P1: Sincronizar ao abrir | T3 | Implementing |
 | GARM-17 | P1: Sincronizar ao abrir | - | Pending |
 
 **Coverage:** 17 total, 0 mapped to tasks, 17 unmapped

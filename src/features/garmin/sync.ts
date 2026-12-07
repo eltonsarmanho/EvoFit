@@ -1,0 +1,107 @@
+import { useQuery } from '@tanstack/react-query';
+import { useStore } from 'zustand';
+import { createStore } from 'zustand/vanilla';
+
+import { sessionManager, useSession } from '@/features/auth/session';
+import { chartCacheKey, PERIODS } from '@/features/evolution/queries';
+import { connectionOf } from '@/features/garmin/domain';
+import { getLocalDb } from '@/features/training/outbox';
+import { shouldRetry } from '@/features/training/queries';
+import { AppApiError } from '@/services/api/errors';
+import { getGarminState, syncGarminActivities } from '@/services/endpoints/garmin';
+import { deleteResponse, getResponse, putResponse } from '@/services/local-store/response-cache-repo';
+import { queryClient } from '@/services/query/query-client';
+
+export const garminKeys = { state: ['garmin', 'state'] as const };
+
+/** Row of `response_cache` whose `fetched_at` is this device's last sync attempt (GARM-11). */
+export const ATTEMPT_KEY = 'garmin:last-attempt';
+
+const CHARTS = ['calories-over-time', 'intensity-distribution', 'training-load'] as const;
+
+export type SyncPhase = 'idle' | 'syncing' | 'done' | 'failed' | 'no_profile';
+type SyncStatus = { phase: SyncPhase; newCount: number };
+const IDLE: SyncStatus = { phase: 'idle', newCount: 0 };
+
+/** `run` numbers the calls: only the latest one may write its result. */
+const store = createStore<SyncStatus & { userId: string | null; run: number }>(() => ({ ...IDLE, userId: null, run: 0 }));
+
+function currentUserId(): string | null {
+  const current = sessionManager.getCurrent();
+  return current ? String(current.session.user.id) : null;
+}
+
+/** Plain read for tests and non-React code. */
+export function garminSyncStatus(): SyncStatus {
+  const { userId, phase, newCount } = store.getState();
+  return userId !== null && userId === currentUserId() ? { phase, newCount } : IDLE;
+}
+
+/** Forgets the last result and drops the one still on its way (after disconnecting). */
+export function resetGarminSync(): void {
+  store.setState({ ...IDLE, userId: null, run: store.getState().run + 1 });
+}
+
+export async function readLastAttempt(userId: string): Promise<number | null> {
+  const row = await getResponse(getLocalDb(), userId, ATTEMPT_KEY).catch(() => null);
+  return row?.fetchedAt ?? null;
+}
+
+/** New activities change the charts: the stored copies go and the views reload (GARM-15). */
+async function refreshCharts(userId: string): Promise<void> {
+  // A read still on its way carries the data from before: keep it off the screen and the stored copy.
+  await queryClient.cancelQueries({ queryKey: ['charts'] });
+  for (const days of PERIODS) {
+    for (const chart of CHARTS) {
+      await deleteResponse(getLocalDb(), userId, chartCacheKey(chart, days)).catch(() => undefined);
+    }
+  }
+  void queryClient.invalidateQueries({ queryKey: ['charts'], refetchType: 'all' }).catch(() => undefined);
+}
+
+/**
+ * Syncs the watch of `userId`, one call at a time (GARM-12). The progress lives in a store read by the card
+ * and the screen; it never throws. A result that arrives after another student signed in is dropped (GARM-16).
+ */
+export async function syncGarmin(userId: string): Promise<void> {
+  const before = store.getState();
+  if ((before.phase === 'syncing' && before.userId === userId) || currentUserId() !== userId) return;
+  const run = before.run + 1;
+  store.setState({ userId, run, phase: 'syncing', newCount: 0 });
+  const finish = (phase: SyncPhase, newCount = 0) => {
+    if (store.getState().run === run) store.setState({ phase, newCount });
+  };
+
+  await putResponse(getLocalDb(), userId, ATTEMPT_KEY, null, Date.now()).catch(() => undefined);
+  if (currentUserId() !== userId) return finish('idle');
+  try {
+    const result = await syncGarminActivities();
+    if (currentUserId() !== userId) return finish('idle');
+    if (!result.success) return finish('failed');
+    if (result.saved + result.updated > 0) await refreshCharts(userId);
+    void queryClient.invalidateQueries({ queryKey: garminKeys.state }).catch(() => undefined);
+    finish('done', result.saved);
+  } catch (error) {
+    if (currentUserId() !== userId) return finish('idle');
+    if (!(error instanceof AppApiError && error.kind === 'http' && error.status === 404)) return finish('failed');
+    // 404 is either a student without profile or a watch removed elsewhere: the state tells which.
+    const state = await queryClient
+      .fetchQuery({ queryKey: garminKeys.state, queryFn: getGarminState, staleTime: 0 })
+      .catch(() => null);
+    finish(state === null ? 'failed' : connectionOf(state) === 'connected' ? 'no_profile' : 'idle');
+  }
+}
+
+/** Progress of the signed-in student's sync, for the card and the screen. */
+export function useGarminSync(): SyncStatus {
+  const userId = useSession((state) => (state.status === 'authenticated' ? String(state.session.user.id) : null));
+  const mine = useStore(store, (state) => state.userId !== null && state.userId === userId);
+  const phase = useStore(store, (state) => state.phase);
+  const newCount = useStore(store, (state) => state.newCount);
+  return mine ? { phase, newCount } : IDLE;
+}
+
+/** Connection state; no stored copy, because an old one would sync a watch that is gone. */
+export function useGarminState() {
+  return useQuery({ queryKey: garminKeys.state, queryFn: getGarminState, retry: shouldRetry });
+}

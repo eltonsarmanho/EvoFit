@@ -74,8 +74,8 @@ T1 → T2 → T3 → T4 → T5 → T6 → T7 → T8
 **Requirement**: GARM-12, GARM-13, GARM-14, GARM-15, GARM-16
 **Done when**:
 
-- [ ] Sucesso, falha, 404 e troca de aluno testados
-- [ ] Gate passa
+- [x] Sucesso, falha, 404 e troca de aluno testados
+- [x] Gate passa
 
 **Tests**: unit
 **Gate**: build
