@@ -110,7 +110,7 @@ A aba Início ainda é um placeholder provisório (saudação e "Sair"). O aluno
 1. WHILE a leitura do mês de hoje, do outro mês da semana ou de `cycle-trainings` vem da cópia guardada THEN the system SHALL exibir uma vez "Atualizado há {tempo}" e "Tentar de novo" no topo, e SHALL exibir o `OfflineBanner` enquanto não há conexão.  <!-- HOME-14 -->
 2. WHEN o aluno puxa a lista para atualizar THEN the system SHALL recarregar o mês de hoje, o mês das pontas da semana e `cycle-trainings`, e SHALL encerrar o indicador ao terminar, com sucesso ou falha.  <!-- HOME-15 -->
 3. WHEN a aba Início volta ao foco THEN the system SHALL recarregar `cycle-trainings` e o mês de hoje, e WHEN o app volta ao primeiro plano ou o foco chega em outro dia THEN the system SHALL recalcular o dia de hoje e a semana.  <!-- HOME-16 -->
-4. The system SHALL manter o botão "Sair" no fim da tela, pelo `useSignOut` existente, com o mesmo portão de saída (registros não enviados), e a saudação "Olá, {nome}!" no topo.  <!-- HOME-17 -->
+4. The system SHALL manter a saudação "Olá, {nome}!" no topo, e o botão "Sair" SHALL ficar na aba Perfil, com o mesmo portão de saída (alterado por PROF-07 em 2026-12-07).  <!-- HOME-17 -->
 5. The system SHALL usar só tokens de tema, texto em português do Brasil, alvos de toque de pelo menos 44 pt e `accessibilityRole` adequado (`button` nas ações, `header` nos títulos dos blocos), sem token, carga ou senha em logs, chaves de query ou parâmetros de rota.  <!-- HOME-18 -->
 6. The system SHALL NOT chamar `exercises/{date}` nem `exercise-executions` a partir da Início: o aquecimento do treino de hoje (`useTrainingSync`) continua sendo feito só pelo layout das abas.  <!-- HOME-19 -->
 

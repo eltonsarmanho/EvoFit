@@ -1,7 +1,8 @@
 import { useEffect, useRef, useState } from 'react';
-import { Alert, Pressable, StyleSheet, Text, View } from 'react-native';
+import { Alert, Text, View } from 'react-native';
 
 import { Button } from '@/components/ui/button';
+import { CancelButton } from '@/components/ui/cancel-button';
 import { TextField } from '@/components/ui/text-field';
 import {
   editInitial,
@@ -99,23 +100,6 @@ function Notices({ offline, failure }: { offline: string | null; failure: string
         </Text>
       ) : null}
     </>
-  );
-}
-
-function CancelButton({ onPress, disabled }: { onPress: () => void; disabled: boolean }) {
-  const { colors, typography } = useTheme();
-  return (
-    <Pressable
-      accessibilityRole="button"
-      accessibilityLabel="Cancelar"
-      onPress={onPress}
-      disabled={disabled}
-      style={styles.cancel}
-    >
-      <Text style={[typography.body, { color: colors.textMuted }]}>
-        Cancelar
-      </Text>
-    </Pressable>
   );
 }
 
@@ -298,7 +282,3 @@ export function EditMeasurementForm({
     </View>
   );
 }
-
-const styles = StyleSheet.create({
-  cancel: { minHeight: 44, alignItems: 'center', justifyContent: 'center' },
-});

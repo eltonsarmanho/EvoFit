@@ -175,7 +175,7 @@ O app só tem uma tela de conectividade. O aluno precisa entrar com o e-mail e a
 
 **Acceptance Criteria**:
 
-1. WHEN o usuário toca em "Sair" na tela inicial THEN the system SHALL exibir a confirmação "Sair da conta?" com as opções "Cancelar" e "Sair".  <!-- AUTH-33 -->
+1. WHEN o usuário toca em "Sair" (na aba Perfil desde PROF-07) THEN the system SHALL exibir a confirmação "Sair da conta?" com as opções "Cancelar" e "Sair".  <!-- AUTH-33 -->
 2. WHEN o usuário confirma "Sair" THEN the system SHALL encerrar a sessão com o motivo `user`.  <!-- AUTH-34 -->
 3. WHEN o usuário escolhe "Cancelar", usa o botão voltar do Android ou toca fora da confirmação THEN the system SHALL fechar a confirmação e manter a sessão.  <!-- AUTH-35 -->
 4. WHEN uma sessão é encerrada, por qualquer motivo, THEN the system SHALL remover o item da sessão do `expo-secure-store`, cancelar as queries em andamento, limpar o cache de queries e de mutações do TanStack Query e navegar para a tela de login substituindo o histórico.  <!-- AUTH-36 -->

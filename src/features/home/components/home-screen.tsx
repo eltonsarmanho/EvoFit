@@ -2,7 +2,6 @@ import { useState } from 'react';
 import { RefreshControl, ScrollView, StyleSheet, Text } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
-import { Button } from '@/components/ui/button';
 import { StaleLabel } from '@/features/diary/components/stale-label';
 import { greeting } from '@/features/auth/greeting';
 import { useSession } from '@/features/auth/session';
@@ -12,17 +11,15 @@ import { WeekCard } from '@/features/home/components/week-card';
 import { useHome } from '@/features/home/use-home';
 import { GarminCard } from '@/features/garmin/components/garmin-card';
 import { OfflineBanner } from '@/features/training/components/offline-banner';
-import { useSignOut } from '@/features/training/use-sign-out';
 import { useTheme } from '@/theme/use-theme';
 
 /**
  * The Início: greeting, today's workout, the week and the latest workouts, with pull to refresh. "Sair"
- * stays at the end until the Perfil tab exists (HOME-17).
+ * lives in the Perfil tab (PROF-07).
  */
 export function HomeScreen() {
   const { colors, spacing, typography } = useTheme();
   const name = useSession((state) => state.session?.user.name ?? null);
-  const { requestSignOut } = useSignOut();
   const home = useHome();
   const [refreshing, setRefreshing] = useState(false);
 
@@ -50,7 +47,6 @@ export function HomeScreen() {
         <WeekCard status={home.status.week} week={home.week} onRetry={home.retry} />
         <RecentList recent={home.recent} />
         <GarminCard />
-        <Button label="Sair" variant="destructive" onPress={() => void requestSignOut()} />
       </ScrollView>
     </SafeAreaView>
   );

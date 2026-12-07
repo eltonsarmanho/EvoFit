@@ -1,5 +1,6 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { act, fireEvent, renderRouter, screen, waitFor } from 'expo-router/testing-library';
+import { router } from 'expo-router';
 import { Alert } from 'react-native';
 
 import { messages } from '@/features/auth/messages';
@@ -69,7 +70,7 @@ async function settled() {
 }
 
 const loginFormVisible = () => screen.queryByLabelText('E-mail') !== null;
-const homeVisible = () => screen.queryByRole('button', { name: 'Sair' }) !== null;
+const homeVisible = () => screen.queryByText(/^Olá/) !== null;
 const showsText = (text: string) => screen.queryByText(text) !== null;
 
 async function fillAndSubmit(email: string, password: string) {
@@ -240,6 +241,7 @@ describe('logout (AUTH-36, AUTH-38)', () => {
     queryClient.setQueryData(['diary', '2026-12-04'], { exercises: [] });
     expect(queryClient.getQueryData(['diary', '2026-12-04'])).toEqual({ exercises: [] }); // the Início may hold its own reads too
 
+    await act(async () => router.push('/perfil'));
     await fireEvent.press(screen.getByRole('button', { name: 'Sair' }));
     await waitFor(() => expect(loginFormVisible()).toBe(true));
     await settled();
@@ -350,6 +352,7 @@ describe('route state carries no secret (AUTH-24)', () => {
     await waitFor(() => expect(homeVisible()).toBe(true));
     expectRouteClean('/');
 
+    await act(async () => router.push('/perfil'));
     await fireEvent.press(screen.getByRole('button', { name: 'Sair' }));
     await waitFor(() => expect(loginFormVisible()).toBe(true));
     await settled();

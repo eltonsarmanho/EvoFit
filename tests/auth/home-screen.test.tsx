@@ -1,14 +1,17 @@
 import fs from 'fs';
 import path from 'path';
 
+import { QueryClientProvider } from '@tanstack/react-query';
 import { act, fireEvent, render, screen, waitFor } from '@testing-library/react-native';
 import { Alert, type AlertButton, type AlertOptions } from 'react-native';
 
 import { sessionManager } from '@/features/auth/session';
 import { HomeScreen } from '@/features/home/components/home-screen';
+import { ProfileScreen } from '@/features/profile/components/profile-screen';
 import { apiClient } from '@/services/api/client';
 import { migrate } from '@/services/local-store/migrations';
 import { enqueue } from '@/services/local-store/outbox-repo';
+import { queryClient } from '@/services/query/query-client';
 
 import { installFakeAdapter, type FakeAdapter } from '../support/fake-adapter';
 import { resetFakeSecureStore } from '../support/fake-secure-store';
@@ -34,6 +37,10 @@ jest.mock('@/features/home/use-home', () => ({
 // The watch card reads its own state (tests/garmin).
 jest.mock('@/features/garmin/components/garmin-card', () => ({ GarminCard: () => null }));
 
+// "Sair" lives in the Perfil (PROF-07); the data of that screen has tests of its own (tests/profile).
+jest.mock('@/features/profile/queries', () => ({ useProfile: () => ({ data: undefined, isError: false }) }));
+jest.mock('expo-router', () => ({ ...jest.requireActual('expo-router'), useFocusEffect: jest.fn() }));
+
 // Only the sign-out gate tests below put a database behind the screen; the rest keep the real opener.
 let mockDb: TestDb | null = null;
 jest.mock('@/services/local-store/expo-sqlite-db', () => {
@@ -51,6 +58,13 @@ function signedIn(user: Account = student) {
     true,
   );
 }
+
+const renderProfile = () =>
+  render(
+    <QueryClientProvider client={queryClient}>
+      <ProfileScreen />
+    </QueryClientProvider>,
+  );
 
 /** The confirmation dialog the screen asked for. */
 function openConfirmation() {
@@ -76,7 +90,7 @@ afterEach(() => {
 });
 
 describe('content (AUTH-39)', () => {
-  it('shows the first-name greeting on a single ellipsized line, and the Sair button', async () => {
+  it('shows the first-name greeting on a single ellipsized line, and no Sair button (PROF-07)', async () => {
     signedIn();
 
     await render(<HomeScreen />);
@@ -84,7 +98,7 @@ describe('content (AUTH-39)', () => {
     const greeting = screen.getByText('Olá, Maria!');
     expect(greeting.props.numberOfLines).toBe(1);
     expect(greeting.props.ellipsizeMode).toBe('tail');
-    expect(screen.getByRole('button', { name: 'Sair' })).toBeTruthy();
+    expect(screen.queryByRole('button', { name: 'Sair' })).toBeNull();
   });
 
   it('without a session shows "Olá!"', async () => {
@@ -106,7 +120,7 @@ describe('logout confirmation (AUTH-33, AUTH-34, AUTH-35)', () => {
   it('tapping Sair asks "Sair da conta?" with Cancelar (cancel) and Sair (destructive), cancelable, and does not end the session yet', async () => {
     signedIn();
     const dialog = openConfirmation();
-    await render(<HomeScreen />);
+    await renderProfile();
 
     await fireEvent.press(screen.getByRole('button', { name: 'Sair' }));
 
@@ -125,7 +139,7 @@ describe('logout confirmation (AUTH-33, AUTH-34, AUTH-35)', () => {
     signedIn();
     const end = jest.spyOn(sessionManager, 'end');
     const dialog = openConfirmation();
-    await render(<HomeScreen />);
+    await renderProfile();
     await fireEvent.press(screen.getByRole('button', { name: 'Sair' }));
 
     await act(async () => {
@@ -141,7 +155,7 @@ describe('logout confirmation (AUTH-33, AUTH-34, AUTH-35)', () => {
     signedIn();
     const end = jest.spyOn(sessionManager, 'end');
     const dialog = openConfirmation();
-    await render(<HomeScreen />);
+    await renderProfile();
     await fireEvent.press(screen.getByRole('button', { name: 'Sair' }));
 
     dialog.read().buttons.find((button) => button.text === 'Cancelar')?.onPress?.();
@@ -154,7 +168,7 @@ describe('logout confirmation (AUTH-33, AUTH-34, AUTH-35)', () => {
     signedIn();
     const end = jest.spyOn(sessionManager, 'end');
     const dialog = openConfirmation();
-    await render(<HomeScreen />);
+    await renderProfile();
     await fireEvent.press(screen.getByRole('button', { name: 'Sair' }));
 
     dialog.read().options.onDismiss?.();
@@ -177,7 +191,7 @@ describe('sign-out gate (TRAIN-39, TRAIN-43)', () => {
     signedIn();
     const end = jest.spyOn(sessionManager, 'end');
     const dialog = openConfirmation();
-    await render(<HomeScreen />);
+    await renderProfile();
 
     await fireEvent.press(screen.getByRole('button', { name: 'Sair' }));
     await waitFor(() => expect(dialog.alert).toHaveBeenCalledTimes(1));
@@ -195,7 +209,7 @@ describe('sign-out gate (TRAIN-39, TRAIN-43)', () => {
     signedIn();
     const end = jest.spyOn(sessionManager, 'end');
     const dialog = openConfirmation();
-    await render(<HomeScreen />);
+    await renderProfile();
     await fireEvent.press(screen.getByRole('button', { name: 'Sair' }));
     await waitFor(() => expect(dialog.alert).toHaveBeenCalledTimes(1));
     expect(dialog.read().title).toBe('Sair da conta?');

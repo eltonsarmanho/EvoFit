@@ -136,6 +136,11 @@ function monthByArgs(year: number, month: number): Promise<CalendarMonth> {
   return Promise.reject(new AppApiError('http', { status: 404 }));
 }
 
+jest.mock('@/services/endpoints/profile', () => ({
+  ...jest.requireActual('@/services/endpoints/profile'),
+  getProfile: jest.fn(() => new Promise(() => undefined)),
+}));
+
 beforeEach(async () => {
   jest.useFakeTimers({ now: NOW, doNotFake: ['nextTick', 'setImmediate', 'queueMicrotask', 'setTimeout', 'clearTimeout'] });
   mockDb = await createSqliteDb();
@@ -170,7 +175,7 @@ describe('HOME-02, HOME-08, HOME-12, HOME-17, HOME-19: the Início', () => {
     expect(screen.getByLabelText('sábado, 5 de dezembro: treino agendado')).toBeTruthy();
     expect(screen.getByRole('button', { name: 'quarta-feira, 2 de dezembro, Treino A' })).toBeTruthy();
     expect(screen.getByRole('button', { name: 'segunda-feira, 30 de novembro, Treino A' })).toBeTruthy();
-    expect(screen.getByRole('button', { name: 'Sair' })).toBeTruthy();
+    expect(screen.queryByRole('button', { name: 'Sair' })).toBeNull(); // PROF-07
     expect(shownTitles()).toEqual([]); // NAV-04: the Início has no bar
     expect(getMonth).toHaveBeenCalledWith(2026, 11);
     expect(getMonth).toHaveBeenCalledWith(2026, 12);
@@ -196,9 +201,10 @@ describe('HOME-02, HOME-08, HOME-12, HOME-17, HOME-19: the Início', () => {
     expect(JSON.parse(screen.getByTestId('params').props.children)).toEqual({ date: '2026-12-02' });
   });
 
-  it('"Sair" asks "Sair da conta?" through the sign-out gate', async () => {
+  it('"Sair" is in the Perfil tab and asks "Sair da conta?" through the sign-out gate (PROF-07)', async () => {
     const alert = jest.spyOn(Alert, 'alert').mockImplementation(() => undefined);
     await open();
+    await act(async () => router.push('/perfil'));
 
     await fireEvent.press(await screen.findByRole('button', { name: 'Sair' }));
 

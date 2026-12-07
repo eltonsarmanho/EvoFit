@@ -60,7 +60,7 @@ async function settled() {
 }
 
 const loginFormVisible = () => screen.queryByLabelText('E-mail') !== null;
-const homeVisible = () => screen.queryByRole('button', { name: 'Sair' }) !== null;
+const homeVisible = () => screen.queryByText(/^Olá/) !== null;
 
 beforeEach(async () => {
   resetFakeSecureStore();
@@ -258,6 +258,7 @@ describe('guard flips (AUTH-06, AUTH-36; design risk: Stack.Protected false to t
     await renderApp('/');
     await waitFor(() => expect(homeVisible()).toBe(true));
 
+    await act(async () => router.push('/perfil'));
     await fireEvent.press(screen.getByRole('button', { name: 'Sair' }));
     await waitFor(() => expect(loginFormVisible()).toBe(true));
 

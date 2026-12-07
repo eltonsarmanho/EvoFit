@@ -126,13 +126,13 @@ O app não tem a aba Perfil prevista no plano. O aluno não vê nem corrige os p
 
 | Requirement ID | Story | Phase | Status |
 | -------------- | ----- | ----- | ------ |
-| PROF-01 | P1: Dados | - | Pending |
-| PROF-02 | P1: Dados | - | Pending |
-| PROF-03 | P1: Dados | - | Pending |
-| PROF-04 | P1: Dados | - | Pending |
-| PROF-05 | P1: Dados | - | Pending |
-| PROF-06 | P1: Dados | - | Pending |
-| PROF-07 | P1: Sair | - | Pending |
+| PROF-01 | P1: Dados | T2 | Implementing |
+| PROF-02 | P1: Dados | T2 | Implementing |
+| PROF-03 | P1: Dados | T2 | Implementing |
+| PROF-04 | P1: Dados | T2 | Implementing |
+| PROF-05 | P1: Dados | T2 | Implementing |
+| PROF-06 | P1: Dados | T2 | Implementing |
+| PROF-07 | P1: Sair | T2 | Implementing |
 | PROF-08 | P1: Senha | - | Pending |
 | PROF-09 | P1: Senha | - | Pending |
 | PROF-10 | P1: Senha | - | Pending |
