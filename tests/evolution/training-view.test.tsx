@@ -79,8 +79,8 @@ const load30: LoadSeries = {
 };
 const load90: LoadSeries = {
   data: [
-    point("2026-09-01", 30, 20, 1.8, "high"),
-    point("2026-09-02", 31, 21, 1.8, "high"),
+    point("2026-11-30", 30, 20, 1.8, "high"),
+    point("2026-12-01", 31, 21, 1.8, "high"),
   ],
 };
 const intensity30: Intensity = {
@@ -142,7 +142,29 @@ function answer(
 
 const happy = { load: load30, intensity: intensity30, weekly: weekly30 };
 
+/** Only the clock is faked: the day decides whether the last record is recent. */
+const NOT_FAKED = [
+  "hrtime",
+  "nextTick",
+  "performance",
+  "queueMicrotask",
+  "requestAnimationFrame",
+  "cancelAnimationFrame",
+  "requestIdleCallback",
+  "cancelIdleCallback",
+  "setImmediate",
+  "clearImmediate",
+  "setInterval",
+  "clearInterval",
+  "setTimeout",
+  "clearTimeout",
+] as const;
+
 beforeEach(async () => {
+  jest.useFakeTimers({
+    now: new Date(2026, 11, 2, 12, 0, 0),
+    doNotFake: [...NOT_FAKED],
+  });
   mockDb = await createSqliteDb();
   await migrate(mockDb);
   client = new QueryClient();
@@ -151,6 +173,7 @@ beforeEach(async () => {
 afterEach(() => {
   client.clear();
   mockDb.close();
+  jest.useRealTimers();
 });
 
 describe("TrainingView with data (EVO-02..04, EVO-07)", () => {
@@ -165,7 +188,7 @@ describe("TrainingView with data (EVO-02..04, EVO-07)", () => {
       ),
     ).toBeTruthy();
     expect(screen.getByText("1,2× o seu habitual")).toBeTruthy();
-    expect(screen.getByText("em 02/12")).toBeTruthy();
+    expect(screen.getByText("até o seu último treino, em 02/12")).toBeTruthy();
     expect(screen.getByText(ADVICE_TEXT)).toBeTruthy();
     expect(ADVICE_TEXT).toBe("Orientação geral: fale com seu treinador.");
     expect(screen.getByText("Últimos 7 dias")).toBeTruthy();
@@ -235,7 +258,7 @@ describe("TrainingView with data (EVO-02..04, EVO-07)", () => {
     expect(
       screen.getByText("São necessárias algumas semanas de treino para comparar."),
     ).toBeTruthy();
-    expect(screen.getByText("em 01/12")).toBeTruthy();
+    expect(screen.getByText("até o seu último treino, em 01/12")).toBeTruthy();
     expect(screen.queryByText(/× o seu habitual/)).toBeNull();
   });
 
@@ -261,6 +284,35 @@ describe("TrainingView with data (EVO-02..04, EVO-07)", () => {
   });
 });
 
+describe("TrainingView status and the age of the last record (ECL-02)", () => {
+  const OUTDATED = "Sem treinos recentes";
+
+  it("more than 7 days without records: a neutral state, no server status, ratio or advice", async () => {
+    answer(30, { ...happy, load: { data: [point("2026-11-24", 5, 4, 1.0, "optimal")] } });
+    await render(<Harness />, { wrapper });
+
+    const title = await screen.findByText(OUTDATED);
+    expect(
+      screen.getByText("Seu último registro foi em 24/11. O ritmo volta a ser calculado quando você treinar de novo."),
+    ).toBeTruthy();
+    expect(screen.queryByText("Ritmo equilibrado")).toBeNull();
+    expect(screen.queryByText(/× o seu habitual/)).toBeNull();
+    expect(screen.queryByText(/até o seu último treino, em/)).toBeNull();
+    expect(screen.queryByText(ADVICE_TEXT)).toBeNull();
+    expect(title.parent!.children.length).toBe(2); // the icon and the title
+    expect(StyleSheet.flatten(title.parent!.parent!.props.style).borderLeftColor).toBe(palette.light.textMuted);
+  });
+
+  it("exactly 7 days old is still recent: the status, dated by the last workout", async () => {
+    answer(30, { ...happy, load: { data: [point("2026-11-25", 5, 4, 1.0, "optimal")] } });
+    await render(<Harness />, { wrapper });
+
+    expect(await screen.findByText("Ritmo equilibrado")).toBeTruthy();
+    expect(screen.getByText("até o seu último treino, em 25/11")).toBeTruthy();
+    expect(screen.queryByText(OUTDATED)).toBeNull();
+  });
+});
+
 describe("TrainingView zone colors and point cap (EVO-03, EVO-23)", () => {
   it("paints each intensity bar with the token of its own zone", async () => {
     answer(30, happy);
@@ -277,7 +329,7 @@ describe("TrainingView zone colors and point cap (EVO-03, EVO-23)", () => {
 
   it("draws at most 120 points of the load series and keeps the last day", async () => {
     const day = (i: number) =>
-      new Date(Date.UTC(2026, 0, 1 + i)).toISOString().slice(0, 10);
+      new Date(Date.UTC(2026, 4, 17 + i)).toISOString().slice(0, 10);
     const long: LoadSeries = {
       data: Array.from({ length: 200 }, (_, i) =>
         point(day(i), i, i / 2, 1, "optimal"),
@@ -687,29 +739,6 @@ describe('TrainingView "Como ler" (ECL-03, ECL-04)', () => {
 });
 
 describe("TrainingView weekly detail (ECL-05, ECL-06, ECL-07)", () => {
-  beforeEach(() => {
-    jest.useFakeTimers({
-      now: new Date(2026, 11, 2, 12, 0, 0),
-      doNotFake: [
-        "hrtime",
-        "nextTick",
-        "performance",
-        "queueMicrotask",
-        "requestAnimationFrame",
-        "cancelAnimationFrame",
-        "requestIdleCallback",
-        "cancelIdleCallback",
-        "setImmediate",
-        "clearImmediate",
-        "setInterval",
-        "clearInterval",
-        "setTimeout",
-        "clearTimeout",
-      ],
-    });
-  });
-  afterEach(() => jest.useRealTimers());
-
   it("starts on the most recent week, in progress, and lists only the zones with points", async () => {
     answer(30, { ...happy, weekly: weekly3 });
     await render(<Harness />, { wrapper });

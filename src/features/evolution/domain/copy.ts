@@ -1,9 +1,9 @@
 import type { LoadStatus } from '@/services/endpoints/charts';
 import type { ThemeColors } from '@/theme/tokens';
 
-import { formatNumber } from './format';
+import { formatDate, formatNumber } from './format';
 
-export type StatusIcon = 'check' | 'down' | 'up' | 'alert' | 'help';
+export type StatusIcon = 'check' | 'down' | 'up' | 'alert' | 'help' | 'pause';
 
 export type StatusCopy = {
   title: string;
@@ -52,6 +52,16 @@ export function statusCopy(status: LoadStatus): StatusCopy {
   return STATUS[status];
 }
 
+/** Shown in place of the server status when the last record is too old to say anything about today (ECL-02). */
+export function noRecentCopy(lastDate: string): StatusCopy {
+  return {
+    title: 'Sem treinos recentes',
+    message: `Seu último registro foi em ${formatDate(lastDate)}. O ritmo volta a ser calculado quando você treinar de novo.`,
+    icon: 'pause',
+    color: 'textMuted',
+  };
+}
+
 /** `1,5× o seu habitual`; `null` when the server has no ratio, so the line is left out (ECL-02). */
 export function ratioText(ratio: number | null | undefined): string | null {
   return ratio === null || ratio === undefined ? null : `${formatNumber(ratio)}× o seu habitual`;
@@ -87,13 +97,14 @@ export function effortText(value: number): string {
 
 const SEE_TRAINER = 'É uma orientação geral, não um diagnóstico. Em caso de dúvida, fale com seu treinador.';
 
-/** "Como ler" of the load block (ECL-03): effort and points, the two lines, the five status ranges. */
+/** "Como ler" of the load block (ECL-03): effort and points, what the two lines compare and up to when, the ranges. */
 export const LOAD_HELP = [
-  'O esforço de cada treino é um número de pontos que combina quanto tempo você treinou com o quanto o seu coração trabalhou (o nome técnico é TRIMP).',
-  '"Últimos 7 dias" é a média diária de pontos de esforço da última semana. "Média de 4 semanas" é a média diária dos últimos 28 dias: o seu ritmo habitual.',
+  'O esforço de um treino é um número de pontos que combina quanto tempo você treinou com o quanto o seu coração trabalhou (o nome técnico é TRIMP).',
+  '"Últimos 7 dias" é a média diária de pontos de esforço de uma semana. "Média de 4 semanas" é a média diária de 28 dias: o seu ritmo habitual. A comparação vai até o seu último treino, não até hoje.',
   'O status compara as duas linhas (o nome técnico é ACWR): quantas vezes o esforço recente é o seu habitual.',
   'Ritmo equilibrado: de 0,8× a 1,3×. Abaixo do seu ritmo: menos de 0,8×, treinou menos que o habitual. Esforço subindo: de 1,3× a menos de 1,5×, evite aumentar mais por enquanto. Esforço muito acima do habitual: 1,5× ou mais, aumentos bruscos podem aumentar a chance de lesão e de cansaço excessivo; considere aliviar.',
-  'Ainda sem referência: faltam dados. São necessárias algumas semanas de treino para comparar.',
+  'Sem treinos recentes: seu último registro tem mais de 7 dias, e o ritmo não é mostrado. Ainda sem referência: a comparação não pôde ser calculada.',
+  'Nas primeiras semanas de uso há pouco histórico, e o ritmo ainda não é confiável.',
   SEE_TRAINER,
 ].join('\n\n');
 

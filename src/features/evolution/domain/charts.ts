@@ -25,6 +25,11 @@ export function latestLoad(series: LoadPoint[]): LoadPoint | null {
   return series.reduce<LoadPoint | null>((latest, point) => (latest === null || point.date >= latest.date ? point : latest), null);
 }
 
+/** The load series ends at the last workout: more than a week before `today`, its status is not the current rhythm. */
+export function isOutdated(lastDate: string, today: string): boolean {
+  return lastDate < addDaysIso(today, -7);
+}
+
 /** At most `max` points by uniform sampling, always keeping the first and the last, in order (EVO-23). */
 export function downsample<T>(points: T[], max = MAX_CHART_POINTS): T[] {
   if (points.length <= max || max < 2) return points;

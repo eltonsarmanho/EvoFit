@@ -4,6 +4,7 @@ import {
   ChevronRight,
   CircleCheck,
   CircleHelp,
+  CirclePause,
   TrendingDown,
   TrendingUp,
   TriangleAlert,
@@ -29,6 +30,7 @@ import {
   downsample,
   intensityRows,
   intensitySummary,
+  isOutdated,
   latestLoad,
   loadSummary,
   weekDetail,
@@ -38,6 +40,7 @@ import {
 } from "@/features/evolution/domain/charts";
 import {
   LOAD_HELP,
+  noRecentCopy,
   ratioText,
   statusCopy,
   WEEK_HELP,
@@ -331,6 +334,7 @@ const STATUS_ICONS: Record<StatusIcon, LucideIcon> = {
   up: TrendingUp,
   alert: TriangleAlert,
   help: CircleHelp,
+  pause: CirclePause,
 };
 
 type StatusBlockProps = {
@@ -339,12 +343,18 @@ type StatusBlockProps = {
   ratio: number | null;
 };
 
-/** The status of the last day: icon, title, sentence, date and ratio, never only a color (ECL-02). */
+/**
+ * The status of the last day of the series: icon, title, sentence, date and ratio, never only a color. After more
+ * than a week without records the server status is left out for a neutral "Sem treinos recentes" (ECL-02).
+ */
 function StatusBlock({ status, date, ratio }: StatusBlockProps) {
   const { colors, spacing, typography } = useTheme();
-  const { title, message, icon, color } = statusCopy(status);
+  const outdated = isOutdated(date, localIsoDate(new Date()));
+  const { title, message, icon, color } = outdated
+    ? noRecentCopy(date)
+    : statusCopy(status);
   const Icon = STATUS_ICONS[icon];
-  const ratioLine = ratioText(ratio);
+  const ratioLine = outdated ? null : ratioText(ratio);
   return (
     <View
       style={[
@@ -360,16 +370,20 @@ function StatusBlock({ status, date, ratio }: StatusBlockProps) {
           {title}
         </Text>
       </View>
-      <Text style={[typography.caption, { color: colors.textMuted }]}>
-        {`em ${formatDate(date)}`}
-      </Text>
+      {outdated ? null : (
+        <Text style={[typography.caption, { color: colors.textMuted }]}>
+          {`até o seu último treino, em ${formatDate(date)}`}
+        </Text>
+      )}
       <Text style={[typography.body, { color: colors.text }]}>{message}</Text>
       {ratioLine ? (
         <Text style={[typography.body, { color: colors.text }]}>{ratioLine}</Text>
       ) : null}
-      <Text style={[typography.caption, { color: colors.textMuted }]}>
-        {ADVICE_TEXT}
-      </Text>
+      {outdated ? null : (
+        <Text style={[typography.caption, { color: colors.textMuted }]}>
+          {ADVICE_TEXT}
+        </Text>
+      )}
     </View>
   );
 }

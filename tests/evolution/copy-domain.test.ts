@@ -95,6 +95,13 @@ describe('"Como ler" texts (ECL-03, ECL-04)', () => {
     expect(LOAD_HELP).toContain('não um diagnóstico');
   });
 
+  it('the load help says how far the comparison goes and promises nothing to a new student', () => {
+    expect(LOAD_HELP).toContain('A comparação vai até o seu último treino');
+    expect(LOAD_HELP).toContain('Nas primeiras semanas de uso há pouco histórico, e o ritmo ainda não é confiável.');
+    expect(LOAD_HELP).toContain('Sem treinos recentes: seu último registro tem mais de 7 dias');
+    expect(LOAD_HELP).not.toContain('São necessárias algumas semanas');
+  });
+
   it('the zone help says what is compared and gives the six ranges of the server', () => {
     expect(ZONE_HELP).toContain('frequência cardíaca média da sessão com a frequência máxima da própria sessão');
     for (const range of ['menos de 50%', 'de 50% a 60%', 'de 60% a 70%', 'de 70% a 80%', 'de 80% a 90%', '90% ou mais'])

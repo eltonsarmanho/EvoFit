@@ -276,12 +276,12 @@ Correções da primeira verificação (`validation.md`), em ordem. A lacuna 5 (c
 
 **Done when**:
 
-- [ ] Mais de 7 dias sem registro: estado neutro; até 7 dias: status com "até o seu último treino"
-- [ ] "Como ler" diz até onde vai a comparação e as primeiras semanas
-- [ ] Gate (full) e commit atômico, sem push
+- [x] Mais de 7 dias sem registro: estado neutro; até 7 dias: status com "até o seu último treino"
+- [x] "Como ler" diz até onde vai a comparação e as primeiras semanas
+- [x] Gate (full) e commit atômico, sem push
 
 **Commit**: `fix(evolution): hide the rhythm status after a week without records`
-**Status**: Pending
+**Status**: Done
 
 ---
 
