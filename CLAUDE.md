@@ -36,7 +36,7 @@ npx expo-doctor           # dependency/config diagnosis
 - Every feature goes Specify → (Design) → (Tasks) → Execute, with artifacts in `.specs/features/<feature>/` (`spec.md` with EARS acceptance criteria and requirement IDs, `design.md`, `tasks.md`, `validation.md`) and project decisions in `.specs/STATE.md` (`AD-NNN`).
 - Do not implement anything without an approved spec. One atomic Conventional Commit per task. Tests derive from the acceptance criteria.
 - Approving a spec authorizes local work only. `git push`, deploys, production database changes, and any change on the server require explicit user go-ahead.
-- Feature roadmap (order): `backend-mobile-auth` (in the backend repo) → `mobile-foundation` → `mobile-auth` → `training-execution` → `diary-history` → `home-dashboard` → `evolution` → `profile-devices` → `ai-reports` → `hardening`.
+- Feature roadmap (order): `backend-mobile-auth` (in the backend repo) → `mobile-foundation` → `mobile-auth` → `training-execution` → `diary-history` → `home-dashboard` → `evolution` → `profile-devices` → `hardening`. `ai-reports` is specified but pending.
 
 ## Implementation principles
 
@@ -53,7 +53,7 @@ npx expo-doctor           # dependency/config diagnosis
 - **Workout execution:** `GET /diary/exercises/{YYYY-MM-DD}` returns `schedule_id` and exercises with the suggested `weight` already resolved by the backend (do not recompute it). `POST /diary/exercise-executions` is an **idempotent upsert keyed by `(schedule_id, exercise_id)`**, which is the basis of the offline queue. Loads are strings; pyramid loads use the web convention `"10-20-30kg"`, and an empty string means bodyweight. There are no per-set rows in the backend. Per-set checkmarks and the rest timer are local UI state.
 - Scheduling (`POST /diary/calendar/schedule`) requires connectivity: the backend validates the active cycle and returns 409 if the day already has executions.
 - Do not call dead routes: `/training/*`, `/predictions/*`, `/polar/*` (Firestore, always 500), `/auth-nextauth/*`, and `/health-data/activities|daily-metrics|activity/{id}|body-composition`. Use `/health-data/raw-data`, `/charts/*` and `/body-composition/*`.
-- AI reports (`/reports/generate-analysis`) are generated on demand and not persisted server-side. Device sync and reports are slow synchronous calls, so use long timeouts and a "processing" state.
+- **AI reports are not an app feature and are pending (do not implement without a new request):** only the trainer generates them and sends them to the student by e-mail (`.specs/features/ai-reports`). The server generates `/reports/generate-analysis` on demand and does not persist it. Device sync and reports are slow synchronous calls, so use long timeouts and a "processing" state.
 - The Polar connection flow is web-only (OAuth callback to the web). **Garmin connects from the app** (AD-007): `POST /devices/garmin/auth` with e-mail, password and optional `mfa_code` (`requires_mfa` asks for the code, and asks again when the code is refused), `GET`/`DELETE /devices/garmin/credentials` and `POST /devices/sync` with `device_type: "Garmin"`. A sync answers 404 both for a student without profile and for a watch that was never configured.
 
 ## Architecture conventions (planned, see the private `Doc/MOBILE/PLANO_MOBILE.md`)
