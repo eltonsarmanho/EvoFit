@@ -3,7 +3,7 @@
   "promote_threshold": 2,
   "window_days": 45,
   "quarantine_threshold": 2,
-  "next_id": 35,
+  "next_id": 41,
   "lessons": [
     {
       "id": "L-001",
@@ -616,6 +616,114 @@
       ],
       "created": "2026-12-07T00:46:35Z",
       "last_seen": "2026-12-07T00:46:35Z"
+    },
+    {
+      "id": "L-035",
+      "key": "ac_gap::assert every sentence the spec requires in a help text including those only in the assumptions table",
+      "text": "Assert every sentence the spec requires in a help text, including those only in the assumptions table.",
+      "signal": "ac_gap",
+      "scope": "copy",
+      "status": "candidate",
+      "features": [
+        "evolution-clarity"
+      ],
+      "recurrence": 1,
+      "harmful": 0,
+      "evidence": [
+        "ECL-03 copy.ts:102-114 assumption 53 (copy)"
+      ],
+      "created": "2026-12-07T01:10:56Z",
+      "last_seen": "2026-12-07T01:10:56Z"
+    },
+    {
+      "id": "L-036",
+      "key": "ac_gap::a cancelled query still runs its fetcher so never let a read started before a confirmed write refresh the stored copy",
+      "text": "A cancelled query still runs its fetcher, so never let a read started before a confirmed write refresh the stored copy.",
+      "signal": "ac_gap",
+      "scope": "offline-cache",
+      "status": "candidate",
+      "features": [
+        "evolution-clarity"
+      ],
+      "recurrence": 1,
+      "harmful": 0,
+      "evidence": [
+        "ECL-12 use-measurement-action.ts:67 probe: old read rewrites the copy (offline-cache)"
+      ],
+      "created": "2026-12-07T01:10:56Z",
+      "last_seen": "2026-12-07T01:10:56Z"
+    },
+    {
+      "id": "L-037",
+      "key": "ac_gap::amend the spec or mark spec deviation in the same commit that changes a value fixed by a spec assumption",
+      "text": "Amend the spec or mark SPEC_DEVIATION in the same commit that changes a value fixed by a spec assumption.",
+      "signal": "ac_gap",
+      "scope": "charts",
+      "status": "candidate",
+      "features": [
+        "evolution-clarity"
+      ],
+      "recurrence": 1,
+      "harmful": 0,
+      "evidence": [
+        "assumption 40 scale.ts:37 chart-scale.test.ts:74 (charts)"
+      ],
+      "created": "2026-12-07T01:10:57Z",
+      "last_seen": "2026-12-07T01:10:57Z"
+    },
+    {
+      "id": "L-038",
+      "key": "surviving_mutant::assert that every control locked during a write is locked for each action and usable again after success",
+      "text": "Assert that every control locked during a write is locked for each action and usable again after success.",
+      "signal": "surviving_mutant",
+      "scope": "forms",
+      "status": "candidate",
+      "features": [
+        "evolution-clarity"
+      ],
+      "recurrence": 1,
+      "harmful": 0,
+      "evidence": [
+        "N22 N21 N23 measurement-form.tsx:126,189,288 (forms)"
+      ],
+      "created": "2026-12-07T01:10:57Z",
+      "last_seen": "2026-12-07T01:10:57Z"
+    },
+    {
+      "id": "L-039",
+      "key": "surviving_mutant::time a stale response test to land inside the window the guard protects so removing the guard fails it",
+      "text": "Time a stale-response test to land inside the window the guard protects, so removing the guard fails it.",
+      "signal": "surviving_mutant",
+      "scope": "offline-cache",
+      "status": "candidate",
+      "features": [
+        "evolution-clarity"
+      ],
+      "recurrence": 1,
+      "harmful": 0,
+      "evidence": [
+        "N28 use-measurement-action.ts:67 (offline-cache)"
+      ],
+      "created": "2026-12-07T01:10:57Z",
+      "last_seen": "2026-12-07T01:10:57Z"
+    },
+    {
+      "id": "L-040",
+      "key": "surviving_mutant::assert which icon each state draws not only that some icon sits beside the title",
+      "text": "Assert which icon each state draws, not only that some icon sits beside the title.",
+      "signal": "surviving_mutant",
+      "scope": "screens",
+      "status": "candidate",
+      "features": [
+        "evolution-clarity"
+      ],
+      "recurrence": 1,
+      "harmful": 0,
+      "evidence": [
+        "N05 N06 N07 training-view.tsx:340-342 (screens)"
+      ],
+      "created": "2026-12-07T01:10:57Z",
+      "last_seen": "2026-12-07T01:10:57Z"
     }
   ]
 }

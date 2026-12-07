@@ -410,3 +410,71 @@ Correções da primeira verificação (`validation.md`), em ordem. A lacuna 5 (c
 
 **Commit**: `test(evolution): cover the stored copy, logging and scroll cases`
 **Status**: Done
+
+---
+
+## Delta 2: second verification gaps
+
+Correções da segunda verificação (`validation.md`). A lacuna dos ícones de status na tela fica aberta.
+
+### G1: "Como ler" completo
+
+**Where**: `domain/copy.ts`
+**Requirement**: ECL-02, ECL-03
+**Test file**: tests/evolution/copy-domain.test.ts
+
+**Done when**:
+
+- [ ] Diz o que cada status sugere e que no limite o número arredondado pode parecer da faixa ao lado; ícones asseridos
+- [ ] Gate (full) e commit atômico, sem push
+
+**Commit**: `fix(evolution): complete the load help`
+**Status**: Pending
+
+---
+
+### G2: Leitura antiga não volta
+
+**Where**: `features/training/queries.ts, evolution/queries.ts, use-measurement-action.ts`
+**Requirement**: ECL-12, ECL-15
+**Test file**: tests/evolution/use-update-delete-measurement.test.tsx
+
+**Done when**:
+
+- [ ] Leitura cancelada não grava a cópia nem chega à tela, também no 404
+- [ ] Gate (full) e commit atômico, sem push
+
+**Commit**: `fix(evolution): keep a cancelled history read out of the stored copy`
+**Status**: Pending
+
+---
+
+### G3: Travas durante a chamada cobertas
+
+**Where**: `tests/`
+**Requirement**: ECL-13
+**Test file**: tests/routes/evolucao.test.tsx
+
+**Done when**:
+
+- [ ] "Cancelar" e "Salvar alterações" desabilitados durante a chamada; seletor liberado depois do sucesso
+- [ ] Gate (full) e commit atômico, sem push
+
+**Commit**: `test(evolution): cover the locks of a running call`
+**Status**: Pending
+
+---
+
+### G4: Passo do eixo igual ao spec
+
+**Where**: `components/charts/scale.ts`
+**Requirement**: ECL-01, ECL-05
+**Test file**: tests/ui/chart-scale.test.ts
+
+**Done when**:
+
+- [ ] Só passos 1, 2, 2,5, 5, 10 vezes uma potência de dez
+- [ ] Gate (full) e commit atômico, sem push
+
+**Commit**: `fix(ui): use the specified round steps on the value axis`
+**Status**: Pending

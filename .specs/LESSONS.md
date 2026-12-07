@@ -218,6 +218,42 @@ Seen once or not yet corroborated. Tracked, not trusted.
 - evidence: ECL-03 spec.md thresholds (spec)
 - last seen: 2026-12-07T00:46:35Z
 
+### L-035 - Assert every sentence the spec requires in a help text, including those only in the assumptions table.
+- signal: `ac_gap` · recurrence: 1 feature(s) · scope: `copy` · harmful: 0
+- features: evolution-clarity
+- evidence: ECL-03 copy.ts:102-114 assumption 53 (copy)
+- last seen: 2026-12-07T01:10:56Z
+
+### L-036 - A cancelled query still runs its fetcher, so never let a read started before a confirmed write refresh the stored copy.
+- signal: `ac_gap` · recurrence: 1 feature(s) · scope: `offline-cache` · harmful: 0
+- features: evolution-clarity
+- evidence: ECL-12 use-measurement-action.ts:67 probe: old read rewrites the copy (offline-cache)
+- last seen: 2026-12-07T01:10:56Z
+
+### L-037 - Amend the spec or mark SPEC_DEVIATION in the same commit that changes a value fixed by a spec assumption.
+- signal: `ac_gap` · recurrence: 1 feature(s) · scope: `charts` · harmful: 0
+- features: evolution-clarity
+- evidence: assumption 40 scale.ts:37 chart-scale.test.ts:74 (charts)
+- last seen: 2026-12-07T01:10:57Z
+
+### L-038 - Assert that every control locked during a write is locked for each action and usable again after success.
+- signal: `surviving_mutant` · recurrence: 1 feature(s) · scope: `forms` · harmful: 0
+- features: evolution-clarity
+- evidence: N22 N21 N23 measurement-form.tsx:126,189,288 (forms)
+- last seen: 2026-12-07T01:10:57Z
+
+### L-039 - Time a stale-response test to land inside the window the guard protects, so removing the guard fails it.
+- signal: `surviving_mutant` · recurrence: 1 feature(s) · scope: `offline-cache` · harmful: 0
+- features: evolution-clarity
+- evidence: N28 use-measurement-action.ts:67 (offline-cache)
+- last seen: 2026-12-07T01:10:57Z
+
+### L-040 - Assert which icon each state draws, not only that some icon sits beside the title.
+- signal: `surviving_mutant` · recurrence: 1 feature(s) · scope: `screens` · harmful: 0
+- features: evolution-clarity
+- evidence: N05 N06 N07 training-view.tsx:340-342 (screens)
+- last seen: 2026-12-07T01:10:57Z
+
 ## Quarantined (failed when applied - ignore)
 
 A confirmed lesson that recurred alongside failure. Kept for the maintainer to review.
