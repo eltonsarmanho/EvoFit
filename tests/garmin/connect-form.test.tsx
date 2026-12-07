@@ -71,6 +71,7 @@ it('pede o código e reenvia com ele, avisando quando é recusado (GARM-04)', as
   await press('Conectar');
   expect(screen.queryByText('Código não aceito. Confira o código e tente de novo.')).toBeNull();
   expect(disabled('Confirmar')).toBe(true);
+  expect(screen.getByText('A Garmin enviou um código de verificação. Digite o código para concluir.')).toBeTruthy();
 
   await type('Código de verificação', '111111');
   await press('Confirmar');
@@ -92,6 +93,17 @@ it('mantém o formulário e explica a falha (GARM-06)', async () => {
   expect(screen.getByText('Não foi possível conectar. Confira o e-mail e a senha da Garmin.')).toBeTruthy();
   expect(screen.getByLabelText('Senha da Garmin').props.value).toBe('segredo');
   expect(onConnected).not.toHaveBeenCalled();
+});
+
+it('numa recusa depois do código pede para conferir também o código', async () => {
+  connect.mockResolvedValueOnce('mfa').mockRejectedValueOnce(new AppApiError('http', { status: 400 }));
+  await filled();
+  await press('Conectar');
+
+  await type('Código de verificação', '111111');
+  await press('Confirmar');
+
+  expect(screen.getByText('Não foi possível conectar. Confira o código, o e-mail e a senha da Garmin.')).toBeTruthy();
 });
 
 it('sem internet bloqueia o envio e diz por quê (GARM-09)', async () => {

@@ -9,6 +9,7 @@ import { env } from '@/config/env';
 import { useSession } from '@/features/auth/session';
 import { ConnectForm } from '@/features/garmin/components/connect-form';
 import { canSendPassword, connectionOf, GARMIN_COPY, lastSyncText } from '@/features/garmin/domain';
+import { useAnnounce, useForegroundTime } from '@/features/garmin/hooks';
 import { garminKeys, resetGarminSync, syncGarmin, useGarminState, useGarminSync } from '@/features/garmin/sync';
 import { syncNotice } from '@/features/garmin/sync-notice';
 import { useIsOnline } from '@/features/training/connectivity';
@@ -26,6 +27,9 @@ export function GarminScreen() {
   const [justConnected, setJustConnected] = useState(false);
   const [disconnecting, setDisconnecting] = useState(false);
   const [disconnectError, setDisconnectError] = useState(false);
+  const now = useForegroundTime();
+  const notice = syncNotice(sync.phase, sync.newCount, online);
+  useAnnounce(notice);
 
   /** The server confirmed the change: show it at once, then read the state again. */
   const apply = (patch: Partial<GarminState>) => {
@@ -55,10 +59,15 @@ export function GarminScreen() {
   };
 
   const confirmDisconnect = () =>
-    Alert.alert(GARMIN_COPY.disconnectTitle, GARMIN_COPY.disconnectMessage, [
-      { text: 'Cancelar', style: 'cancel' },
-      { text: 'Desconectar', style: 'destructive', onPress: () => void disconnect() },
-    ]);
+    Alert.alert(
+      GARMIN_COPY.disconnectTitle,
+      GARMIN_COPY.disconnectMessage,
+      [
+        { text: 'Cancelar', style: 'cancel' },
+        { text: 'Desconectar', style: 'destructive', onPress: () => void disconnect() },
+      ],
+      { cancelable: true },
+    );
 
   const muted = [typography.body, { color: colors.textMuted }];
   const alert = [typography.body, { color: colors.danger }];
@@ -77,8 +86,7 @@ export function GarminScreen() {
       );
     }
     const connection = connectionOf(state.data);
-    const last = lastSyncText(state.data.last_successful_sync, state.dataUpdatedAt);
-    const notice = syncNotice(sync.phase, sync.newCount, online);
+    const last = lastSyncText(state.data.last_successful_sync, Math.max(now, state.dataUpdatedAt));
     return (
       <>
         <Text accessibilityRole="header" style={[typography.heading, { color: colors.text }]}>
@@ -114,7 +122,7 @@ export function GarminScreen() {
             />
           </>
         ) : canSendPassword(env.apiUrl, __DEV__) ? (
-          <ConnectForm onConnected={onConnected} />
+          <ConnectForm onConnected={onConnected} onFailed={() => apply({})} />
         ) : (
           <Text style={muted}>{GARMIN_COPY.insecure}</Text>
         )}

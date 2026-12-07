@@ -5,17 +5,19 @@ import { AppState, Pressable, StyleSheet, Text, View } from 'react-native';
 import { Button } from '@/components/ui/button';
 import { TextField, type TextFieldRef } from '@/components/ui/text-field';
 import { connectErrorMessage, GARMIN_COPY } from '@/features/garmin/domain';
+import { useAnnounce } from '@/features/garmin/hooks';
 import { useIsOnline } from '@/features/training/connectivity';
 import { connectGarmin } from '@/services/endpoints/garmin';
 import { useTheme } from '@/theme/use-theme';
 
 export const CODE_REFUSED = 'Código não aceito. Confira o código e tente de novo.';
+export const CODE_PROMPT = 'A Garmin enviou um código de verificação. Digite o código para concluir.';
 
 /**
  * Garmin e-mail, password and verification code (GARM-02..04, 06, 07, 09). The secrets live only in this
  * component's state, never in a query, mutation, store or log (AD-002), and leave it on success or unmount.
  */
-export function ConnectForm({ onConnected }: { onConnected: () => void }) {
+export function ConnectForm({ onConnected, onFailed }: { onConnected: () => void; onFailed?: () => void }) {
   const { colors, spacing, typography } = useTheme();
   const online = useIsOnline();
   const [email, setEmail] = useState('');
@@ -27,6 +29,8 @@ export function ConnectForm({ onConnected }: { onConnected: () => void }) {
   const [error, setError] = useState<string | null>(null);
   const inFlight = useRef(false);
   const passwordRef = useRef<TextFieldRef>(null);
+  useAnnounce(needsCode ? CODE_PROMPT : null);
+  useAnnounce(error);
 
   // Never leave the password readable in the app switcher.
   useEffect(() => {
@@ -43,8 +47,8 @@ export function ConnectForm({ onConnected }: { onConnected: () => void }) {
     inFlight.current = true;
     setPending(true);
     setError(null);
+    const sentCode = needsCode ? code.trim() : undefined;
     try {
-      const sentCode = needsCode ? code.trim() : undefined;
       const outcome = await connectGarmin({ email: email.trim(), password, mfaCode: sentCode });
       if (outcome === 'mfa') {
         setNeedsCode(true);
@@ -57,7 +61,9 @@ export function ConnectForm({ onConnected }: { onConnected: () => void }) {
       setCode('');
       onConnected();
     } catch (failure) {
-      setError(connectErrorMessage(failure));
+      setError(connectErrorMessage(failure, sentCode !== undefined));
+      // The server may have connected even though the answer was lost.
+      onFailed?.();
     } finally {
       inFlight.current = false;
       setPending(false);
@@ -107,6 +113,11 @@ export function ConnectForm({ onConnected }: { onConnected: () => void }) {
           </Pressable>
         }
       />
+      {needsCode ? (
+        <Text accessibilityLiveRegion="polite" style={[typography.body, { color: colors.text }]}>
+          {CODE_PROMPT}
+        </Text>
+      ) : null}
       {needsCode ? (
         <TextField
           label="Código de verificação"

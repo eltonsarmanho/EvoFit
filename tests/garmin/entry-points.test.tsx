@@ -21,7 +21,9 @@ const card = async (data: unknown, phase: ReturnType<typeof useGarminSync>['phas
 
 beforeEach(() => {
   mockOnline = true;
+  jest.spyOn(Date, 'now').mockReturnValue(NOW);
 });
+afterEach(() => jest.restoreAllMocks());
 
 const CONNECTED = { has_credentials: true, last_successful_sync: '2026-12-07T09:00:00Z' };
 

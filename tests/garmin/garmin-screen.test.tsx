@@ -151,6 +151,7 @@ it('só desconecta depois da confirmação (GARM-08)', async () => {
     'Desconectar o relógio?',
     'As atividades já sincronizadas continuam no histórico. Para voltar a sincronizar, entre de novo.',
     expect.any(Array),
+    { cancelable: true },
   );
   expect(disconnect).not.toHaveBeenCalled();
   await act(async () => buttons.find((b) => b.text === 'Desconectar')!.onPress!());
@@ -168,6 +169,19 @@ it('avisa quando a desconexão falha e continua conectado', async () => {
 
   expect(screen.getByText('Não foi possível desconectar. Tente de novo.')).toBeTruthy();
   expect(screen.getByText('Conectado')).toBeTruthy();
+});
+
+it('relê o estado quando a resposta da conexão se perde', async () => {
+  state.mockResolvedValueOnce(OFF).mockResolvedValue(CONNECTED);
+  connect.mockRejectedValue(new AppApiError('network'));
+  await open();
+  await screen.findByText('Não conectado');
+
+  await fireEvent.changeText(screen.getByLabelText('E-mail da Garmin'), 'a@b.com');
+  await fireEvent.changeText(screen.getByLabelText('Senha da Garmin'), 's');
+  await press('Conectar');
+
+  expect(await screen.findByText('Conectado')).toBeTruthy();
 });
 
 it('sem internet bloqueia as ações (GARM-09, 17)', async () => {

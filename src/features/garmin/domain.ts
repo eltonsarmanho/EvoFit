@@ -53,9 +53,13 @@ export function newActivitiesText(count: number): string {
 }
 
 /** The message of a failed connection (GARM-06): by status only, never the server text. */
-export function connectErrorMessage(error: unknown): string {
+export function connectErrorMessage(error: unknown, withCode = false): string {
   const status = error instanceof AppApiError && error.kind === 'http' ? error.status : undefined;
-  if (status === 400) return 'Não foi possível conectar. Confira o e-mail e a senha da Garmin.';
+  if (status === 400) {
+    return withCode
+      ? 'Não foi possível conectar. Confira o código, o e-mail e a senha da Garmin.'
+      : 'Não foi possível conectar. Confira o e-mail e a senha da Garmin.';
+  }
   if (status === 429) return 'A Garmin pediu para esperar. Tente de novo em alguns minutos.';
   return 'Não foi possível conectar agora. Tente de novo.';
 }

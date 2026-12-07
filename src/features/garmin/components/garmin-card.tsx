@@ -3,6 +3,7 @@ import { ChevronRight, Watch } from 'lucide-react-native';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 
 import { connectionOf, GARMIN_COPY, lastSyncText } from '@/features/garmin/domain';
+import { useForegroundTime } from '@/features/garmin/hooks';
 import { useGarminState, useGarminSync } from '@/features/garmin/sync';
 import { syncNotice } from '@/features/garmin/sync-notice';
 import { useIsOnline } from '@/features/training/connectivity';
@@ -25,9 +26,10 @@ export function GarminCard() {
   const online = useIsOnline();
   const state = useGarminState();
   const sync = useGarminSync();
+  const now = useForegroundTime();
   // A finished sync shows in the "last sync" line, so only progress and problems replace it here.
   const notice = sync.phase === 'done' ? null : syncNotice(sync.phase, sync.newCount, online);
-  const line = notice ?? (state.data ? stateLine(state.data, state.dataUpdatedAt) : UNKNOWN);
+  const line = notice ?? (state.data ? stateLine(state.data, Math.max(now, state.dataUpdatedAt)) : UNKNOWN);
 
   return (
     <Pressable
