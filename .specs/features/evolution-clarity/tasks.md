@@ -162,15 +162,15 @@ T8 → T9
 
 **Done when**:
 
-- [ ] Recolhido por padrão; tocar expande e recolhe
-- [ ] `expanded` correto e alvo mínimo de 44 pt
-- [ ] Texto longo quebra linha sem cortar
-- [ ] Gate (quick) e commit atômico, sem push
+- [x] Recolhido por padrão; tocar expande e recolhe
+- [x] `expanded` correto e alvo mínimo de 44 pt
+- [x] Texto longo quebra linha sem cortar
+- [x] Gate (quick) e commit atômico, sem push
 
 **Tests**: component
 **Gate**: quick
 **Commit**: `feat(ui): add the expandable how-to-read help`
-**Status**: Pending
+**Status**: Done
 
 ---
 
