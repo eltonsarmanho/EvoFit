@@ -1,30 +1,30 @@
-import { useEffect, useRef, useState } from "react";
-import { Alert, Pressable, StyleSheet, Text, View } from "react-native";
+import { useEffect, useRef, useState } from 'react';
+import { Alert, Pressable, StyleSheet, Text, View } from 'react-native';
 
-import { Button } from "@/components/ui/button";
-import { TextField } from "@/components/ui/text-field";
+import { Button } from '@/components/ui/button';
+import { TextField } from '@/components/ui/text-field';
 import {
   editInitial,
   evaluateEdit,
   validateMeasurement,
   type MeasurementErrors,
   type MeasurementInput,
-} from "@/features/evolution/domain/body";
-import { formatNumber } from "@/features/evolution/domain/format";
+} from '@/features/evolution/domain/body';
+import { formatNumber } from '@/features/evolution/domain/format';
 import {
   MEASUREMENT_MESSAGES,
   useCreateMeasurement,
-} from "@/features/evolution/use-create-measurement";
-import { useDeleteMeasurement } from "@/features/evolution/use-delete-measurement";
+} from '@/features/evolution/use-create-measurement';
+import { useDeleteMeasurement } from '@/features/evolution/use-delete-measurement';
 import {
   EDIT_MESSAGES,
   type MeasurementActionOutcome,
-} from "@/features/evolution/use-measurement-action";
-import { useUpdateMeasurement } from "@/features/evolution/use-update-measurement";
-import { useIsOnline } from "@/features/training/connectivity";
-import { formatBrDate, localIsoDate } from "@/features/training/domain/dates";
-import type { Measurement } from "@/services/endpoints/body-composition";
-import { useTheme } from "@/theme/use-theme";
+} from '@/features/evolution/use-measurement-action';
+import { useUpdateMeasurement } from '@/features/evolution/use-update-measurement';
+import { useIsOnline } from '@/features/training/connectivity';
+import { formatBrDate, localIsoDate } from '@/features/training/domain/dates';
+import type { Measurement } from '@/services/endpoints/body-composition';
+import { useTheme } from '@/theme/use-theme';
 
 /** The four fields and their errors, shared by the new and the edit form; a typed field drops its error. */
 function useFields(initial: () => MeasurementInput) {
@@ -41,13 +41,13 @@ function Fields({
   input,
   errors,
   change,
-}: Pick<ReturnType<typeof useFields>, "input" | "errors" | "change">) {
+}: Pick<ReturnType<typeof useFields>, 'input' | 'errors' | 'change'>) {
   return (
     <>
       <TextField
         label="Data (AAAA-MM-DD)"
         value={input.date}
-        onChangeText={change("date")}
+        onChangeText={change('date')}
         error={errors.date}
         keyboardType="numbers-and-punctuation"
         autoCorrect={false}
@@ -55,21 +55,21 @@ function Fields({
       <TextField
         label="Peso (kg)"
         value={input.weight}
-        onChangeText={change("weight")}
+        onChangeText={change('weight')}
         error={errors.weight}
         keyboardType="decimal-pad"
       />
       <TextField
         label="Gordura corporal (%, opcional)"
         value={input.bodyFat}
-        onChangeText={change("bodyFat")}
+        onChangeText={change('bodyFat')}
         error={errors.bodyFat}
         keyboardType="decimal-pad"
       />
       <TextField
         label="Cintura (cm, opcional)"
         value={input.waist}
-        onChangeText={change("waist")}
+        onChangeText={change('waist')}
         error={errors.waist}
         keyboardType="decimal-pad"
       />
@@ -147,9 +147,9 @@ export function MeasurementForm({
   // The date is read once: it stays what the student sees even if midnight passes (spec, edge case).
   const fields = useFields(() => ({
     date: localIsoDate(new Date()),
-    weight: "",
-    bodyFat: "",
-    waist: "",
+    weight: '',
+    bodyFat: '',
+    waist: '',
   }));
   const { input, setErrors } = fields;
   const [failure, setFailure] = useState<string | null>(null);
@@ -164,7 +164,7 @@ export function MeasurementForm({
     if (payload === null) return;
     const outcome = await register(payload);
     if (outcome.ok) onRegistered(outcome.message);
-    else if (outcome.reason !== "busy") setFailure(outcome.message);
+    else if (outcome.reason !== 'busy') setFailure(outcome.message);
   };
 
   return (
@@ -228,8 +228,8 @@ export function EditMeasurementForm({
 
   const settle = (outcome: MeasurementActionOutcome) => {
     if (outcome.ok) onDone(outcome.message, true);
-    else if (outcome.reason === "missing") onDone(outcome.message, false);
-    else if (outcome.reason !== "busy") {
+    else if (outcome.reason === 'missing') onDone(outcome.message, false);
+    else if (outcome.reason !== 'busy') {
       acting.current = false;
       setFailure(outcome.message);
     }
@@ -256,13 +256,13 @@ export function EditMeasurementForm({
 
   const confirmDelete = () => {
     const weight =
-      original.weight != null ? `${formatNumber(original.weight)} kg` : "sem peso";
+      original.weight != null ? `${formatNumber(original.weight)} kg` : 'sem peso';
     Alert.alert(
-      "Excluir medição?",
+      'Excluir medição?',
       `A medição de ${formatBrDate(original.measurement_date)} (${weight}) será apagada e não pode ser recuperada.`,
       [
-        { text: "Cancelar", style: "cancel" },
-        { text: "Excluir", style: "destructive", onPress: () => void erase() },
+        { text: 'Cancelar', style: 'cancel' },
+        { text: 'Excluir', style: 'destructive', onPress: () => void erase() },
       ],
       { cancelable: true },
     );
@@ -300,5 +300,5 @@ export function EditMeasurementForm({
 }
 
 const styles = StyleSheet.create({
-  cancel: { minHeight: 44, alignItems: "center", justifyContent: "center" },
+  cancel: { minHeight: 44, alignItems: 'center', justifyContent: 'center' },
 });

@@ -1,6 +1,6 @@
-import { Pressable, StyleSheet, Text, View } from "react-native";
+import { Pressable, StyleSheet, Text, View } from 'react-native';
 
-import { useTheme } from "@/theme/use-theme";
+import { useTheme } from '@/theme/use-theme';
 
 type Option<T extends string | number> = {
   id: T;
@@ -63,11 +63,11 @@ export function SegmentedControl<T extends string | number>({
 }
 
 const styles = StyleSheet.create({
-  row: { flexDirection: "row" },
+  row: { flexDirection: 'row' },
   option: {
     flex: 1,
-    alignItems: "center",
-    justifyContent: "center",
+    alignItems: 'center',
+    justifyContent: 'center',
     borderWidth: 1,
     minHeight: 44,
   },

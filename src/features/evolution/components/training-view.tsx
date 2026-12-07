@@ -1,4 +1,4 @@
-import type { UseQueryResult } from "@tanstack/react-query";
+import type { UseQueryResult } from '@tanstack/react-query';
 import {
   ChevronLeft,
   ChevronRight,
@@ -9,24 +9,24 @@ import {
   TrendingUp,
   TriangleAlert,
   type LucideIcon,
-} from "lucide-react-native";
-import { router } from "expo-router";
-import { useState, type ReactNode } from "react";
+} from 'lucide-react-native';
+import { router } from 'expo-router';
+import { useState, type ReactNode } from 'react';
 import {
   ActivityIndicator,
   Pressable,
   StyleSheet,
   Text,
   View,
-} from "react-native";
+} from 'react-native';
 
-import { BarList } from "@/components/charts/bar-list";
-import { LineChart } from "@/components/charts/line-chart";
-import { StackedBars } from "@/components/charts/stacked-bars";
-import { Button } from "@/components/ui/button";
-import { HowToRead } from "@/components/ui/how-to-read";
-import { SegmentedControl } from "@/components/ui/segmented-control";
-import { StaleLabel } from "@/features/diary/components/stale-label";
+import { BarList } from '@/components/charts/bar-list';
+import { LineChart } from '@/components/charts/line-chart';
+import { StackedBars } from '@/components/charts/stacked-bars';
+import { Button } from '@/components/ui/button';
+import { HowToRead } from '@/components/ui/how-to-read';
+import { SegmentedControl } from '@/components/ui/segmented-control';
+import { StaleLabel } from '@/features/diary/components/stale-label';
 import {
   downsample,
   fillWeeks,
@@ -39,7 +39,7 @@ import {
   weeklyStacks,
   weeklySummary,
   type WeekStack,
-} from "@/features/evolution/domain/charts";
+} from '@/features/evolution/domain/charts';
 import {
   LOAD_HELP,
   noRecentCopy,
@@ -49,18 +49,18 @@ import {
   ZONE_HELP,
   zoneTitle,
   type StatusIcon,
-} from "@/features/evolution/domain/copy";
-import { formatDate, formatNumber } from "@/features/evolution/domain/format";
-import { PERIODS, type TrainingReads } from "@/features/evolution/queries";
-import { localIsoDate } from "@/features/training/domain/dates";
-import type { Sourced } from "@/features/training/queries";
-import type { LoadStatus } from "@/services/endpoints/charts";
-import type { ThemeColors } from "@/theme/tokens";
-import { useTheme } from "@/theme/use-theme";
+} from '@/features/evolution/domain/copy';
+import { formatDate, formatNumber } from '@/features/evolution/domain/format';
+import { PERIODS, type TrainingReads } from '@/features/evolution/queries';
+import { localIsoDate } from '@/features/training/domain/dates';
+import type { Sourced } from '@/features/training/queries';
+import type { LoadStatus } from '@/services/endpoints/charts';
+import type { ThemeColors } from '@/theme/tokens';
+import { useTheme } from '@/theme/use-theme';
 
 export const EMPTY_TEXT =
-  "Sem atividades de dispositivo neste período. Conecte ou sincronize seu relógio para ver seu esforço.";
-export const ADVICE_TEXT = "Orientação geral: fale com seu treinador.";
+  'Sem atividades de dispositivo neste período. Conecte ou sincronize seu relógio para ver seu esforço.';
+export const ADVICE_TEXT = 'Orientação geral: fale com seu treinador.';
 
 const zoneColor = (zone: number) => `zone${zone}` as keyof ThemeColors;
 
@@ -210,7 +210,7 @@ export function TrainingView({ days, onChangeDays, reads }: TrainingViewProps) {
   const weekly = useShown(reads.weekly, days);
   // The label follows what is on screen, held content included, not only the reads of the period asked (EVO-18).
   const copies = [load, intensity, weekly].flatMap((shown) =>
-    shown?.read.source === "cache" ? [shown.read.fetchedAt] : [],
+    shown?.read.source === 'cache' ? [shown.read.fetchedAt] : [],
   );
   const stale = copies.length > 0 ? Math.min(...copies) : null;
   const reload = () =>
@@ -240,7 +240,7 @@ export function TrainingView({ days, onChangeDays, reads }: TrainingViewProps) {
         emptyAction={
           <Button
             label="Relógio Garmin"
-            onPress={() => router.push("/relogio")}
+            onPress={() => router.push('/relogio')}
           />
         }
         render={(data, period) => {
@@ -255,16 +255,16 @@ export function TrainingView({ days, onChangeDays, reads }: TrainingViewProps) {
                 <LineChart
                   series={[
                     {
-                      name: "Últimos 7 dias",
-                      color: "primary",
+                      name: 'Últimos 7 dias',
+                      color: 'primary',
                       points: sorted.map((p) => ({
                         x: p.date,
                         y: p.carga_aguda,
                       })),
                     },
                     {
-                      name: "Média de 4 semanas",
-                      color: "primaryAccent",
+                      name: 'Média de 4 semanas',
+                      color: 'primaryAccent',
                       points: sorted.map((p) => ({
                         x: p.date,
                         y: p.carga_cronica,
@@ -279,7 +279,7 @@ export function TrainingView({ days, onChangeDays, reads }: TrainingViewProps) {
                   unit="pontos de esforço"
                 />
                 <StatusBlock
-                  status={last.acwr === null ? "unknown" : last.status}
+                  status={last.acwr === null ? 'unknown' : last.status}
                   date={last.date}
                   ratio={last.acwr}
                 />
@@ -301,7 +301,7 @@ export function TrainingView({ days, onChangeDays, reads }: TrainingViewProps) {
           const rows = intensityRows(data.distribution);
           if (rows.length === 0) return null;
           const sessions = (count: number) =>
-            `${formatNumber(count, 0)} ${count === 1 ? "sessão" : "sessões"}`;
+            `${formatNumber(count, 0)} ${count === 1 ? 'sessão' : 'sessões'}`;
           return {
             summary: intensitySummary(rows, period),
             node: (
@@ -333,7 +333,7 @@ export function TrainingView({ days, onChangeDays, reads }: TrainingViewProps) {
         render={(data, period) => {
           // A stored copy knows nothing about the days after it was read.
           const until = new Date(
-            weekly?.read.source === "cache"
+            weekly?.read.source === 'cache'
               ? weekly.read.fetchedAt
               : Date.now(),
           );
@@ -422,7 +422,7 @@ function StatusBlock({ status, date, ratio }: StatusBlockProps) {
           {ratioLine}
         </Text>
       ) : null}
-      {outdated || status === "high" ? null : (
+      {outdated || status === 'high' ? null : (
         <Text style={[typography.caption, { color: colors.textMuted }]}>
           {ADVICE_TEXT}
         </Text>
@@ -554,15 +554,15 @@ function WeekStep({
 
 const styles = StyleSheet.create({
   card: { borderWidth: 1 },
-  strong: { fontWeight: "600" },
+  strong: { fontWeight: '600' },
   fill: { flex: 1 },
   status: { borderLeftWidth: 4 },
-  statusRow: { flexDirection: "row", alignItems: "center" },
+  statusRow: { flexDirection: 'row', alignItems: 'center' },
   dot: { width: 12, height: 12, borderRadius: 6 },
   step: {
     width: 44,
     height: 44,
-    alignItems: "center",
-    justifyContent: "center",
+    alignItems: 'center',
+    justifyContent: 'center',
   },
 });

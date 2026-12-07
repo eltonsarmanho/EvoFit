@@ -1,15 +1,15 @@
-import type { UseQueryResult } from "@tanstack/react-query";
-import { Pencil } from "lucide-react-native";
+import type { UseQueryResult } from '@tanstack/react-query';
+import { Pencil } from 'lucide-react-native';
 import {
   ActivityIndicator,
   Pressable,
   StyleSheet,
   Text,
   View,
-} from "react-native";
+} from 'react-native';
 
-import { LineChart } from "@/components/charts/line-chart";
-import { Button } from "@/components/ui/button";
+import { LineChart } from '@/components/charts/line-chart';
+import { Button } from '@/components/ui/button';
 import {
   measurementLabel,
   sortMeasurements,
@@ -17,18 +17,18 @@ import {
   weightChangeText,
   weightSeries,
   weightSummary,
-} from "@/features/evolution/domain/body";
-import { downsample } from "@/features/evolution/domain/charts";
-import { formatDate, formatNumber } from "@/features/evolution/domain/format";
-import { formatBrDate } from "@/features/training/domain/dates";
-import type { Sourced } from "@/features/training/queries";
+} from '@/features/evolution/domain/body';
+import { downsample } from '@/features/evolution/domain/charts';
+import { formatDate, formatNumber } from '@/features/evolution/domain/format';
+import { formatBrDate } from '@/features/training/domain/dates';
+import type { Sourced } from '@/features/training/queries';
 import type {
   BodyHistory,
   Measurement,
-} from "@/services/endpoints/body-composition";
-import { useTheme } from "@/theme/use-theme";
+} from '@/services/endpoints/body-composition';
+import { useTheme } from '@/theme/use-theme';
 
-export const EMPTY_BODY_TEXT = "Nenhuma medição registrada ainda.";
+export const EMPTY_BODY_TEXT = 'Nenhuma medição registrada ainda.';
 
 type BodyViewProps = {
   read: UseQueryResult<Sourced<BodyHistory>, unknown>;
@@ -96,7 +96,7 @@ function History({
     history.latest_weight ?? series[series.length - 1]?.value ?? null;
   const change = weightChangeText(history.weight_change);
   const trend = trendText(history.weight_trend);
-  const note = [change, trend].filter(Boolean).join(" · ");
+  const note = [change, trend].filter(Boolean).join(' · ');
   const card = [
     styles.card,
     {
@@ -139,8 +139,8 @@ function History({
           <LineChart
             series={[
               {
-                name: "Peso (kg)",
-                color: "primary",
+                name: 'Peso (kg)',
+                color: 'primary',
                 points: downsample(series).map((p) => ({
                   x: p.date,
                   y: p.value,
@@ -216,12 +216,12 @@ function MeasurementRow({
           <Text style={[typography.body, styles.strong, { color: colors.text }]}>
             {measurement.weight != null
               ? `${formatNumber(measurement.weight)} kg`
-              : "Sem peso"}
+              : 'Sem peso'}
           </Text>
         </View>
         {values.length > 0 ? (
           <Text style={[typography.caption, { color: colors.textMuted }]}>
-            {values.join(" · ")}
+            {values.join(' · ')}
           </Text>
         ) : null}
       </View>
@@ -232,14 +232,14 @@ function MeasurementRow({
 
 const styles = StyleSheet.create({
   card: { borderWidth: 1 },
-  tappable: { flexDirection: "row", alignItems: "center", minHeight: 44 },
+  tappable: { flexDirection: 'row', alignItems: 'center', minHeight: 44 },
   values: { flex: 1 },
   // Wraps instead of cutting the weight when the system font is large.
   row: {
-    flexDirection: "row",
-    flexWrap: "wrap",
-    justifyContent: "space-between",
-    alignItems: "center",
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    justifyContent: 'space-between',
+    alignItems: 'center',
   },
-  strong: { fontWeight: "600" },
+  strong: { fontWeight: '600' },
 });
