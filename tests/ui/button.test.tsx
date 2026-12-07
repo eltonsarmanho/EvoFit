@@ -9,6 +9,12 @@ import { Button } from '@/components/ui/button';
 import { palette } from '@/theme/tokens';
 
 describe('Button', () => {
+  it('is never shorter than the 44 pt touch target (HIG, Material 3)', async () => {
+    await render(<Button label="Entrar" onPress={jest.fn()} />);
+
+    expect(StyleSheet.flatten(screen.getByRole('button', { name: 'Entrar' }).props.style).minHeight).toBe(44);
+  });
+
   it('renders the label, has the button role and fires onPress on tap', async () => {
     const onPress = jest.fn();
     await render(<Button label="Entrar" onPress={onPress} />);

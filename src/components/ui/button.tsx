@@ -47,6 +47,6 @@ export function Button({ label, onPress, loading = false, disabled = false, vari
 }
 
 const styles = StyleSheet.create({
-  base: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center' },
+  base: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', minHeight: 44 },
   label: { fontWeight: '600' },
 });
