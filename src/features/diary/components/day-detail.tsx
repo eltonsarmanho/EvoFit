@@ -1,5 +1,6 @@
 import { StyleSheet, Text, View } from 'react-native';
 
+import { StatusMessage } from '@/components/ui/status-message';
 import { Button } from '@/components/ui/button';
 import { ExerciseLoadRow } from '@/features/diary/components/exercise-load-row';
 import { HeartRateBlock } from '@/features/diary/components/heart-rate-block';
@@ -46,11 +47,7 @@ export function DayDetail({ date, detail, onOpenTraining, removal }: DayDetailPr
     </Text>
   );
 
-  const message = removal?.message ? (
-    <Text accessibilityRole="alert" style={[typography.body, { color: removal.message.ok ? colors.success : colors.danger }]}>
-      {removal.message.text}
-    </Text>
-  ) : null;
+  const message = <StatusMessage message={removal?.message?.text} tone={removal?.message?.ok ? 'success' : 'danger'} />;
 
   if (detail.status === 'error') {
     return (

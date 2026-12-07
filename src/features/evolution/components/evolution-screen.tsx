@@ -10,6 +10,7 @@ import {
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
+import { StatusMessage } from '@/components/ui/status-message';
 import { SegmentedControl } from '@/components/ui/segmented-control';
 import { StaleLabel } from '@/features/diary/components/stale-label';
 import { BodyView } from '@/features/evolution/components/body-view';
@@ -177,17 +178,7 @@ export function EvolutionScreen() {
             />
           ) : (
             <>
-              {notice ? (
-                <Text
-                  accessibilityRole="alert"
-                  style={[
-                    typography.body,
-                    { color: notice.ok ? colors.success : colors.danger },
-                  ]}
-                >
-                  {notice.text}
-                </Text>
-              ) : null}
+              <StatusMessage message={notice?.text} tone={notice?.ok ? 'success' : 'danger'} />
               <BodyView
                 read={body}
                 onRegister={() => openForm(null)}

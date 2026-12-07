@@ -2,10 +2,11 @@ import { useEffect } from 'react';
 import { ActivityIndicator, Alert, ScrollView, StyleSheet, Text } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
+import { StatusMessage } from '@/components/ui/status-message';
 import { StackHeader } from '@/components/navigation/stack-header';
 import { Button } from '@/components/ui/button';
 import { GARMIN_COPY, lastSyncText, newActivitiesText } from '@/features/garmin/domain';
-import { useAnnounce, useForegroundTime } from '@/features/garmin/hooks';
+import { useForegroundTime } from '@/features/garmin/hooks';
 import { clearPolarNotice, usePolar, usePolarState, type PolarLink } from '@/features/profile/polar';
 import { POLAR_COPY } from '@/features/profile/polar-copy';
 import { useIsOnline } from '@/features/training/connectivity';
@@ -41,7 +42,6 @@ export function PolarScreen() {
     : (CONNECT_NOTICE[link] ?? null);
   const failed = connected ? phase === 'failed' : link !== 'canceled';
   const disconnectError = connected && link === 'disconnectFailed' ? POLAR_COPY.disconnectFailed : null;
-  useAnnounce(disconnectError ?? notice);
   useEffect(() => clearPolarNotice, []);
 
   const confirmDisconnect = () =>
@@ -57,14 +57,7 @@ export function PolarScreen() {
 
   const body = [typography.body, { color: colors.text }];
   const muted = [typography.body, { color: colors.textMuted }];
-  const status = notice ? (
-    <Text
-      accessibilityRole="alert"
-      accessibilityLiveRegion="polite"
-      style={[typography.body, { color: failed ? colors.danger : colors.text }]}>
-      {notice}
-    </Text>
-  ) : null;
+  const status = <StatusMessage message={notice} tone={failed ? 'danger' : 'text'} />;
   const offline = online ? null : <Text style={muted}>{GARMIN_COPY.needsInternet}</Text>;
 
   const content = () => {
@@ -98,11 +91,7 @@ export function PolarScreen() {
               loading={phase === 'syncing'}
               disabled={!online || link === 'disconnecting'}
             />
-            {disconnectError ? (
-              <Text accessibilityRole="alert" style={[typography.body, { color: colors.danger }]}>
-                {disconnectError}
-              </Text>
-            ) : null}
+            <StatusMessage message={disconnectError} tone="danger" />
             <Button
               label="Desconectar relógio"
               variant="destructive"

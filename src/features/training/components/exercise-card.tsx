@@ -1,5 +1,6 @@
 import { StyleSheet, Text, View } from 'react-native';
 
+import { StatusMessage } from '@/components/ui/status-message';
 import { Button } from '@/components/ui/button';
 import { LoadEntry } from '@/features/training/components/load-entry';
 import { RestTimer } from '@/features/training/components/rest-timer';
@@ -89,17 +90,11 @@ export function ExerciseCard({ exercise, onConcluded, active = true }: ExerciseC
 
       <RestTimer seconds={restSeconds} timer={timer} />
 
-      {draft.saveError ? (
-        <Text accessibilityRole="alert" style={[typography.caption, { color: colors.danger }]}>
-          {draft.saveError}
-        </Text>
-      ) : null}
+      <StatusMessage message={draft.saveError} tone="danger" variant="caption" />
 
       {draft.status === 'attention' ? (
         <View style={{ gap: spacing.sm }}>
-          <Text accessibilityRole="alert" style={[typography.caption, { color: colors.danger }]}>
-            Este exercício não pôde ser salvo. Toque para tentar de novo.
-          </Text>
+          <StatusMessage message="Este exercício não pôde ser salvo. Toque para tentar de novo." tone="danger" variant="caption" />
           <Button label="Tentar de novo" onPress={() => void draft.retry()} />
           <Button label="Descartar" onPress={() => void draft.discard()} />
         </View>

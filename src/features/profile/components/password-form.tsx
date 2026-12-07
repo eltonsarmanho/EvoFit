@@ -2,10 +2,10 @@ import { Eye, EyeOff } from 'lucide-react-native';
 import { createRef, useEffect, useRef, useState } from 'react';
 import { AppState, Pressable, StyleSheet, Text, View } from 'react-native';
 
+import { StatusMessage } from '@/components/ui/status-message';
 import { Button } from '@/components/ui/button';
 import { CancelButton } from '@/components/ui/cancel-button';
 import { TextField, type TextFieldRef } from '@/components/ui/text-field';
-import { useAnnounce } from '@/features/garmin/hooks';
 import { PASSWORD_COPY, passwordProblem, PROFILE_COPY } from '@/features/profile/domain';
 import { useIsOnline } from '@/features/training/connectivity';
 import { AppApiError } from '@/services/api/errors';
@@ -44,7 +44,6 @@ export function PasswordForm({ onChanged, onCancel, onBusyChange }: PasswordForm
   const inFlight = useRef(false);
   const [nextRef] = useState(() => createRef<TextFieldRef>());
   const [repeatRef] = useState(() => createRef<TextFieldRef>());
-  useAnnounce(error);
 
   // Never leave a password readable in the app switcher.
   useEffect(() => {
@@ -131,11 +130,7 @@ export function PasswordForm({ onChanged, onCancel, onBusyChange }: PasswordForm
         onSubmitEditing={() => void submit()}
       />
       <Text style={[typography.caption, { color: colors.textMuted }]}>Use pelo menos 8 caracteres.</Text>
-      {error ? (
-        <Text accessibilityRole="alert" accessibilityLiveRegion="polite" style={[typography.body, { color: colors.danger }]}>
-          {error}
-        </Text>
-      ) : null}
+      <StatusMessage message={error} tone="danger" />
       {online ? null : <Text style={[typography.caption, { color: colors.textMuted }]}>{PROFILE_COPY.needsInternet}</Text>}
       <Button label="Salvar nova senha" onPress={() => void submit()} loading={pending} disabled={!online || !ready} />
       <CancelButton onPress={onCancel} disabled={pending} />

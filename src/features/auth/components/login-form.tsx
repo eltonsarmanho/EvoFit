@@ -4,6 +4,7 @@ import { useEffect, useRef, useState } from 'react';
 import { AppState, KeyboardAvoidingView, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
+import { StatusMessage } from '@/components/ui/status-message';
 import { Button } from '@/components/ui/button';
 import { TextField, type TextFieldRef } from '@/components/ui/text-field';
 import { messages } from '@/features/auth/messages';
@@ -43,11 +44,7 @@ export function LoginForm() {
             contentFit="contain"
             accessibilityLabel="Logo EvoFit"
           />
-          {notice ? (
-            <Text accessibilityRole="alert" style={[typography.body, { color: colors.danger }]}>
-              {notice}
-            </Text>
-          ) : null}
+          <StatusMessage message={notice} tone="danger" />
           <TextField
             label="E-mail"
             value={login.email}
@@ -87,11 +84,7 @@ export function LoginForm() {
               </Pressable>
             }
           />
-          {login.message ? (
-            <Text accessibilityRole="alert" style={[typography.body, { color: colors.danger }]}>
-              {login.message}
-            </Text>
-          ) : null}
+          <StatusMessage message={login.message} tone="danger" />
           <Button label="Entrar" onPress={() => void login.submit()} loading={login.busy} disabled={login.submitDisabled} />
           <View>
             <Text style={[typography.caption, styles.help, { color: colors.textMuted }]}>{messages.forgotPassword}</Text>

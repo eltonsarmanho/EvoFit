@@ -1,6 +1,7 @@
 import { WifiOff } from 'lucide-react-native';
 import { StyleSheet, Text, View } from 'react-native';
 
+import { useAnnounce } from '@/components/ui/status-message';
 import { useIsOnline } from '@/features/training/connectivity';
 import { useTheme } from '@/theme/use-theme';
 
@@ -10,11 +11,14 @@ export const OFFLINE_MESSAGE = 'Sem conexão. Seus registros ficam no aparelho e
 export function OfflineBanner({ message = OFFLINE_MESSAGE }: { message?: string }) {
   const online = useIsOnline();
   const { colors, spacing, radius, typography } = useTheme();
+  useAnnounce(online ? null : message);
   if (online) return null;
 
   return (
     <View
+      accessible
       accessibilityRole="alert"
+      accessibilityLiveRegion="polite"
       style={[
         styles.row,
         { backgroundColor: colors.surfaceMuted, borderColor: colors.warning, borderRadius: radius.md, padding: spacing.md, gap: spacing.sm },

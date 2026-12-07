@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { Alert, ScrollView, Text, View } from 'react-native';
 
+import { StatusMessage } from '@/components/ui/status-message';
 import { Button } from '@/components/ui/button';
 import { DayPicker } from '@/features/training/components/day-picker';
 import { ScheduledDates } from '@/features/training/components/scheduled-dates';
@@ -84,11 +85,7 @@ export function TrainingDetail({ cycle, training, onExecute }: TrainingDetailPro
         pendingDate={pendingDate}
         onRemove={askRemoval}
       />
-      {removal ? (
-        <Text accessibilityRole="alert" style={[typography.body, { color: removal.ok ? colors.success : colors.danger }]}>
-          {removal.text}
-        </Text>
-      ) : null}
+      <StatusMessage message={removal?.text} tone={removal?.ok ? 'success' : 'danger'} />
 
       <View style={{ gap: spacing.md }}>
         <Text accessibilityRole="header" style={[typography.heading, { color: colors.text }]}>
@@ -96,16 +93,10 @@ export function TrainingDetail({ cycle, training, onExecute }: TrainingDetailPro
         </Text>
         <DayPicker cycleStart={cycle.start_date} cycleEnd={cycle.end_date} selected={date} onSelect={choose} />
         <Button label="Agendar" onPress={() => void confirm()} loading={isPending} disabled={date === null} />
-        {error ? (
-          <Text accessibilityRole="alert" style={[typography.body, { color: colors.danger }]}>
-            {error}
-          </Text>
-        ) : null}
+        <StatusMessage message={error} tone="danger" />
         {scheduledOn ? (
           <View style={{ gap: spacing.md }}>
-            <Text accessibilityRole="alert" style={[typography.body, { color: colors.success }]}>
-              Treino agendado.
-            </Text>
+            <StatusMessage message="Treino agendado." tone="success" />
             <Button label="Executar agora" onPress={() => onExecute(scheduledOn)} />
           </View>
         ) : null}

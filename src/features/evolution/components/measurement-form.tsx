@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { Alert, Text, View } from 'react-native';
 
+import { StatusMessage, useAnnounce } from '@/components/ui/status-message';
 import { Button } from '@/components/ui/button';
 import { CancelButton } from '@/components/ui/cancel-button';
 import { DateField } from '@/components/ui/date-field';
@@ -36,6 +37,8 @@ function useFields(initial: () => MeasurementInput) {
     setInput((previous) => ({ ...previous, [field]: text }));
     setErrors((previous) => ({ ...previous, [field]: undefined }));
   };
+  // The first refused field is spoken; each one also shows under its input.
+  useAnnounce(errors.date ?? errors.weight ?? errors.bodyFat ?? errors.waist);
   return { input, errors, setErrors, change };
 }
 
@@ -74,25 +77,10 @@ function Fields({
 
 /** The offline reason and the last failure, read as alerts. */
 function Notices({ offline, failure }: { offline: string | null; failure: string | null }) {
-  const { colors, typography } = useTheme();
   return (
     <>
-      {offline ? (
-        <Text
-          accessibilityRole="alert"
-          style={[typography.body, { color: colors.text }]}
-        >
-          {offline}
-        </Text>
-      ) : null}
-      {failure ? (
-        <Text
-          accessibilityRole="alert"
-          style={[typography.body, { color: colors.danger }]}
-        >
-          {failure}
-        </Text>
-      ) : null}
+      <StatusMessage message={offline} tone="text" />
+      <StatusMessage message={failure} tone="danger" />
     </>
   );
 }

@@ -2,10 +2,10 @@ import { Check } from 'lucide-react-native';
 import { useEffect, useState } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 
+import { StatusMessage, useAnnounce } from '@/components/ui/status-message';
 import { Button } from '@/components/ui/button';
 import { CancelButton } from '@/components/ui/cancel-button';
 import { TextField } from '@/components/ui/text-field';
-import { useAnnounce } from '@/features/garmin/hooks';
 import {
   GENDERS,
   maskDate,
@@ -40,7 +40,7 @@ export function EditProfileForm({ profile, onSaved, onCancel, onBusyChange }: Ed
   const [form, setForm] = useState<ProfileForm>(initial);
   const [errors, setErrors] = useState<ProfileErrors>({});
   const [failure, setFailure] = useState<string | null>(null);
-  useAnnounce(failure ?? Object.values(errors)[0] ?? null);
+  useAnnounce(Object.values(errors)[0]);
 
   useEffect(() => {
     onBusyChange(pending);
@@ -119,11 +119,7 @@ export function EditProfileForm({ profile, onSaved, onCancel, onBusyChange }: Ed
         keyboardType="decimal-pad"
         editable={!pending}
       />
-      {failure ? (
-        <Text accessibilityRole="alert" accessibilityLiveRegion="polite" style={[typography.body, { color: colors.danger }]}>
-          {failure}
-        </Text>
-      ) : null}
+      <StatusMessage message={failure} tone="danger" />
       {online ? null : <Text style={[typography.caption, { color: colors.textMuted }]}>{PROFILE_COPY.needsInternet}</Text>}
       <Button label="Salvar" onPress={() => void submit()} loading={pending} disabled={!online} />
       <CancelButton onPress={onCancel} disabled={pending} />

@@ -1,7 +1,8 @@
 import * as WebBrowser from 'expo-web-browser';
 import { useState } from 'react';
-import { Text, View } from 'react-native';
+import { View } from 'react-native';
 
+import { StatusMessage } from '@/components/ui/status-message';
 import { Button } from '@/components/ui/button';
 import { VideoPlayer } from '@/features/training/components/video-player';
 import { isOnline } from '@/features/training/connectivity';
@@ -27,7 +28,7 @@ type VideoLinksProps = {
  * any other `https` address opens in the system browser.
  */
 export function VideoLinks({ urls, active = true }: VideoLinksProps) {
-  const { colors, spacing, typography } = useTheme();
+  const { spacing } = useTheme();
   const [openIndex, setOpenIndex] = useState<number | null>(null);
   const [failure, setFailure] = useState<PlayerFailure | null>(null);
   const failed = failure !== null;
@@ -71,17 +72,11 @@ export function VideoLinks({ urls, active = true }: VideoLinksProps) {
       ) : null}
       {opened && failure ? (
         <View style={{ gap: spacing.sm }}>
-          <Text accessibilityRole="alert" style={[typography.caption, { color: colors.danger }]}>
-            {failureMessage(failure)}
-          </Text>
+          <StatusMessage message={failureMessage(failure)} tone="danger" variant="caption" />
           <Button label="Abrir vídeo" onPress={() => void openInBrowser(opened.url)} />
         </View>
       ) : null}
-      {offline ? (
-        <Text accessibilityRole="alert" style={[typography.caption, { color: colors.warning }]}>
-          Vídeo precisa de internet.
-        </Text>
-      ) : null}
+      <StatusMessage message={offline ? 'Vídeo precisa de internet.' : null} tone="warning" variant="caption" />
       {entries.map(({ index, url, source }) =>
         source.kind === 'youtube' ? (
           <Button

@@ -3,13 +3,14 @@ import { useState } from 'react';
 import { ActivityIndicator, Alert, KeyboardAvoidingView, ScrollView, StyleSheet, Text } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
+import { StatusMessage } from '@/components/ui/status-message';
 import { StackHeader } from '@/components/navigation/stack-header';
 import { Button } from '@/components/ui/button';
 import { env } from '@/config/env';
 import { useSession } from '@/features/auth/session';
 import { ConnectForm } from '@/features/garmin/components/connect-form';
 import { canSendPassword, connectionOf, GARMIN_COPY, lastSyncText } from '@/features/garmin/domain';
-import { useAnnounce, useForegroundTime } from '@/features/garmin/hooks';
+import { useForegroundTime } from '@/features/garmin/hooks';
 import { garminKeys, resetGarminSync, syncGarmin, useGarminState, useGarminSync } from '@/features/garmin/sync';
 import { syncNotice } from '@/features/garmin/sync-notice';
 import { useIsOnline } from '@/features/training/connectivity';
@@ -29,7 +30,6 @@ export function GarminScreen() {
   const [disconnectError, setDisconnectError] = useState(false);
   const now = useForegroundTime();
   const notice = syncNotice(sync.phase, sync.newCount, online);
-  useAnnounce(notice);
 
   /** The server confirmed the change: show it at once, then read the state again. */
   const apply = (patch: Partial<GarminState>) => {
@@ -96,11 +96,7 @@ export function GarminScreen() {
           <>
             {justConnected ? <Text style={[typography.body, { color: colors.text }]}>{GARMIN_COPY.connectedNow}</Text> : null}
             {last ? <Text style={muted}>{last}</Text> : null}
-            {notice ? (
-              <Text accessibilityRole="alert" accessibilityLiveRegion="polite" style={[typography.body, { color: colors.text }]}>
-                {notice}
-              </Text>
-            ) : null}
+            <StatusMessage message={notice} tone="text" />
             {online ? null : <Text style={muted}>{GARMIN_COPY.needsInternet}</Text>}
             <Button
               label="Sincronizar agora"
@@ -108,11 +104,7 @@ export function GarminScreen() {
               loading={sync.phase === 'syncing'}
               disabled={!online || disconnecting}
             />
-            {disconnectError ? (
-              <Text accessibilityRole="alert" style={alert}>
-                {GARMIN_COPY.disconnectFailed}
-              </Text>
-            ) : null}
+            <StatusMessage message={disconnectError ? GARMIN_COPY.disconnectFailed : null} tone="danger" />
             <Button
               label="Desconectar relógio"
               variant="destructive"

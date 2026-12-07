@@ -2,10 +2,10 @@ import { Eye, EyeOff } from 'lucide-react-native';
 import { useEffect, useRef, useState } from 'react';
 import { AppState, Pressable, StyleSheet, Text, View } from 'react-native';
 
+import { StatusMessage, useAnnounce } from '@/components/ui/status-message';
 import { Button } from '@/components/ui/button';
 import { TextField, type TextFieldRef } from '@/components/ui/text-field';
 import { connectErrorMessage, GARMIN_COPY } from '@/features/garmin/domain';
-import { useAnnounce } from '@/features/garmin/hooks';
 import { useIsOnline } from '@/features/training/connectivity';
 import { connectGarmin } from '@/services/endpoints/garmin';
 import { useTheme } from '@/theme/use-theme';
@@ -30,7 +30,6 @@ export function ConnectForm({ onConnected, onFailed }: { onConnected: () => void
   const inFlight = useRef(false);
   const passwordRef = useRef<TextFieldRef>(null);
   useAnnounce(needsCode ? CODE_PROMPT : null);
-  useAnnounce(error);
 
   // Never leave the password readable in the app switcher.
   useEffect(() => {
@@ -130,11 +129,7 @@ export function ConnectForm({ onConnected, onFailed }: { onConnected: () => void
           onSubmitEditing={() => void submit()}
         />
       ) : null}
-      {error ? (
-        <Text accessibilityRole="alert" style={[typography.body, { color: colors.danger }]}>
-          {error}
-        </Text>
-      ) : null}
+      <StatusMessage message={error} tone="danger" />
       {online ? null : <Text style={[typography.caption, { color: colors.textMuted }]}>{GARMIN_COPY.needsInternet}</Text>}
       <Button
         label={needsCode ? 'Confirmar' : 'Conectar'}

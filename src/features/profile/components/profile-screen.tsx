@@ -4,10 +4,10 @@ import { useCallback, useRef, useState, type ComponentRef } from 'react';
 import { BackHandler, KeyboardAvoidingView, RefreshControl, ScrollView, StyleSheet, Text } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
+import { StatusMessage } from '@/components/ui/status-message';
 import { Button } from '@/components/ui/button';
 import { StaleLabel } from '@/features/diary/components/stale-label';
 import { GarminCard } from '@/features/garmin/components/garmin-card';
-import { useAnnounce } from '@/features/garmin/hooks';
 import { garminKeys } from '@/features/garmin/sync';
 import { EditProfileForm } from '@/features/profile/components/edit-profile-form';
 import { PasswordForm } from '@/features/profile/components/password-form';
@@ -31,7 +31,6 @@ export function ProfileScreen() {
   const [busy, setBusy] = useState(false);
   const [notice, setNotice] = useState<string | null>(null);
   const [refreshing, setRefreshing] = useState(false);
-  useAnnounce(notice);
 
   const openForm = (which: 'data' | 'password') => {
     setNotice(null);
@@ -105,14 +104,7 @@ export function ProfileScreen() {
             />
           ) : (
             <>
-              {notice ? (
-                <Text
-                  accessibilityRole="alert"
-                  accessibilityLiveRegion="polite"
-                  style={[typography.body, { color: colors.success }]}>
-                  {notice}
-                </Text>
-              ) : null}
+              <StatusMessage message={notice} tone="success" />
               <PersonalData read={profile} onEdit={() => openForm('data')} />
               {data?.data.has_password ? <Button label="Trocar senha" onPress={() => openForm('password')} /> : null}
               <Text accessibilityRole="header" style={[typography.body, styles.section, { color: colors.text }]}>
