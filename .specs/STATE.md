@@ -63,9 +63,9 @@
 - **Feature**: `.specs/features/garmin-connection`
 - **Phase / Task**: T1-T8 e correções concluídas, verificação independente aprovada na segunda rodada (2026-12-07)
 - **Completed**: endpoints, regras, sincronização (manual, após conectar e ao abrir o app), formulário, tela "Relógio Garmin", cartão na Início e botão na Evolução
-- **Next step**: VoiceOver, TalkBack, fonte grande e modo escuro (não testados). Teste no aparelho aprovado: conectar, desconectar, reconectar, teclado sem cobrir "Conectar", sem nova sincronização antes de 1 hora, sem duplicadas. Pendentes de verificação: `home-dashboard`, `navigation-ux`, `diary-unschedule`
+- **Next step**: VoiceOver, TalkBack, fonte grande e modo escuro (não testados). Teste no aparelho aprovado: conectar, desconectar, reconectar, teclado sem cobrir "Conectar", sem nova sincronização antes de 1 hora, sem duplicadas. Todas as features implementadas têm verificação independente (as lacunas de teste que restam estão em cada `validation.md`). Próximas features do roadmap, ainda sem spec: `profile-devices`, `ai-reports`, `hardening`. Com o responsável: teste no Android (inclusive o voltar do sistema), offline, fonte grande, tema escuro e leitor de tela
 - **UX ideas (fora do spec, não implementadas)**: anunciar o resultado da sincronização com `AccessibilityInfo.announceForAccessibility` (iOS não anuncia o papel `alert` sozinho); avaliar o preenchimento automático da senha quando houver domínio associado; puxar para atualizar na Início também sincronizar o relógio
-- **Blockers**: teste no aparelho
+- **Blockers**: none
 - **Branch**: main
 
 ---
@@ -74,11 +74,11 @@
 
 
 - **Feature**: `.specs/features/evolution-clarity`
-- **Phase / Task**: `evolution-clarity` com F1-F9 e G1-G4 aplicadas, aguarda a terceira verificação independente
-- **Completed**: `mobile-auth` (PASS); `training-execution` (PASS, TRAIN-01..65); `training-adjustments` (PASS-WITH-GAPS com as lacunas fechadas, UNSCH-01..14, VID-01..11); `diary-history` (Execute concluído, DIARY-01..39); `diary-unschedule` (Execute concluído, DUNS-01..20, sem verificação independente); `navigation-ux` (Execute concluído, NAV-01..24; sem verificação independente); `home-dashboard` (Execute concluído, HOME-01..19; sem verificação independente); `evolution` (Execute concluído, EVO-01..23); `evolution-clarity` (Execute e correções concluídos, testado pelo responsável no iPhone em 2026-12-06: visualizações, salvar e excluir)
+- **Phase / Task**: `evolution-clarity` concluída, terceira verificação PASS-WITH-GAPS (2026-12-06)
+- **Completed**: `mobile-auth` (PASS); `training-execution` (PASS, TRAIN-01..65); `training-adjustments` (PASS-WITH-GAPS com as lacunas fechadas, UNSCH-01..14, VID-01..11); `diary-history` (PASS-WITH-GAPS, DIARY-01..39); `diary-unschedule` (PASS-WITH-GAPS, DUNS-01..20); `navigation-ux` (PASS-WITH-GAPS, NAV-01..24); `home-dashboard` (PASS-WITH-GAPS, HOME-01..19); `evolution` (PASS-WITH-GAPS, EVO-01..23); `evolution-clarity` (Execute e correções concluídos, testado pelo responsável no iPhone em 2026-12-06: visualizações, salvar e excluir)
 - **In-progress** (file:line): none
-- **Next step**: terceira verificação de `evolution-clarity`, depois as de `home-dashboard`, `navigation-ux` e `diary-unschedule`. Com o responsável: teste no Android (inclusive o voltar do sistema), offline, fonte grande, tema escuro e leitor de tela, e `git push`. No backend: recalcular os campos derivados no `PUT` de composição corporal
+- **Next step**: com o responsável, teste no Android (inclusive o voltar do sistema), offline, fonte grande, tema escuro e leitor de tela, e `git push`. No backend: recalcular os campos derivados no `PUT` de composição corporal
 - **UX ideas (fora do spec, não implementadas)**: seletor de data nativo no lugar do campo AAAA-MM-DD (HIG, Pickers; Material 3, Date pickers); anunciar resultados com `AccessibilityInfo.announceForAccessibility` (o papel `alert` não é anunciado sozinho no iOS); revisar o contraste de `zone0` e de `onPrimary` sobre `primary` no escuro (WCAG 1.4.3, 1.4.11); trocar "sua carga" no texto de vazio de Treino por linguagem simples
 - **Blockers**: verificação em aparelho da Evolução, da Início, da barra de navegação e da remoção no Diário; M5 do `mobile-auth` no aparelho
 - **Uncommitted files**: none
-- **Branch**: main (local, sem push)
+- **Branch**: main
