@@ -31,6 +31,7 @@ Para conectar o relógio Polar o aluno precisa abrir o site. Ele deve conectar e
 | Onde o aluno entra na Polar | Janela de autenticação do sistema (`expo-web-browser`), nunca uma página embutida no app | [RFC 8252](https://www.rfc-editor.org/rfc/rfc8252) para aplicativos nativos. Já está instalado e funciona no Expo Go | y |
 | Para onde a Polar devolve o aluno | Um endereço `https` do servidor, que só repassa o código ao app. O app conclui com o próprio login | Mudou na implementação, por segurança: concluir sem o login permitiria ligar a conta Polar de uma pessoa ao cadastro de quem enviou o endereço. O segredo e o token continuam só no servidor | n |
 | Volta no Android | A página do servidor mostra "Voltar ao EvoFit" e o aluno toca nele | Visto no aparelho em 2026-12-07: o Chrome não abre o app por redirecionamento automático. No iPhone a volta é sozinha | y |
+| Volta no Expo Go | O endereço é montado com o computador de onde o app foi carregado | Visto no aparelho em 2026-12-07: o Expo Go se identifica como app instalado e pedia `evofit://polar`, que ele não abre | y |
 | Cadastro na Polar | O responsável adiciona o novo endereço em `admin.polaraccesslink.com` | Só o dono do cliente pode | y |
 | Cookies | iOS usa sessão efêmera, que não guarda cookies. No Android o login fica no navegador do aparelho, fora do app | O app continua sem guardar cookies. O login da Polar precisa deles no navegador | y |
 | Texto "pelo site" do Perfil | Sai, junto com `EXPO_PUBLIC_WEB_URL`. Substitui PROF-15 | Deixa de fazer sentido | y |

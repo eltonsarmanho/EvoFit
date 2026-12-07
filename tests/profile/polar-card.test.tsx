@@ -26,6 +26,9 @@ jest.mock('@/services/endpoints/polar', () => ({
 }));
 jest.mock('expo-web-browser', () => ({ openAuthSessionAsync: jest.fn() }));
 jest.mock('expo-linking', () => ({ createURL: () => 'evofit://polar' }));
+let mockExpoGo = false;
+jest.mock('expo', () => ({ ...jest.requireActual('expo'), isRunningInExpoGo: () => mockExpoGo }));
+jest.mock('expo/internal/bundle-origin', () => ({ getBundleOrigin: () => 'http://192.168.0.10:8081' }));
 jest.mock('@/features/training/outbox', () => ({ getLocalDb: () => ({}) }));
 jest.mock('@/services/local-store/response-cache-repo', () => ({
   getResponse: jest.fn(() => Promise.resolve(null)),
@@ -67,6 +70,7 @@ beforeEach(() => {
   jest.restoreAllMocks();
   client = new QueryClient({ defaultOptions: { queries: { gcTime: Infinity } } });
   mockOnline = true;
+  mockExpoGo = false;
   read.mockReset().mockResolvedValue({ is_authorized: true });
   sync.mockReset();
   charts.mockClear();
@@ -127,6 +131,19 @@ it('connects in the system window and shows "Conectado" only after reading the s
   expect(screen.queryByText('Conectado')).toBeNull();
   await act(async () => confirm({ is_authorized: true }));
   expect(await screen.findByText('Conectado')).toBeTruthy();
+});
+
+it('asks Expo Go to return to its own address on the development computer (POL-13)', async () => {
+  mockExpoGo = true;
+  const address = 'exp://192.168.0.10:8081/--/polar';
+  browser.mockResolvedValue({ type: 'success', url: `${address}?state=s1&code=CODE-123` });
+  await notConnected();
+
+  await press('Conectar Polar');
+
+  expect(start).toHaveBeenCalledWith(address);
+  expect(browser).toHaveBeenCalledWith(LOGIN, address, { preferEphemeralSession: true });
+  expect(complete).toHaveBeenCalledWith('CODE-123', 's1');
 });
 
 it('keeps the code out of the cache, the screen and the log (POL-08)', async () => {

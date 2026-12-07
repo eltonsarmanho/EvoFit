@@ -1,4 +1,6 @@
 import { useQuery, useQueryClient, type QueryClient } from '@tanstack/react-query';
+import { isRunningInExpoGo } from 'expo';
+import { getBundleOrigin } from 'expo/internal/bundle-origin';
 import * as Linking from 'expo-linking';
 import * as WebBrowser from 'expo-web-browser';
 import { useStore } from 'zustand';
@@ -102,11 +104,20 @@ export async function syncPolar(userId: string, client: QueryClient): Promise<vo
 type Outcome = PolarLink | 'connected';
 
 /**
+ * Where the Polar login returns to (POL-13). Expo Go can only open its own `exp://` address, and on the
+ * device it calls itself a bare app, so `createURL` answers `evofit://` there.
+ */
+function returnAddress(): string {
+  const origin = isRunningInExpoGo() ? getBundleOrigin() : null;
+  return origin ? `exp://${new URL(origin).host}/--/polar` : Linking.createURL('polar');
+}
+
+/**
  * The Polar login opens in the authentication window of the system, so the app never sees the password
  * (POL-02). The code that comes back stays in this function and goes once to the server (POL-08).
  */
 async function authorize(generation: number): Promise<Outcome> {
-  const returnUrl = Linking.createURL('polar');
+  const returnUrl = returnAddress();
   const authorizationUrl = await startPolarConnection(returnUrl);
   const asked = new URL(authorizationUrl).searchParams.get('state');
   const result = await WebBrowser.openAuthSessionAsync(authorizationUrl, returnUrl, { preferEphemeralSession: true });
