@@ -414,6 +414,12 @@ Seen once or not yet corroborated. Tracked, not trusted.
 - evidence: POL-11 independent test (specs)
 - last seen: 2026-12-07T16:32:58Z
 
+### L-068 - Test every session guard and reread added by a fix, including with the card closed and with another student signed in
+- signal: `surviving_mutant` · recurrence: 1 feature(s) · scope: `features` · harmful: 0
+- features: polar-connection
+- evidence: F08 F04 F10 features/profile/polar.ts:141 (features)
+- last seen: 2026-12-07T16:43:50Z
+
 ## Quarantined (failed when applied - ignore)
 
 A confirmed lesson that recurred alongside failure. Kept for the maintainer to review.

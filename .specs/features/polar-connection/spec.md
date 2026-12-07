@@ -125,25 +125,25 @@ Para conectar o relógio Polar o aluno precisa abrir o site. Ele deve conectar e
 
 | Requirement ID | Story | Phase | Status |
 | -------------- | ----- | ----- | ------ |
-| POL-01 | P1: Conectar | - | Implemented |
-| POL-02 | P1: Conectar | - | Implemented |
-| POL-03 | P1: Conectar | - | Implemented |
-| POL-04 | P1: Conectar | - | Implemented |
-| POL-05 | P1: Conectar | - | Implemented |
-| POL-06 | P1: Conectar | - | Implemented |
-| POL-07 | P1: Conectar | - | Implemented |
-| POL-08 | P1: Conectar | - | Implemented |
-| POL-09 | P1: Conectar | - | Implemented |
-| POL-10 | P1: Servidor | - | Implemented |
-| POL-11 | P1: Servidor | - | Implemented |
-| POL-12 | P1: Servidor | - | Implemented |
-| POL-13 | P1: Servidor | - | Implemented |
-| POL-14 | P1: Desconectar | - | Implemented |
-| POL-15 | P1: Desconectar | - | Implemented |
-| POL-16 | P2: Sincronizar | - | Implemented |
-| POL-17 | P1: Servidor | - | Implemented |
+| POL-01 | P1: Conectar | - | Verified |
+| POL-02 | P1: Conectar | - | Verified |
+| POL-03 | P1: Conectar | - | Verified |
+| POL-04 | P1: Conectar | - | Verified |
+| POL-05 | P1: Conectar | - | Verified |
+| POL-06 | P1: Conectar | - | Verified |
+| POL-07 | P1: Conectar | - | Verified |
+| POL-08 | P1: Conectar | - | Verified |
+| POL-09 | P1: Conectar | - | Verified |
+| POL-10 | P1: Servidor | - | Verified |
+| POL-11 | P1: Servidor | - | Verified |
+| POL-12 | P1: Servidor | - | Verified |
+| POL-13 | P1: Servidor | - | Verified |
+| POL-14 | P1: Desconectar | - | Verified |
+| POL-15 | P1: Desconectar | - | Verified |
+| POL-16 | P2: Sincronizar | - | Verified |
+| POL-17 | P1: Servidor | - | Verified |
 
-**Coverage:** 17 total, 17 implemented (POL-10 a POL-13 e POL-17 no servidor)
+**Coverage:** 17 total, 17 verified (POL-10 a POL-13 e POL-17 no servidor)
 
 ---
 

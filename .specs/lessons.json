@@ -3,7 +3,7 @@
   "promote_threshold": 2,
   "window_days": 45,
   "quarantine_threshold": 2,
-  "next_id": 68,
+  "next_id": 69,
   "lessons": [
     {
       "id": "L-001",
@@ -1212,6 +1212,24 @@
       ],
       "created": "2026-12-07T16:32:58Z",
       "last_seen": "2026-12-07T16:32:58Z"
+    },
+    {
+      "id": "L-068",
+      "key": "surviving_mutant::test every session guard and reread added by a fix including with the card closed and with another student signed in",
+      "text": "Test every session guard and reread added by a fix, including with the card closed and with another student signed in",
+      "signal": "surviving_mutant",
+      "scope": "features",
+      "status": "candidate",
+      "features": [
+        "polar-connection"
+      ],
+      "recurrence": 1,
+      "harmful": 0,
+      "evidence": [
+        "F08 F04 F10 features/profile/polar.ts:141 (features)"
+      ],
+      "created": "2026-12-07T16:43:50Z",
+      "last_seen": "2026-12-07T16:43:50Z"
     }
   ]
 }

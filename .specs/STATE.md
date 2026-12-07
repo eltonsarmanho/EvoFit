@@ -68,6 +68,18 @@
 
 ## Handoff
 
+- **Feature**: `.specs/features/polar-connection` (e `polar-mobile-connect` no repositório privado)
+- **Phase / Task**: implementadas e verificadas na segunda rodada (PASS, 2026-12-07). `profile-devices` PASS na terceira rodada
+- **Completed**: conectar, sincronizar (manual e ao abrir) e desconectar o Polar no app
+- **Next step**: com o responsável, cadastrar o endereço de retorno na Polar, publicar o servidor e criar a tabela nova (passos na spec privada), testar com conta real no iPhone e no Android, e autorizar o push dos dois repositórios. Aceitar as linhas "n" das specs, incluindo o risco do esquema `evofit://` no Android
+- **UX ideas (fora do spec, não implementadas)**: mostrar no cartão do Polar a hora da última sincronização, como no Garmin
+- **Blockers**: o teste real depende da publicação do servidor ou de a Polar aceitar um endereço da rede local
+- **Branch**: main
+
+---
+
+### Handoff anterior (garmin-connection)
+
 - **Feature**: `.specs/features/garmin-connection`
 - **Phase / Task**: T1-T8 e correções concluídas, verificação independente aprovada na segunda rodada (2026-12-07)
 - **Completed**: endpoints, regras, sincronização (manual, após conectar e ao abrir o app), formulário, tela "Relógio Garmin", cartão na Início e botão na Evolução
@@ -78,7 +90,7 @@
 
 ---
 
-### Handoff anterior
+### Handoff anterior (evolution-clarity)
 
 
 - **Feature**: `.specs/features/evolution-clarity`

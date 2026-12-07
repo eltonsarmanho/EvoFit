@@ -1,20 +1,68 @@
 # polar-connection Validation
 
-## Validation: polar-connection - FAIL
+## Validation: polar-connection - PASS
 
-**Verdict**: FAIL (rodada 1 de no máximo 3)
+**Verdict**: PASS (rodada 2 de no máximo 3)
 **Data**: 2026-12-07
 **Spec**: `.specs/features/polar-connection/spec.md` (POL-01..17 e 3 casos de borda)
-**Faixa do diff**: `e83f953..557d19a`
+**Faixa do diff**: `e83f953..e9926b1`. Rodada 2: `557d19a..e9926b1`
 **Verifier**: sub-agente independente (autor != verificador). Sensor e reproduções em `git worktree` descartável, já removido, sem `git stash` e sem alterar a árvore real. Os critérios do servidor (POL-10 a POL-13 e POL-17) têm relatório próprio no repositório privado.
 
-Veredito em uma linha: o fluxo de conectar e desconectar cumpre a spec, mas depois de uma desconexão recusada a sincronização fica sem texto de andamento e sem resultado, e duas partes da sincronização automática podem quebrar sem nenhum teste falhar.
+Veredito em uma linha: as lacunas da rodada 1 fecharam. Sobram testes fracos em caminhos defensivos, com o comportamento conferido.
 
-**ACs do app**: 11 de 12 com evidência e resultado igual ao do spec (POL-16 incompleto).
-**Gate**: `npm run typecheck && npm run lint && npm test` verde. 158 suítes, 2669 testes, nenhum pulado (antes: 156 e 2636). Um teste de `EXPO_PUBLIC_WEB_URL` saiu de `tests/env.test.ts`, justificado pela substituição de PROF-15.
-**Sensor**: 27 mutantes, 19 mortos, 8 sobreviventes.
+**ACs do app**: 12 de 12 com evidência e resultado igual ao do spec.
+**Gate**: `npm run typecheck && npm run lint && npm test` verde. 158 suítes, 2678 testes, nenhum pulado (rodada 1: 2669). Nenhum teste removido.
+**Sensor**: rodada 2 com 18 mutantes (8 sobreviventes anteriores e 10 sobre o código novo), 12 mortos, 6 sobreviventes, nenhum deles contraria um AC.
 
 Não há `tasks.md` nem `design.md`.
+
+---
+
+## Rodada 2: lacunas da rodada 1
+
+| Lacuna | Evidência (arquivo:linha e asserção) | Situação |
+| ------ | ------------------------------------ | -------- |
+| 1. Sincronização escondida após desconexão recusada | `tests/profile/polar-card.test.tsx:292` andamento, `:296` contagem. F01 morto | Fechada |
+| 2. `last_successful_sync` sem teste | `tests/profile/endpoints.test.ts:85`. A22 morto | Fechada |
+| 3. `usePolarAutoSync` sem teste | `tests/profile/polar-auto-sync.test.ts:77`. A21 morto | Fechada (a volta ao primeiro plano é do `useOnAppOpen`, já coberto) |
+| 4. Falha atrasada de outra sessão | `polar-card.test.tsx:360` e o teste de `:347`. A09 morto, o que fecha também o N3 de `profile-devices` | Fechada |
+| 5. Indicadores e travas dos botões | `polar-card.test.tsx:329-335`, `:344`. A15, A16 e A23 mortos | Fechada |
+| 6. Retorno `exps://` | `tests/routes/native-intent.test.ts:3`. F09 morto | Fechada |
+| 7. Conexão sem releitura ficava sem mensagem | `polar-card.test.tsx:314`. F05 e F06 mortos | Fechada |
+
+Também novo e coberto: após a confirmação do servidor, "Não conectado" aparece mesmo se a releitura falhar (`polar-card.test.tsx:305`, F07 morto).
+
+## Sensor de discriminação (rodada 2)
+
+| # | Arquivo:linha em `src/` | Mutação | Resultado |
+| - | ----------------------- | ------- | --------- |
+| A09 | `features/profile/polar.ts:69` | Gravação ignora a troca de sessão | Morto |
+| A10 | `features/profile/polar.ts:134` | Sem a trava de conexão | Sobreviveu (quase equivalente) |
+| A15, A16 | `features/profile/components/polar-card.tsx:117`, `:110` | Botões sem trava mútua | Mortos |
+| A21 | `features/profile/use-polar-auto-sync.ts:6` | Hook não chama a sincronização | Morto |
+| A22 | `services/endpoints/polar.ts:8` | Resposta perde `last_successful_sync` | Morto |
+| A23 | `features/profile/polar.ts:136` | Sem estado em andamento | Morto |
+| N12 | `features/profile/polar.ts:71` | Sessão nova herda o estado | Sobreviveu (agora equivalente: a primeira gravação define os três campos) |
+| F01 | `features/profile/polar.ts:83` | Sincronização mantém a mensagem antiga | Morto |
+| F02 | `features/profile/polar.ts:80` | Sincroniza durante conexão ou desconexão | **Sobreviveu** |
+| F03 | `features/profile/polar.ts:141` | Sem releitura do estado | Morto |
+| F04 | `features/profile/polar.ts:141` | Releitura só com o cartão aberto | **Sobreviveu** |
+| F05 | `features/profile/polar.ts:144` | Sucesso sempre confirmado | Morto |
+| F06 | `features/profile/components/polar-card.tsx:32` | Sem o texto de não confirmado | Morto |
+| F07 | `features/profile/polar.ts:169` | Desconexão não aplicada ao estado | Morto |
+| F08 | `features/profile/polar.ts:168` | Desconexão aplicada à sessão nova | **Sobreviveu** |
+| F09 | `app/+native-intent.tsx:2` | Sem `exps://` | Morto |
+| F10 | `features/profile/polar.ts:141` | Releitura sem esperar | **Sobreviveu** |
+
+## Pendências (não bloqueiam)
+
+Testes que faltam. F04 e F08 foram reproduzidos e o comportamento atual está correto.
+
+1. F08: outro aluno entra antes da resposta da desconexão e o estado dele não muda (caso de borda 3).
+2. F04: o cartão é fechado enquanto o servidor conclui a conexão e reaparece como "Conectado".
+3. F10 e F02: a mensagem de não confirmado não pisca antes da releitura, e a sincronização automática espera a conexão terminar.
+
+UX (reproduzida): depois de desconectar, enquanto a releitura não responde, "Conectar Polar" aparece ativo e o toque não faz nada. Mantê-lo desabilitado ou em carregamento até o fim resolve.
 
 ---
 
@@ -35,7 +83,7 @@ Não há `tasks.md` nem `design.md`.
 | POL-09 | Texto sobre o que a Polar entrega | `card:96` | PASS |
 | POL-14 | Confirmação com o texto exato | `card:253-259` título, mensagem, botões e nada chamado | PASS |
 | POL-15 | "Não conectado" só após o servidor | `card:268` antes, `card:272` depois, `card:281-282` recusa | PASS |
-| POL-16 | Sincroniza ao abrir ou voltar, no máximo uma vez por hora | `auto:50-51`, `auto:66` seis situações sem chamada, `tests/routes/root-layout.test.tsx:147`. Nenhum teste executa `usePolarAutoSync` nem confere que `last_successful_sync` sobrevive à validação da resposta | **GAP** (lacunas 2 e 3) |
+| POL-16 | Sincroniza ao abrir ou voltar, no máximo uma vez por hora | `auto:55-56` chamada e tentativa registrada, `auto:71` seis situações sem chamada, `auto:77` o hook na abertura, `ep:85` o campo preservado, `tests/routes/root-layout.test.tsx:147` | PASS |
 
 ## Casos de borda
 
@@ -55,11 +103,11 @@ Conferido com o `getLinkingConfig` real do `expo-router` 58 e o `+native-intent.
 | `exp://<host>/--/polar?…` | Expo Go na rede local ou túnel sem TLS | `/perfil` | ignorado |
 | `exps://<host>/--/polar?…` | Expo Go com servidor de desenvolvimento `https` | passa ao roteador | passa ao roteador |
 
-`Linking.createURL('polar')` real devolve exatamente esses três formatos. O `exps://` não é aceito pelo app nem pelo servidor, então a conexão nem começa (lacuna 6). Os testes de rota retiram o `+native-intent` do roteador (`tests/setup-router.js`), portanto a ligação com o roteador não tem teste permanente.
+`Linking.createURL('polar')` real devolve exatamente esses três formatos. A tabela é da rodada 1: em `e9926b1` o `exps://` também é interceptado. Os testes de rota retiram o `+native-intent` do roteador (`tests/setup-router.js`), portanto a ligação com o roteador não tem teste permanente.
 
 ---
 
-## Sensor de discriminação
+## Sensor de discriminação (rodada 1, histórico)
 
 | # | Arquivo:linha em `src/` | Mutação | Resultado |
 | - | ----------------------- | ------- | --------- |
@@ -93,16 +141,6 @@ Conferido com o `getLinkingConfig` real do `expo-router` 58 e o `+native-intent.
 
 ---
 
-## Lacunas em ordem e correção sugerida
-
-1. **Média, regressão de PROF-16 (reproduzida).** Depois de uma desconexão recusada, `link` continua `disconnectFailed` (`src/features/profile/polar.ts:76`) e tem prioridade sobre a mensagem da sincronização (`src/features/profile/components/polar-card.tsx:57-61`). Ao tocar em "Sincronizar Polar" não aparecem "Sincronizando seu relógio…" nem "N atividades novas.", e o erro antigo permanece. Correção: a sincronização limpa o `disconnectFailed`. Pronto quando um teste recusa a desconexão, sincroniza e vê o andamento e a contagem.
-2. **Média, POL-16 (teste).** A22. Se o esquema deixar de ler `last_successful_sync`, o app nunca mais sincroniza sozinho e nada falha. Conferir em `ep` que `getPolarState` devolve o campo.
-3. **Média, POL-16 (teste).** A21. Testar `usePolarAutoSync` com sessão aberta e ver a sincronização na abertura e na volta ao primeiro plano.
-4. **Menor, isolamento entre sessões (teste).** A09 e N12. Testar uma falha atrasada da sessão anterior com a nova sincronizando.
-5. **Menor (teste).** A15, A16 e A23. Conferir o indicador de "conectando" e "desconectando" e os botões travados entre si.
-6. **Menor.** Com `exps://` a conexão sempre falha com "Não foi possível conectar o Polar.". Aceitar o formato ou anotar que o teste usa a rede local.
-7. **Menor, UX (reproduzida).** Se a conexão dá certo e a releitura do estado falha, o cartão mostra "Não conectado" sem nenhuma mensagem. Sugestão: "Não foi possível confirmar a conexão." com "Tentar de novo".
-
 ## Precisão do spec
 
 - O teste independente de "Servidor conclui a autorização" pede que o segundo retorno seja recusado. A recusa acontece na conclusão e depois dela, não em um retorno repetido antes de concluir.
@@ -116,6 +154,7 @@ Conferido com o `getLinkingConfig` real do `expo-router` 58 e o `+native-intent.
 ## Ideias de UX (não bloqueiam)
 
 - No Android o login do Polar fica no navegador do aparelho. Em aparelho compartilhado, avisar para conferir qual conta Polar está aberta antes de autorizar.
+- Depois de "Não foi possível confirmar a conexão.", oferecer "Tentar de novo" em vez de só "Conectar Polar".
 - Após conectar, oferecer "Sincronizar agora" junto do aviso de que só chegam treinos novos.
 
 ## Não verificado
@@ -126,6 +165,5 @@ Nenhum teste em aparelho e nenhuma conexão com a Polar real. No Android, testar
 
 | Requisito | Situação |
 | --------- | -------- |
-| POL-01 a POL-09, POL-14, POL-15 | Verificado |
-| POL-16 | Precisa de correção |
+| POL-01 a POL-09, POL-14 a POL-16 | Verificado |
 | POL-10 a POL-13, POL-17 | Ver o relatório do repositório privado |
