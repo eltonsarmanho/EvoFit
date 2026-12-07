@@ -24,7 +24,13 @@ jest.mock('@/services/endpoints/polar', () => ({
   completePolarConnection: jest.fn(),
   disconnectPolar: jest.fn(),
 }));
-jest.mock('@/components/navigation/stack-header', () => ({ StackHeader: () => null }));
+const mockHeader = jest.fn();
+jest.mock('@/components/navigation/stack-header', () => ({
+  StackHeader: (props: object) => {
+    mockHeader(props);
+    return null;
+  },
+}));
 jest.mock('expo-web-browser', () => ({ openAuthSessionAsync: jest.fn() }));
 jest.mock('expo-linking', () => ({ createURL: () => 'evofit://polar' }));
 let mockExpoGo = false;
@@ -570,4 +576,63 @@ it('shows when the last sync was, and reads it again after syncing (POL-20)', as
   await press('Sincronizar agora');
 
   expect(await screen.findByText('Última sincronização há 2 h')).toBeTruthy();
+});
+
+it('goes back to the Perfil when opened without a previous screen (POL-19)', async () => {
+  await open();
+  await ready();
+
+  expect(mockHeader).toHaveBeenLastCalledWith(expect.objectContaining({ title: 'Relógio Polar', parent: '/perfil' }));
+});
+
+it('"Tentar de novo" reads the state again', async () => {
+  read.mockRejectedValue(new AppApiError('network'));
+  await open();
+  await screen.findByRole('button', { name: 'Tentar de novo' });
+  read.mockResolvedValue({ is_authorized: true });
+
+  await press('Tentar de novo');
+
+  expect(await screen.findByText('Conectado')).toBeTruthy();
+});
+
+it('says the watch got connected, and forgets it on the next visit', async () => {
+  const first = await notConnected();
+  read.mockResolvedValue({ is_authorized: true });
+  await press('Conectar Polar');
+  expect(await screen.findByText('Relógio conectado.')).toBeTruthy();
+
+  await first.unmount();
+  await open();
+  await ready();
+
+  expect(screen.queryByText('Relógio conectado.')).toBeNull();
+});
+
+it('a canceled connection is not repeated on the next visit', async () => {
+  browser.mockResolvedValue({ type: 'cancel' } as never);
+  const first = await notConnected();
+  await press('Conectar Polar');
+  expect(screen.getByText('Conexão cancelada.')).toBeTruthy();
+
+  await first.unmount();
+  await open();
+  await screen.findByRole('button', { name: 'Conectar Polar' });
+
+  expect(screen.queryByText('Conexão cancelada.')).toBeNull();
+});
+
+it('does not mention a failed sync while offline', async () => {
+  sync.mockRejectedValue(new AppApiError('network'));
+  const first = await open();
+  await ready();
+  await press('Sincronizar agora');
+  expect(screen.getByText('Não foi possível sincronizar o Polar.')).toBeTruthy();
+
+  await first.unmount();
+  mockOnline = false;
+  await open();
+  await ready();
+
+  expect(screen.queryByText('Não foi possível sincronizar o Polar.')).toBeNull();
 });

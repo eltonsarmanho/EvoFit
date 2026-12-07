@@ -26,7 +26,10 @@ jest.mock('@/features/training/queries', () => ({
   ...jest.requireActual('@/features/training/queries'),
   shouldRetry: () => false,
 }));
-jest.mock('@/features/profile/components/polar-card', () => ({ PolarCard: () => null }));
+jest.mock('@/features/profile/components/polar-card', () => {
+  const { Text } = jest.requireActual('react-native');
+  return { PolarCard: () => <Text>entrada do Polar</Text> };
+});
 jest.mock('expo-router', () => ({
   ...jest.requireActual('expo-router'),
   useFocusEffect: (effect: () => void | (() => void)) => jest.requireActual('react').useEffect(effect, [effect]),
@@ -97,6 +100,12 @@ it('lists the data of the student (PROF-01)', async () => {
   for (const label of ['Nome: Ana Lima', 'E-mail: ana@example.com', 'Data de nascimento: 20/05/1990', 'Sexo: Feminino', 'Peso: 62,5 kg']) {
     expect(screen.getByLabelText(label)).toBeTruthy();
   }
+});
+
+it('has the Polar entry in "Meus relógios" (POL-18)', async () => {
+  await open();
+
+  expect(await screen.findByText('entrada do Polar')).toBeTruthy();
 });
 
 it('sends only what changed and says "Dados salvos." after the server answers (PROF-02)', async () => {

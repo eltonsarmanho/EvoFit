@@ -158,11 +158,11 @@ Para conectar o relógio Polar o aluno precisa abrir o site. Ele deve conectar e
 | POL-15 | P1: Desconectar | - | Verified |
 | POL-16 | P2: Sincronizar | - | Verified |
 | POL-17 | P1: Servidor | - | Verified |
-| POL-18 | P1: Tela | - | Implemented |
-| POL-19 | P1: Tela | - | Implemented |
-| POL-20 | P1: Tela | - | Implemented |
+| POL-18 | P1: Tela | - | Verified |
+| POL-19 | P1: Tela | - | Verified |
+| POL-20 | P1: Tela | - | Verified |
 
-**Coverage:** 20 total, 17 verified, 3 implemented (POL-18 a POL-20, pedidas depois do teste em aparelho)
+**Coverage:** 20 total, 20 verified
 
 ---
 

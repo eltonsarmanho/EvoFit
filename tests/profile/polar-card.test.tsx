@@ -6,6 +6,12 @@ import { usePolar, usePolarState } from '@/features/profile/polar';
 import type { PolarState } from '@/services/endpoints/polar';
 
 jest.mock('expo-router', () => ({ router: { push: jest.fn() } }));
+jest.mock('lucide-react-native', () => {
+  const { View } = jest.requireActual('react-native');
+  return { Watch: () => null, ChevronRight: () => <View testID="arrow" /> };
+});
+let mockOnline = true;
+jest.mock('@/features/training/connectivity', () => ({ useIsOnline: () => mockOnline }));
 jest.mock('@/features/profile/polar', () => ({ usePolar: jest.fn(), usePolarState: jest.fn() }));
 
 const card = async (data?: PolarState, phase = 'idle') => {
@@ -40,4 +46,18 @@ it('opens the Polar screen, with no button of its own (POL-18)', async () => {
 
   expect(router.push).toHaveBeenCalledWith('/relogio-polar');
   expect(screen.queryByText('Conectar Polar')).toBeNull();
+});
+
+it('has the arrow that says it opens another screen (POL-18)', async () => {
+  await card({ is_authorized: false });
+
+  expect(screen.getByTestId('arrow', { includeHiddenElements: true })).toBeTruthy();
+});
+
+it('does not mention a failed sync while offline', async () => {
+  mockOnline = false;
+  await card({ is_authorized: true }, 'failed');
+
+  expect(label()).toBe('Relógio Polar. Conectado');
+  mockOnline = true;
 });

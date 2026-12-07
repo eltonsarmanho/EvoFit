@@ -167,3 +167,35 @@ Nenhum teste em aparelho e nenhuma conexão com a Polar real. No Android, testar
 | --------- | -------- |
 | POL-01 a POL-09, POL-14 a POL-16 | Verificado |
 | POL-10 a POL-13, POL-17 | Ver o relatório do repositório privado |
+
+---
+
+## Validation: tela "Relógio Polar" (POL-18 a POL-20) - PASS
+
+**Data**: 2026-12-07. **Diff**: `70328b4`. **Verifier**: sub-agente independente.
+**Gate**: `npm run typecheck && npm run lint && npm test` verde. 159 suítes, 2693 testes, nenhum pulado (antes: 2678).
+
+| AC | Evidência (arquivo:linha) | Situação |
+| -- | ------------------------- | -------- |
+| POL-18 | `tests/profile/polar-card.test.tsx:17-34` convite, estado, andamento, falha e última sincronização. Seta em `src/components/ui/watch-entry.tsx:24` e entrada em "Meus relógios" em `src/features/profile/components/profile-screen.tsx:122` (só por leitura do código) | PASS |
+| POL-19 | `polar-card.test.tsx:36-42` abre `/relogio-polar`, `tests/routes/root-layout.test.tsx:169-185` exige sessão e mostra a barra. Voltar em `polar-screen.tsx:124` (só por leitura do código) | PASS |
+| POL-20 | `tests/profile/polar-screen.test.tsx:96-104` botões, `:562-573` última sincronização relida após sincronizar | PASS |
+
+**Regressão**: os testes de POL-01 a POL-09, POL-14 e POL-15 passaram para `polar-screen.test.tsx` e mudam só os nomes dos botões e o componente aberto. O cartão do Garmin tem a mesma marcação, agora em `watch-entry.tsx`.
+
+**Sensor** (8 mutantes em worktree descartável, já removido): 4 mortos (rota da entrada, falha na linha, releitura após sincronizar, texto da última sincronização). 4 sobreviveram, sem contrariar o código atual:
+
+1. Retirar `PolarCard` do Perfil (`profile-screen.test.tsx` substitui o cartão por nulo).
+2. Voltar do link direto para `/` em vez de `/perfil`.
+3. "Tentar de novo" da tela sem ação.
+4. Entrada sem a seta.
+
+**Diferenças para a tela do Garmin (não bloqueiam)**:
+
+1. As mensagens de conexão ("Conexão cancelada." e as falhas) ficam ao sair e voltar à tela, e o iOS as anuncia de novo (`polar.ts:60`). No Garmin o erro de conexão some ao sair.
+2. Sem internet, a falha de sincronização continua na tela e na entrada, junto de "Precisa de internet." (`polar-screen.tsx:34`). O Garmin a omite (`sync-notice.ts:10`).
+3. Conectar com sucesso não tem anúncio para o VoiceOver: só o título muda (`polar-screen.tsx:43`).
+4. As mensagens da tela não têm `accessibilityRole="alert"` (`polar-screen.tsx:59`), e o erro de desconexão aparece acima de "Sincronizar agora", não junto de "Desconectar relógio".
+5. PROF-16 de `profile-devices` ainda cita o botão "Sincronizar Polar".
+
+**Não verificado**: nenhum teste em aparelho desta tela.

@@ -89,7 +89,7 @@ O app não tem a aba Perfil prevista no plano. O aluno não vê nem corrige os p
 1. WHEN o Perfil abre THEN the system SHALL exibir "Relógio Garmin" com o estado da conexão, e tocar nele SHALL abrir a tela "Relógio Garmin".  <!-- PROF-13 -->
 2. WHEN o Perfil abre THEN the system SHALL exibir "Relógio Polar" como "Conectado" ou "Não conectado".  <!-- PROF-14 --> (na tela "Relógio Polar" desde polar-connection, POL-18 a POL-20)
 3. WHILE o Polar não está conectado the system SHALL exibir "Conecte o Polar pelo site do EvoFit.", e WHERE o endereço do site está configurado SHALL oferecer "Abrir o site".  <!-- PROF-15 --> (substituído por polar-connection, POL-01)
-4. WHEN o aluno toca em "Sincronizar Polar" THEN the system SHALL fazer uma única chamada por vez com o andamento visível, informar a quantidade de atividades novas e recarregar os gráficos quando houver mudança.  <!-- PROF-16 --> (na tela "Relógio Polar" desde polar-connection, POL-18 a POL-20)
+4. WHEN o aluno toca em "Sincronizar agora" THEN the system SHALL fazer uma única chamada por vez com o andamento visível, informar a quantidade de atividades novas e recarregar os gráficos quando houver mudança.  <!-- PROF-16 --> (na tela "Relógio Polar" desde polar-connection, POL-18 a POL-20)
 5. IF a sincronização do Polar falha THEN the system SHALL exibir "Não foi possível sincronizar o Polar." e permitir tentar de novo.  <!-- PROF-17 --> (na tela "Relógio Polar" desde polar-connection, POL-18 a POL-20)
 
 **Independent Test**: com um Polar já conectado pelo site, sincronizar e ver a contagem.

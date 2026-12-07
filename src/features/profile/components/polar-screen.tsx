@@ -1,3 +1,4 @@
+import { useEffect } from 'react';
 import { ActivityIndicator, Alert, ScrollView, StyleSheet, Text } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
@@ -5,7 +6,7 @@ import { StackHeader } from '@/components/navigation/stack-header';
 import { Button } from '@/components/ui/button';
 import { GARMIN_COPY, lastSyncText, newActivitiesText } from '@/features/garmin/domain';
 import { useAnnounce, useForegroundTime } from '@/features/garmin/hooks';
-import { usePolar, usePolarState, type PolarLink } from '@/features/profile/polar';
+import { clearPolarNotice, usePolar, usePolarState, type PolarLink } from '@/features/profile/polar';
 import { POLAR_COPY } from '@/features/profile/polar-copy';
 import { useIsOnline } from '@/features/training/connectivity';
 import { useTheme } from '@/theme/use-theme';
@@ -26,21 +27,22 @@ export function PolarScreen() {
   const now = useForegroundTime();
   const connected = state.data?.is_authorized;
 
+  // As on the Garmin screen, a failed sync is not mentioned while offline.
   const syncNotice =
     phase === 'syncing'
       ? GARMIN_COPY.syncing
       : phase === 'done'
         ? newActivitiesText(newCount)
-        : phase === 'failed'
+        : phase === 'failed' && online
           ? POLAR_COPY.syncFailed
           : null;
   const notice = connected
-    ? link === 'disconnectFailed'
-      ? POLAR_COPY.disconnectFailed
-      : syncNotice
+    ? (syncNotice ?? (link === 'connected' ? GARMIN_COPY.connectedNow : null))
     : (CONNECT_NOTICE[link] ?? null);
-  const failed = connected ? link === 'disconnectFailed' || phase === 'failed' : link !== 'canceled';
-  useAnnounce(notice);
+  const failed = connected ? phase === 'failed' : link !== 'canceled';
+  const disconnectError = connected && link === 'disconnectFailed' ? POLAR_COPY.disconnectFailed : null;
+  useAnnounce(disconnectError ?? notice);
+  useEffect(() => clearPolarNotice, []);
 
   const confirmDisconnect = () =>
     Alert.alert(
@@ -56,7 +58,10 @@ export function PolarScreen() {
   const body = [typography.body, { color: colors.text }];
   const muted = [typography.body, { color: colors.textMuted }];
   const status = notice ? (
-    <Text accessibilityLiveRegion="polite" style={[typography.body, { color: failed ? colors.danger : colors.text }]}>
+    <Text
+      accessibilityRole="alert"
+      accessibilityLiveRegion="polite"
+      style={[typography.body, { color: failed ? colors.danger : colors.text }]}>
       {notice}
     </Text>
   ) : null;
@@ -93,6 +98,11 @@ export function PolarScreen() {
               loading={phase === 'syncing'}
               disabled={!online || link === 'disconnecting'}
             />
+            {disconnectError ? (
+              <Text accessibilityRole="alert" style={[typography.body, { color: colors.danger }]}>
+                {disconnectError}
+              </Text>
+            ) : null}
             <Button
               label="Desconectar relógio"
               variant="destructive"

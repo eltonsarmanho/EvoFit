@@ -37,6 +37,7 @@ export type PolarSync = { phase: 'idle' | 'syncing' | 'done' | 'failed'; newCoun
 export type PolarLink =
   | 'idle'
   | 'connecting'
+  | 'connected'
   | 'canceled'
   | 'consent'
   | 'failed'
@@ -62,6 +63,12 @@ export function resetPolarSync(): void {
 function sessionOf(userId: string): number | null {
   const current = sessionManager.getCurrent();
   return current && String(current.session.user.id) === userId ? current.generation : null;
+}
+
+/** Connection messages belong to the visit: leaving the screen forgets them, as the Garmin one does. */
+export function clearPolarNotice(): void {
+  const { link } = store.getState();
+  if (link !== 'connecting' && link !== 'disconnecting') store.setState({ link: 'idle' });
 }
 
 const isCurrent = (generation: number) => sessionManager.getCurrent()?.generation === generation;
@@ -102,9 +109,6 @@ export async function syncPolar(userId: string, client: QueryClient): Promise<vo
   }
 }
 
-/** `connected` still has to be confirmed by reading the state. */
-type Outcome = PolarLink | 'connected';
-
 /**
  * Where the Polar login returns to (POL-13). Expo Go can only open its own `exp://` address, and on the
  * device it calls itself a bare app, so `createURL` answers `evofit://` there.
@@ -118,7 +122,7 @@ function returnAddress(): string {
  * The Polar login opens in the authentication window of the system, so the app never sees the password
  * (POL-02). The code that comes back stays in this function and goes once to the server (POL-08).
  */
-async function authorize(generation: number): Promise<Outcome> {
+async function authorize(generation: number): Promise<PolarLink> {
   const returnUrl = returnAddress();
   const authorizationUrl = await startPolarConnection(returnUrl);
   const asked = new URL(authorizationUrl).searchParams.get('state');
@@ -140,7 +144,7 @@ async function changeLink(
   userId: string,
   client: QueryClient,
   during: PolarLink,
-  action: (generation: number) => Promise<Outcome>,
+  action: (generation: number) => Promise<PolarLink>,
   failure: (error: unknown) => PolarLink,
 ): Promise<void> {
   const generation = sessionOf(userId);
@@ -154,7 +158,7 @@ async function changeLink(
     await client.invalidateQueries({ queryKey: polarKeys.state, refetchType: 'all' }).catch(() => undefined);
     if (outcome !== 'connected') return write(generation, { link: outcome });
     const confirmed = client.getQueryData<PolarState>(polarKeys.state)?.is_authorized;
-    write(generation, { link: confirmed ? 'idle' : 'unconfirmed' });
+    write(generation, { link: confirmed ? 'connected' : 'unconfirmed' });
   } finally {
     linking.delete(generation);
   }
