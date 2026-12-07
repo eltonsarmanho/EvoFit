@@ -8,6 +8,7 @@ export const PROFILE_COPY = {
   loadFailed: 'Não foi possível carregar o perfil.',
   saved: 'Dados salvos.',
   saveFailed: 'Não foi possível salvar. Tente de novo.',
+  offline: 'Sem conexão. Para salvar ou sincronizar, conecte-se à internet.',
 } as const;
 
 /** The website's current form stores `M`, `F` and `O`; older records hold the long words. */
@@ -146,7 +147,8 @@ function utf8Bytes(text: string): number {
 
 /** Why the new password cannot be sent, or `null` (PROF-09). */
 export function passwordProblem(current: string, next: string, repeat: string): string | null {
-  if (next.length < MIN_PASSWORD) return 'A nova senha precisa de pelo menos 8 caracteres.';
+  // Counted in characters, as the server does: an emoji is one, not two.
+  if ([...next].length < MIN_PASSWORD) return 'A nova senha precisa de pelo menos 8 caracteres.';
   if (utf8Bytes(next) > MAX_PASSWORD_BYTES) return 'A nova senha é longa demais. Use uma mais curta.';
   if (next !== repeat) return 'As senhas novas não são iguais.';
   return next === current ? 'A nova senha precisa ser diferente da atual.' : null;

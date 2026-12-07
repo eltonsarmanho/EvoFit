@@ -8,11 +8,13 @@ import { Button } from '@/components/ui/button';
 import { StaleLabel } from '@/features/diary/components/stale-label';
 import { GarminCard } from '@/features/garmin/components/garmin-card';
 import { useAnnounce } from '@/features/garmin/hooks';
+import { garminKeys } from '@/features/garmin/sync';
 import { EditProfileForm } from '@/features/profile/components/edit-profile-form';
 import { PasswordForm } from '@/features/profile/components/password-form';
 import { PersonalData } from '@/features/profile/components/personal-data';
 import { PolarCard } from '@/features/profile/components/polar-card';
 import { PASSWORD_COPY, PROFILE_COPY } from '@/features/profile/domain';
+import { polarKeys } from '@/features/profile/polar';
 import { useProfile } from '@/features/profile/queries';
 import { OfflineBanner } from '@/features/training/components/offline-banner';
 import { useSignOut } from '@/features/training/use-sign-out';
@@ -58,7 +60,11 @@ export function ProfileScreen() {
   const onRefresh = async () => {
     setRefreshing(true);
     try {
-      await client.refetchQueries({ type: 'active' });
+      await Promise.all([
+        profile.refetch(),
+        client.refetchQueries({ queryKey: garminKeys.state }),
+        client.refetchQueries({ queryKey: polarKeys.state }),
+      ]);
     } finally {
       setRefreshing(false);
     }
@@ -82,7 +88,7 @@ export function ProfileScreen() {
           <Text accessibilityRole="header" style={[typography.title, { color: colors.text }]}>
             Perfil
           </Text>
-          <OfflineBanner />
+          <OfflineBanner message={PROFILE_COPY.offline} />
           {stale !== null ? <StaleLabel key={stale} fetchedAt={stale} onRetry={() => void profile.refetch()} /> : null}
           {form === 'data' && data ? (
             <EditProfileForm

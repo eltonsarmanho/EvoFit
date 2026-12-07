@@ -4,6 +4,7 @@ import { BackHandler } from 'react-native';
 
 import { sessionManager } from '@/features/auth/session';
 import { ProfileScreen } from '@/features/profile/components/profile-screen';
+import { profileKeys } from '@/features/profile/queries';
 import { AppApiError } from '@/services/api/errors';
 import { getProfile, type Profile, setPassword, updateProfile } from '@/services/endpoints/profile';
 import { migrate } from '@/services/local-store/migrations';
@@ -232,4 +233,92 @@ it('a confirmed change closes the form with "Senha alterada." and keeps the sess
   expect(screen.getByText('Senha alterada.')).toBeTruthy();
   expect(screen.queryByLabelText('Nova senha')).toBeNull();
   expect(sessionManager.getCurrent()?.session.accessToken).toBe('a.b.c');
+});
+
+const holdSave = () => {
+  let release!: (value: typeof saved) => void;
+  write.mockReturnValue(new Promise((resolve) => (release = resolve)));
+  return (value: typeof saved) => act(async () => release(value));
+};
+const backListeners = () => {
+  const listeners: Parameters<typeof BackHandler.addEventListener>[1][] = [];
+  jest.spyOn(BackHandler, 'addEventListener').mockImplementation((_event, listener) => {
+    listeners.push(listener);
+    return { remove: jest.fn() };
+  });
+  return () => act(async () => void listeners.at(-1)?.({} as never));
+};
+
+it('holds the Android back while a save is running', async () => {
+  const back = backListeners();
+  const release = holdSave();
+  await edit();
+  await type('Nome', 'Bia');
+  await press('Salvar');
+
+  await back();
+
+  expect(screen.getByLabelText('Nome').props.value).toBe('Bia');
+  await release({ ...saved, name: 'Bia' });
+});
+
+it('an answer that arrives after another student signed in changes nothing of theirs', async () => {
+  const release = holdSave();
+  await edit();
+  await type('Nome', 'Bia');
+  await press('Salvar');
+  const other = { ...user, id: 9, name: 'Caio' };
+  const theirs = { data: { ...profile, name: 'Caio' }, source: 'network' as const, fetchedAt: 1 };
+  await act(async () => {
+    sessionManager.store.setState(
+      { status: 'authenticated', generation: 2, session: { accessToken: 'x.y.z', refreshToken: 'r2', user: other }, endReason: null },
+      true,
+    );
+    queryClient.setQueryData(profileKeys.data, theirs);
+  });
+
+  await release({ ...saved, name: 'Bia' });
+
+  expect(queryClient.getQueryData(profileKeys.data)).toEqual(theirs);
+  expect(sessionManager.getCurrent()?.session.user.name).toBe('Caio');
+  expect(screen.queryByText('Dados salvos.')).toBeNull();
+});
+
+it('a read still on its way never brings back the values from before the save', async () => {
+  write.mockResolvedValue({ ...saved, height: 170 });
+  await edit();
+  let releaseOld!: (value: Profile) => void;
+  read.mockReturnValueOnce(new Promise((resolve) => (releaseOld = resolve))).mockRejectedValue(new AppApiError('network'));
+  await act(async () => void queryClient.refetchQueries({ queryKey: profileKeys.data }));
+  const original = sessionManager.updateUser;
+  jest.spyOn(sessionManager, 'updateUser').mockImplementation((generation, next) => {
+    releaseOld(profile);
+    original(generation, next);
+  });
+  await type('Altura (cm)', '170');
+
+  await press('Salvar');
+
+  expect(await screen.findByLabelText('Altura: 170,0 cm')).toBeTruthy();
+  expect(await getResponse(mockDb, '7', 'profile')).toBeNull();
+});
+
+it('after saving over the stored copy the values are no longer labelled as old', async () => {
+  await putResponse(mockDb, '7', 'profile', profile, Date.now() - 60 * 60_000);
+  read.mockRejectedValue(new AppApiError('network'));
+  write.mockResolvedValue({ ...saved, height: 170 });
+  await edit();
+  await type('Altura (cm)', '170');
+
+  await press('Salvar');
+
+  expect(screen.getByLabelText('Altura: 170,0 cm')).toBeTruthy();
+  expect(screen.queryByText(/^Atualizado há/)).toBeNull();
+});
+
+it('without internet the banner does not promise a queue', async () => {
+  mockOnline = false;
+  await open();
+
+  expect(screen.getByText('Sem conexão. Para salvar ou sincronizar, conecte-se à internet.')).toBeTruthy();
 });

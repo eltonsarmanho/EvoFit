@@ -22,8 +22,10 @@ type PasswordFormProps = {
 function failureMessage(error: unknown): string {
   if (!(error instanceof AppApiError)) return PASSWORD_COPY.failed;
   if (error.kind === 'http' && error.status === 401) return PASSWORD_COPY.wrongCurrent;
-  // No usable answer: the server may have changed it all the same.
-  return error.kind === 'network' || error.kind === 'invalid_response' ? PASSWORD_COPY.unconfirmed : PASSWORD_COPY.failed;
+  // No usable answer, a gateway one included: the server may have changed it all the same.
+  const unanswered =
+    error.kind === 'network' || error.kind === 'invalid_response' || error.status === 502 || error.status === 504;
+  return unanswered ? PASSWORD_COPY.unconfirmed : PASSWORD_COPY.failed;
 }
 
 /**

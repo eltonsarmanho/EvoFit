@@ -117,6 +117,13 @@ describe('PROF-09: the new password', () => {
     expect(passwordProblem(current, next, repeat)).toBe(message);
   });
 
+  it('counts an emoji as one character, as the server does', () => {
+    const short = '😀'.repeat(4);
+    expect(passwordProblem('antiga123', short, short)).toBe('A nova senha precisa de pelo menos 8 caracteres.');
+    const enough = '😀'.repeat(8);
+    expect(passwordProblem('antiga123', enough, enough)).toBeNull();
+  });
+
   it('accepts 8 characters and 72 bytes', () => {
     expect(passwordProblem('antiga123', 'nova1234', 'nova1234')).toBeNull();
     expect(passwordProblem('antiga123', 'ç'.repeat(36), 'ç'.repeat(36))).toBeNull();

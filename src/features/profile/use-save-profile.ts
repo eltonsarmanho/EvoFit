@@ -31,7 +31,8 @@ export function useSaveProfile() {
         // A read still on its way carries the values from before.
         await client.cancelQueries({ queryKey: profileKeys.data });
         client.setQueryData<Sourced<Profile>>(profileKeys.data, (old) =>
-          old ? { ...old, data: { ...old.data, ...saved } } : old,
+          // The server just answered with these values, so they are no longer the old copy.
+          old ? { source: 'network', fetchedAt: Date.now(), data: { ...old.data, ...saved } } : old,
         );
         const { user } = current.session;
         sessionManager.updateUser(current.generation, { ...user, name: saved.name });

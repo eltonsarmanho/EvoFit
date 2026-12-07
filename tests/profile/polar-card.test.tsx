@@ -5,6 +5,7 @@ import { Linking } from 'react-native';
 import { sessionManager } from '@/features/auth/session';
 import { refreshCharts } from '@/features/garmin/sync';
 import { PolarCard } from '@/features/profile/components/polar-card';
+import { resetPolarSync } from '@/features/profile/polar';
 import { AppApiError } from '@/services/api/errors';
 import { getPolarState, syncPolarActivities } from '@/services/endpoints/polar';
 
@@ -48,6 +49,7 @@ beforeEach(() => {
   read.mockReset().mockResolvedValue({ is_authorized: true });
   sync.mockReset();
   charts.mockClear();
+  resetPolarSync();
   signIn();
 });
 afterEach(() => client.clear());
@@ -163,4 +165,22 @@ it('cannot sync without internet', async () => {
 
   expect(screen.getByRole('button', { name: 'Sincronizar Polar' }).props.accessibilityState.disabled).toBe(true);
   expect(screen.getByText('Precisa de internet.')).toBeTruthy();
+});
+
+it('keeps the progress and the single call when the card is closed and opened again (PROF-16)', async () => {
+  let release!: (value: { success: boolean; saved: number; updated: number }) => void;
+  sync.mockReturnValue(new Promise((resolve) => (release = resolve)));
+  const first = await open();
+  await ready();
+  await press('Sincronizar Polar');
+  await first.unmount();
+
+  await open();
+  await ready();
+  expect(screen.getByText('Sincronizando seu relógio…')).toBeTruthy();
+  await press('Sincronizar Polar');
+  await act(async () => release({ success: true, saved: 1, updated: 0 }));
+
+  expect(sync).toHaveBeenCalledTimes(1);
+  expect(screen.getByText('1 atividade nova.')).toBeTruthy();
 });

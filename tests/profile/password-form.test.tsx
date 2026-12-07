@@ -2,6 +2,7 @@ import fs from 'fs';
 import path from 'path';
 
 import { act, fireEvent, render, screen } from '@testing-library/react-native';
+import { AppState, type AppStateStatus } from 'react-native';
 
 import { PasswordForm } from '@/features/profile/components/password-form';
 import { AppApiError } from '@/services/api/errors';
@@ -70,6 +71,8 @@ it.each([
   [new AppApiError('http', { status: 401 }), 'Senha atual incorreta.'],
   [new AppApiError('http', { status: 500 }), 'Não foi possível alterar a senha. Tente de novo.'],
   [new AppApiError('network'), 'Não foi possível confirmar a troca. Se a senha atual for recusada, a nova já está valendo.'],
+  [new AppApiError('http', { status: 502 }), 'Não foi possível confirmar a troca. Se a senha atual for recusada, a nova já está valendo.'],
+  [new AppApiError('http', { status: 504 }), 'Não foi possível confirmar a troca. Se a senha atual for recusada, a nova já está valendo.'],
 ])('a refusal or a lost answer keeps what was typed (PROF-11)', async (failure, message) => {
   send.mockRejectedValue(failure);
   await filled();
@@ -93,4 +96,18 @@ it('keeps the passwords out of queries, storage and logs (PROF-12)', () => {
   const source = fs.readFileSync(path.join(__dirname, '../../src/features/profile/components/password-form.tsx'), 'utf8');
 
   expect(source).not.toMatch(/useMutation\(|useQuery|response-cache|local-store|AsyncStorage|SecureStore|console\.|router\./);
+});
+
+it('hides the passwords when the app leaves the screen', async () => {
+  const listeners: ((state: AppStateStatus) => void)[] = [];
+  jest.spyOn(AppState, 'addEventListener').mockImplementation((_event, listener) => {
+    listeners.push(listener);
+    return { remove: jest.fn() };
+  });
+  await filled();
+  await press('Mostrar senhas');
+
+  await act(async () => listeners.forEach((listener) => listener('background')));
+
+  expect(screen.getByLabelText('Senha atual').props.secureTextEntry).toBe(true);
 });
