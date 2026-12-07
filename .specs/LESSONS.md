@@ -480,6 +480,30 @@ Seen once or not yet corroborated. Tracked, not trusted.
 - evidence: M14b N11 N14 N18 N19: a shared behavior asserted on some call sites only (tests accessibility call-sites)
 - last seen: 2026-12-07T19:51:48Z
 
+### L-079 - Before writing a numeric exception into a criterion, compute the real size of every element the exception names
+- signal: `ac_gap` · recurrence: 1 feature(s) · scope: `specs accessibility touch-targets` · harmful: 0
+- features: hardening
+- evidence: HARD-09 round 3: weekly chart columns are 16.6 to 18 dp at 90 days while the criterion exception promises 24 pt (specs accessibility touch-targets)
+- last seen: 2026-12-07T20:17:44Z
+
+### L-080 - Assert the announcement itself when a plain text is moved to the shared status component
+- signal: `surviving_mutant` · recurrence: 1 feature(s) · scope: `tests accessibility announcements` · harmful: 0
+- features: hardening
+- evidence: H01 H02: StatusMessage replaced by Text in Garmin code prompt and personal data error, suite green (tests accessibility announcements)
+- last seen: 2026-12-07T20:17:44Z
+
+### L-081 - When a rule is split into two server flags, give each screen a case where the flags differ (started but not completed)
+- signal: `surviving_mutant` · recurrence: 1 feature(s) · scope: `tests diary completion-rule` · harmful: 0
+- features: diary-history
+- evidence: DIARY-40 A07 A17 A19: Treinos, removal protection and recent list can use the old has_executions or completed field with suite green (tests diary completion-rule)
+- last seen: 2026-12-07T20:17:44Z
+
+### L-082 - A completion rule computed from editable definitions must say which version applies to past dates
+- signal: `spec_precision_gap` · recurrence: 1 feature(s) · scope: `specs backend history` · harmful: 0
+- features: diary-history
+- evidence: DIARY-40: completed is computed against the current template, so editing a training rewrites past days (specs backend history)
+- last seen: 2026-12-07T20:17:44Z
+
 ## Quarantined (failed when applied - ignore)
 
 A confirmed lesson that recurred alongside failure. Kept for the maintainer to review.

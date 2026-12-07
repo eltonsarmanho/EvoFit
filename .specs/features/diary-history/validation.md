@@ -249,3 +249,40 @@ O backend devolve um item de `days[]` para cada dia do mês, então o bloco apar
 | Contraste do aviso de cargas (DIARY-24) | `181f3ff`, `#B45309` com teste de 4,5:1. Voltar a `#D97706` é morto | Fechada |
 
 **Resta (documentação, baixa)**: a premissa 'Botão "Voltar" em `diario/[date]`' do spec ainda descreve o desenho anterior a `navigation-ux`.
+
+---
+
+## DIARY-40: treino concluído só com todos os exercícios (2026-12-07)
+
+**Verifier**: sub-agente independente (autor != verificador). App `5a9c05c`, servidor no commit que acrescenta `completed` em `scheduled_dates`.
+
+**Result**: FAIL (só a DIARY-40, o restante segue como acima)
+
+O defeito relatado (7 de 8 marcava o dia) está corrigido no servidor e no app. A reprovação é por falhas injetadas que sobreviveram em cláusulas do próprio critério e pelos casos abaixo.
+
+### Evidência
+
+| Parte do critério | `file:line` e asserção | Resultado |
+| ----------------- | ---------------------- | --------- |
+| Um exercício a menos não conclui | `src/features/diary/domain/done-dates.ts:12-14`, `tests/diary/done-dates.test.ts` (A01 morta). Servidor: `test_cycle_trainings_dates.py`, "um a menos" morta | PASS |
+| Calendário, Início e Progressão | `tests/diary/use-done-dates.test.tsx`, `tests/home/today.test.ts`, `tests/diary/progression-list.test.tsx` (A02, A03, A09, A11, A20 mortas) | PASS |
+| Treinos | `training-detail.tsx:36-38` segue a regra, mas a fiação não tem teste (A07) | PASS no código, sem proteção |
+| Iniciado continua protegido contra remoção | `removal.ts:33` usa `has_executions`, sem caso iniciado e não concluído nos testes (A17) | PASS no código, sem proteção |
+| Só no aparelho, sem internet | Sonda com as rotas reais: 1 de 2 mostra "Continuar treino", 2 de 2 mostra "Treino de hoje concluído" | PASS |
+
+Telas conferidas: calendário e dia do Diário, Progressão, os três blocos do Início, detalhe em Treinos e a tela do treino (que exige todos os envios confirmados).
+
+### Lacunas, em ordem de impacto
+
+1. **Editar o treino muda o passado** (servidor, `api/routes/diary.py`, cálculo de `completed` contra o treino atual). Sonda: um dia concluído vira não concluído quando o professor acrescenta um exercício, e um dia incompleto vira concluído quando o exercício que faltava é removido. O critério não diz qual versão do treino vale. Decisão do responsável
+2. **Falhas que sobreviveram no app**: Treinos voltando à regra antiga (`training-detail.tsx:37`, A07), proteção do Diário usando `completed` (`removal.ts:33`, A17), "Últimos treinos" listando os só iniciados (`use-home.ts:81`, A19), ícone de incompleto trocado pelo de concluído (`week-card.tsx:84`, A15)
+3. **Sem `completed`, Treinos afirma que o treino está incompleto**: `training-detail.tsx:36-38` e `scheduled-dates.tsx:35-38`. Com uma cópia guardada antes da mudança (sem internet), ou um servidor antigo, um treino feito por inteiro mostra "Treino iniciado. Não pode ser removido.", e o Início oferece "Continuar treino" para o de hoje. Um texto que não afirme o que o app não sabe resolve
+4. **Falhas que sobreviveram no servidor**: treino sem exercícios contado como concluído, e contagem no lugar do conjunto de exercícios
+5. **Baixa**: o aparelho compara quantidades por data (`drafts-repo.ts:109-115`), não os exercícios do treino. Com 7 de 8 feitos, se o professor remove um dos feitos, o aparelho mostra concluído e o servidor não
+6. **Documentação**: DIARY-30 e DIARY-31 ainda falam só em datas concluídas (a Progressão agora abre também as iniciadas), a premissa de "concluído" deste spec e as de `diary-unschedule` e `training-adjustments` descrevem a regra antiga, e o `CLAUDE.md` ainda diz que a Progressão abre só as concluídas e cita o aviso antigo do dia
+
+### Sensor e gates
+
+App: 21 falhas, 17 mortas, 4 sobreviventes. Servidor: 6 falhas, 4 mortas, 2 sobreviventes. Cópias isoladas, removidas depois. App: typecheck 0, lint 0, 169 suítes e 2857 testes. Servidor: 389 testes e 42 subtestes aprovados.
+
+Falta testar no aparelho. O repositório do servidor registrou a publicação durante esta verificação, o que não conferi.

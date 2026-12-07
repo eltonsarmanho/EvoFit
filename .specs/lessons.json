@@ -3,7 +3,7 @@
   "promote_threshold": 2,
   "window_days": 45,
   "quarantine_threshold": 2,
-  "next_id": 79,
+  "next_id": 83,
   "lessons": [
     {
       "id": "L-001",
@@ -1410,6 +1410,78 @@
       ],
       "created": "2026-12-07T19:51:48Z",
       "last_seen": "2026-12-07T19:51:48Z"
+    },
+    {
+      "id": "L-079",
+      "key": "ac_gap::before writing a numeric exception into a criterion compute the real size of every element the exception names",
+      "text": "Before writing a numeric exception into a criterion, compute the real size of every element the exception names",
+      "signal": "ac_gap",
+      "scope": "specs accessibility touch-targets",
+      "status": "candidate",
+      "features": [
+        "hardening"
+      ],
+      "recurrence": 1,
+      "harmful": 0,
+      "evidence": [
+        "HARD-09 round 3: weekly chart columns are 16.6 to 18 dp at 90 days while the criterion exception promises 24 pt (specs accessibility touch-targets)"
+      ],
+      "created": "2026-12-07T20:17:44Z",
+      "last_seen": "2026-12-07T20:17:44Z"
+    },
+    {
+      "id": "L-080",
+      "key": "surviving_mutant::assert the announcement itself when a plain text is moved to the shared status component",
+      "text": "Assert the announcement itself when a plain text is moved to the shared status component",
+      "signal": "surviving_mutant",
+      "scope": "tests accessibility announcements",
+      "status": "candidate",
+      "features": [
+        "hardening"
+      ],
+      "recurrence": 1,
+      "harmful": 0,
+      "evidence": [
+        "H01 H02: StatusMessage replaced by Text in Garmin code prompt and personal data error, suite green (tests accessibility announcements)"
+      ],
+      "created": "2026-12-07T20:17:44Z",
+      "last_seen": "2026-12-07T20:17:44Z"
+    },
+    {
+      "id": "L-081",
+      "key": "surviving_mutant::when a rule is split into two server flags give each screen a case where the flags differ started but not completed",
+      "text": "When a rule is split into two server flags, give each screen a case where the flags differ (started but not completed)",
+      "signal": "surviving_mutant",
+      "scope": "tests diary completion-rule",
+      "status": "candidate",
+      "features": [
+        "diary-history"
+      ],
+      "recurrence": 1,
+      "harmful": 0,
+      "evidence": [
+        "DIARY-40 A07 A17 A19: Treinos, removal protection and recent list can use the old has_executions or completed field with suite green (tests diary completion-rule)"
+      ],
+      "created": "2026-12-07T20:17:44Z",
+      "last_seen": "2026-12-07T20:17:44Z"
+    },
+    {
+      "id": "L-082",
+      "key": "spec_precision_gap::a completion rule computed from editable definitions must say which version applies to past dates",
+      "text": "A completion rule computed from editable definitions must say which version applies to past dates",
+      "signal": "spec_precision_gap",
+      "scope": "specs backend history",
+      "status": "candidate",
+      "features": [
+        "diary-history"
+      ],
+      "recurrence": 1,
+      "harmful": 0,
+      "evidence": [
+        "DIARY-40: completed is computed against the current template, so editing a training rewrites past days (specs backend history)"
+      ],
+      "created": "2026-12-07T20:17:44Z",
+      "last_seen": "2026-12-07T20:17:44Z"
     }
   ]
 }

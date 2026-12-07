@@ -2,16 +2,114 @@
 
 **Data**: 2026-12-07
 **Specs**: `hardening/spec.md` (HARD-02 a HARD-11, HARD-13, HARD-14), `evolution-clarity/spec.md` (ECL-16), `home-dashboard/spec.md` (HOME-20, HOME-21)
-**Diff**: rodada 1 `cb49af0..995b58c`, rodada 2 `995b58c..42a8630`
+**Diff**: rodada 1 `cb49af0..995b58c`, rodada 2 `995b58c..42a8630`, rodada 3 `42a8630..5a9c05c` (commit `ef48b44` e a linha do calendário em lista em `5a9c05c`)
 **Verificador**: agente independente (quem verificou não escreveu o código)
 
 **Result**: FAIL
 
-Rodada 2 de no máximo 3. O bloqueante e as falhas altas da rodada 1 foram corrigidos no código, o gate está verde e as 16 falhas que tinham sobrevivido agora são mortas. A reprovação é estreita: o texto novo do HARD-09 não é cumprido pelo calendário em Android de 360 dp, 7 falhas novas ou estendidas sobreviveram ao sensor e um teste desta rodada falha ao acaso sob carga. Nada disso é bloqueante para o uso. Anúncios e foco continuam dependendo de confirmação com TalkBack e VoiceOver.
+Rodada 3 de 3, a última. Não achei defeito de comportamento novo. Os achados da rodada 2 foram corrigidos, salvo dois restos pequenos: o texto do HARD-09 promete 24 pt para as colunas dos gráficos, que em 90 dias têm menos que isso, e a correção do pedido do código do Garmin e do erro do Perfil não tem teste que a segure. Pelo limite de três rodadas, a decisão vai para o responsável. Nada aqui bloqueia o uso.
 
-Não julgados: HARD-01 (feito pelo responsável em aparelho) e HARD-12 (medição em aparelho).
+Não julgados: HARD-01 (feito pelo responsável em aparelho) e HARD-12 (medição em aparelho). A mudança DIARY-40, do mesmo commit `5a9c05c`, está em `diary-history/validation.md`.
 
 ---
+
+## Rodada 3: o que cada lacuna da rodada 2 virou
+
+| # | Lacuna da rodada 2 | Situação | Evidência |
+| - | ------------------ | -------- | --------- |
+| 1 | HARD-09 no calendário | Calendário resolvido, gráficos não | Exceção de 24 pt no critério. Os dias têm 43,4 dp em 360 dp. As colunas, ver abaixo. A linha em fonte grande usa `minTouch` (`day-cell.tsx:67`, H05 morta) |
+| 2 | Teste instável | Corrigido | `tests/ui/status-message.test.tsx` controla `requestAnimationFrame`. Nenhuma falha alheia em 33 execuções completas |
+| 3 | Código do Garmin e erro do Perfil mudos no TalkBack | Corrigido no código, sem teste | `connect-form.tsx` e `personal-data.tsx` usam `StatusMessage` (H01 e H02 sobreviveram) |
+| 4 | Anúncio de internet sem teste no layout | Corrigido | `tests/routes/tabs-layout.test.tsx`, N06 morta |
+| 5 | Sobreviventes M14b, N11, N14, N18, N19, N20 | Corrigido | As seis agora são mortas |
+| 6 | Perfil não repetia a mesma recusa | Corrigido | `edit-profile-form.tsx`, H03 e H04 mortas |
+| 7 | Comentário contrário à ordem dos anúncios | Corrigido o comentário | O corte do anúncio pelo foco segue só verificável em aparelho |
+
+## Rodada 3: o que resta
+
+### 1. HARD-09: colunas do gráfico semanal abaixo de 24 pt em 90 dias
+
+`components/charts/stacked-bars.tsx:67` e `:111` dividem a área em até 14 colunas com 2 de vão. Em um Android de 360 dp: 360 - 32 da tela - 26 do cartão - 44 do eixo = 258, o que dá de 16,6 a 18 dp por coluna. Mesmo em 430 pt ficam abaixo de 24. A própria `evolution-clarity/spec.md:46` estima cerca de 14 pt. Valor calculado pelos estilos, não medido.
+
+O uso está atendido: as setas "Semana anterior" e "Próxima semana" (44 pt e 48 dp) fazem o mesmo, o que a WCAG 2.5.8 aceita como controle equivalente. O que não vale é o texto do critério.
+
+Cenário: o responsável confia no critério e acredita que toda coluna tem 24 pt.
+
+Correção de uma frase, sem código: as colunas dos gráficos podem ser mais estreitas porque as setas de semana fazem o mesmo (WCAG 2.5.8, controle equivalente). O mínimo de 24 pt fica só para o calendário.
+
+### 2. Baixa: duas correções sem teste
+
+- `features/garmin/components/connect-form.tsx:115`: voltar ao `Text` com região viva mantém a suíte verde (H01)
+- `features/profile/components/personal-data.tsx:21`: trocar o `StatusMessage` por `Text` mantém a suíte verde (H02)
+
+Cenário: uma mudança futura devolve o silêncio no TalkBack ou no VoiceOver sem aviso do gate.
+
+## Rodada 3: sensor e gate
+
+Cópia isolada de `5a9c05c`, suíte completa a cada falha.
+
+| Falhas | Alvo | Resultado |
+| ------ | ---- | --------- |
+| M14b, N06, N11, N14, N18, N19, N20 | As sete sobreviventes da rodada 2 | Mortas |
+| H03, H04, H05 | Recusa repetida no Perfil e alvo da linha do calendário | Mortas |
+| H01, H02 | `StatusMessage` no Garmin e nos dados pessoais | **Sobreviveram** |
+
+**Falhas injetadas**: 12. **Mortas**: 10. **Sobreviventes**: 2.
+
+- **Comando**: `npm run typecheck && npm run lint && npm test`
+- **Saída**: 0. 169 suítes e 2857 testes aprovados, nenhum falho nem ignorado
+- **Integridade**: os testes reescritos no intervalo são os da regra antiga de "concluído", trocada pela DIARY-40
+- A árvore real estava limpa antes do sensor. Só os dois relatórios e o registro de lições foram escritos
+
+---
+
+## Critérios (situação atual)
+
+Caminhos de teste relativos a `tests/`.
+
+| ID | Resultado esperado | Evidência e asserção | Situação |
+| -- | ------------------ | -------------------- | -------- |
+| HARD-02 | Build sem `https` falha dizendo o motivo | `build-guards.test.ts:26` `toThrow('https://')`, `:83` ao carregar a configuração | PASS |
+| HARD-03 | Sem segredo no pacote nem endereço de produção | `build-guards.test.ts:41` e `:46` | PASS |
+| HARD-04 | "Algo deu errado." com "Tentar de novo", sem apagar rascunho nem fila | `routes/error-boundary.test.tsx`, agora também o anúncio | PASS |
+| HARD-05 | Nenhum log sensível fora do desenvolvimento | `build-guards.test.ts:54` | PASS |
+| HARD-06 | Em 200%, texto legível e ações alcançáveis | `ui/large-font.test.tsx`, `routes/training-route.test.tsx` (telas de estado rolam, M29 morta) | PASS no que o Jest alcança, layout só em aparelho |
+| HARD-07 | Nome, papel, estado e o resultado de salvar, remover, sincronizar e enviar | `training/exercise-card.test.tsx:408`, `ui/status-message.test.tsx:22` e `:34`, `routes/evolucao.test.tsx:401`, `training/training-detail.test.tsx:267` | PASS no que o código e o Jest alcançam. Falta TalkBack e VoiceOver |
+| HARD-08 | 4,5:1 em texto e 3:1 em ícones e barras | `ui/contrast.test.ts:33` e `:37`, `ui/stacked-bars.test.tsx` separação dos segmentos | PASS |
+| HARD-09 | 44 pt no iOS e 48 dp no Android | `ui/accessible-controls.test.tsx:20` e `:55`, `training/day-picker.test.tsx:126`, `diary/progression-list.test.tsx:247` | **Falha** no texto do critério para as colunas dos gráficos (rodada 3, item 1). Botões, linhas e calendário atendem |
+| HARD-10 | Cada aba sem internet com cópia ou mensagem | `integration/offline-tabs.test.tsx` | PASS |
+| HARD-11 | Pendentes enviados quando a conexão volta | `integration/training-journeys.test.tsx` | PASS |
+| HARD-13 | Roteiro cobre os cinco passos e falha se um falhar | `build-guards.test.ts:66-70`. Não executado | Não verificável aqui |
+| HARD-14 | README com instalar, rodar, testar e gerar o build | `README.md:5`, `:16`, `:24`, `:41` | PASS |
+| ECL-16 | Seletor nativo de data, sem dia futuro | `ui/date-field.test.tsx:21-25` e `:34-39` | PASS |
+| HOME-20 | "Professor responsável: <nome>", e nada sem nome | `routes/home.test.tsx:300`, `:314`, `:325` | PASS |
+| HOME-21 | Puxar sincroniza os relógios sem esperar uma hora e sem segurar o indicador | `routes/home.test.tsx:356-358`, `garmin/auto-sync.test.tsx:113` e `:124`, `profile/polar-auto-sync.test.ts:77` e `:81` | PASS |
+
+## Só um aparelho confirma
+
+1. TalkBack e VoiceOver: login, salvar, remover, sincronizar, enviar, descanso, internet e o pedido do código do Garmin
+2. A ordem entre o anúncio do envio e o foco no próximo exercício
+3. "Atualizar" no rotor do VoiceOver e no menu do TalkBack, e o foco nos títulos dos formulários
+4. Fonte em 200% no menor aparelho, calendário em lista e círculos da semana
+5. Largura dos dias do calendário, campo de texto e controle de data
+6. Seletor de data nas duas plataformas
+7. Roteiro Maestro, duas vezes seguidas
+8. Gráficos em escala de cinza e legenda tracejada
+
+## Rastreabilidade sugerida
+
+| Requisito | Situação |
+| --------- | -------- |
+| HARD-02, 03, 04, 05, 08, 10, 11, 14, ECL-16, HOME-20, HOME-21 | Verificado |
+| HARD-06, 07, 13 | Implementado, falta aparelho |
+| HARD-09 | Precisa ajustar uma frase do critério |
+| HARD-01, 12 | Fora desta verificação |
+
+---
+
+# Histórico: rodada 2 (`995b58c..42a8630`)
+
+Reprovada pelo HARD-09 no calendário, por 7 falhas sobreviventes e por um teste instável. As linhas citadas são as daquele commit.
 
 ## Rodada 2: o que cada achado da rodada 1 virou
 
@@ -112,53 +210,9 @@ Cópia isolada de `42a8630`, suíte completa a cada falha. Referência: 2841 apr
 
 ---
 
-## Critérios (situação atual)
-
-Caminhos de teste relativos a `tests/`.
-
-| ID | Resultado esperado | Evidência e asserção | Situação |
-| -- | ------------------ | -------------------- | -------- |
-| HARD-02 | Build sem `https` falha dizendo o motivo | `build-guards.test.ts:26` `toThrow('https://')`, `:83` ao carregar a configuração | PASS |
-| HARD-03 | Sem segredo no pacote nem endereço de produção | `build-guards.test.ts:41` e `:46` | PASS |
-| HARD-04 | "Algo deu errado." com "Tentar de novo", sem apagar rascunho nem fila | `routes/error-boundary.test.tsx`, agora também o anúncio | PASS |
-| HARD-05 | Nenhum log sensível fora do desenvolvimento | `build-guards.test.ts:54` | PASS |
-| HARD-06 | Em 200%, texto legível e ações alcançáveis | `ui/large-font.test.tsx`, `routes/training-route.test.tsx` (telas de estado rolam, M29 morta) | PASS no que o Jest alcança, layout só em aparelho |
-| HARD-07 | Nome, papel, estado e o resultado de salvar, remover, sincronizar e enviar | `training/exercise-card.test.tsx:408`, `ui/status-message.test.tsx:22` e `:34`, `routes/evolucao.test.tsx:401`, `training/training-detail.test.tsx:267` | PASS no que o código e o Jest alcançam, com as lacunas 3 a 7. Falta TalkBack e VoiceOver |
-| HARD-08 | 4,5:1 em texto e 3:1 em ícones e barras | `ui/contrast.test.ts:33` e `:37`, `ui/stacked-bars.test.tsx` separação dos segmentos | PASS |
-| HARD-09 | 44 pt no iOS e 48 dp no Android | `ui/accessible-controls.test.tsx:20` e `:55`, `training/day-picker.test.tsx:126`, `diary/progression-list.test.tsx:247` | **Falha** no calendário (lacuna 1) |
-| HARD-10 | Cada aba sem internet com cópia ou mensagem | `integration/offline-tabs.test.tsx` | PASS |
-| HARD-11 | Pendentes enviados quando a conexão volta | `integration/training-journeys.test.tsx` | PASS |
-| HARD-13 | Roteiro cobre os cinco passos e falha se um falhar | `build-guards.test.ts:66-70`. Não executado | Não verificável aqui |
-| HARD-14 | README com instalar, rodar, testar e gerar o build | `README.md:5`, `:16`, `:24`, `:41` | PASS |
-| ECL-16 | Seletor nativo de data, sem dia futuro | `ui/date-field.test.tsx:21-25` e `:34-39` | PASS |
-| HOME-20 | "Professor responsável: <nome>", e nada sem nome | `routes/home.test.tsx:300`, `:314`, `:325` | PASS |
-| HOME-21 | Puxar sincroniza os relógios sem esperar uma hora e sem segurar o indicador | `routes/home.test.tsx:356-358`, `garmin/auto-sync.test.tsx:113` e `:124`, `profile/polar-auto-sync.test.ts:77` e `:81` | PASS |
-
-## Só um aparelho confirma
-
-1. TalkBack e VoiceOver: login, salvar, remover, sincronizar, enviar, descanso, internet e o pedido do código do Garmin
-2. A ordem entre o anúncio do envio e o foco no próximo exercício (lacuna 7)
-3. "Atualizar" no rotor do VoiceOver e no menu do TalkBack, e o foco nos títulos dos formulários
-4. Fonte em 200% no menor aparelho, calendário em lista e círculos da semana
-5. Largura dos dias do calendário, campo de texto e controle de data
-6. Seletor de data nas duas plataformas
-7. Roteiro Maestro, duas vezes seguidas
-8. Gráficos em escala de cinza e legenda tracejada
-
-## Rastreabilidade sugerida
-
-| Requisito | Situação |
-| --------- | -------- |
-| HARD-02, 03, 04, 05, 08, 10, 11, 14, ECL-16, HOME-20, HOME-21 | Verificado |
-| HARD-06, 07, 13 | Implementado, falta aparelho |
-| HARD-09 | Precisa de correção ou de exceção no critério |
-| HARD-01, 12 | Fora desta verificação |
-
----
-
 # Histórico: rodada 1 (`cb49af0..995b58c`)
 
-Texto original da rodada 1, com a reprovação pelo HARD-07: pela leitura do React Native instalado, o componente que falava resultados não existia na árvore nativa do Android, e o resultado do envio não era anunciado. As linhas citadas abaixo são as daquele commit. O que cada achado virou está na tabela da rodada 2.
+Texto original da rodada 1, com a reprovação pelo HARD-07: pela leitura do React Native instalado, o componente que falava resultados não existia na árvore nativa do Android, e o resultado do envio não era anunciado. As linhas citadas abaixo são as daquele commit. O que cada achado virou está nas tabelas das rodadas 2 e 3.
 
 ## Lacunas da rodada 1
 
