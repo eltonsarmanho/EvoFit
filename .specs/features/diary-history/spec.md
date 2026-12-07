@@ -167,7 +167,7 @@ Pedido do responsável após testar o APK: com 7 de 8 exercícios marcados, o di
 
 **Acceptance Criteria**:
 
-1. The system SHALL tratar uma data como concluída somente WHEN todos os exercícios do treino foram concluídos: o servidor informa `completed` na data, ou o aparelho concluiu tantos exercícios quanto `exercise_count`. A regra vale no calendário, no Início, em Treinos e em Progressão. Um treino só iniciado continua protegido contra remoção.  <!-- DIARY-40 -->
+1. The system SHALL tratar uma data como concluída somente WHEN todos os exercícios do treino foram concluídos: o servidor informa `completed` na data, ou, enquanto houver registros da data esperando envio, o aparelho concluiu tantos exercícios quanto `exercise_count` (DONE-02). A regra vale no calendário, no Início, em Treinos e em Progressão. Um treino só iniciado continua protegido contra remoção.  <!-- DIARY-40 -->
 
 ---
 

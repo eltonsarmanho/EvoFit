@@ -248,6 +248,15 @@ describe('DIARY-06, DIARY-13: concluded dates', () => {
     expect(screen.getByRole('button', { name: 'quarta-feira, 2 de dezembro de 2026, Treino A, Treino concluído, Zona 3' })).toBeTruthy();
   });
 
+  it('DONE-06: marks a date the calendar records as completed, with no active cycle', async () => {
+    getCycles.mockResolvedValue([]);
+    getMonth.mockResolvedValue({ days: [{ date: '2026-12-02', scheduled_training: 'Treino A', completed: true }] });
+    await open();
+
+    await waitFor(() => expect(checks()).toHaveLength(1));
+    expect(screen.getByRole('button', { name: /2 de dezembro de 2026, Treino A, Treino concluído/ })).toBeTruthy();
+  });
+
   it('a failed cycle-trainings shows the grid without checks and without an error message', async () => {
     getCycles.mockRejectedValue(new AppApiError('http', { status: 500 }));
     await open();

@@ -11,7 +11,10 @@ const mockUseProgression = jest.fn((dates: readonly string[]) => {
   return mockProgression;
 });
 
-jest.mock('@/features/training/use-local-concluded-dates', () => ({ useLocalConcludedCounts: () => mockLocal }));
+jest.mock('@/features/training/use-local-concluded-dates', () => ({
+  useLocalConcludedCounts: () => mockLocal,
+  useLocalConcludedDates: () => new Set(mockLocal.keys()),
+}));
 jest.mock('@/features/diary/use-progression', () => ({ useProgression: (dates: readonly string[]) => mockUseProgression(dates) }));
 
 const progressionOf = (overrides: Partial<Progression> = {}): Progression => ({

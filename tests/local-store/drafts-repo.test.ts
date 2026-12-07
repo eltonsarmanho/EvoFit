@@ -1,3 +1,4 @@
+import { enqueue, markAttention } from '@/services/local-store/outbox-repo';
 import {
   concludedDraftCounts,
   concludedDraftDates,
@@ -179,7 +180,20 @@ describe('deleteDraft (TRAIN-31)', () => {
 });
 
 describe('concludedDraftCounts (DIARY-40)', () => {
-  it('counts the concluded exercises per date, of that user only', async () => {
+  const queue = (user: string, exercise: number, schedule = 10) =>
+    enqueue(db, user, { schedule_id: schedule, exercise_id: exercise, payload: '{}', now: 1 });
+
+  it('counts nothing once everything was sent, or when the server refused it (DONE-02)', async () => {
+    await upsertDraft(db, 'u1', draft({ exercise_id: 1, workout_date: '2026-12-07', concluded_version: 1 }));
+    expect([...(await concludedDraftCounts(db, 'u1'))]).toEqual([]);
+
+    await queue('u1', 1);
+    await markAttention(db, 'u1', 10, 1, 409);
+    expect([...(await concludedDraftCounts(db, 'u1'))]).toEqual([]);
+  });
+
+  it('counts the concluded exercises per date with records waiting, of that user only', async () => {
+    await queue('u1', 1);
     await upsertDraft(db, 'u1', draft({ exercise_id: 1, workout_date: '2026-12-07', concluded_version: 1 }));
     await upsertDraft(db, 'u1', draft({ exercise_id: 2, workout_date: '2026-12-07', concluded_version: 3 }));
     await upsertDraft(db, 'u1', draft({ exercise_id: 3, workout_date: '2026-12-07', concluded_version: 0 }));

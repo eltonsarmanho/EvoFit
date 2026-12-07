@@ -7,7 +7,7 @@ import { StaleLabel } from '@/features/diary/components/stale-label';
 import { doneCount, doneDates, type LocalCounts } from '@/features/diary/domain/done-dates';
 import { useProgression } from '@/features/diary/use-progression';
 import { formatBrDate } from '@/features/training/domain/dates';
-import { useLocalConcludedCounts } from '@/features/training/use-local-concluded-dates';
+import { useLocalConcludedCounts, useLocalConcludedDates } from '@/features/training/use-local-concluded-dates';
 import type { CycleTraining, CycleTrainings } from '@/services/endpoints/diary';
 import { minTouch } from '@/theme/tokens';
 import { useTheme } from '@/theme/use-theme';
@@ -47,13 +47,14 @@ export function ProgressionList({ cycles }: ProgressionListProps) {
 }
 
 function TrainingProgression({ training, local }: { training: CycleTraining; local: LocalCounts }) {
+  const onDevice = useLocalConcludedDates();
   const { colors, spacing, radius, typography } = useTheme();
   const [open, setOpen] = useState(false);
   const [attempt, setAttempt] = useState(0);
   const label = `${training.name} — ${doneCount(training, local)} de ${training.scheduled_count} concluídos`;
   // An unfinished session counts as not concluded, but the loads registered in it are shown.
   const recorded = (training.scheduled_dates ?? [])
-    .filter((entry) => entry.has_executions || local.has(entry.date))
+    .filter((entry) => entry.has_executions || onDevice.has(entry.date))
     .map((entry) => entry.date);
 
   return (

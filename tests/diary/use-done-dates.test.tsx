@@ -7,6 +7,7 @@ import { AppApiError } from '@/services/api/errors';
 import { getCycleTrainings, type CycleTrainings } from '@/services/endpoints/diary';
 import { upsertDraft } from '@/services/local-store/drafts-repo';
 import { migrate } from '@/services/local-store/migrations';
+import { enqueue } from '@/services/local-store/outbox-repo';
 
 import { createSqliteDb, type TestDb } from '../support/sqlite-db';
 import { unrefQueryTimers } from '../support/unref-query-timers';
@@ -28,6 +29,10 @@ jest.mock('@/services/endpoints/diary', () => ({
 }));
 
 const getCycles = jest.mocked(getCycleTrainings);
+
+/** A record of `schedule_id` still waiting to be sent. */
+const waiting = (scheduleId: number) =>
+  enqueue(mockDb, '7', { schedule_id: scheduleId, exercise_id: 99, payload: '{}', now: 1 });
 
 function cycles(dates?: { date: string; has_executions: boolean; completed?: boolean }[]): CycleTrainings {
   return [
@@ -95,6 +100,7 @@ describe('DIARY-06: server and device dates', () => {
     await upsertDraft(mockDb, '7', draft('2026-12-05', 1, 2));
     await upsertDraft(mockDb, '7', draft('2026-12-06', 1, 3));
     await upsertDraft(mockDb, '7', draft('2026-12-06', 0, 4));
+    await waiting(10);
 
     const { result } = await renderHook(() => useDoneDates(), { wrapper });
 
@@ -107,10 +113,23 @@ describe('DIARY-06: server and device dates', () => {
     getCycles.mockResolvedValue(cycles([{ date: '2026-12-09', has_executions: false, completed: false }]));
     await upsertDraft(mockDb, '7', draft('2026-12-09', 1));
     await upsertDraft(mockDb, '7', draft('2026-12-09', 1, 2));
+    await waiting(10);
 
     const { result } = await renderHook(() => useDoneDates(), { wrapper });
 
     await waitFor(() => expect(result.current?.has('2026-12-09')).toBe(true));
+  });
+
+  it('DONE-02: once everything was sent, a date the server calls unfinished is not concluded', async () => {
+    getCycles.mockResolvedValue(cycles([{ date: '2026-12-09', has_executions: true, completed: false }]));
+    await upsertDraft(mockDb, '7', draft('2026-12-09', 1));
+    await upsertDraft(mockDb, '7', draft('2026-12-09', 1, 2));
+
+    const { result } = await renderHook(() => useDoneDates(), { wrapper });
+
+    await waitFor(() => expect(result.current).not.toBeNull());
+    await waitFor(() => expect(client.isFetching()).toBe(0));
+    expect([...(result.current ?? [])]).toEqual([]);
   });
 });
 

@@ -105,11 +105,17 @@ export async function concludedDraftDates(db: LocalDb, userId: string): Promise<
   return rows.map((row) => row.workout_date);
 }
 
-/** How many exercises `userId` concluded, per workout date (DIARY-40). */
+/**
+ * How many exercises `userId` concluded, per workout date that still has records waiting to be sent (DIARY-40).
+ * Once the server has them all, only its own conclusion counts (DONE-02). A refused record is not waiting.
+ */
 export async function concludedDraftCounts(db: LocalDb, userId: string): Promise<Map<string, number>> {
   const rows = await db.all<{ workout_date: string; total: number }>(
-    'SELECT workout_date, COUNT(*) AS total FROM drafts WHERE user_id = ? AND concluded_version > 0 GROUP BY workout_date',
-    [userId],
+    `SELECT workout_date, COUNT(*) AS total FROM drafts
+     WHERE user_id = ? AND concluded_version > 0
+       AND schedule_id IN (SELECT schedule_id FROM outbox WHERE user_id = ? AND status <> 'attention')
+     GROUP BY workout_date`,
+    [userId, userId],
   );
   return new Map(rows.map((row) => [row.workout_date, row.total]));
 }

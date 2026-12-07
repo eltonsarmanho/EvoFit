@@ -73,6 +73,11 @@ describe('getCalendarMonth (DIARY-01, DIARY-08)', () => {
     expect(JSON.stringify(result)).not.toContain('#ff0000');
   });
 
+  it('keeps the recorded conclusion of a date (DONE-06)', async () => {
+    fake.on('GET', '/diary/calendar/month', { data: { days: [{ date: '2026-12-02', completed: true }] } });
+    expect((await getCalendarMonth(2026, 12)).days[0].completed).toBe(true);
+  });
+
   it('keeps only the used summary fields', async () => {
     fake.on('GET', '/diary/calendar/month', { data: monthBody });
     const result = await getCalendarMonth(2026, 12);
