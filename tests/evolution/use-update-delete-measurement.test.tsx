@@ -205,7 +205,7 @@ describe.each(ACTIONS)('$name a measurement (ECL-10, ECL-12..15)', ({ mock, succ
       failReload();
     });
 
-    expect(reader.result.current.data!.data.measurements).not.toEqual(before.measurements);
+    expect(client.getQueryData<{ data: BodyHistory }>(["body-composition", "history"])!.data.measurements).not.toEqual(before.measurements);
     expect(await getResponse(mockDb, '7', 'body-composition:history')).toBeNull();
   });
 
@@ -234,7 +234,7 @@ describe.each(ACTIONS)('$name a measurement (ECL-10, ECL-12..15)', ({ mock, succ
       failReload();
     });
 
-    expect(reader.result.current.data!.data.measurements).not.toEqual(before.measurements);
+    expect(client.getQueryData<{ data: BodyHistory }>(["body-composition", "history"])!.data.measurements).not.toEqual(before.measurements);
     expect(await getResponse(mockDb, '7', 'body-composition:history')).toBeNull();
   });
 
