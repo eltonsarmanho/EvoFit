@@ -82,13 +82,13 @@ A conclusão de uma data é recalculada comparando os registros com o treino com
 
 | Requirement ID | Story | Phase | Status |
 | -------------- | ----- | ----- | ------ |
-| DONE-01 | P1: Permanente | Execute | Implemented (não publicado) |
-| DONE-02 | P1: Permanente | Execute | Implemented (não publicado) |
-| DONE-03 | P1: Permanente | Execute | Implemented (não publicado) |
-| DONE-04 | P1: Permanente | Execute | Implemented (não publicado) |
-| DONE-05 | P1: Permanente | Execute | Implemented (não publicado) |
-| DONE-06 | P1: Permanente | Execute | Implemented (não publicado) |
-| DONE-07 | P1: Permanente | Execute | Implemented (não publicado) |
+| DONE-01 | P1: Permanente | Execute | Verified (servidor publicado em 2026-12-07) |
+| DONE-02 | P1: Permanente | Execute | Verified (servidor publicado em 2026-12-07) |
+| DONE-03 | P1: Permanente | Execute | Verified (servidor publicado em 2026-12-07) |
+| DONE-04 | P1: Permanente | Execute | Verified (servidor publicado em 2026-12-07) |
+| DONE-05 | P1: Permanente | Execute | Verified (servidor publicado em 2026-12-07) |
+| DONE-06 | P1: Permanente | Execute | Verified (servidor publicado em 2026-12-07) |
+| DONE-07 | P1: Permanente | Execute | Verified (servidor publicado em 2026-12-07) |
 
 **Coverage:** 7 total, 7 mapped to tasks, 0 unmapped
 
