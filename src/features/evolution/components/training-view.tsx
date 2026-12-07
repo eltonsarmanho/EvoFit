@@ -15,11 +15,14 @@ import {
   latestLoad,
   loadStatusText,
   loadSummary,
+  weekDetail,
   weeklyStacks,
   weeklySummary,
 } from "@/features/evolution/domain/charts";
+import { zoneTitle } from "@/features/evolution/domain/copy";
 import { formatDate, formatNumber } from "@/features/evolution/domain/format";
 import { PERIODS, type TrainingReads } from "@/features/evolution/queries";
+import { localIsoDate } from "@/features/training/domain/dates";
 import type { Sourced } from "@/features/training/queries";
 import type { ThemeColors } from "@/theme/tokens";
 import { useTheme } from "@/theme/use-theme";
@@ -162,6 +165,7 @@ export function TrainingView({ days, onChangeDays, reads }: TrainingViewProps) {
     shown?.read.source === "cache" ? [shown.read.fetchedAt] : [],
   );
   const stale = copies.length > 0 ? Math.min(...copies) : null;
+  const today = localIsoDate(new Date());
   const reload = () =>
     void Promise.allSettled(
       [reads.load, reads.intensity, reads.weekly].map((read) => read.refetch()),
@@ -214,9 +218,11 @@ export function TrainingView({ days, onChangeDays, reads }: TrainingViewProps) {
                     },
                   ]}
                   accessibilityLabel={loadSummary(data.data, period)}
-                  formatValue={(value) => formatNumber(value)}
+                  formatValue={(value) => formatNumber(value, 0)}
                   formatDate={formatDate}
                   includeZero
+                  integerAxis
+                  unit="pontos de esforço"
                 />
                 <View style={{ gap: spacing.xs }}>
                   <View style={[styles.statusRow, { gap: spacing.sm }]}>
@@ -290,14 +296,17 @@ export function TrainingView({ days, onChangeDays, reads }: TrainingViewProps) {
                   key: stack.date,
                   label: formatDate(stack.date),
                   total: stack.total,
+                  accessibilityLabel: weekDetail(stack, today).accessibilityLabel,
                   segments: stack.segments.map((segment) => ({
                     key: String(segment.zone),
-                    label: segment.label,
+                    label: zoneTitle(segment.zone),
                     value: segment.value,
                     color: zoneColor(segment.zone),
                   })),
                 }))}
-                formatValue={(value) => formatNumber(value)}
+                formatValue={(value) => formatNumber(value, 0)}
+                unit="pontos de esforço"
+                axisCaption="semana de"
               />
             ),
           };

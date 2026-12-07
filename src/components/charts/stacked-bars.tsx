@@ -1,92 +1,172 @@
-import { Text, View } from 'react-native';
+import { useState } from 'react';
+import { PixelRatio, Pressable, Text, View, type LayoutChangeEvent } from 'react-native';
 
 import type { ThemeColors } from '@/theme/tokens';
 import { useTheme } from '@/theme/use-theme';
 
+import { integerTicks } from './scale';
+
 export type StackSegment = { key: string; label: string; value: number; color: keyof ThemeColors };
 export type StackColumn = {
   key: string;
-  /** Text under the column, such as the week start date. */
+  /** Under the column, below the axis caption: the week start date (ECL-05). */
   label: string;
   total: number;
+  /** Read in place of the column: the full term, the value and its unit (ECL-07). */
+  accessibilityLabel: string;
   /** Bottom to top, in the order given; zero segments are not drawn. */
   segments: StackSegment[];
 };
 
 type StackedBarsProps = {
   columns: StackColumn[];
+  /** Text of the axis marks. */
   formatValue: (value: number) => string;
+  /** What the axis measures, written above it (ECL-05). */
+  unit: string;
+  /** First line of each date under the axis, such as `semana de` (ECL-05). */
+  axisCaption: string;
+  /** Index of the selected column; it is drawn with an outline and a filled background, not only a color (ECL-06). */
+  selectedIndex?: number;
+  onSelect?: (index: number) => void;
 };
 
 const AREA_HEIGHT = 140;
 const MIN_COLUMN_HEIGHT = 4;
-/** Most columns that keep a label and a total of their own; beyond that only every Nth column writes them. */
-const MAX_LABELED = 6;
-/** Keeps the line height of a label that is not written. */
-const HIDDEN = '\u00A0';
-/** Width of a label written beside its column when columns are thinned, wider than the column itself. */
-const THIN_LABEL_WIDTH = 56;
+const AXIS_WIDTH = 40;
+const DEFAULT_PLOT_WIDTH = 240;
+/** Width a date label needs (`semana de`), before the font scale. */
+const LABEL_WIDTH = 64;
+/** Columns above this get a thinner gap so 14 weeks still fit. */
+const MANY_COLUMNS = 8;
 
 /**
- * One column per week with its segments by zone, the total on top and a text legend (EVO-04, EVO-07). With
- * more than `MAX_LABELED` columns only every Nth writes its label and total, so none is cut short (EVO-18);
- * every column keeps its full text for the screen reader.
+ * One column per week with its segments by zone, a value axis with three whole-number marks and its unit, and the
+ * week start under the columns (ECL-05). No number is written over a bar: the dates are thinned by the width they
+ * need, so none overlaps or is cut at 7, 30 or 90 days. A column is a button that selects the week (ECL-06); every
+ * column keeps its full text for the screen reader (ECL-07).
  */
-export function StackedBars({ columns, formatValue }: StackedBarsProps) {
+export function StackedBars({ columns, formatValue, unit, axisCaption, selectedIndex, onSelect }: StackedBarsProps) {
   const { colors, spacing, radius, typography } = useTheme();
+  const [plotWidth, setPlotWidth] = useState(DEFAULT_PLOT_WIDTH);
+  const onLayout = (event: LayoutChangeEvent) =>
+    setPlotWidth(Math.round(event.nativeEvent.layout.width) || DEFAULT_PLOT_WIDTH);
+
   const max = Math.max(0, ...columns.map((column) => column.total));
+  const axis = integerTicks(0, max, 3);
   const legend = new Map<string, StackSegment>();
   for (const column of columns) for (const segment of column.segments) legend.set(segment.label, segment);
   const legendItems = [...legend.values()].sort((a, b) => a.label.localeCompare(b.label));
-  const step = Math.ceil(columns.length / MAX_LABELED);
-  const thinned = step > 1;
-  // A thinned label starts at its column and may be wider than it; a hidden one keeps the line so heights match.
-  const textStyle = thinned ? { width: THIN_LABEL_WIDTH, alignSelf: 'flex-start' as const } : undefined;
+
+  const gap = columns.length > MANY_COLUMNS ? 2 : spacing.xs;
+  const pitch = (plotWidth + gap) / Math.max(1, columns.length);
+  const fontScale = Math.max(1, PixelRatio.getFontScale());
+  const labelWidth = LABEL_WIDTH * fontScale;
+  const axisHeight = Math.ceil(typography.caption.fontSize * 2.6 * fontScale);
+  const step = Math.max(1, Math.ceil((labelWidth + gap) / pitch));
+  const written = columns.flatMap((_, index) =>
+    index % step === 0 && index * pitch + labelWidth <= plotWidth ? [index] : [],
+  );
+  const y = (value: number) => AREA_HEIGHT - (value / axis.max) * AREA_HEIGHT;
 
   return (
     <View style={{ gap: spacing.md }}>
-      <View style={{ flexDirection: 'row', alignItems: 'flex-end', gap: spacing.xs }}>
-        {columns.map((column, index) => {
-          const written = index % step === 0;
-          const height = max > 0 ? (column.total / max) * AREA_HEIGHT : 0;
-          const parts = column.segments.map((segment) => `${segment.label}: ${formatValue(segment.value)}`);
-          return (
-            <View
-              key={column.key}
-              accessible
-              accessibilityLabel={`${column.label}: ${formatValue(column.total)}${parts.length > 0 ? `. ${parts.join('; ')}` : ''}`}
-              style={{ flex: 1, alignItems: 'center', gap: spacing.xs }}
-            >
-              <Text style={[typography.caption, { color: colors.text }, textStyle]} numberOfLines={1}>
-                {written ? formatValue(column.total) : HIDDEN}
-              </Text>
-              <View
-                testID={`stack-${column.key}`}
-                style={{
-                  alignSelf: 'stretch',
-                  height,
-                  minHeight: column.total > 0 ? MIN_COLUMN_HEIGHT : 0,
-                  flexDirection: 'column-reverse',
-                  borderRadius: radius.sm,
-                  overflow: 'hidden',
-                }}
+      <View style={{ gap: spacing.sm }}>
+        <Text style={[typography.caption, { color: colors.textMuted }]}>{unit}</Text>
+        <View style={{ flexDirection: 'row', gap: spacing.xs }}>
+          <View style={{ width: AXIS_WIDTH, height: AREA_HEIGHT }}>
+            {axis.ticks.map((tick) => (
+              <Text
+                key={tick}
+                testID="y-label"
+                style={[
+                  typography.caption,
+                  { color: colors.textMuted, position: 'absolute', right: 0, top: y(tick) - typography.caption.fontSize / 2 - 2 },
+                ]}
               >
-                {column.segments
-                  .filter((segment) => segment.value > 0)
-                  .map((segment) => (
-                    <View
-                      key={segment.key}
-                      testID={`segment-${column.key}-${segment.key}`}
-                      style={{ height: (segment.value / max) * AREA_HEIGHT, minHeight: 2, backgroundColor: colors[segment.color] }}
-                    />
-                  ))}
-              </View>
-              <Text style={[typography.caption, { color: colors.textMuted }, textStyle]} numberOfLines={1}>
-                {written ? column.label : HIDDEN}
+                {formatValue(tick)}
               </Text>
+            ))}
+          </View>
+          <View style={{ flex: 1 }} onLayout={onLayout}>
+            <View style={{ height: AREA_HEIGHT }}>
+              {axis.ticks.map((tick) => (
+                <View
+                  key={tick}
+                  style={{ position: 'absolute', left: 0, right: 0, top: y(tick), height: 1, backgroundColor: colors.border }}
+                />
+              ))}
+              <View style={{ flexDirection: 'row', alignItems: 'flex-end', height: AREA_HEIGHT, gap }}>
+                {columns.map((column, index) => {
+                  const selected = index === selectedIndex;
+                  const height = max > 0 ? (column.total / axis.max) * AREA_HEIGHT : 0;
+                  return (
+                    <Pressable
+                      key={column.key}
+                      testID={`column-${column.key}`}
+                      accessibilityRole="button"
+                      accessibilityLabel={column.accessibilityLabel}
+                      accessibilityState={{ selected }}
+                      disabled={!onSelect}
+                      onPress={() => onSelect?.(index)}
+                      style={{
+                        flex: 1,
+                        height: AREA_HEIGHT,
+                        justifyContent: 'flex-end',
+                        borderRadius: radius.sm,
+                        backgroundColor: selected ? colors.surfaceMuted : undefined,
+                        outlineWidth: selected ? 2 : 0,
+                        outlineColor: colors.text,
+                        outlineStyle: 'solid',
+                      }}
+                    >
+                      <View
+                        testID={`stack-${column.key}`}
+                        style={{
+                          height,
+                          minHeight: column.total > 0 ? MIN_COLUMN_HEIGHT : 0,
+                          flexDirection: 'column-reverse',
+                          borderRadius: radius.sm,
+                          overflow: 'hidden',
+                        }}
+                      >
+                        {column.segments
+                          .filter((segment) => segment.value > 0)
+                          .map((segment) => (
+                            <View
+                              key={segment.key}
+                              testID={`segment-${column.key}-${segment.key}`}
+                              style={{
+                                height: (segment.value / axis.max) * AREA_HEIGHT,
+                                minHeight: 2,
+                                backgroundColor: colors[segment.color],
+                              }}
+                            />
+                          ))}
+                      </View>
+                    </Pressable>
+                  );
+                })}
+              </View>
             </View>
-          );
-        })}
+            <View
+              accessibilityElementsHidden
+              importantForAccessibility="no-hide-descendants"
+              style={{ height: axisHeight, marginTop: spacing.xs }}
+            >
+              {written.map((index) => (
+                <View
+                  key={columns[index].key}
+                  testID={`x-label-${columns[index].key}`}
+                  style={{ position: 'absolute', top: 0, left: index * pitch, width: labelWidth }}
+                >
+                  <Text style={[typography.caption, { color: colors.textMuted }]}>{axisCaption}</Text>
+                  <Text style={[typography.caption, { color: colors.textMuted }]}>{columns[index].label}</Text>
+                </View>
+              ))}
+            </View>
+          </View>
+        </View>
       </View>
       <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: spacing.md }}>
         {legendItems.map((item) => (

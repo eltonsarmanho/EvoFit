@@ -139,16 +139,16 @@ T8 → T9
 
 **Done when**:
 
-- [ ] Marcas inteiras e unidade visível no Y dos dois gráficos
-- [ ] Nenhum texto numérico sobre as barras em 7, 30 e 90 dias; eixo X com início da semana
-- [ ] Tocar numa barra chama `onSelect(index)`; a selecionada tem `selected` e destaque não só de cor
-- [ ] Sem cor literal no código-fonte
-- [ ] Gate (quick) e commit atômico, sem push
+- [x] Marcas inteiras e unidade visível no Y dos dois gráficos
+- [x] Nenhum texto numérico sobre as barras em 7, 30 e 90 dias; eixo X com início da semana
+- [x] Tocar numa barra chama `onSelect(index)`; a selecionada tem `selected` e destaque não só de cor
+- [x] Sem cor literal no código-fonte
+- [x] Gate (quick) e commit atômico, sem push
 
 **Tests**: component
 **Gate**: quick
 **Commit**: `feat(ui): make the charts readable with units and selectable weeks`
-**Status**: Pending
+**Status**: Done
 
 ---
 

@@ -5,7 +5,7 @@ import Svg, { Circle, G, Line, Polyline, Text as SvgText } from 'react-native-sv
 import type { ThemeColors } from '@/theme/tokens';
 import { useTheme } from '@/theme/use-theme';
 
-import { dayNumber, niceScale, scaleLinear } from './scale';
+import { dayNumber, integerTicks, niceScale, scaleLinear } from './scale';
 
 export type LineSeries = {
   /** Shown in the text legend, so the lines never depend on color alone (EVO-07). */
@@ -26,6 +26,10 @@ type LineChartProps = {
   formatDate: (iso: string) => string;
   /** Starts the value axis at 0 (loads); weight and measures leave it out. */
   includeZero?: boolean;
+  /** Whole-number axis marks, three at most (points of effort); the default marks may have decimals. */
+  integerAxis?: boolean;
+  /** What the axis measures, written above it (ECL-01). */
+  unit?: string;
   height?: number;
 };
 
@@ -39,6 +43,8 @@ export function LineChart({
   formatValue,
   formatDate,
   includeZero = false,
+  integerAxis = false,
+  unit,
   height = 200,
 }: LineChartProps) {
   const { colors, spacing, typography } = useTheme();
@@ -54,14 +60,16 @@ export function LineChart({
   const firstDay = Math.min(...days);
   const lastDay = Math.max(...days);
   const values = all.map((p) => p.y);
-  const axis = niceScale(includeZero ? Math.min(0, ...values) : Math.min(...values), Math.max(...values));
+  const low = includeZero ? Math.min(0, ...values) : Math.min(...values);
+  const axis = integerAxis ? integerTicks(low, Math.max(...values)) : niceScale(low, Math.max(...values));
+  const labelSize = typography.caption.fontSize;
   const left = PAD.left;
   const right = width - PAD.right;
-  const top = PAD.top;
+  // The unit takes a line above the first mark.
+  const top = PAD.top + (unit ? labelSize + 4 : 0);
   const bottom = height - PAD.bottom;
   const x = (iso: string) => scaleLinear(dayNumber(iso), firstDay, lastDay, left, right);
   const y = (value: number) => scaleLinear(value, axis.min, axis.max, bottom, top);
-  const labelSize = typography.caption.fontSize;
   const first = all.find((p) => dayNumber(p.x) === firstDay)!.x;
   const last = all.find((p) => dayNumber(p.x) === lastDay)!.x;
 
@@ -74,6 +82,11 @@ export function LineChart({
       style={{ gap: spacing.sm }}
     >
       <Svg width={width} height={height}>
+        {unit ? (
+          <SvgText testID="y-unit" x={0} y={labelSize} fontSize={labelSize} fill={colors.textMuted} textAnchor="start">
+            {unit}
+          </SvgText>
+        ) : null}
         {axis.ticks.map((tick) => (
           <G key={`tick-${tick}`}>
             <Line x1={left} x2={right} y1={y(tick)} y2={y(tick)} stroke={colors.border} strokeWidth={1} />

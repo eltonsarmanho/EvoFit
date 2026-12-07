@@ -95,6 +95,29 @@ describe('LineChart', () => {
     expect(labels('y-label')).toEqual(['0', '5', '10', '15']);
   });
 
+  it('writes the unit above the value axis when given, and nothing when not (ECL-01)', async () => {
+    await chart([aguda], { unit: 'pontos de esforço' });
+    expect(labels('y-unit')).toEqual(['pontos de esforço']);
+  });
+
+  it('has no unit label without a unit', async () => {
+    await chart([aguda]);
+    expect(screen.queryByTestId('y-unit')).toBeNull();
+  });
+
+  it('integerAxis gives three whole-number marks starting at 0, with no repeated text (ECL-01)', async () => {
+    await chart([aguda, cronica], { integerAxis: true, includeZero: true, unit: 'pontos de esforço' });
+    expect(labels('y-label')).toEqual(['0', '10', '20']);
+  });
+
+  it('integerAxis keeps small values apart: 0 to 0.4 reads 0 and 1, never 0, 0 and 1', async () => {
+    await chart([{ name: 'Carga', color: 'primary', points: [{ x: '2026-12-01', y: 0.2 }, { x: '2026-12-02', y: 0.4 }] }], {
+      integerAxis: true,
+      includeZero: true,
+    });
+    expect(labels('y-label')).toEqual(['0', '1']);
+  });
+
   it('paints lines and legend with the theme tokens', async () => {
     await chart([aguda, cronica]);
 

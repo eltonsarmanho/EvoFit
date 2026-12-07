@@ -179,12 +179,16 @@ describe("TrainingView with data (EVO-02..04, EVO-07)", () => {
     expect(labels.indexOf("Zona 1")).toBeLessThan(labels.indexOf("Zona 2"));
   });
 
-  it("draws the weekly stacks with the total of each week", async () => {
+  it("draws the weekly stacks with the total of each week in the label, not over the bar", async () => {
     answer(30, happy);
     await render(<Harness />, { wrapper });
 
-    expect(await screen.findByText("30/11")).toBeTruthy();
-    expect(screen.getByText("12,0")).toBeTruthy();
+    expect(
+      await screen.findByLabelText(
+        "Semana de 30/11: 12 pontos de esforço. Zona 2 · Leve: 12 pontos de esforço",
+      ),
+    ).toBeTruthy();
+    expect(screen.queryByText("12,0")).toBeNull();
   });
 
   it("gives each chart a text alternative with period, extremes and last value", async () => {
@@ -327,7 +331,7 @@ describe("TrainingView states (EVO-06)", () => {
       await screen.findByText("Não foi possível carregar este gráfico."),
     ).toBeTruthy();
     expect(screen.getByLabelText("Carregando Carga de treino")).toBeTruthy();
-    expect(screen.getByText("30/11")).toBeTruthy();
+    expect(screen.getByLabelText(/^Semana de 30\/11/)).toBeTruthy();
     expect(screen.getAllByText("Tentar de novo")).toHaveLength(1);
   });
 
@@ -430,8 +434,12 @@ describe("TrainingView period (EVO-01, EVO-05)", () => {
     expect(screen.queryByLabelText("Aeróbico Leve (Zona 2): 4")).toBeNull();
     expect(screen.queryByLabelText(/Atualizando/)).toBeNull();
     expect(screen.getByText("Risco alto")).toBeTruthy();
-    expect(screen.getByText("80,0")).toBeTruthy();
-    expect(screen.queryByText("12,0")).toBeNull();
+    expect(
+      screen.getByLabelText(
+        "Semana de 07/09: 80 pontos de esforço. Zona 4 · Forte: 80 pontos de esforço",
+      ),
+    ).toBeTruthy();
+    expect(screen.queryByLabelText(/^Semana de 30\/11/)).toBeNull();
     expect(
       screen.getAllByRole("header", { name: /nos últimos 90 dias/ }),
     ).toHaveLength(2);
