@@ -77,12 +77,15 @@ export function VideoPlayer({ id, onFailure }: VideoPlayerProps) {
           allowFileAccessFromFileURLs: false,
           allowUniversalAccessFromFileURLs: false,
           mixedContentMode: 'never',
-          // The app accepts no cookies (VID-12). The embed is third party to the player page, so refusing third
-          // party cookies refuses all of YouTube's; nothing is kept on the device (iOS: non-persistent store,
-          // Android: no cache and old cookies erased). The app itself authenticates with tokens, never cookies.
+          // No cookies and nothing kept on the device (VID-12). Android: third party cookies are refused (the embed
+          // is third party to the player page), DOM storage and cache are off, old cookies are erased. iOS: the
+          // store lives in memory only and is gone with the player; there is no prop to refuse cookies there.
+          // The app itself authenticates with tokens, never cookies.
           incognito: true,
           thirdPartyCookiesEnabled: false,
           sharedCookiesEnabled: false,
+          domStorageEnabled: false,
+          cacheEnabled: false,
         }}
       />
     </View>

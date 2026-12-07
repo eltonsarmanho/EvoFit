@@ -59,7 +59,7 @@
 - **Status**: active
 
 ### AD-008
-- **Decision**: O app não aceita cookies. Todo WebView recusa cookies de terceiros e compartilhados e não persiste dados. A autenticação com a API usa só token.
+- **Decision**: O app não aceita cookies. Todo WebView não persiste dados (`incognito`, sem cache, sem armazenamento local), recusa cookies compartilhados e, no Android, os de terceiros. No iOS não há opção para recusar cookies em memória. A autenticação com a API usa só token.
 - **Reason**: Decisão do responsável sobre privacidade.
 - **Trade-off**: O YouTube pode pedir confirmação ou recusar algum vídeo sem cookies. O embed continua em `www.youtube.com`.
 - **Scope**: `src/features/training/components/video-player.tsx` e qualquer WebView futuro.

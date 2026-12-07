@@ -79,6 +79,9 @@ describe('react-native-youtube-bridge: behaviour the player relies on (G3)', () 
     expect(props.incognito).toBe(true);
     expect(props.thirdPartyCookiesEnabled).toBe(false);
     expect(props.sharedCookiesEnabled).toBe(false);
+    // Android keeps DOM storage and the cache unless told not to: `incognito` alone does not cover them.
+    expect(props.domStorageEnabled).toBe(false);
+    expect(props.cacheEnabled).toBe(false);
   });
 
   it('a "ready" message from the page is the ready of the player (no timeout failure)', async () => {
