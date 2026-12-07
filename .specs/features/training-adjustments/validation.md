@@ -1,6 +1,6 @@
 # training-adjustments Validation
 
-## Validation: training-adjustments - PASS-WITH-GAPS (VID-12 corrigido em `f3da053` e verificado no código, falta reproduzir o vídeo em Android e iOS com a nova configuração)
+## Validation: training-adjustments - PASS-WITH-GAPS (vídeo sem cookies aprovado pelo responsável em Android e iPhone e `URL` do aparelho verificado aqui, resta um resíduo de cookies no Android não observado)
 
 **Date**: 2026-12-05
 **Spec**: `.specs/features/training-adjustments/spec.md` (UNSCH-01..14, VID-01..11)
@@ -493,3 +493,26 @@ Substitui o veredito e o "Para fechar" da seção anterior. Gate na árvore real
 1. **Aparelho (responsável)**: reproduzir um vídeo em Android e iOS depois de `9002b17` e `f3da053`. Os testes dele são anteriores. Sem armazenamento local há risco de tela preta ou erro 150/152/153, o que afetaria também VID-04.
 2. **Resíduo no Android, não observado**: só cookies de terceiros são recusados. Um cookie da própria página `https://localhost/` (um script do documento principal poderia gravá-lo) não tem prop que o recuse e só seria apagado na próxima criação do player. Também não foi verificado se o `cacheMode` sem cache impede a escrita em disco ou só a leitura. Nesses dois pontos o "SHALL NOT guardar" do VID-12 é mais amplo que o que o código prova.
 3. **Aparelho**: casos de borda de `URL` no Hermes, não relatados.
+
+---
+
+## Aprovação no aparelho e `URL` do aparelho (2026-12-07)
+
+Código igual ao de `f3da053` (depois dele só documentação mudou: `.specs/` e `CLAUDE.md`). Gate: typecheck 0, lint 0, 149 suítes e 2558 testes passaram.
+
+### Reprodução com cookies recusados: aprovada
+
+Pedido ao responsável: tocar dois ou três vídeos de exercício em Android e iPhone com os cookies recusados (`9002b17` e `f3da053`). Resposta: "Testei. Aprovado". Teste em aparelho dele, não conduzido por esta verificação. Fecha o item 1 da seção anterior e o risco para o VID-04.
+
+### Casos de borda de `URL`: fechado por evidência, sem aparelho
+
+- No aparelho o `URL` global é o `whatwg-url-minimum` 0.2.0, em JavaScript, instalado por `expo/src/winter/runtime.native.ts:16` (`expo/src/winter/url.ts` o reexporta).
+- O jest instala essa mesma implementação como `global.URL` (conferido). A afirmação anterior deste relatório, de que o jest usa o `URL` do Node, estava errada: os 158 testes de `tests/training/video.test.ts` já rodam no parser do aparelho.
+- Sonda em `git worktree` descartável (já removido), com `classifyVideoUrl` e `isAllowedPlayerRequest` reais: `localhost.`, `localhost..`, IPv6 (`[::1]`, `[::ffff:127.0.0.1]`, forma longa, colchete aberto), `www.youtube.com.` e variações com `..%2f` são todos recusados pelo filtro e nenhum vira id do YouTube.
+- Diferencial contra o `URL` do Node em 1.064.448 endereços gerados (esquema, usuário, host, porta, caminho e sufixo): o parser do aparelho não permitiu nada que o do Node recuse, não recusou nada a mais e não reconheceu id diferente.
+- Resta só a diferença de motor (V8 aqui, Hermes no aparelho) para o mesmo código. Ela poderia pesar no tratamento de hosts não ASCII (`normalize`, `\p{}`), fora dos três casos. Tratado como risco aceito pela verificação, não como lacuna.
+- Melhoria opcional: fixar os três casos em `tests/training/video.test.ts`, que hoje não os cita.
+
+### Única lacuna
+
+O resíduo no Android descrito na seção anterior (cookie gravado pela própria página `https://localhost/` e escrita em disco do cache). A aprovação cobre a reprodução, não o que fica gravado. Para fechar, uma das duas: inspecionar o WebView do player em desenvolvimento no Android (`chrome://inspect`, conferir cookies de `localhost`), ou o responsável aceitar o resíduo (ou restringir o texto do VID-12 a cookies de terceiros e armazenamento local).
