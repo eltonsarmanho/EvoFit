@@ -63,7 +63,7 @@
 - **Feature**: `.specs/features/garmin-connection`
 - **Phase / Task**: T1-T8 e correções concluídas, verificação independente aprovada na segunda rodada (2026-12-07)
 - **Completed**: endpoints, regras, sincronização (manual, após conectar e ao abrir o app), formulário, tela "Relógio Garmin", cartão na Início e botão na Evolução
-- **Next step**: teste no aparelho (conectar com conta real, abrir o app duas vezes seguidas, desconectar, teclado do iOS sobre "Conectar", VoiceOver, TalkBack, fonte grande). Pendentes de verificação: `home-dashboard`, `navigation-ux`, `diary-unschedule`
+- **Next step**: VoiceOver, TalkBack, fonte grande e modo escuro (não testados). Teste no aparelho aprovado: conectar, desconectar, reconectar, teclado sem cobrir "Conectar", sem nova sincronização antes de 1 hora, sem duplicadas. Pendentes de verificação: `home-dashboard`, `navigation-ux`, `diary-unschedule`
 - **UX ideas (fora do spec, não implementadas)**: anunciar o resultado da sincronização com `AccessibilityInfo.announceForAccessibility` (iOS não anuncia o papel `alert` sozinho); avaliar o preenchimento automático da senha quando houver domínio associado; puxar para atualizar na Início também sincronizar o relógio
 - **Blockers**: teste no aparelho
 - **Branch**: main
