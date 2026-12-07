@@ -462,6 +462,24 @@ Seen once or not yet corroborated. Tracked, not trusted.
 - evidence: HARD-09 (spec)
 - last seen: 2026-12-07T19:25:21Z
 
+### L-076 - When a criterion sets a minimum touch target, compute the width of multi-column grids on the narrowest supported screen, not only the heights
+- signal: `ac_gap` · recurrence: 1 feature(s) · scope: `ui accessibility touch-targets` · harmful: 0
+- features: hardening
+- evidence: HARD-09 round 2: calendar day cell is 43.4 dp wide on a 360 dp Android (ui accessibility touch-targets)
+- last seen: 2026-12-07T19:51:48Z
+
+### L-077 - Test the wiring of a global hook at the layout that calls it, not only the hook alone
+- signal: `surviving_mutant` · recurrence: 1 feature(s) · scope: `tests wiring hooks layout` · harmful: 0
+- features: hardening
+- evidence: N06: useOfflineAnnouncement call removed from tabs layout, suite green (tests wiring hooks layout)
+- last seen: 2026-12-07T19:51:48Z
+
+### L-078 - When one fix repeats on several call sites, assert it on every site, since an untested sibling survives
+- signal: `surviving_mutant` · recurrence: 1 feature(s) · scope: `tests accessibility call-sites` · harmful: 0
+- features: hardening
+- evidence: M14b N11 N14 N18 N19: a shared behavior asserted on some call sites only (tests accessibility call-sites)
+- last seen: 2026-12-07T19:51:48Z
+
 ## Quarantined (failed when applied - ignore)
 
 A confirmed lesson that recurred alongside failure. Kept for the maintainer to review.

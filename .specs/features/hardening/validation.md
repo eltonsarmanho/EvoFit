@@ -2,64 +2,165 @@
 
 **Data**: 2026-12-07
 **Specs**: `hardening/spec.md` (HARD-02 a HARD-11, HARD-13, HARD-14), `evolution-clarity/spec.md` (ECL-16), `home-dashboard/spec.md` (HOME-20, HOME-21)
-**Diff**: `cb49af0..995b58c`
+**Diff**: rodada 1 `cb49af0..995b58c`, rodada 2 `995b58c..42a8630`
 **Verificador**: agente independente (quem verificou não escreveu o código)
 
 **Result**: FAIL
 
-O gate está verde e a maioria dos critérios tem evidência. A reprovação vem do HARD-07: no Android, pela leitura do React Native instalado, o componente criado para falar resultados não existe na árvore nativa, e o resultado do envio de um exercício não é anunciado em nenhuma plataforma.
+Rodada 2 de no máximo 3. O bloqueante e as falhas altas da rodada 1 foram corrigidos no código, o gate está verde e as 16 falhas que tinham sobrevivido agora são mortas. A reprovação é estreita: o texto novo do HARD-09 não é cumprido pelo calendário em Android de 360 dp, 7 falhas novas ou estendidas sobreviveram ao sensor e um teste desta rodada falha ao acaso sob carga. Nada disso é bloqueante para o uso. Anúncios e foco continuam dependendo de confirmação com TalkBack e VoiceOver.
 
 Não julgados: HARD-01 (feito pelo responsável em aparelho) e HARD-12 (medição em aparelho).
 
 ---
 
-## Tasks
+## Rodada 2: o que cada achado da rodada 1 virou
 
-| Task | Situação | Observação |
-| ---- | -------- | ---------- |
-| T1 | Feita | A ligação do guarda em `app.config.js` não tem teste (M03) |
-| T2 | Feita | |
-| T3 | Feita | |
-| T4 | Parcial | Dois anúncios por descanso e confirmação de descartar estão certos. O resultado do envio não é falado (lacuna 2) |
-| T5 | Parcial | Dois controles fora do tamanho da plataforma (lacuna 8) e formulários do Perfil sem foco (lacuna 9) |
-| T6 | Feita, falta aparelho | |
-| T7 | Feita, falta aparelho | Ação "Atualizar" no iOS em dúvida (lacuna 5) |
-| T8 | Feita | |
-| T9 | Feita, roteiro não executado | |
+| # | Achado da rodada 1 | Situação | Evidência |
+| - | ------------------ | -------- | --------- |
+| 1 | Android: mensagens de estado achatadas | Corrigido, falta aparelho | `status-message.tsx:49` com `collapsable={false}`, asserção em `tests/ui/status-message.test.tsx:34` |
+| 2 | Resultado do envio sem anúncio | Corrigido, falta aparelho | `exercise-card.tsx:67-74`, `tests/training/exercise-card.test.tsx:408`. Sonda com o armazenamento real: "Salvo no servidor" com internet, "Pendente de envio" sem ela e "Salvo no servidor" na reconexão. No último exercício o cartão sai e vale "Treino concluído" (leitura do código) |
+| 3 | Android: região montada junto com o texto | Corrigido nos locais listados, falta aparelho | `status-message.tsx:19-28` entrega o texto um quadro depois, `offline-banner.tsx:15` mantém a região sempre montada. Um local que não listei segue aberto (lacuna 3) |
+| 4 | iOS: aviso de internet vindo de todas as abas | Corrigido | `use-offline-announcement.ts:10`. Sonda com as cinco abas abertas: 5 avisos na árvore, 1 anúncio ("Sem conexão."). A chamada no layout não tem teste (lacuna 4) |
+| 5 | "Atualizar" em um `Text` | Corrigido, falta aparelho | `screen-title.tsx` usa um `View accessible` |
+| 6 | Guarda do build sem teste | Corrigido | `tests/build-guards.test.ts:83`, M03 morta |
+| 7 | Testes que não discriminam | Corrigido | As 16 sobreviventes agora são mortas. Há 7 novas (abaixo) |
+| 8 | Setas de semana e cartão do treino | Corrigido no código, sem teste | `training-view.tsx:562-563`, `cycle-list.tsx:83` (N18 e N19 sobreviveram) |
+| 9 | Formulários do Perfil sem foco | Corrigido | `form-title.tsx`, `tests/profile/profile-screen.test.tsx`. "Trocar senha" sem asserção (N11) |
+| 10 | Roteiro Maestro frágil | Corrigido, não executado | Rola até hoje e até o selo, e confere o carregamento da Evolução. Resta: `main-flow.yaml:51` só enxerga o que está na tela, então um bloco com erro abaixo da dobra passa |
+| 11 | Descanso reiniciado sem anúncio | Corrigido | `rest-timer.tsx:21-26`, N16 morta |
+| 11 | Erro do próximo campo falado ao digitar | Corrigido | `measurement-form.tsx:37-51`, M22 morta |
+| 11 | Círculos da semana sobrepostos | Corrigido, falta aparelho | `week-card.tsx:73-74` |
+| 11 | Seletor compacto do iOS sem nome próprio | Mantido, aceito | Ver abaixo |
+| 11 | Início sem cartão da Polar | Mantido, aceito | Ver abaixo |
+| Doc | Contagens de cobertura e abertura do plano | Corrigido | |
+
+## Rodada 2: lacunas que restam, em ordem de impacto
+
+### 1. Média: HARD-09 não vale no calendário
+
+`day-cell.tsx:65` divide a largura em sete. Com 16 dp de margem (`app/(tabs)/diario/index.tsx:107`) e 4 dp entre as colunas (`month-grid.tsx:59`), um Android de 360 dp dá (360 - 32 - 24) / 7 = 43,4 dp de largura. A altura (64) está certa. Valor calculado pelos estilos, não medido. A rodada 1 não percebeu isto.
+
+Cenário: o aluno toca no dia 14 e abre o 13 ou o 15.
+
+Saídas, à escolha do responsável: escrever a exceção no critério (grade de sete colunas e colunas de gráfico, que têm as setas como controle equivalente) ou apertar a grade (12 dp de margem e nenhum vão dão 48 dp). Medir também em aparelho o campo de texto (`text-field.tsx:41`, estimado em 43 a 46) e o controle compacto de data do iOS.
+
+### 2. Média: teste que falha ao acaso
+
+`tests/ui/status-message.test.tsx:47` exige que o texto ainda não exista logo depois de `await render`, mas o quadro real (cerca de 16 ms) pode já ter passado. O arquivo falhou 3 vezes durante o sensor, sob falhas injetadas em arquivos que ele nem importa (na repetição que registrou o nome, foi este teste), e passou em 12 execuções isoladas.
+
+Cenário: o gate fica vermelho sem mudança no código. Correção: controlar `requestAnimationFrame` no teste.
+
+### 3. Média: no Android o pedido do código do Garmin pode ficar mudo
+
+`features/garmin/components/connect-form.tsx:116-120` monta um `Text` com `accessibilityLiveRegion` junto com o texto, o caso que `useAfterRegion` existe para resolver. `useAnnounce` na linha 33 só fala no iOS. `personal-data.tsx:20` tem o mesmo padrão no erro de carregamento. Não listei estes dois na rodada 1.
+
+Cenário: com TalkBack, o aluno toca em "Conectar", o servidor pede o código e nada é falado. Correção: usar `StatusMessage`. Confirmar em aparelho.
+
+### 4. Média: o anúncio de internet pode ser desligado sem teste vermelho
+
+`app/(tabs)/_layout.tsx:13` sem `useOfflineAnnouncement()` mantém a suíte verde (N06). O teste cobre só o gancho.
+
+Cenário: uma mudança no layout remove a chamada e o iPhone deixa de avisar que caiu a internet.
+
+### 5. Baixa: outras falhas que sobreviveram
+
+- `evolution-screen.tsx:142`: "Atualizar" da Evolução sem efeito (M14b)
+- `password-form.tsx:91`: "Trocar senha" sem foco (N11)
+- `exercise-card.tsx:128`: "Tentar de novo" sem anunciar o resultado (N14)
+- `training-view.tsx:562` e `cycle-list.tsx:83`: alvos de toque (N18, N19)
+- `measurement-form.tsx:44`: a mesma recusa, depois de uma correção, deixa de ser falada (N20)
+
+### 6. Baixa: Perfil não repete a mesma recusa
+
+`edit-profile-form.tsx:49` fala o primeiro erro quando o texto dele muda, e os erros não são limpos ao digitar.
+
+Cenário: no iPhone, altura "10", salvar, altura "11", salvar: o segundo erro, igual ao primeiro, não é anunciado. A dica do campo ainda traz o erro.
+
+### 7. Risco a confirmar em aparelho: anúncio antes da troca de foco
+
+A sonda mostrou a ordem "anúncio, depois foco no próximo exercício" (`exercise-card.tsx:43` e `:67-74`), o contrário do que diz o comentário da linha 67 ("queued behind the move"). `queue` só existe no iOS e não protege contra a leitura que o novo foco provoca.
+
+Cenário: sem internet, "Pendente de envio" é cortado pelo nome do próximo exercício. Com internet o "Salvo no servidor" chega depois, quando a rede responde.
+
+## Rodada 2: itens mantidos de propósito
+
+- **Seletor compacto do iOS sem nome próprio: aceitável como resíduo.** O rótulo "Data da medição" vem logo antes na ordem de leitura (`date-field.tsx:44`), há um só seletor na tela e o controle nativo fala a data. Falta confirmar no VoiceOver
+- **Início sem cartão da Polar: aceitável.** O HOME-21 pede sincronizar sem segurar o indicador, não pede cartão. Andamento e falha ficam no Perfil e na tela da Polar, e o comentário de `home-screen.tsx` agora diz isso. Fica como ideia de melhoria
+
+## Rodada 2: sensor de discriminação
+
+Cópia isolada de `42a8630`, suíte completa a cada falha. Referência: 2841 aprovados, duas vezes.
+
+| Falhas | Alvo | Resultado |
+| ------ | ---- | --------- |
+| M03, M13 a M22, M24, M26, M29 a M31 | As 16 sobreviventes da rodada 1, adaptadas ao código novo | 16 mortas |
+| N01 a N03 | `collapsable`, atraso de um quadro e anúncio em `status-message.tsx` | Mortas |
+| N04, N05 | Região do aviso de internet em `offline-banner.tsx` | Mortas |
+| N08 a N10 | Ações e papel em `screen-title.tsx`, foco em `form-title.tsx` | Mortas |
+| N12, N13, N15 | Quando e como o resultado do envio é falado | Mortas |
+| N16, N17 | Reinício e fim do descanso | Mortas |
+| M14b, N06, N11, N14, N18, N19, N20 | Ver lacunas 4 e 5 | **Sobreviveram** |
+
+**Falhas injetadas**: 36. **Mortas**: 29. **Sobreviventes**: 7. N06 pareceu morta duas vezes só pelo teste instável da lacuna 2, e sobreviveu quando repetida.
+
+## Rodada 2: gate
+
+- **Comando**: `npm run typecheck && npm run lint && npm test`
+- **Saída**: 0. 169 suítes e 2841 testes aprovados, nenhum falho nem ignorado (rodada 1: 168 e 2826)
+- **Integridade**: nenhum teste removido. Dois foram adaptados ao desenho novo (`offline-banner.test.tsx` espera a região vazia, `finishes.test.tsx` usa `ScreenTitle`)
+- A árvore real estava limpa antes do sensor. Só este relatório e o registro de lições foram escritos
 
 ---
 
-## Critérios
+## Critérios (situação atual)
 
 Caminhos de teste relativos a `tests/`.
 
 | ID | Resultado esperado | Evidência e asserção | Situação |
 | -- | ------------------ | -------------------- | -------- |
-| HARD-02 | Build sem `https` falha dizendo o motivo | `build-guards.test.ts:22` `toThrow('EXPO_PUBLIC_API_URL')`, `:26` `toThrow('https://')`, `:30-32` aceita `https` e desenvolvimento. Ligação em `app.config.js:5` lida, sem teste | PASS, teste fraco |
-| HARD-03 | Sem segredo no pacote nem endereço de produção no repositório | `build-guards.test.ts:43` só `EXPO_PUBLIC_API_URL` é lida, `:49` nenhum endereço em `src`. Busca nos arquivos versionados só achou endereços de exemplo e de teste. O endereço real não foi consultado | PASS |
-| HARD-04 | "Algo deu errado." com "Tentar de novo", sem apagar rascunho nem fila | `routes/error-boundary.test.tsx:19` layout raiz exporta a tela, `:27-29` textos e erro oculto, `:34` volta a funcionar. `src/components/errors/error-screen.tsx:28` só chama `retry`. Cargas digitadas vão para o SQLite antes da memória (`training/draft-store.test.ts:98`) | PASS |
-| HARD-05 | Nenhum log sensível fora do desenvolvimento | `build-guards.test.ts:55` todo `console` está sob `__DEV__` | PASS |
-| HARD-06 | Em 200%, texto legível e ações alcançáveis nas abas, treino e relógio | `ui/large-font.test.tsx:35-37` calendário em lista, `:51` seletor empilhado, `:74` sem corte de texto. `routes/training-route.test.tsx:315-316` navegação dentro da rolagem. Relógio e telas de estado: rolagem só por leitura (M29 sobreviveu) | PASS no que o Jest alcança, layout só em aparelho |
-| HARD-07 | Nome, papel, estado e o resultado de salvar, remover, sincronizar e enviar | `ui/status-message.test.tsx:21` anúncio no iOS, `:29` região viva no Android (a prop existe no teste, não no aparelho). `routes/training-route.test.tsx:304` páginas ocultas, `:474` "Treino concluído". `training/rest-timer.test.tsx` dois anúncios. Nenhuma asserção para o resultado do envio | **Falha** (lacunas 1 a 4) |
-| HARD-08 | 4,5:1 em texto e 3:1 em ícones e barras, nos dois temas | `ui/contrast.test.ts:33` e `:37` nos dois temas. `training/set-check.test.tsx` contorno `borderStrong` e número | PASS |
-| HARD-09 | Toda ação com pelo menos 44 pt | `ui/accessible-controls.test.tsx:20-21` só o `Button`. Os demais controles foram conferidos por leitura (M15, M16, M17 sobreviveram) | PASS para 44 pt por leitura, evidência fraca. Imprecisão do spec: o plano pede 48 dp no Android e o critério diz 44 pt |
-| HARD-10 | Cada aba sem internet com cópia ou mensagem, sem carregar para sempre | `integration/offline-tabs.test.tsx:92-94` cinco abas sem cópia. Com cópia: `routes/diario-index.test.tsx:229`, `routes/evolucao.test.tsx:171` | PASS |
-| HARD-11 | Pendentes enviados quando a conexão volta | `integration/training-journeys.test.tsx:147-188` envia em ordem após reconectar, sem toque, e a fila zera | PASS |
-| HARD-13 | Roteiro cobre os cinco passos e falha se um falhar | `build-guards.test.ts:63` conta fora do arquivo, `:68-69` ordem dos passos. Sintaxe conferida. Não executado | Não verificável aqui, com ressalvas (lacuna 10) |
+| HARD-02 | Build sem `https` falha dizendo o motivo | `build-guards.test.ts:26` `toThrow('https://')`, `:83` ao carregar a configuração | PASS |
+| HARD-03 | Sem segredo no pacote nem endereço de produção | `build-guards.test.ts:41` e `:46` | PASS |
+| HARD-04 | "Algo deu errado." com "Tentar de novo", sem apagar rascunho nem fila | `routes/error-boundary.test.tsx`, agora também o anúncio | PASS |
+| HARD-05 | Nenhum log sensível fora do desenvolvimento | `build-guards.test.ts:54` | PASS |
+| HARD-06 | Em 200%, texto legível e ações alcançáveis | `ui/large-font.test.tsx`, `routes/training-route.test.tsx` (telas de estado rolam, M29 morta) | PASS no que o Jest alcança, layout só em aparelho |
+| HARD-07 | Nome, papel, estado e o resultado de salvar, remover, sincronizar e enviar | `training/exercise-card.test.tsx:408`, `ui/status-message.test.tsx:22` e `:34`, `routes/evolucao.test.tsx:401`, `training/training-detail.test.tsx:267` | PASS no que o código e o Jest alcançam, com as lacunas 3 a 7. Falta TalkBack e VoiceOver |
+| HARD-08 | 4,5:1 em texto e 3:1 em ícones e barras | `ui/contrast.test.ts:33` e `:37`, `ui/stacked-bars.test.tsx` separação dos segmentos | PASS |
+| HARD-09 | 44 pt no iOS e 48 dp no Android | `ui/accessible-controls.test.tsx:20` e `:55`, `training/day-picker.test.tsx:126`, `diary/progression-list.test.tsx:247` | **Falha** no calendário (lacuna 1) |
+| HARD-10 | Cada aba sem internet com cópia ou mensagem | `integration/offline-tabs.test.tsx` | PASS |
+| HARD-11 | Pendentes enviados quando a conexão volta | `integration/training-journeys.test.tsx` | PASS |
+| HARD-13 | Roteiro cobre os cinco passos e falha se um falhar | `build-guards.test.ts:66-70`. Não executado | Não verificável aqui |
 | HARD-14 | README com instalar, rodar, testar e gerar o build | `README.md:5`, `:16`, `:24`, `:41` | PASS |
-| ECL-16 | Seletor nativo, compacto no iPhone e janela no Android, sem dia futuro | `ui/date-field.test.tsx:21-25` e `:34-39`. A conversão entre dia local e UTC é feita pela biblioteca (`DateTimePicker.android.tsx` do `@expo/ui`), sem erro de um dia | PASS |
+| ECL-16 | Seletor nativo de data, sem dia futuro | `ui/date-field.test.tsx:21-25` e `:34-39` | PASS |
 | HOME-20 | "Professor responsável: <nome>", e nada sem nome | `routes/home.test.tsx:300`, `:314`, `:325` | PASS |
-| HOME-21 | Puxar sincroniza Garmin e Polar sem esperar uma hora e sem segurar o indicador | `routes/home.test.tsx:356-358`, `garmin/auto-sync.test.tsx:113` e `:124`, `profile/polar-auto-sync.test.ts:77` e `:81` | PASS |
+| HOME-21 | Puxar sincroniza os relógios sem esperar uma hora e sem segurar o indicador | `routes/home.test.tsx:356-358`, `garmin/auto-sync.test.tsx:113` e `:124`, `profile/polar-auto-sync.test.ts:77` e `:81` | PASS |
 
-### Casos de borda
+## Só um aparelho confirma
 
-- Falha durante o registro preserva as cargas: coberto pelo SQLite (`training/draft-store.test.ts:98`), sem teste que force o erro de tela no treino
-- Build sem o endereço falha com o nome da variável: coberto (`build-guards.test.ts:22`)
-- Aparelho pequeno com fonte grande rola em vez de cortar: só em aparelho
+1. TalkBack e VoiceOver: login, salvar, remover, sincronizar, enviar, descanso, internet e o pedido do código do Garmin
+2. A ordem entre o anúncio do envio e o foco no próximo exercício (lacuna 7)
+3. "Atualizar" no rotor do VoiceOver e no menu do TalkBack, e o foco nos títulos dos formulários
+4. Fonte em 200% no menor aparelho, calendário em lista e círculos da semana
+5. Largura dos dias do calendário, campo de texto e controle de data
+6. Seletor de data nas duas plataformas
+7. Roteiro Maestro, duas vezes seguidas
+8. Gráficos em escala de cinza e legenda tracejada
+
+## Rastreabilidade sugerida
+
+| Requisito | Situação |
+| --------- | -------- |
+| HARD-02, 03, 04, 05, 08, 10, 11, 14, ECL-16, HOME-20, HOME-21 | Verificado |
+| HARD-06, 07, 13 | Implementado, falta aparelho |
+| HARD-09 | Precisa de correção ou de exceção no critério |
+| HARD-01, 12 | Fora desta verificação |
 
 ---
 
-## Lacunas, em ordem de impacto
+# Histórico: rodada 1 (`cb49af0..995b58c`)
+
+Texto original da rodada 1, com a reprovação pelo HARD-07: pela leitura do React Native instalado, o componente que falava resultados não existia na árvore nativa do Android, e o resultado do envio não era anunciado. As linhas citadas abaixo são as daquele commit. O que cada achado virou está na tabela da rodada 2.
+
+## Lacunas da rodada 1
 
 ### 1. Bloqueante: no Android as mensagens de estado não são faladas
 
@@ -136,7 +237,7 @@ As linhas de cobertura de `evolution-clarity/spec.md` (15) e `home-dashboard/spe
 
 ---
 
-## Sensor de discriminação
+## Sensor da rodada 1
 
 Cópia isolada em um `git worktree` temporário, suíte completa a cada falha. Referência na cópia: 2826 aprovados.
 
@@ -178,7 +279,7 @@ Cópia isolada em um `git worktree` temporário, suíte completa a cada falha. R
 
 ---
 
-## Gate
+## Gate da rodada 1
 
 - **Comando**: `npm run typecheck && npm run lint && npm test`
 - **Saída**: 0. 168 suítes e 2826 testes aprovados, nenhum falho nem ignorado
@@ -187,38 +288,3 @@ Cópia isolada em um `git worktree` temporário, suíte completa a cada falha. R
 - **Observação**: nas primeiras execuções de uma cópia nova houve falhas que não se repetiram (também em `cb49af0`), sinal de testes sensíveis a carga que já existiam
 
 A árvore real estava limpa antes do sensor e continuou limpa depois dele. Só este relatório e o registro de lições foram escritos.
-
----
-
-## Qualidade do código
-
-| Princípio | Situação |
-| --------- | -------- |
-| Mínimo e sem escopo extra | Sim. `app.json` ganhou `extra.router.asyncRoutes.web`, sem uso em um app sem alvo web |
-| Segue os padrões do projeto | Sim |
-| Valores testados conforme o spec | Parcial (HARD-07 e HARD-09) |
-| Cobertura por camada | Parcial: telas sem asserção de anúncio |
-| Diretrizes seguidas | `CLAUDE.md`, com a ressalva do foco (lacuna 9) |
-
----
-
-## Só um aparelho confirma
-
-1. TalkBack e VoiceOver: anúncios de login, salvar, remover, sincronizar, enviar, descanso e internet (lacunas 1 a 4)
-2. Foco no próximo exercício e no título do formulário de medição
-3. "Atualizar" no rotor do VoiceOver e no menu do TalkBack
-4. Fonte em 200% no menor aparelho: abas, treino com aviso de internet, relógio, calendário em lista e círculos da semana
-5. Seletor de data: janela no Android (textos e dias futuros bloqueados) e controle compacto no iPhone
-6. Roteiro Maestro, duas vezes seguidas
-7. Gráficos em escala de cinza e legenda tracejada
-
----
-
-## Rastreabilidade sugerida
-
-| Requisito | Situação |
-| --------- | -------- |
-| HARD-02, 03, 04, 05, 08, 10, 11, 14, ECL-16, HOME-20, HOME-21 | Verificado |
-| HARD-06, 09, 13 | Implementado, falta aparelho ou teste |
-| HARD-07 | Precisa de correção |
-| HARD-01, 12 | Fora desta verificação |

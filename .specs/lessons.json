@@ -3,7 +3,7 @@
   "promote_threshold": 2,
   "window_days": 45,
   "quarantine_threshold": 2,
-  "next_id": 76,
+  "next_id": 79,
   "lessons": [
     {
       "id": "L-001",
@@ -1356,6 +1356,60 @@
       ],
       "created": "2026-12-07T19:25:21Z",
       "last_seen": "2026-12-07T19:25:21Z"
+    },
+    {
+      "id": "L-076",
+      "key": "ac_gap::when a criterion sets a minimum touch target compute the width of multi column grids on the narrowest supported screen not only the heights",
+      "text": "When a criterion sets a minimum touch target, compute the width of multi-column grids on the narrowest supported screen, not only the heights",
+      "signal": "ac_gap",
+      "scope": "ui accessibility touch-targets",
+      "status": "candidate",
+      "features": [
+        "hardening"
+      ],
+      "recurrence": 1,
+      "harmful": 0,
+      "evidence": [
+        "HARD-09 round 2: calendar day cell is 43.4 dp wide on a 360 dp Android (ui accessibility touch-targets)"
+      ],
+      "created": "2026-12-07T19:51:48Z",
+      "last_seen": "2026-12-07T19:51:48Z"
+    },
+    {
+      "id": "L-077",
+      "key": "surviving_mutant::test the wiring of a global hook at the layout that calls it not only the hook alone",
+      "text": "Test the wiring of a global hook at the layout that calls it, not only the hook alone",
+      "signal": "surviving_mutant",
+      "scope": "tests wiring hooks layout",
+      "status": "candidate",
+      "features": [
+        "hardening"
+      ],
+      "recurrence": 1,
+      "harmful": 0,
+      "evidence": [
+        "N06: useOfflineAnnouncement call removed from tabs layout, suite green (tests wiring hooks layout)"
+      ],
+      "created": "2026-12-07T19:51:48Z",
+      "last_seen": "2026-12-07T19:51:48Z"
+    },
+    {
+      "id": "L-078",
+      "key": "surviving_mutant::when one fix repeats on several call sites assert it on every site since an untested sibling survives",
+      "text": "When one fix repeats on several call sites, assert it on every site, since an untested sibling survives",
+      "signal": "surviving_mutant",
+      "scope": "tests accessibility call-sites",
+      "status": "candidate",
+      "features": [
+        "hardening"
+      ],
+      "recurrence": 1,
+      "harmful": 0,
+      "evidence": [
+        "M14b N11 N14 N18 N19: a shared behavior asserted on some call sites only (tests accessibility call-sites)"
+      ],
+      "created": "2026-12-07T19:51:48Z",
+      "last_seen": "2026-12-07T19:51:48Z"
     }
   ]
 }
