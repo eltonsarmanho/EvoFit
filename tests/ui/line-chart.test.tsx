@@ -110,12 +110,12 @@ describe('LineChart', () => {
     expect(labels('y-label')).toEqual(['0', '10', '20']);
   });
 
-  it('integerAxis keeps small values apart: 0 to 0.4 reads 0 and 1, never 0, 0 and 1', async () => {
+  it('integerAxis keeps small values apart: 0 to 0.4 reads 0, 1 and 2, never 0, 0 and 1', async () => {
     await chart([{ name: 'Carga', color: 'primary', points: [{ x: '2026-12-01', y: 0.2 }, { x: '2026-12-02', y: 0.4 }] }], {
       integerAxis: true,
       includeZero: true,
     });
-    expect(labels('y-label')).toEqual(['0', '1']);
+    expect(labels('y-label')).toEqual(['0', '1', '2']);
   });
 
   it('paints lines and legend with the theme tokens', async () => {

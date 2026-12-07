@@ -33,17 +33,15 @@ export function niceScale(min: number, max: number, tickCount = 4): NiceScale {
   return { min: ticks[0], max: ticks[ticks.length - 1], ticks };
 }
 
-/**
- * Ticks that are whole numbers (loads and totals, ECL-01): the nice scale when its step is a whole number,
- * otherwise every integer from the floor of `min` to the ceiling of `max`, which is a short list then.
- */
-export function integerTicks(min: number, max: number, count = 3): NiceScale {
-  const low = Math.floor(Math.min(min, max));
-  const high = Math.max(Math.ceil(Math.max(min, max)), low + 1);
-  const scale = niceScale(low, high, count);
-  if (scale.ticks.every(Number.isInteger)) return scale;
-  const ticks = Array.from({ length: high - low + 1 }, (_, i) => low + i);
-  return { min: low, max: high, ticks };
+/** Factors of a power of ten for the middle mark; the next one up from half the maximum is the step. */
+const HALF_STEPS = [1, 2, 2.5, 3, 4, 5, 10];
+
+/** The axis of loads and totals (ECL-01, ECL-05): exactly three whole marks, `0`, `step` and `2 × step`. */
+export function integerTicks(max: number): NiceScale {
+  const half = Math.max(1, max / 2);
+  const magnitude = 10 ** Math.floor(Math.log10(half));
+  const step = HALF_STEPS.map((factor) => factor * magnitude).find((value) => value >= half && Number.isInteger(value))!;
+  return { min: 0, max: 2 * step, ticks: [0, step, 2 * step] };
 }
 
 /** Maps `value` from `[d0, d1]` to `[r0, r1]`; an empty domain maps to the middle of the range. */

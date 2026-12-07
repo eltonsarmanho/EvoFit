@@ -357,11 +357,11 @@ Correções da primeira verificação (`validation.md`), em ordem. A lacuna 5 (c
 
 **Done when**:
 
-- [ ] `[0, passo, 2 × passo]` para qualquer máximo, testado com 450
-- [ ] Gate (full) e commit atômico, sem push
+- [x] `[0, passo, 2 × passo]` para qualquer máximo, testado com 450
+- [x] Gate (full) e commit atômico, sem push
 
 **Commit**: `fix(ui): keep three value marks for any chart maximum`
-**Status**: Pending
+**Status**: Done
 
 ---
 

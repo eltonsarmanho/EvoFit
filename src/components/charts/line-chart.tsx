@@ -26,7 +26,7 @@ type LineChartProps = {
   formatDate: (iso: string) => string;
   /** Starts the value axis at 0 (loads); weight and measures leave it out. */
   includeZero?: boolean;
-  /** Whole-number axis marks, three at most (points of effort); the default marks may have decimals. */
+  /** Three whole-number marks from 0 (points of effort, never negative); the default marks may have decimals. */
   integerAxis?: boolean;
   /** What the axis measures, written above it (ECL-01). */
   unit?: string;
@@ -61,7 +61,7 @@ export function LineChart({
   const lastDay = Math.max(...days);
   const values = all.map((p) => p.y);
   const low = includeZero ? Math.min(0, ...values) : Math.min(...values);
-  const axis = integerAxis ? integerTicks(low, Math.max(...values)) : niceScale(low, Math.max(...values));
+  const axis = integerAxis ? integerTicks(Math.max(...values)) : niceScale(low, Math.max(...values));
   const labelSize = typography.caption.fontSize;
   const left = PAD.left;
   const right = width - PAD.right;

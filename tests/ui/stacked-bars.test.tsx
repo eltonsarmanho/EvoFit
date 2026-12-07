@@ -97,7 +97,7 @@ describe('StackedBars axes (ECL-05)', () => {
     await bars([{ key: 'w', label: '30/11', total: 0, accessibilityLabel: 'Semana de 30/11: 0 pontos de esforço', segments: [] }]);
 
     expect(style('stack-w').height).toBe(0);
-    expect(yMarks()).toEqual(['0', '1']);
+    expect(yMarks()).toEqual(['0', '1', '2']);
     expect(screen.getByLabelText('Semana de 30/11: 0 pontos de esforço')).toBeTruthy();
   });
 });

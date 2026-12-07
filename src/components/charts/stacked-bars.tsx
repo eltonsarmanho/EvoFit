@@ -55,7 +55,7 @@ export function StackedBars({ columns, formatValue, unit, axisCaption, selectedI
     setPlotWidth(Math.round(event.nativeEvent.layout.width) || DEFAULT_PLOT_WIDTH);
 
   const max = Math.max(0, ...columns.map((column) => column.total));
-  const axis = integerTicks(0, max, 3);
+  const axis = integerTicks(max);
   const legend = new Map<string, StackSegment>();
   for (const column of columns) for (const segment of column.segments) legend.set(segment.label, segment);
   const legendItems = [...legend.values()].sort((a, b) => a.label.localeCompare(b.label));
