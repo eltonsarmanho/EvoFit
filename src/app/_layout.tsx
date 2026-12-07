@@ -10,6 +10,9 @@ import { queryClient } from '@/services/query/query-client';
 
 SplashScreen.preventAutoHideAsync();
 
+/** Expo Router shows this in place of a screen that throws while rendering (HARD-04). */
+export { ErrorScreen as ErrorBoundary } from '@/components/errors/error-screen';
+
 export default function RootLayout() {
   const status = useSession((state) => state.status);
   const ready = status !== 'restoring';
