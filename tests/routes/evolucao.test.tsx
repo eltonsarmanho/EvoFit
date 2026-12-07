@@ -4,7 +4,7 @@ import path from 'path';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { Slot } from 'expo-router';
 import { act, fireEvent, renderRouter, screen, waitFor } from 'expo-router/testing-library';
-import { Alert, BackHandler } from 'react-native';
+import { Alert, BackHandler, ScrollView } from 'react-native';
 
 import { sessionManager } from '@/features/auth/session';
 import { AppApiError } from '@/services/api/errors';
@@ -444,6 +444,53 @@ describe('ECL-08..14: editing and deleting from Corpo', () => {
     expect(screen.queryByText('Editar medição')).toBeNull();
     expect(updateMock).not.toHaveBeenCalled();
     expect(deleteMock).not.toHaveBeenCalled();
+  });
+
+  it('a stored copy without the measurement does not prove it is gone: the form stays', async () => {
+    await openEdit();
+    await waitFor(async () => expect(await getResponse(mockDb, '7', 'body-composition:history')).not.toBeNull());
+    await putResponse(mockDb, '7', 'body-composition:history', emptyHistory, Date.now());
+    historyMock.mockRejectedValue(new AppApiError('network'));
+
+    await act(async () => {
+      control().props.onRefresh();
+    });
+
+    expect(await screen.findByText(/^Atualizado há/)).toBeTruthy();
+    expect(screen.getByRole('header', { name: 'Editar medição' })).toBeTruthy();
+    expect(screen.queryByText(GONE)).toBeNull();
+  });
+
+  it('opening and closing a form goes back to the top of the screen', async () => {
+    const scrollTo = jest.spyOn(ScrollView.prototype as unknown as { scrollTo: (to: object) => void }, 'scrollTo');
+    historyMock.mockResolvedValue(oneMeasurement);
+    await open();
+    await screen.findByText('Ritmo equilibrado');
+    await fireEvent.press(screen.getByRole('tab', { name: 'Corpo' }));
+    const row = await screen.findByRole('button', { name: ROW });
+    const top = { y: 0, animated: false };
+
+    scrollTo.mockClear();
+    await fireEvent.press(row);
+    expect(scrollTo).toHaveBeenCalledWith(top);
+
+    scrollTo.mockClear();
+    await fireEvent.press(screen.getByRole('button', { name: 'Cancelar' }));
+    expect(scrollTo).toHaveBeenCalledWith(top);
+  });
+
+  it('saving writes none of the values to the console (ECL-15)', async () => {
+    updateMock.mockResolvedValue(undefined);
+    const spies = (['log', 'info', 'warn', 'error', 'debug'] as const).map((method) =>
+      jest.spyOn(console, method).mockImplementation(() => undefined),
+    );
+    await openEdit();
+
+    await fireEvent.changeText(screen.getByLabelText('Peso (kg)'), '71,5');
+    await fireEvent.press(screen.getByRole('button', { name: 'Salvar alterações' }));
+    await screen.findByText('Medição atualizada.');
+
+    expect(JSON.stringify(spies.flatMap((spy) => spy.mock.calls))).not.toMatch(/71[.,]5/);
   });
 
   it('a new measurement opened after an edit starts clean', async () => {

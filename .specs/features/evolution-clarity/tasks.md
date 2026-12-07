@@ -405,8 +405,8 @@ Correções da primeira verificação (`validation.md`), em ordem. A lacuna 5 (c
 
 **Done when**:
 
-- [ ] Matam M17, M19 e M22
-- [ ] Gate (full) e commit atômico, sem push
+- [x] Matam M17, M19 e M22
+- [x] Gate (full) e commit atômico, sem push
 
 **Commit**: `test(evolution): cover the stored copy, logging and scroll cases`
-**Status**: Pending
+**Status**: Done

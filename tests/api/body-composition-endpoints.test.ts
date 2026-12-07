@@ -181,6 +181,19 @@ describe('updateMeasurement (ECL-10)', () => {
     expect(fake.calls[0].data as string).not.toContain('google_id');
   });
 
+  it('writes none of the values to the console, success or failure (ECL-15)', async () => {
+    const spies = (['log', 'info', 'warn', 'error', 'debug'] as const).map((method) =>
+      jest.spyOn(console, method).mockImplementation(() => undefined),
+    );
+    fake.on('PUT', '/body-composition/9', { status: 200 });
+    await updateMeasurement(9, { weight: 71.5 });
+    fake.on('PUT', '/body-composition/8', { status: 422, data: { detail: 'x' } });
+    await rejection(updateMeasurement(8, { weight: 71.5 }));
+
+    expect(JSON.stringify(spies.flatMap((spy) => spy.mock.calls))).not.toContain('71.5');
+    spies.forEach((spy) => spy.mockRestore());
+  });
+
   it('sends only the date when only the date changed, and drops undefined fields', async () => {
     fake.on('PUT', '/body-composition/9', { status: 200 });
     await updateMeasurement(9, { measurement_date: '2026-12-02', weight: undefined });
