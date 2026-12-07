@@ -14,12 +14,14 @@ import { APP_DIR } from '../support/render-routes';
 import { shownTitles } from '../support/stack-header';
 import { resetAppForTest } from '../support/reset-app';
 import { useGarminAutoSync } from '@/features/garmin/use-garmin-auto-sync';
+import { usePolarAutoSync } from '@/features/profile/use-polar-auto-sync';
 
 // Mocks that must exist before the real root layout is imported: the splash module is replaced, the
 // SecureStore is the in-memory fake and AsyncStorage is the global jest mock (tests/setup-async-storage.js).
 // The background sync (outbox, prefetch) has its own tests; these routes are about something else.
 jest.mock('@/features/training/use-training-sync', () => ({ useTrainingSync: jest.fn() }));
 jest.mock('@/features/garmin/use-garmin-auto-sync', () => ({ useGarminAutoSync: jest.fn() }));
+jest.mock('@/features/profile/use-polar-auto-sync', () => ({ usePolarAutoSync: jest.fn() }));
 jest.mock('expo-splash-screen', () => ({
   preventAutoHideAsync: jest.fn(() => Promise.resolve(true)),
   hide: jest.fn(),
@@ -142,6 +144,7 @@ describe('initial route by stored session (AUTH-15, AUTH-16, AUTH-20)', () => {
     await waitFor(() => expect(homeVisible()).toBe(true));
 
     expect(useGarminAutoSync).toHaveBeenCalled();
+    expect(usePolarAutoSync).toHaveBeenCalled();
     expect(screen.getByRole('button', { name: /^Relógio Garmin\./ })).toBeTruthy();
   });
 

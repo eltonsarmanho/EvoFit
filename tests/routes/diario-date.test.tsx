@@ -37,6 +37,7 @@ let mockDb: TestDb;
 
 jest.mock('@/features/training/use-training-sync', () => ({ useTrainingSync: jest.fn() }));
 jest.mock('@/features/garmin/use-garmin-auto-sync', () => ({ useGarminAutoSync: jest.fn() }));
+jest.mock('@/features/profile/use-polar-auto-sync', () => ({ usePolarAutoSync: jest.fn() }));
 jest.mock('@/features/training/outbox', () => ({
   getLocalDb: () => mockDb,
   getOutbox: () => ({ kick: jest.fn(), subscribe: () => () => undefined }),

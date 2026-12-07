@@ -1,11 +1,10 @@
 import { Watch } from 'lucide-react-native';
-import { Linking, StyleSheet, Text, View } from 'react-native';
+import { Alert, StyleSheet, Text, View } from 'react-native';
 
 import { Button } from '@/components/ui/button';
-import { env } from '@/config/env';
 import { GARMIN_COPY, newActivitiesText } from '@/features/garmin/domain';
 import { useAnnounce } from '@/features/garmin/hooks';
-import { usePolarState, usePolarSync } from '@/features/profile/polar';
+import { usePolar, usePolarState, type PolarLink } from '@/features/profile/polar';
 import { useIsOnline } from '@/features/training/connectivity';
 import { useTheme } from '@/theme/use-theme';
 
@@ -15,16 +14,29 @@ export const POLAR_COPY = {
   connected: 'Conectado',
   disconnected: 'Não conectado',
   unknown: 'Não foi possível confirmar a conexão.',
-  onWebsite: 'Conecte o Polar pelo site do EvoFit.',
-  failed: 'Não foi possível sincronizar o Polar.',
+  intro: 'Você vai entrar na sua conta Polar. O EvoFit não vê sua senha.',
+  recentOnly: 'A Polar entrega só os treinos enviados ao Polar Flow depois da conexão.',
+  canceled: 'Conexão cancelada.',
+  consent: 'Aceite os consentimentos no Polar Flow e tente de novo.',
+  connectFailed: 'Não foi possível conectar o Polar. Tente de novo.',
+  syncFailed: 'Não foi possível sincronizar o Polar.',
+  disconnectTitle: 'Desconectar o Polar?',
+  disconnectMessage: 'Novos treinos do Polar deixam de chegar. Os já recebidos continuam no EvoFit.',
+  disconnectFailed: 'Não foi possível desconectar o Polar. Tente de novo.',
 } as const;
 
-/** The Polar connects on the website; here the student sees the state and syncs (PROF-14 a 17). */
+const CONNECT_NOTICE: Partial<Record<PolarLink, string>> = {
+  canceled: POLAR_COPY.canceled,
+  consent: POLAR_COPY.consent,
+  failed: POLAR_COPY.connectFailed,
+};
+
+/** The Polar in the Perfil: connect, sync and disconnect without leaving the app (POL-01 a 09, 14, 15). */
 export function PolarCard() {
   const { colors, spacing, radius, typography } = useTheme();
   const online = useIsOnline();
   const state = usePolarState();
-  const { phase, newCount, sync } = usePolarSync();
+  const { phase, newCount, link, sync, connect, disconnect } = usePolar();
   const connected = state.data?.is_authorized;
 
   const line = state.data
@@ -34,18 +46,34 @@ export function PolarCard() {
     : state.isError
       ? POLAR_COPY.unknown
       : POLAR_COPY.checking;
-  const notice =
+  const syncNotice =
     phase === 'syncing'
       ? GARMIN_COPY.syncing
       : phase === 'done'
         ? newActivitiesText(newCount)
         : phase === 'failed'
-          ? POLAR_COPY.failed
+          ? POLAR_COPY.syncFailed
           : null;
+  const notice = connected
+    ? link === 'disconnectFailed'
+      ? POLAR_COPY.disconnectFailed
+      : syncNotice
+    : (CONNECT_NOTICE[link] ?? null);
+  const failed = connected ? link === 'disconnectFailed' || phase === 'failed' : link !== 'canceled';
   useAnnounce(notice);
 
+  const confirmDisconnect = () =>
+    Alert.alert(
+      POLAR_COPY.disconnectTitle,
+      POLAR_COPY.disconnectMessage,
+      [
+        { text: 'Cancelar', style: 'cancel' },
+        { text: 'Desconectar', style: 'destructive', onPress: () => void disconnect() },
+      ],
+      { cancelable: true },
+    );
+
   const muted = [typography.caption, { color: colors.textMuted }];
-  const { webUrl } = env;
 
   return (
     <View
@@ -60,26 +88,33 @@ export function PolarCard() {
           <Text style={muted}>{line}</Text>
         </View>
       </View>
-      {connected === false ? (
-        <>
-          <Text style={[typography.body, { color: colors.text }]}>{POLAR_COPY.onWebsite}</Text>
-          {webUrl ? (
-            <Button label="Abrir o site" onPress={() => void Linking.openURL(webUrl).catch(() => undefined)} />
-          ) : null}
-        </>
+      {connected === false ? <Text style={[typography.body, { color: colors.text }]}>{POLAR_COPY.intro}</Text> : null}
+      {connected ? <Text style={muted}>{POLAR_COPY.recentOnly}</Text> : null}
+      {notice ? (
+        <Text accessibilityLiveRegion="polite" style={[typography.body, { color: failed ? colors.danger : colors.text }]}>
+          {notice}
+        </Text>
       ) : null}
+      {state.data && !online ? <Text style={muted}>{GARMIN_COPY.needsInternet}</Text> : null}
       {!state.data && state.isError ? <Button label="Tentar de novo" onPress={() => void state.refetch()} /> : null}
+      {connected === false ? (
+        <Button label="Conectar Polar" onPress={() => void connect()} loading={link === 'connecting'} disabled={!online} />
+      ) : null}
       {connected ? (
         <>
-          {notice ? (
-            <Text
-              accessibilityLiveRegion="polite"
-              style={[typography.body, { color: phase === 'failed' ? colors.danger : colors.text }]}>
-              {notice}
-            </Text>
-          ) : null}
-          {online ? null : <Text style={muted}>{GARMIN_COPY.needsInternet}</Text>}
-          <Button label="Sincronizar Polar" onPress={() => void sync()} loading={phase === 'syncing'} disabled={!online} />
+          <Button
+            label="Sincronizar Polar"
+            onPress={() => void sync()}
+            loading={phase === 'syncing'}
+            disabled={!online || link === 'disconnecting'}
+          />
+          <Button
+            label="Desconectar Polar"
+            variant="destructive"
+            onPress={confirmDisconnect}
+            loading={link === 'disconnecting'}
+            disabled={!online || phase === 'syncing'}
+          />
         </>
       ) : null}
     </View>

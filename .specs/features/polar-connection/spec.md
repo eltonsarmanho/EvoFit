@@ -1,6 +1,6 @@
 # polar-connection Specification
 
-**Status: aguardando aprovação.** Muda o app e o servidor (repositório privado).
+**Status: aprovada em 2026-12-07.** Muda o app e o servidor (repositório privado).
 
 ## Problem Statement
 
@@ -27,16 +27,16 @@ Para conectar o relógio Polar o aluno precisa abrir o site. Ele deve conectar e
 
 | Assumption / decision | Chosen default | Rationale | Confirmed? |
 | --------------------- | -------------- | --------- | ---------- |
-| Integração | API oficial [Polar AccessLink](https://www.polar.com/accesslink-api/) (OAuth 2.0) | É a que o servidor já usa e a que entrega os treinos da conta | n |
-| Onde o aluno entra na Polar | Janela de autenticação do sistema (`expo-web-browser`), nunca uma página embutida no app | [RFC 8252](https://www.rfc-editor.org/rfc/rfc8252) para aplicativos nativos. Já está instalado e funciona no Expo Go | n |
-| Para onde a Polar devolve o aluno | Um endereço `https` do servidor, que conclui a troca e volta ao app | O segredo e o código ficam só no servidor. A Polar permite vários endereços por cliente | n |
-| Cadastro na Polar | O responsável adiciona o novo endereço em `admin.polaraccesslink.com` | Só o dono do cliente pode | n |
-| Cookies | iOS usa sessão efêmera, que não guarda cookies. No Android o login fica no navegador do aparelho, fora do app | O app continua sem guardar cookies. O login da Polar precisa deles no navegador | n |
-| Texto "pelo site" do Perfil | Sai, junto com `EXPO_PUBLIC_WEB_URL`. Substitui PROF-15 | Deixa de fazer sentido | n |
-| Teste na rede local | Pode exigir o servidor publicado | A documentação não diz se a Polar aceita endereço sem `https` | n |
-| Sincronização automática | Igual ao Garmin, no máximo uma vez por hora | Mesma expectativa para os dois relógios | n |
+| Integração | API oficial [Polar AccessLink](https://www.polar.com/accesslink-api/) (OAuth 2.0) | É a que o servidor já usa e a que entrega os treinos da conta | y |
+| Onde o aluno entra na Polar | Janela de autenticação do sistema (`expo-web-browser`), nunca uma página embutida no app | [RFC 8252](https://www.rfc-editor.org/rfc/rfc8252) para aplicativos nativos. Já está instalado e funciona no Expo Go | y |
+| Para onde a Polar devolve o aluno | Um endereço `https` do servidor, que só repassa o código ao app. O app conclui com o próprio login | Mudou na implementação, por segurança: concluir sem o login permitiria ligar a conta Polar de uma pessoa ao cadastro de quem enviou o endereço. O segredo e o token continuam só no servidor | n |
+| Cadastro na Polar | O responsável adiciona o novo endereço em `admin.polaraccesslink.com` | Só o dono do cliente pode | y |
+| Cookies | iOS usa sessão efêmera, que não guarda cookies. No Android o login fica no navegador do aparelho, fora do app | O app continua sem guardar cookies. O login da Polar precisa deles no navegador | y |
+| Texto "pelo site" do Perfil | Sai, junto com `EXPO_PUBLIC_WEB_URL`. Substitui PROF-15 | Deixa de fazer sentido | y |
+| Teste na rede local | Pode exigir o servidor publicado | A documentação não diz se a Polar aceita endereço sem `https` | y |
+| Sincronização automática | Igual ao Garmin, no máximo uma vez por hora | Mesma expectativa para os dois relógios | y |
 
-**Open questions:** none - all resolved or logged above. As linhas com "n" precisam de aprovação antes da implementação.
+**Open questions:** none - all resolved or logged above. A linha com "n" muda o que foi aprovado e precisa do seu aceite.
 
 ---
 
@@ -55,7 +55,7 @@ Para conectar o relógio Polar o aluno precisa abrir o site. Ele deve conectar e
 5. IF faltam consentimentos obrigatórios na conta Polar THEN the system SHALL exibir "Aceite os consentimentos no Polar Flow e tente de novo.".  <!-- POL-05 -->
 6. IF a conexão falha por outro motivo THEN the system SHALL exibir "Não foi possível conectar o Polar. Tente de novo.".  <!-- POL-06 -->
 7. WHILE o app está sem internet the system SHALL desabilitar "Conectar Polar" e exibir "Precisa de internet.".  <!-- POL-07 -->
-8. The system SHALL NOT receber nem guardar no app a senha da Polar, o segredo do cliente, o token ou o código de autorização.  <!-- POL-08 -->
+8. The system SHALL NOT receber no app a senha da Polar, o segredo do cliente ou o token, e SHALL manter o código de autorização só em memória, para enviá-lo uma vez ao servidor.  <!-- POL-08 -->
 9. WHILE o Polar está conectado the system SHALL exibir "A Polar entrega só os treinos enviados ao Polar Flow depois da conexão.".  <!-- POL-09 -->
 
 **Independent Test**: conectar, treinar, enviar ao Polar Flow, sincronizar e ver o treino no EvoFit.
@@ -68,8 +68,9 @@ Para conectar o relógio Polar o aluno precisa abrir o site. Ele deve conectar e
 
 1. WHEN o app pede a autorização THEN the system SHALL gerar um `state` ligado ao aluno, de uso único e com validade de 10 minutos.  <!-- POL-10 -->
 2. IF o retorno traz `state` inválido, vencido ou já usado THEN the system SHALL recusar sem trocar o código.  <!-- POL-11 -->
-3. WHEN o retorno é válido THEN the system SHALL trocar o código, registrar o aluno na Polar e devolver ao app somente o resultado.  <!-- POL-12 -->
-4. The system SHALL aceitar como endereço de volta somente os do app (`evofit://`, e o do Expo Go apenas fora de produção).  <!-- POL-13 -->
+3. WHEN a Polar devolve o aluno ao servidor THEN the system SHALL repassar o código somente ao app que pediu, sem trocá-lo.  <!-- POL-12 -->
+4. The system SHALL aceitar como endereço de volta somente `evofit://polar` e, apenas enquanto o responsável habilitar o teste, o do Expo Go.  <!-- POL-13 -->
+5. WHEN o app conclui com o próprio login e um `state` válido THEN the system SHALL trocar o código, registrar o aluno na Polar e responder somente o resultado.  <!-- POL-17 -->
 
 **Independent Test**: repetir o mesmo retorno e ver a segunda vez recusada.
 
@@ -124,24 +125,25 @@ Para conectar o relógio Polar o aluno precisa abrir o site. Ele deve conectar e
 
 | Requirement ID | Story | Phase | Status |
 | -------------- | ----- | ----- | ------ |
-| POL-01 | P1: Conectar | - | Pending |
-| POL-02 | P1: Conectar | - | Pending |
-| POL-03 | P1: Conectar | - | Pending |
-| POL-04 | P1: Conectar | - | Pending |
-| POL-05 | P1: Conectar | - | Pending |
-| POL-06 | P1: Conectar | - | Pending |
-| POL-07 | P1: Conectar | - | Pending |
-| POL-08 | P1: Conectar | - | Pending |
-| POL-09 | P1: Conectar | - | Pending |
-| POL-10 | P1: Servidor | - | Pending |
-| POL-11 | P1: Servidor | - | Pending |
-| POL-12 | P1: Servidor | - | Pending |
-| POL-13 | P1: Servidor | - | Pending |
-| POL-14 | P1: Desconectar | - | Pending |
-| POL-15 | P1: Desconectar | - | Pending |
-| POL-16 | P2: Sincronizar | - | Pending |
+| POL-01 | P1: Conectar | - | Implemented |
+| POL-02 | P1: Conectar | - | Implemented |
+| POL-03 | P1: Conectar | - | Implemented |
+| POL-04 | P1: Conectar | - | Implemented |
+| POL-05 | P1: Conectar | - | Implemented |
+| POL-06 | P1: Conectar | - | Implemented |
+| POL-07 | P1: Conectar | - | Implemented |
+| POL-08 | P1: Conectar | - | Implemented |
+| POL-09 | P1: Conectar | - | Implemented |
+| POL-10 | P1: Servidor | - | Implemented |
+| POL-11 | P1: Servidor | - | Implemented |
+| POL-12 | P1: Servidor | - | Implemented |
+| POL-13 | P1: Servidor | - | Implemented |
+| POL-14 | P1: Desconectar | - | Implemented |
+| POL-15 | P1: Desconectar | - | Implemented |
+| POL-16 | P2: Sincronizar | - | Implemented |
+| POL-17 | P1: Servidor | - | Implemented |
 
-**Coverage:** 16 total, 0 mapped to tasks, 16 unmapped
+**Coverage:** 17 total, 17 implemented (POL-10 a POL-13 e POL-17 no servidor)
 
 ---
 

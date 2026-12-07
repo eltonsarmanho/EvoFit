@@ -1,5 +1,11 @@
 import { apiClient } from '@/services/api/client';
-import { getPolarState, syncPolarActivities } from '@/services/endpoints/polar';
+import {
+  completePolarConnection,
+  disconnectPolar,
+  getPolarState,
+  startPolarConnection,
+  syncPolarActivities,
+} from '@/services/endpoints/polar';
 import { getProfile, setPassword, updateProfile } from '@/services/endpoints/profile';
 
 import { installFakeAdapter, type FakeAdapter } from '../support/fake-adapter';
@@ -49,4 +55,26 @@ it('reads the Polar state and syncs with a long timeout', async () => {
   await expect(syncPolarActivities()).resolves.toEqual({ success: true, saved: 2, updated: 1 });
   expect(fake.calls[1].timeout).toBe(120_000);
   expect(fake.calls[1].json).toEqual({ device_type: 'Polar' });
+});
+
+it('asks for the login page and refuses an address that is not the Polar one (POL-02)', async () => {
+  const url = 'https://flow.polar.com/oauth2/authorization?state=s';
+  fake.on('POST', '/devices/polar/mobile/authorize', { data: { authorization_url: url } });
+  await expect(startPolarConnection('evofit://polar')).resolves.toBe(url);
+  expect(fake.calls[0].json).toEqual({ return_url: 'evofit://polar' });
+
+  fake.on('POST', '/devices/polar/mobile/authorize', { data: { authorization_url: 'https://flow.polar.com.evil.example/x' } });
+  await expect(startPolarConnection('evofit://polar')).rejects.toMatchObject({ kind: 'invalid_response' });
+});
+
+it('sends the code only in the body, and disconnects (POL-08, POL-15)', async () => {
+  fake.on('POST', '/devices/polar/mobile/complete', { data: { status: 'success' } });
+  fake.on('DELETE', '/devices/polar/mobile', { data: { status: 'success' } });
+
+  await completePolarConnection('c', 's');
+  await disconnectPolar();
+
+  expect(fake.calls[0].json).toEqual({ code: 'c', state: 's' });
+  expect(fake.calls[0].params).toBeUndefined();
+  expect(fake.calls[1].method).toMatch(/delete/i);
 });

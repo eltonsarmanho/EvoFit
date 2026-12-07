@@ -1,33 +1,51 @@
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { act, fireEvent, render, screen } from '@testing-library/react-native';
-import { Linking } from 'react-native';
+import * as WebBrowser from 'expo-web-browser';
+import { Alert } from 'react-native';
 
 import { sessionManager } from '@/features/auth/session';
 import { refreshCharts } from '@/features/garmin/sync';
 import { PolarCard } from '@/features/profile/components/polar-card';
 import { resetPolarSync } from '@/features/profile/polar';
 import { AppApiError } from '@/services/api/errors';
-import { getPolarState, syncPolarActivities } from '@/services/endpoints/polar';
+import {
+  completePolarConnection,
+  disconnectPolar,
+  getPolarState,
+  startPolarConnection,
+  syncPolarActivities,
+} from '@/services/endpoints/polar';
 
 jest.mock('expo-secure-store', () => jest.requireActual('../support/fake-secure-store'));
-jest.mock('@/services/endpoints/polar', () => ({ getPolarState: jest.fn(), syncPolarActivities: jest.fn() }));
+jest.mock('@/services/endpoints/polar', () => ({
+  getPolarState: jest.fn(),
+  syncPolarActivities: jest.fn(),
+  startPolarConnection: jest.fn(),
+  completePolarConnection: jest.fn(),
+  disconnectPolar: jest.fn(),
+}));
+jest.mock('expo-web-browser', () => ({ openAuthSessionAsync: jest.fn() }));
+jest.mock('expo-linking', () => ({ createURL: () => 'evofit://polar' }));
+jest.mock('@/features/training/outbox', () => ({ getLocalDb: () => ({}) }));
+jest.mock('@/services/local-store/response-cache-repo', () => ({
+  getResponse: jest.fn(() => Promise.resolve(null)),
+  putResponse: jest.fn(() => Promise.resolve()),
+}));
 jest.mock('@/features/garmin/sync', () => ({ refreshCharts: jest.fn(() => Promise.resolve()) }));
 jest.mock('@/features/training/queries', () => ({ shouldRetry: () => false }));
 let mockOnline = true;
-jest.mock('@/features/training/connectivity', () => ({ useIsOnline: () => mockOnline }));
-const mockEnv: { webUrl?: string } = {};
-jest.mock('@/config/env', () => ({
-  env: {
-    apiUrl: 'http://api.test/api',
-    get webUrl() {
-      return mockEnv.webUrl;
-    },
-  },
-}));
+jest.mock('@/features/training/connectivity', () => ({ useIsOnline: () => mockOnline, isOnline: () => mockOnline }));
 
 const read = jest.mocked(getPolarState);
 const sync = jest.mocked(syncPolarActivities);
 const charts = jest.mocked(refreshCharts);
+const start = jest.mocked(startPolarConnection);
+const complete = jest.mocked(completePolarConnection);
+const remove = jest.mocked(disconnectPolar);
+const browser = jest.mocked(WebBrowser.openAuthSessionAsync);
+
+const LOGIN = 'https://flow.polar.com/oauth2/authorization?client_id=x&state=s1';
+const answer = (query: string) => ({ type: 'success' as const, url: `evofit://polar?${query}` });
 let client: QueryClient;
 
 // As in the app, each sign-in is a new generation; it also keeps a call left pending by one test out of the next.
@@ -46,12 +64,16 @@ function signIn(id = 7) {
 }
 
 beforeEach(() => {
+  jest.restoreAllMocks();
   client = new QueryClient({ defaultOptions: { queries: { gcTime: Infinity } } });
   mockOnline = true;
-  mockEnv.webUrl = undefined;
   read.mockReset().mockResolvedValue({ is_authorized: true });
   sync.mockReset();
   charts.mockClear();
+  start.mockReset().mockResolvedValue(LOGIN);
+  complete.mockReset().mockResolvedValue(undefined);
+  remove.mockReset().mockResolvedValue(undefined);
+  browser.mockReset().mockResolvedValue(answer('state=s1&code=CODE-123'));
   resetPolarSync();
   signIn();
 });
@@ -66,34 +88,198 @@ const open = () =>
 const press = (name: string) => act(async () => void fireEvent.press(screen.getByRole('button', { name })));
 const ready = () => screen.findByRole('button', { name: 'Sincronizar Polar' });
 
-it('shows a connected watch with the sync button (PROF-14)', async () => {
+it('shows a connected watch with sync, disconnect and what the Polar delivers (PROF-14, POL-09)', async () => {
   await open();
 
   await ready();
   expect(screen.getByText('Conectado')).toBeTruthy();
-  expect(screen.queryByText('Conecte o Polar pelo site do EvoFit.')).toBeNull();
+  expect(screen.getByText('A Polar entrega só os treinos enviados ao Polar Flow depois da conexão.')).toBeTruthy();
+  expect(screen.getByRole('button', { name: 'Desconectar Polar' })).toBeTruthy();
+  expect(screen.queryByRole('button', { name: 'Conectar Polar' })).toBeNull();
 });
 
-it('a watch not connected points to the website, without a link when none is configured (PROF-15)', async () => {
+const notConnected = async () => {
   read.mockResolvedValue({ is_authorized: false });
+  const view = await open();
+  await screen.findByRole('button', { name: 'Conectar Polar' });
+  return view;
+};
+
+it('offers to connect inside the app, saying the password is not seen (POL-01)', async () => {
+  await notConnected();
+
+  expect(screen.getByText('Não conectado')).toBeTruthy();
+  expect(screen.getByText('Você vai entrar na sua conta Polar. O EvoFit não vê sua senha.')).toBeTruthy();
+  expect(screen.queryByRole('button', { name: 'Sincronizar Polar' })).toBeNull();
+  expect(screen.queryByRole('button', { name: 'Desconectar Polar' })).toBeNull();
+});
+
+it('connects in the system window and shows "Conectado" only after reading the server (POL-02, POL-03)', async () => {
+  await notConnected();
+  let confirm!: (value: { is_authorized: boolean }) => void;
+  read.mockReturnValue(new Promise((resolve) => (confirm = resolve)));
+
+  await press('Conectar Polar');
+
+  expect(start).toHaveBeenCalledWith('evofit://polar');
+  expect(browser).toHaveBeenCalledWith(LOGIN, 'evofit://polar', { preferEphemeralSession: true });
+  expect(complete).toHaveBeenCalledWith('CODE-123', 's1');
+  expect(screen.queryByText('Conectado')).toBeNull();
+  await act(async () => confirm({ is_authorized: true }));
+  expect(await screen.findByText('Conectado')).toBeTruthy();
+});
+
+it('keeps the code out of the cache, the screen and the log (POL-08)', async () => {
+  const logs = (['log', 'warn', 'error'] as const).map((level) => jest.spyOn(console, level).mockImplementation(() => undefined));
+  complete.mockRejectedValue(new AppApiError('http', { status: 502 }));
+  await notConnected();
+
+  await press('Conectar Polar');
+
+  expect(JSON.stringify(client.getQueryCache().getAll().map((query) => [query.queryKey, query.state.data]))).not.toContain('CODE-123');
+  expect(client.getMutationCache().getAll()).toEqual([]);
+  expect(screen.queryByText(/CODE-123/)).toBeNull();
+  for (const log of logs) expect(JSON.stringify(log.mock.calls)).not.toContain('CODE-123');
+});
+
+it.each([
+  ['closes the window', { type: 'cancel' as const }],
+  ['dismisses the window', { type: 'dismiss' as const }],
+  ['denies the access', answer('state=s1&error=access_denied')],
+])('a student who %s stays not connected (POL-04)', async (_name, result) => {
+  browser.mockResolvedValue(result as never);
+  await notConnected();
+
+  await press('Conectar Polar');
+
+  expect(screen.getByText('Conexão cancelada.')).toBeTruthy();
+  expect(screen.getByText('Não conectado')).toBeTruthy();
+  expect(complete).not.toHaveBeenCalled();
+});
+
+it('names the pending consents (POL-05)', async () => {
+  complete.mockRejectedValue(new AppApiError('http', { status: 403 }));
+  await notConnected();
+
+  await press('Conectar Polar');
+
+  expect(screen.getByText('Aceite os consentimentos no Polar Flow e tente de novo.')).toBeTruthy();
+});
+
+it.each([
+  ['the server cannot start', () => start.mockRejectedValue(new AppApiError('http', { status: 503 }))],
+  ['the server cannot finish', () => complete.mockRejectedValue(new AppApiError('http', { status: 502 }))],
+  ['the answer is of another request', () => browser.mockResolvedValue(answer('state=other&code=c'))],
+  ['the answer has no code', () => browser.mockResolvedValue(answer('state=s1'))],
+  ['the Polar answers another error', () => browser.mockResolvedValue(answer('state=s1&error=server_error'))],
+])('when %s it says so and allows another try (POL-06)', async (_name, arrange) => {
+  arrange();
+  await notConnected();
+
+  await press('Conectar Polar');
+
+  expect(screen.getByText('Não foi possível conectar o Polar. Tente de novo.')).toBeTruthy();
+  expect(screen.getByRole('button', { name: 'Conectar Polar' }).props.accessibilityState.disabled).toBe(false);
+});
+
+it('does not complete an answer of another request', async () => {
+  browser.mockResolvedValue(answer('state=other&code=c'));
+  await notConnected();
+
+  await press('Conectar Polar');
+
+  expect(complete).not.toHaveBeenCalled();
+});
+
+it('a connection the server did confirm shows as connected even if the call failed (POL-03)', async () => {
+  complete.mockRejectedValue(new AppApiError('network'));
+  await notConnected();
+  read.mockResolvedValue({ is_authorized: true });
+
+  await press('Conectar Polar');
+
+  expect(await screen.findByText('Conectado')).toBeTruthy();
+  expect(screen.queryByText('Não foi possível conectar o Polar. Tente de novo.')).toBeNull();
+});
+
+it('cannot connect without internet (POL-07)', async () => {
+  mockOnline = false;
+  await notConnected();
+
+  expect(screen.getByRole('button', { name: 'Conectar Polar' }).props.accessibilityState.disabled).toBe(true);
+  expect(screen.getByText('Precisa de internet.')).toBeTruthy();
+});
+
+it('ignores another tap while the window is open, even after the card is opened again', async () => {
+  browser.mockReturnValue(new Promise(() => undefined));
+  const first = await notConnected();
+
+  await press('Conectar Polar');
+  await first.unmount();
   await open();
+  await screen.findByRole('button', { name: 'Conectar Polar' });
+  await press('Conectar Polar');
+
+  expect(start).toHaveBeenCalledTimes(1);
+});
+
+it('drops the connection when another student signed in while the window was open', async () => {
+  let close!: (value: ReturnType<typeof answer>) => void;
+  browser.mockReturnValue(new Promise((resolve) => (close = resolve)) as never);
+  await notConnected();
+  await press('Conectar Polar');
+
+  signIn(9);
+  await act(async () => close(answer('state=s1&code=CODE-123')));
+
+  expect(complete).not.toHaveBeenCalled();
+  expect(screen.queryByText('Não foi possível conectar o Polar. Tente de novo.')).toBeNull();
+});
+
+const askToDisconnect = async () => {
+  const alert = jest.spyOn(Alert, 'alert').mockImplementation(() => undefined);
+  // The spy outlives a test: only this test's dialog counts.
+  alert.mockClear();
+  await open();
+  await ready();
+  await press('Desconectar Polar');
+  return alert;
+};
+
+it('asks before disconnecting, saying what stops and what stays (POL-14)', async () => {
+  const alert = await askToDisconnect();
+
+  const [title, message, buttons] = alert.mock.calls[0];
+  expect(title).toBe('Desconectar o Polar?');
+  expect(message).toBe('Novos treinos do Polar deixam de chegar. Os já recebidos continuam no EvoFit.');
+  expect(buttons?.map((button) => [button.text, button.style])).toEqual([
+    ['Cancelar', 'cancel'],
+    ['Desconectar', 'destructive'],
+  ]);
+  expect(remove).not.toHaveBeenCalled();
+});
+
+it('shows "Não conectado" only after the server confirms (POL-15)', async () => {
+  let release!: () => void;
+  remove.mockReturnValue(new Promise<void>((resolve) => (release = resolve)));
+  const alert = await askToDisconnect();
+
+  await act(async () => alert.mock.calls[0][2]?.[1].onPress?.());
+  expect(screen.getByText('Conectado')).toBeTruthy();
+  read.mockResolvedValue({ is_authorized: false });
+  await act(async () => release());
 
   expect(await screen.findByText('Não conectado')).toBeTruthy();
-  expect(screen.getByText('Conecte o Polar pelo site do EvoFit.')).toBeTruthy();
-  expect(screen.queryByRole('button', { name: 'Abrir o site' })).toBeNull();
-  expect(screen.queryByRole('button', { name: 'Sincronizar Polar' })).toBeNull();
 });
 
-it('opens the configured website (PROF-15)', async () => {
-  mockEnv.webUrl = 'https://example.com';
-  read.mockResolvedValue({ is_authorized: false });
-  const openUrl = jest.spyOn(Linking, 'openURL').mockResolvedValue(undefined);
-  await open();
-  await screen.findByRole('button', { name: 'Abrir o site' });
+it('a refused disconnection keeps the watch connected and says so (POL-15)', async () => {
+  remove.mockRejectedValue(new AppApiError('http', { status: 502 }));
+  const alert = await askToDisconnect();
 
-  await press('Abrir o site');
+  await act(async () => alert.mock.calls[0][2]?.[1].onPress?.());
 
-  expect(openUrl).toHaveBeenCalledWith('https://example.com');
+  expect(screen.getByText('Não foi possível desconectar o Polar. Tente de novo.')).toBeTruthy();
+  expect(screen.getByText('Conectado')).toBeTruthy();
 });
 
 it('syncs once at a time, with progress, then the count and the charts reload (PROF-16)', async () => {

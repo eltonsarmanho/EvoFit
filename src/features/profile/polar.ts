@@ -1,65 +1,179 @@
 import { useQuery, useQueryClient, type QueryClient } from '@tanstack/react-query';
+import * as Linking from 'expo-linking';
+import * as WebBrowser from 'expo-web-browser';
 import { useStore } from 'zustand';
 import { createStore } from 'zustand/vanilla';
 
 import { sessionManager, useSession } from '@/features/auth/session';
+import { syncIsDue } from '@/features/garmin/domain';
 import { refreshCharts } from '@/features/garmin/sync';
+import { getLocalDb } from '@/features/training/outbox';
+import { isOnline } from '@/features/training/connectivity';
 import { shouldRetry } from '@/features/training/queries';
-import { getPolarState, syncPolarActivities } from '@/services/endpoints/polar';
+import { AppApiError } from '@/services/api/errors';
+import {
+  completePolarConnection,
+  disconnectPolar,
+  getPolarState,
+  startPolarConnection,
+  syncPolarActivities,
+} from '@/services/endpoints/polar';
+import { getResponse, putResponse } from '@/services/local-store/response-cache-repo';
+import { queryClient } from '@/services/query/query-client';
 
 export const polarKeys = { state: ['polar', 'state'] as const };
+/** Row of `response_cache` whose `fetched_at` is this device's last sync attempt (POL-16). */
+export const POLAR_ATTEMPT_KEY = 'polar:last-attempt';
 
 export function usePolarState() {
   return useQuery({ queryKey: polarKeys.state, queryFn: getPolarState, retry: shouldRetry, networkMode: 'always' });
 }
 
 export type PolarSync = { phase: 'idle' | 'syncing' | 'done' | 'failed'; newCount: number };
-const IDLE: PolarSync = { phase: 'idle', newCount: 0 };
+/** Connecting and disconnecting, and why the last attempt did not work. */
+export type PolarLink = 'idle' | 'connecting' | 'canceled' | 'consent' | 'failed' | 'disconnecting' | 'disconnectFailed';
+type Status = PolarSync & { link: PolarLink };
+const IDLE: Status = { phase: 'idle', newCount: 0, link: 'idle' };
 
 /**
  * Outside the card: opening a form unmounts it and must neither lose the progress nor allow a second call.
  * Kept per session, so a call that outlives a sign-out can neither block nor show in the next one.
  */
-const store = createStore<PolarSync & { generation: number | null }>(() => ({ ...IDLE, generation: null }));
-const running = new Set<number>();
+const store = createStore<Status & { generation: number | null }>(() => ({ ...IDLE, generation: null }));
+const syncing = new Set<number>();
+const linking = new Set<number>();
 
 export function resetPolarSync(): void {
   store.setState({ ...IDLE, generation: null });
 }
 
+/** The session of `userId`, when that student is the one signed in. */
+function sessionOf(userId: string): number | null {
+  const current = sessionManager.getCurrent();
+  return current && String(current.session.user.id) === userId ? current.generation : null;
+}
+
 const isCurrent = (generation: number) => sessionManager.getCurrent()?.generation === generation;
 
-/** One call at a time (PROF-16); a result that arrives after the session changed is dropped. */
-async function syncPolar(userId: string, client: QueryClient): Promise<void> {
-  const current = sessionManager.getCurrent();
-  if (!current || String(current.session.user.id) !== userId || running.has(current.generation)) return;
-  const { generation } = current;
-  running.add(generation);
-  const write = (phase: PolarSync['phase'], newCount = 0) => {
-    if (isCurrent(generation)) store.setState({ phase, newCount, generation });
-  };
-  write('syncing');
+/** A result that arrives after the session changed is dropped. */
+function write(generation: number, patch: Partial<Status>): void {
+  if (!isCurrent(generation)) return;
+  const previous = store.getState();
+  store.setState({ ...(previous.generation === generation ? previous : IDLE), ...patch, generation });
+}
+
+const reload = (client: QueryClient) =>
+  client.invalidateQueries({ queryKey: polarKeys.state }).catch(() => undefined);
+
+/** One call at a time (PROF-16). */
+export async function syncPolar(userId: string, client: QueryClient): Promise<void> {
+  const generation = sessionOf(userId);
+  if (generation === null || syncing.has(generation)) return;
+  syncing.add(generation);
+  write(generation, { phase: 'syncing', newCount: 0 });
   try {
+    await putResponse(getLocalDb(), userId, POLAR_ATTEMPT_KEY, null, Date.now()).catch(() => undefined);
+    if (!isCurrent(generation)) return;
     const result = await syncPolarActivities();
     if (!isCurrent(generation)) return;
     if (!result.success) throw new Error('refused');
     if (result.saved + result.updated > 0) await refreshCharts(userId);
-    write('done', result.saved);
+    write(generation, { phase: 'done', newCount: result.saved });
   } catch {
-    write('failed');
+    write(generation, { phase: 'failed' });
     // The server may know the watch is no longer connected.
-    void client.invalidateQueries({ queryKey: polarKeys.state }).catch(() => undefined);
+    void reload(client);
   } finally {
-    running.delete(generation);
+    syncing.delete(generation);
   }
 }
 
-export function usePolarSync() {
+/**
+ * The Polar login opens in the authentication window of the system, so the app never sees the password
+ * (POL-02). The code that comes back stays in this function and goes once to the server (POL-08).
+ */
+async function authorize(generation: number): Promise<PolarLink> {
+  const returnUrl = Linking.createURL('polar');
+  const authorizationUrl = await startPolarConnection(returnUrl);
+  const asked = new URL(authorizationUrl).searchParams.get('state');
+  const result = await WebBrowser.openAuthSessionAsync(authorizationUrl, returnUrl, { preferEphemeralSession: true });
+  if (result.type !== 'success') return 'canceled';
+
+  const answer = new URL(result.url).searchParams;
+  // An answer to some other request is not completed.
+  if (asked === null || answer.get('state') !== asked) return 'failed';
+  if (answer.get('error') === 'access_denied') return 'canceled';
+  const code = answer.get('code');
+  if (!code || !isCurrent(generation)) return 'failed';
+  await completePolarConnection(code, asked);
+  return 'idle';
+}
+
+/** Connect or disconnect, one at a time. The screen then shows what the server says (POL-03, POL-15). */
+async function changeLink(
+  userId: string,
+  client: QueryClient,
+  during: PolarLink,
+  action: (generation: number) => Promise<PolarLink>,
+  failure: (error: unknown) => PolarLink,
+): Promise<void> {
+  const generation = sessionOf(userId);
+  if (generation === null || linking.has(generation)) return;
+  linking.add(generation);
+  write(generation, { link: during, phase: 'idle', newCount: 0 });
+  try {
+    const outcome = await action(generation).catch(failure);
+    if (!isCurrent(generation)) return;
+    // A request that timed out may still have worked: the server decides.
+    await reload(client);
+    write(generation, { link: outcome });
+  } finally {
+    linking.delete(generation);
+  }
+}
+
+export function connectPolar(userId: string, client: QueryClient): Promise<void> {
+  return changeLink(
+    userId,
+    client,
+    'connecting',
+    authorize,
+    (error) => (error instanceof AppApiError && error.status === 403 ? 'consent' : 'failed'),
+  );
+}
+
+export function removePolar(userId: string, client: QueryClient): Promise<void> {
+  return changeLink(
+    userId,
+    client,
+    'disconnecting',
+    async () => {
+      await disconnectPolar();
+      return 'idle';
+    },
+    () => 'disconnectFailed',
+  );
+}
+
+/** Reads the connection and syncs when due (POL-16). Without internet or a readable state it does nothing. */
+export async function autoSyncPolar(userId: string): Promise<void> {
+  if (!isOnline()) return;
+  const state = await queryClient
+    .fetchQuery({ queryKey: polarKeys.state, queryFn: getPolarState, staleTime: 0 })
+    .catch(() => null);
+  if (!state?.is_authorized) return;
+  const row = await getResponse(getLocalDb(), userId, POLAR_ATTEMPT_KEY).catch(() => null);
+  if (syncIsDue(state.last_successful_sync, row?.fetchedAt ?? null, Date.now())) await syncPolar(userId, queryClient);
+}
+
+export function usePolar() {
   const client = useQueryClient();
   const userId = useSession((state) => (state.session ? String(state.session.user.id) : null));
   const generation = useSession((state) => state.generation);
   const status = useStore(store);
-  const { phase, newCount } = status.generation === generation ? status : IDLE;
+  const { phase, newCount, link } = status.generation === generation ? status : IDLE;
+  const run = (action: (id: string, client: QueryClient) => Promise<void>) => () =>
+    userId === null ? Promise.resolve() : action(userId, client);
 
-  return { phase, newCount, sync: () => (userId === null ? Promise.resolve() : syncPolar(userId, client)) };
+  return { phase, newCount, link, sync: run(syncPolar), connect: run(connectPolar), disconnect: run(removePolar) };
 }
