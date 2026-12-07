@@ -115,23 +115,23 @@ Hoje o aluno só conecta o relógio Garmin pelo site, e as atividades só chegam
 
 | Requirement ID | Story | Phase | Status |
 | -------------- | ----- | ----- | ------ |
-| GARM-01 | P1: Conectar e desconectar | T8 | Implementing |
-| GARM-02 | P1: Conectar e desconectar | T5 | Implementing |
-| GARM-03 | P1: Conectar e desconectar | T5 | Implementing |
-| GARM-04 | P1: Conectar e desconectar | T5 | Implementing |
-| GARM-05 | P1: Conectar e desconectar | T6 | Implementing |
-| GARM-06 | P1: Conectar e desconectar | T5 | Implementing |
-| GARM-07 | P1: Conectar e desconectar | T5 | Implementing |
-| GARM-08 | P1: Conectar e desconectar | T6 | Implementing |
-| GARM-09 | P1: Conectar e desconectar | T6 | Implementing |
-| GARM-10 | P1: Conectar e desconectar | T6 | Implementing |
-| GARM-11 | P1: Sincronizar ao abrir | T4 | Implementing |
-| GARM-12 | P1: Sincronizar ao abrir | T7 | Implementing |
-| GARM-13 | P1: Sincronizar ao abrir | T6 | Implementing |
-| GARM-14 | P1: Sincronizar ao abrir | T7 | Implementing |
-| GARM-15 | P1: Sincronizar ao abrir | T3 | Implementing |
-| GARM-16 | P1: Sincronizar ao abrir | T3 | Implementing |
-| GARM-17 | P1: Sincronizar ao abrir | T4 | Implementing |
+| GARM-01 | P1: Conectar e desconectar | T8 | Verified |
+| GARM-02 | P1: Conectar e desconectar | T5 | Verified |
+| GARM-03 | P1: Conectar e desconectar | T5 | Verified |
+| GARM-04 | P1: Conectar e desconectar | T5 | Verified |
+| GARM-05 | P1: Conectar e desconectar | T6 | Verified |
+| GARM-06 | P1: Conectar e desconectar | T5 | Verified |
+| GARM-07 | P1: Conectar e desconectar | T5 | Verified |
+| GARM-08 | P1: Conectar e desconectar | T6 | Verified |
+| GARM-09 | P1: Conectar e desconectar | T6 | Verified |
+| GARM-10 | P1: Conectar e desconectar | T6 | Verified |
+| GARM-11 | P1: Sincronizar ao abrir | T4 | Verified |
+| GARM-12 | P1: Sincronizar ao abrir | T7 | Verified |
+| GARM-13 | P1: Sincronizar ao abrir | T6 | Verified |
+| GARM-14 | P1: Sincronizar ao abrir | T7 | Verified |
+| GARM-15 | P1: Sincronizar ao abrir | T3 | Verified |
+| GARM-16 | P1: Sincronizar ao abrir | T3 | Verified |
+| GARM-17 | P1: Sincronizar ao abrir | T4 | Verified |
 
 **Coverage:** 17 total, 17 mapped to tasks, 0 unmapped
 

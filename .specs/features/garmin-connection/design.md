@@ -56,7 +56,8 @@ type SyncPhase = 'idle' | 'syncing' | 'done' | 'failed' | 'no_profile';
 | Situação | Tratamento | O aluno vê |
 | -------- | ---------- | ---------- |
 | Conexão 400 / 429 / outros | Mensagem fixa por status (GARM-06) | Formulário mantido |
-| Sincronização `success: false` ou falha | Fase `failed` | "Não foi possível sincronizar o relógio." |
+| Sincronização `success: false` | Reler o estado: só é falha com o relógio ainda conectado | "Não foi possível sincronizar o relógio.", ou o novo estado |
+| Sincronização falha | Fase `failed` | "Não foi possível sincronizar o relógio." |
 | Sincronização 404 | Reler o estado: conectado indica falta de perfil de aluno, senão o relógio foi removido em outro lugar | Mensagem do perfil, ou "Não conectado" |
 | Sem internet | Nada é chamado | "Precisa de internet." |
 | Outro aluno entrou | Resultado descartado | Nada |

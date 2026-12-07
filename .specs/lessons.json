@@ -3,7 +3,7 @@
   "promote_threshold": 2,
   "window_days": 45,
   "quarantine_threshold": 2,
-  "next_id": 48,
+  "next_id": 49,
   "lessons": [
     {
       "id": "L-001",
@@ -850,6 +850,24 @@
       ],
       "created": "2026-12-07T03:08:02Z",
       "last_seen": "2026-12-07T03:08:02Z"
+    },
+    {
+      "id": "L-048",
+      "key": "surviving_mutant::ship each ux or accessibility fix with a test that fails without it including app return refresh and ios announcements",
+      "text": "Ship each UX or accessibility fix with a test that fails without it, including app-return refresh and iOS announcements.",
+      "signal": "surviving_mutant",
+      "scope": "ui",
+      "status": "candidate",
+      "features": [
+        "garmin-connection"
+      ],
+      "recurrence": 1,
+      "harmful": 0,
+      "evidence": [
+        "N14 N15 N16 hooks.ts (ui)"
+      ],
+      "created": "2026-12-07T03:20:53Z",
+      "last_seen": "2026-12-07T03:20:53Z"
     }
   ]
 }

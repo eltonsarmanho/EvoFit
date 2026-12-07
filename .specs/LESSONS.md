@@ -296,6 +296,12 @@ Seen once or not yet corroborated. Tracked, not trusted.
 - evidence: GARM-12 (spec)
 - last seen: 2026-12-07T03:08:02Z
 
+### L-048 - Ship each UX or accessibility fix with a test that fails without it, including app-return refresh and iOS announcements.
+- signal: `surviving_mutant` · recurrence: 1 feature(s) · scope: `ui` · harmful: 0
+- features: garmin-connection
+- evidence: N14 N15 N16 hooks.ts (ui)
+- last seen: 2026-12-07T03:20:53Z
+
 ## Quarantined (failed when applied - ignore)
 
 A confirmed lesson that recurred alongside failure. Kept for the maintainer to review.

@@ -192,11 +192,12 @@ it('não deixa e-mail, senha ou código em cache, armazenamento ou log (GARM-07)
 
   const kept = JSON.stringify([
     queryClient.getQueryCache().getAll().map((q) => [q.queryKey, q.state.data]),
-    queryClient.getMutationCache().getAll().length,
     mockWrites,
     logs.map((log) => log.mock.calls),
   ]);
   expect(mockWrites.length).toBeGreaterThan(0);
+  // A mutation would hold the password in its variables (AD-002).
+  expect(queryClient.getMutationCache().getAll()).toHaveLength(0);
   expect(kept).not.toMatch(/secreto@exemplo|senha-secreta|987654/);
 });
 
