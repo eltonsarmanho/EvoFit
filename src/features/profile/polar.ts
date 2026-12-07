@@ -17,6 +17,7 @@ import {
   getPolarState,
   startPolarConnection,
   syncPolarActivities,
+  type PolarState,
 } from '@/services/endpoints/polar';
 import { getResponse, putResponse } from '@/services/local-store/response-cache-repo';
 import { queryClient } from '@/services/query/query-client';
@@ -31,7 +32,15 @@ export function usePolarState() {
 
 export type PolarSync = { phase: 'idle' | 'syncing' | 'done' | 'failed'; newCount: number };
 /** Connecting and disconnecting, and why the last attempt did not work. */
-export type PolarLink = 'idle' | 'connecting' | 'canceled' | 'consent' | 'failed' | 'disconnecting' | 'disconnectFailed';
+export type PolarLink =
+  | 'idle'
+  | 'connecting'
+  | 'canceled'
+  | 'consent'
+  | 'failed'
+  | 'unconfirmed'
+  | 'disconnecting'
+  | 'disconnectFailed';
 type Status = PolarSync & { link: PolarLink };
 const IDLE: Status = { phase: 'idle', newCount: 0, link: 'idle' };
 
@@ -65,12 +74,13 @@ function write(generation: number, patch: Partial<Status>): void {
 const reload = (client: QueryClient) =>
   client.invalidateQueries({ queryKey: polarKeys.state }).catch(() => undefined);
 
-/** One call at a time (PROF-16). */
+/** One call at a time (PROF-16), and none while the connection is changing. */
 export async function syncPolar(userId: string, client: QueryClient): Promise<void> {
   const generation = sessionOf(userId);
-  if (generation === null || syncing.has(generation)) return;
+  if (generation === null || syncing.has(generation) || linking.has(generation)) return;
   syncing.add(generation);
-  write(generation, { phase: 'syncing', newCount: 0 });
+  // An older connect or disconnect message gives way to the progress of this sync.
+  write(generation, { phase: 'syncing', newCount: 0, link: 'idle' });
   try {
     await putResponse(getLocalDb(), userId, POLAR_ATTEMPT_KEY, null, Date.now()).catch(() => undefined);
     if (!isCurrent(generation)) return;
@@ -88,11 +98,14 @@ export async function syncPolar(userId: string, client: QueryClient): Promise<vo
   }
 }
 
+/** `connected` still has to be confirmed by reading the state. */
+type Outcome = PolarLink | 'connected';
+
 /**
  * The Polar login opens in the authentication window of the system, so the app never sees the password
  * (POL-02). The code that comes back stays in this function and goes once to the server (POL-08).
  */
-async function authorize(generation: number): Promise<PolarLink> {
+async function authorize(generation: number): Promise<Outcome> {
   const returnUrl = Linking.createURL('polar');
   const authorizationUrl = await startPolarConnection(returnUrl);
   const asked = new URL(authorizationUrl).searchParams.get('state');
@@ -106,7 +119,7 @@ async function authorize(generation: number): Promise<PolarLink> {
   const code = answer.get('code');
   if (!code || !isCurrent(generation)) return 'failed';
   await completePolarConnection(code, asked);
-  return 'idle';
+  return 'connected';
 }
 
 /** Connect or disconnect, one at a time. The screen then shows what the server says (POL-03, POL-15). */
@@ -114,7 +127,7 @@ async function changeLink(
   userId: string,
   client: QueryClient,
   during: PolarLink,
-  action: (generation: number) => Promise<PolarLink>,
+  action: (generation: number) => Promise<Outcome>,
   failure: (error: unknown) => PolarLink,
 ): Promise<void> {
   const generation = sessionOf(userId);
@@ -124,9 +137,11 @@ async function changeLink(
   try {
     const outcome = await action(generation).catch(failure);
     if (!isCurrent(generation)) return;
-    // A request that timed out may still have worked: the server decides.
-    await reload(client);
-    write(generation, { link: outcome });
+    // A request that timed out may still have worked: the server decides. Read even with the card closed.
+    await client.invalidateQueries({ queryKey: polarKeys.state, refetchType: 'all' }).catch(() => undefined);
+    if (outcome !== 'connected') return write(generation, { link: outcome });
+    const confirmed = client.getQueryData<PolarState>(polarKeys.state)?.is_authorized;
+    write(generation, { link: confirmed ? 'idle' : 'unconfirmed' });
   } finally {
     linking.delete(generation);
   }
@@ -147,8 +162,12 @@ export function removePolar(userId: string, client: QueryClient): Promise<void> 
     userId,
     client,
     'disconnecting',
-    async () => {
+    async (generation) => {
       await disconnectPolar();
+      // The server confirmed: show it even if reading the state again fails (POL-15).
+      if (isCurrent(generation)) {
+        client.setQueryData<PolarState>(polarKeys.state, (old) => old && { ...old, is_authorized: false });
+      }
       return 'idle';
     },
     () => 'disconnectFailed',

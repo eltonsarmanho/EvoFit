@@ -69,7 +69,7 @@ Para conectar o relógio Polar o aluno precisa abrir o site. Ele deve conectar e
 1. WHEN o app pede a autorização THEN the system SHALL gerar um `state` ligado ao aluno, de uso único e com validade de 10 minutos.  <!-- POL-10 -->
 2. IF o retorno traz `state` inválido, vencido ou já usado THEN the system SHALL recusar sem trocar o código.  <!-- POL-11 -->
 3. WHEN a Polar devolve o aluno ao servidor THEN the system SHALL repassar o código somente ao app que pediu, sem trocá-lo.  <!-- POL-12 -->
-4. The system SHALL aceitar como endereço de volta somente `evofit://polar` e, apenas enquanto o responsável habilitar o teste, o do Expo Go.  <!-- POL-13 -->
+4. The system SHALL aceitar como endereço de volta somente `evofit://polar` e, apenas enquanto o responsável o configurar para teste, o endereço exato do Expo Go.  <!-- POL-13 -->
 5. WHEN o app conclui com o próprio login e um `state` válido THEN the system SHALL trocar o código, registrar o aluno na Polar e responder somente o resultado.  <!-- POL-17 -->
 
 **Independent Test**: repetir o mesmo retorno e ver a segunda vez recusada.

@@ -29,6 +29,7 @@ const CONNECT_NOTICE: Partial<Record<PolarLink, string>> = {
   canceled: POLAR_COPY.canceled,
   consent: POLAR_COPY.consent,
   failed: POLAR_COPY.connectFailed,
+  unconfirmed: POLAR_COPY.unknown,
 };
 
 /** The Polar in the Perfil: connect, sync and disconnect without leaving the app (POL-01 a 09, 14, 15). */

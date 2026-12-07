@@ -1,5 +1,5 @@
-/** `evofit://polar` in a build, `exp://<host>/--/polar` in Expo Go. */
-const POLAR_RETURN = /^(evofit:\/\/|exp:\/\/[^?#]*\/--\/)polar([?#]|$)/;
+/** `evofit://polar` in a build, `exp://<host>/--/polar` (or `exps://`) in Expo Go. */
+const POLAR_RETURN = /^(evofit:\/\/|exps?:\/\/[^?#]*\/--\/)polar([?#]|$)/;
 
 /**
  * The Polar answer is read by the authentication window, not by a screen: the router ignores it, so the code

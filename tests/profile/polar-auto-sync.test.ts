@@ -1,5 +1,8 @@
+import { renderHook, waitFor } from '@testing-library/react-native';
+
 import { sessionManager } from '@/features/auth/session';
 import { autoSyncPolar, resetPolarSync } from '@/features/profile/polar';
+import { usePolarAutoSync } from '@/features/profile/use-polar-auto-sync';
 import { AppApiError } from '@/services/api/errors';
 import { getPolarState, syncPolarActivities } from '@/services/endpoints/polar';
 import { getResponse, putResponse } from '@/services/local-store/response-cache-repo';
@@ -22,6 +25,8 @@ const sync = jest.mocked(syncPolarActivities);
 const attempt = jest.mocked(getResponse);
 const hoursAgo = (hours: number) => new Date(Date.now() - hours * 3_600_000).toISOString();
 
+let generation = 0;
+
 beforeEach(() => {
   queryClient.clear();
   resetPolarSync();
@@ -33,7 +38,7 @@ beforeEach(() => {
   sessionManager.store.setState(
     {
       status: 'authenticated',
-      generation: 1,
+      generation: (generation += 1),
       session: { accessToken: 'a', refreshToken: 'r', user: { id: 7, name: 'Ana', email: 'a@b.com', admin: false, super_admin: false } },
       endReason: null,
     },
@@ -64,4 +69,10 @@ it.each([
   await autoSyncPolar('7');
 
   expect(sync).not.toHaveBeenCalled();
+});
+
+it('runs when the app opens (POL-16)', async () => {
+  await renderHook(() => usePolarAutoSync());
+
+  await waitFor(() => expect(sync).toHaveBeenCalledTimes(1));
 });

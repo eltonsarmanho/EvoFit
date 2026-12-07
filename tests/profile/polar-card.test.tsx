@@ -282,6 +282,86 @@ it('a refused disconnection keeps the watch connected and says so (POL-15)', asy
   expect(screen.getByText('Conectado')).toBeTruthy();
 });
 
+it('a sync after a refused disconnection shows its own progress and result (PROF-16)', async () => {
+  remove.mockRejectedValue(new AppApiError('http', { status: 502 }));
+  const release = pendingSync();
+  const alert = await askToDisconnect();
+  await act(async () => alert.mock.calls[0][2]?.[1].onPress?.());
+
+  await press('Sincronizar Polar');
+  expect(screen.getByText('Sincronizando seu relógio…')).toBeTruthy();
+  expect(screen.queryByText('Não foi possível desconectar o Polar. Tente de novo.')).toBeNull();
+  await release(2);
+
+  expect(screen.getByText('2 atividades novas.')).toBeTruthy();
+});
+
+it('shows "Não conectado" after the server confirms even if the next read fails (POL-15)', async () => {
+  const alert = await askToDisconnect();
+  read.mockRejectedValue(new AppApiError('network'));
+
+  await act(async () => alert.mock.calls[0][2]?.[1].onPress?.());
+
+  expect(await screen.findByText('Não conectado')).toBeTruthy();
+});
+
+it('says it could not confirm a connection whose state cannot be read (POL-03)', async () => {
+  await notConnected();
+  read.mockRejectedValue(new AppApiError('network'));
+
+  await press('Conectar Polar');
+
+  expect(screen.getByText('Não foi possível confirmar a conexão.')).toBeTruthy();
+  expect(screen.queryByText('Conectado')).toBeNull();
+});
+
+const disabled = (name: string) => screen.getByRole('button', { name }).props.accessibilityState.disabled;
+
+it('holds "Desconectar" during a sync and "Sincronizar" during a disconnection', async () => {
+  const release = pendingSync();
+  remove.mockReturnValue(new Promise<void>(() => undefined));
+  const alert = jest.spyOn(Alert, 'alert').mockImplementation(() => undefined);
+  alert.mockClear();
+  await open();
+  await ready();
+
+  await press('Sincronizar Polar');
+  expect(disabled('Desconectar Polar')).toBe(true);
+  await release(0);
+  expect(disabled('Desconectar Polar')).toBe(false);
+
+  await press('Desconectar Polar');
+  await act(async () => alert.mock.calls[0][2]?.[1].onPress?.());
+  expect(disabled('Sincronizar Polar')).toBe(true);
+});
+
+it('shows the connection in progress on its button', async () => {
+  browser.mockReturnValue(new Promise(() => undefined));
+  await notConnected();
+
+  await press('Conectar Polar');
+
+  expect(screen.getByRole('button', { name: 'Conectar Polar' }).props.accessibilityState.busy).toBe(true);
+});
+
+it('a late failure of a previous session does not touch the new one (PROF-17)', async () => {
+  let fail!: (reason: Error) => void;
+  sync.mockReturnValueOnce(new Promise((_resolve, reject) => (fail = reject)));
+  const release = pendingSync();
+  await open();
+  await ready();
+  await press('Sincronizar Polar');
+  await act(async () => signIn(9));
+  await press('Sincronizar Polar');
+
+  await act(async () => fail(new AppApiError('network')));
+
+  expect(screen.queryByText('Não foi possível sincronizar o Polar.')).toBeNull();
+  expect(screen.getByText('Sincronizando seu relógio…')).toBeTruthy();
+  await release(1);
+  expect(screen.getByText('1 atividade nova.')).toBeTruthy();
+});
+
 it('syncs once at a time, with progress, then the count and the charts reload (PROF-16)', async () => {
   let release!: (value: { success: boolean; saved: number; updated: number }) => void;
   sync.mockReturnValue(new Promise((resolve) => (release = resolve)));

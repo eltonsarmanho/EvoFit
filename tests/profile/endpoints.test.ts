@@ -78,3 +78,9 @@ it('sends the code only in the body, and disconnects (POL-08, POL-15)', async ()
   expect(fake.calls[0].params).toBeUndefined();
   expect(fake.calls[1].method).toMatch(/delete/i);
 });
+
+it('keeps the last successful sync, which the automatic sync depends on (POL-16)', async () => {
+  fake.on('GET', '/devices/polar/credentials', { data: { is_authorized: true, last_successful_sync: '2026-12-07T10:00:00Z' } });
+
+  await expect(getPolarState()).resolves.toEqual({ is_authorized: true, last_successful_sync: '2026-12-07T10:00:00Z' });
+});
