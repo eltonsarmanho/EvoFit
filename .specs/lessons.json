@@ -3,7 +3,7 @@
   "promote_threshold": 2,
   "window_days": 45,
   "quarantine_threshold": 2,
-  "next_id": 41,
+  "next_id": 42,
   "lessons": [
     {
       "id": "L-001",
@@ -724,6 +724,24 @@
       ],
       "created": "2026-12-07T01:10:57Z",
       "last_seen": "2026-12-07T01:10:57Z"
+    },
+    {
+      "id": "L-041",
+      "key": "gate_fail::in hook tests assert on the query cache right after act since the rendered hook result updates one timer tick later and makes the test flaky",
+      "text": "In hook tests assert on the query cache right after act, since the rendered hook result updates one timer tick later and makes the test flaky.",
+      "signal": "gate_fail",
+      "scope": "tests",
+      "status": "candidate",
+      "features": [
+        "evolution-clarity"
+      ],
+      "recurrence": 1,
+      "harmful": 0,
+      "evidence": [
+        "tests/evolution/use-update-delete-measurement.test.tsx:208,237 (15 of 60 isolated runs failed) (tests)"
+      ],
+      "created": "2026-12-07T01:35:40Z",
+      "last_seen": "2026-12-07T01:35:40Z"
     }
   ]
 }

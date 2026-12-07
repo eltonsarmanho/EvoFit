@@ -254,6 +254,12 @@ Seen once or not yet corroborated. Tracked, not trusted.
 - evidence: N05 N06 N07 training-view.tsx:340-342 (screens)
 - last seen: 2026-12-07T01:10:57Z
 
+### L-041 - In hook tests assert on the query cache right after act, since the rendered hook result updates one timer tick later and makes the test flaky.
+- signal: `gate_fail` · recurrence: 1 feature(s) · scope: `tests` · harmful: 0
+- features: evolution-clarity
+- evidence: tests/evolution/use-update-delete-measurement.test.tsx:208,237 (15 of 60 isolated runs failed) (tests)
+- last seen: 2026-12-07T01:35:40Z
+
 ## Quarantined (failed when applied - ignore)
 
 A confirmed lesson that recurred alongside failure. Kept for the maintainer to review.
