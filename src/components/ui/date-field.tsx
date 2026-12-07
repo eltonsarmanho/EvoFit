@@ -54,7 +54,7 @@ export function DateField({
             onPress={() => setOpen(true)}
             style={[
               styles.field,
-              { borderColor: error ? colors.danger : colors.border, borderRadius: radius.md, paddingHorizontal: spacing.md },
+              { borderColor: error ? colors.danger : colors.borderStrong, borderRadius: radius.md, paddingHorizontal: spacing.md },
             ]}>
             <Text style={[typography.body, { color: colors.text }]}>{formatBrDate(value)}</Text>
           </Pressable>

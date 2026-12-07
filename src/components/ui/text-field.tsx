@@ -26,7 +26,7 @@ export function TextField({ label, error, right, ref, ...inputProps }: TextField
           styles.row,
           {
             backgroundColor: colors.surface,
-            borderColor: error ? colors.danger : colors.border,
+            borderColor: error ? colors.danger : colors.borderStrong,
             borderRadius: radius.md,
             paddingHorizontal: spacing.md,
             gap: spacing.sm,

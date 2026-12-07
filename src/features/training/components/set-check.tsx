@@ -1,5 +1,5 @@
 import { Check } from 'lucide-react-native';
-import { Pressable, StyleSheet } from 'react-native';
+import { Pressable, StyleSheet, Text } from 'react-native';
 
 import { useTheme } from '@/theme/use-theme';
 
@@ -14,7 +14,7 @@ type SetCheckProps = {
 
 /** The tick of one set (TRAIN-09). */
 export function SetCheck({ index, checked, onToggle }: SetCheckProps) {
-  const { colors, radius, spacing } = useTheme();
+  const { colors, radius, spacing, typography } = useTheme();
 
   return (
     <Pressable
@@ -26,12 +26,17 @@ export function SetCheck({ index, checked, onToggle }: SetCheckProps) {
         styles.box,
         {
           borderRadius: radius.md,
-          borderColor: checked ? colors.success : colors.border,
+          borderColor: checked ? colors.success : colors.borderStrong,
           backgroundColor: checked ? colors.success : colors.surface,
           margin: spacing.xs,
         },
       ]}>
-      {checked ? <Check size={22} color={colors.onPrimary} /> : null}
+      {checked ? (
+        <Check size={22} color={colors.onPrimary} />
+      ) : (
+        // The number tells which set the empty box is; the label already says it to the screen reader.
+        <Text style={[typography.body, { color: colors.textMuted }]}>{index + 1}</Text>
+      )}
     </Pressable>
   );
 }

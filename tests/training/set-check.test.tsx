@@ -5,6 +5,7 @@ import { fireEvent, render, screen } from '@testing-library/react-native';
 import { StyleSheet } from 'react-native';
 
 import { SetCheck } from '@/features/training/components/set-check';
+import { palette } from '@/theme/tokens';
 
 describe('TRAIN-09: SetCheck', () => {
   it('is a checkbox labelled "Série N" (N counts from 1)', async () => {
@@ -17,6 +18,16 @@ describe('TRAIN-09: SetCheck', () => {
     await render(<SetCheck index={0} checked={checked} onToggle={jest.fn()} />);
 
     expect(screen.getByRole('checkbox', { name: 'Série 1' }).props.accessibilityState).toMatchObject({ checked });
+  });
+
+  it('an empty box shows its set number, with an outline of 3:1, and a ticked one shows the mark (HARD-08)', async () => {
+    const view = await render(<SetCheck index={2} checked={false} onToggle={jest.fn()} />);
+    expect(screen.getByText('3')).toBeTruthy();
+    expect(StyleSheet.flatten(screen.getByRole('checkbox').props.style).borderColor).toBe(palette.light.borderStrong);
+
+    await view.rerender(<SetCheck index={2} checked onToggle={jest.fn()} />);
+
+    expect(screen.queryByText('3')).toBeNull();
   });
 
   it('a tap calls onToggle exactly once', async () => {
