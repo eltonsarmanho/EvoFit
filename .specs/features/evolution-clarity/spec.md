@@ -127,20 +127,20 @@ O teste em aparelho da aba Evolução mostrou que um aluno leigo não entende os
 
 | Requirement ID | Story | Phase | Status |
 | -------------- | ----- | ----- | ------ |
-| ECL-01 | P1: Entender os gráficos | Specify | Pending |
-| ECL-02 | P1: Entender os gráficos | Specify | Pending |
-| ECL-03 | P1: Entender os gráficos | Specify | Pending |
-| ECL-04 | P1: Entender os gráficos | Specify | Pending |
-| ECL-05 | P1: Entender os gráficos | Specify | Pending |
-| ECL-06 | P1: Entender os gráficos | Specify | Pending |
-| ECL-07 | P1: Entender os gráficos | Specify | Pending |
-| ECL-08 | P1: Corrigir e excluir | Specify | Pending |
-| ECL-09 | P1: Corrigir e excluir | Specify | Pending |
-| ECL-10 | P1: Corrigir e excluir | Specify | Pending |
-| ECL-11 | P1: Corrigir e excluir | Specify | Pending |
-| ECL-12 | P1: Corrigir e excluir | Specify | Pending |
-| ECL-13 | P1: Corrigir e excluir | Specify | Pending |
-| ECL-14 | P1: Corrigir e excluir | Specify | Pending |
-| ECL-15 | P1: Corrigir e excluir | Specify | Pending |
+| ECL-01 | P1: Entender os gráficos | Execute | Implementing |
+| ECL-02 | P1: Entender os gráficos | Execute | Implementing |
+| ECL-03 | P1: Entender os gráficos | Execute | Implementing |
+| ECL-04 | P1: Entender os gráficos | Execute | Implementing |
+| ECL-05 | P1: Entender os gráficos | Execute | Implementing |
+| ECL-06 | P1: Entender os gráficos | Execute | Implementing |
+| ECL-07 | P1: Entender os gráficos | Execute | Implementing |
+| ECL-08 | P1: Corrigir e excluir | Execute | Implementing |
+| ECL-09 | P1: Corrigir e excluir | Execute | Implementing |
+| ECL-10 | P1: Corrigir e excluir | Execute | Implementing |
+| ECL-11 | P1: Corrigir e excluir | Execute | Implementing |
+| ECL-12 | P1: Corrigir e excluir | Execute | Implementing |
+| ECL-13 | P1: Corrigir e excluir | Execute | Implementing |
+| ECL-14 | P1: Corrigir e excluir | Execute | Implementing |
+| ECL-15 | P1: Corrigir e excluir | Execute | Implementing |
 
-**Coverage:** 15 total, 0 mapped to tasks, 15 unmapped.
+**Coverage:** 15 total, 15 mapped to tasks (T1-T8), 0 unmapped.

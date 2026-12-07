@@ -252,14 +252,14 @@ T8 → T9
 
 **Done when**:
 
-- [ ] Convenção curta no `CLAUDE.md`
-- [ ] Nota de delta no spec da `evolution`
-- [ ] Rastreabilidade do `evolution-clarity` em `Implementing`
-- [ ] Gate (full) e commit atômico, sem push
+- [x] Convenção curta no `CLAUDE.md`
+- [x] Nota de delta no spec da `evolution`
+- [x] Rastreabilidade do `evolution-clarity` em `Implementing`
+- [x] Gate (full) e commit atômico, sem push
 
 **Tests**: none
 **Gate**: full
 **Commit**: `docs(evolution): record the clarity pass and measurement editing`
-**Status**: Pending
+**Status**: Done
 
 ---

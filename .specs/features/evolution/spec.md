@@ -1,5 +1,7 @@
 # Aba Evolução (evolution) — Specification
 
+> **Delta (feature `evolution-clarity`):** os textos e a leitura de EVO-02, EVO-03 e EVO-04 foram reescritos em linguagem simples (ECL-01..07), e "Editar e excluir medições" saiu de fora de escopo (ECL-08..15). Onde este spec e `.specs/features/evolution-clarity/spec.md` divergem, vale o segundo.
+
 ## Problem Statement
 
 O aluno treina, mas o app ainda não mostra se está evoluindo: não há gráfico de carga de treino, de intensidade ou de composição corporal, e ele não consegue registrar uma medição de peso. Esta feature acrescenta a aba **Evolução** com duas visões, **Treino** (carga aguda × crônica com status, distribuição de intensidade e carga por zona, vindas dos dispositivos já sincronizados) e **Corpo** (histórico de composição corporal e registro de uma nova medição), usando só os endpoints existentes `/api/charts/*` e `/api/body-composition/*`. Os números vêm do servidor: o app desenha, não recalcula (PLANO D6).
@@ -17,7 +19,7 @@ O aluno treina, mas o app ainda não mostra se está evoluindo: não há gráfic
 | Feature | Reason |
 | ------- | ------ |
 | Gráfico de "recuperação de FC" (`/charts/heart-rate-recovery`) | O servidor calcula `recovery = FC máx − FC média`, que não é recuperação de FC e enganaria o aluno; sai até o backend corrigir o conceito. |
-| Editar e excluir medições | Editar e apagar dados do aluno ficam na web (AD-005); o app só registra e lê. |
+| ~~Editar e excluir medições~~ | Revisto em `evolution-clarity`: o app edita e exclui, com confirmação e só com conexão. |
 | Todos os campos de antropometria (dobras, diâmetros, circunferências de membros) | O registro cobre os campos essenciais; o detalhe completo é do treinador na web. |
 | Progressão de cargas por exercício | Já existe no Diário (aba Progressão). |
 | Relatório de IA | Feature `ai-reports`. |

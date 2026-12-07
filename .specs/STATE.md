@@ -52,11 +52,12 @@
 
 ## Handoff
 
-- **Feature**: `.specs/features/evolution`
-- **Phase / Task**: Execute concluído (T1-T13 de `evolution`, um commit por task); aguarda o Verifier independente
-- **Completed**: `mobile-auth` (PASS); `training-execution` (PASS, TRAIN-01..65); `training-adjustments` (PASS-WITH-GAPS com as lacunas fechadas, UNSCH-01..14, VID-01..11); `diary-history` (Execute concluído, DIARY-01..39); `diary-unschedule` (Execute concluído, DUNS-01..20, sem verificação independente); `navigation-ux` (Execute concluído, NAV-01..24; sem verificação independente); `home-dashboard` (Execute concluído, HOME-01..19; sem verificação independente); `evolution` (Execute concluído, EVO-01..23 em `Implementing`)
+- **Feature**: `.specs/features/evolution-clarity`
+- **Phase / Task**: Execute concluído (T1-T9 de `evolution-clarity`, um commit por task); aguarda o Verifier independente
+- **Completed**: `mobile-auth` (PASS); `training-execution` (PASS, TRAIN-01..65); `training-adjustments` (PASS-WITH-GAPS com as lacunas fechadas, UNSCH-01..14, VID-01..11); `diary-history` (Execute concluído, DIARY-01..39); `diary-unschedule` (Execute concluído, DUNS-01..20, sem verificação independente); `navigation-ux` (Execute concluído, NAV-01..24; sem verificação independente); `home-dashboard` (Execute concluído, HOME-01..19; sem verificação independente); `evolution` (Execute concluído, EVO-01..23); `evolution-clarity` (Execute concluído, ECL-01..15 em `Implementing`)
 - **In-progress** (file:line): none
-- **Next step**: despachar o Verifier independente de `evolution` (autor != verificador; produz `validation.md`), depois os de `home-dashboard`, `navigation-ux` e `diary-unschedule`. Fora do código, com o responsável: teste manual da Evolução no iOS e no Android (troca de período, três gráficos, vazios, rótulo offline, puxar para atualizar, registrar medição online, offline e inválida, tema escuro, leitor de tela) e `git push`
+- **Next step**: despachar o Verifier independente de `evolution-clarity` (autor != verificador; produz `validation.md`), depois os de `home-dashboard`, `navigation-ux` e `diary-unschedule`. Fora do código, com o responsável: teste manual no iOS e no Android da leitura nova (status, zonas, "Como ler", semana selecionável em 7, 30 e 90 dias, fonte grande, tema escuro, leitor de tela) e de editar e excluir (online, offline, voltar do Android, teclado), e `git push`
+- **UX ideas (fora do spec, não implementadas)**: seletor de data nativo no lugar do campo AAAA-MM-DD (HIG, Pickers; Material 3, Date pickers); anunciar resultados com `AccessibilityInfo.announceForAccessibility` (o papel `alert` não é anunciado sozinho no iOS); revisar o contraste de `zone0` e de `onPrimary` sobre `primary` no escuro (WCAG 1.4.3, 1.4.11); trocar "sua carga" no texto de vazio de Treino por linguagem simples
 - **Blockers**: verificação em aparelho da Evolução, da Início, da barra de navegação e da remoção no Diário; M5 do `mobile-auth` no aparelho
 - **Uncommitted files**: none
 - **Branch**: main (local, sem push)
