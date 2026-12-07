@@ -1,0 +1,15 @@
+export const POLAR_COPY = {
+  title: 'Relógio Polar',
+  connected: 'Conectado',
+  disconnected: 'Não conectado',
+  unknown: 'Não foi possível confirmar a conexão.',
+  intro: 'Você vai entrar na sua conta Polar. O EvoFit não vê sua senha.',
+  recentOnly: 'A Polar entrega só os treinos enviados ao Polar Flow depois da conexão.',
+  canceled: 'Conexão cancelada.',
+  consent: 'Aceite os consentimentos no Polar Flow e tente de novo.',
+  connectFailed: 'Não foi possível conectar o Polar. Tente de novo.',
+  syncFailed: 'Não foi possível sincronizar o Polar.',
+  disconnectTitle: 'Desconectar o Polar?',
+  disconnectMessage: 'Novos treinos do Polar deixam de chegar. Os já recebidos continuam no EvoFit.',
+  disconnectFailed: 'Não foi possível desconectar o Polar. Tente de novo.',
+} as const;

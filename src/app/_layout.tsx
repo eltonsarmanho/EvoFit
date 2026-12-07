@@ -32,6 +32,7 @@ export default function RootLayout() {
           <Stack.Screen name="(tabs)" />
           <Stack.Screen name="training/[date]" />
           <Stack.Screen name="relogio" />
+          <Stack.Screen name="relogio-polar" />
         </Stack.Protected>
         <Stack.Protected guard={status === 'anonymous'} redirectTo="/">
           <Stack.Screen name="(auth)" />

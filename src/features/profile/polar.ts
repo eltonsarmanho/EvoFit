@@ -91,6 +91,8 @@ export async function syncPolar(userId: string, client: QueryClient): Promise<vo
     if (!result.success) throw new Error('refused');
     if (result.saved + result.updated > 0) await refreshCharts(userId);
     write(generation, { phase: 'done', newCount: result.saved });
+    // The screen shows when the last sync was.
+    void reload(client);
   } catch {
     write(generation, { phase: 'failed' });
     // The server may know the watch is no longer connected.

@@ -6,6 +6,8 @@ export const AUTO_SYNC_INTERVAL_MS = 60 * 60_000;
 
 export const GARMIN_COPY = {
   title: 'Relógio Garmin',
+  invite: 'Conecte para ver seus treinos aqui.',
+  tapToSee: 'Toque para ver a conexão.',
   disconnected: 'Não conectado',
   connected: 'Conectado',
   expired: 'Conexão expirada. Entre de novo.',

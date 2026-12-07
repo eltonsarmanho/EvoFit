@@ -166,6 +166,24 @@ describe('initial route by stored session (AUTH-15, AUTH-16, AUTH-20)', () => {
     expect(shownTitles()).toEqual(['Relógio Garmin']);
   });
 
+  it('polar-connection: the Polar screen needs a session', async () => {
+    await renderApp('/relogio-polar');
+
+    await waitFor(() => expect(screen).toHavePathname('/login'));
+    expect(screen.queryByRole('button', { name: 'Conectar Polar' })).toBeNull();
+  });
+
+  it('polar-connection: signed in, /relogio-polar shows the Polar screen with its bar', async () => {
+    await seedStoredSession();
+    fake.on('GET', ME, { data: user });
+    fake.on('GET', '/devices/polar/credentials', { data: { is_authorized: false } });
+
+    await renderApp('/relogio-polar');
+
+    expect(await screen.findByRole('button', { name: 'Conectar Polar' })).toBeTruthy();
+    expect(shownTitles()).toEqual(['Relógio Polar']);
+  });
+
   it('calls /me exactly once per mount even under StrictMode', async () => {
     await seedStoredSession();
     fake.on('GET', ME, { data: user }, { data: user });

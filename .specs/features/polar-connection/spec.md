@@ -50,7 +50,7 @@ Para conectar o relógio Polar o aluno precisa abrir o site. Ele deve conectar e
 
 **Acceptance Criteria**:
 
-1. WHILE o Polar não está conectado the system SHALL oferecer "Conectar Polar" no Perfil com o texto "Você vai entrar na sua conta Polar. O EvoFit não vê sua senha.".  <!-- POL-01 -->
+1. WHILE o Polar não está conectado the system SHALL oferecer "Conectar Polar" na tela "Relógio Polar" com o texto "Você vai entrar na sua conta Polar. O EvoFit não vê sua senha.".  <!-- POL-01 -->
 2. WHEN o aluno toca em "Conectar Polar" THEN the system SHALL pedir ao servidor o endereço de autorização e abri-lo na janela de autenticação do sistema.  <!-- POL-02 -->
 3. WHEN a janela volta ao app com sucesso THEN the system SHALL ler o estado no servidor e só então exibir "Conectado".  <!-- POL-03 -->
 4. IF o aluno fecha a janela ou nega o acesso THEN the system SHALL manter "Não conectado" e exibir "Conexão cancelada.".  <!-- POL-04 -->
@@ -82,7 +82,7 @@ Para conectar o relógio Polar o aluno precisa abrir o site. Ele deve conectar e
 
 **Acceptance Criteria**:
 
-1. WHEN o aluno toca em "Desconectar Polar" THEN the system SHALL confirmar com "Novos treinos do Polar deixam de chegar. Os já recebidos continuam no EvoFit.".  <!-- POL-14 -->
+1. WHEN o aluno toca em "Desconectar relógio" THEN the system SHALL confirmar com "Novos treinos do Polar deixam de chegar. Os já recebidos continuam no EvoFit.".  <!-- POL-14 -->
 2. WHEN o aluno confirma THEN the system SHALL cancelar o registro na Polar, apagar o token e exibir "Não conectado" só depois da resposta do servidor.  <!-- POL-15 -->
 
 **Independent Test**: desconectar e conferir na conta Polar que o EvoFit não aparece mais.
@@ -96,6 +96,20 @@ Para conectar o relógio Polar o aluno precisa abrir o site. Ele deve conectar e
 1. WHERE o servidor informa a última sincronização do Polar, WHEN o app abre ou volta com o Polar conectado THEN the system SHALL sincronizar no máximo uma vez por hora.  <!-- POL-16 -->
 
 **Independent Test**: abrir o app duas vezes em seguida e ver uma só sincronização.
+
+---
+
+### P1: Tela "Relógio Polar" ⭐ MVP
+
+**User Story**: As a aluno, I want que o Polar funcione na tela como o Garmin so that eu não precise aprender dois jeitos.
+
+**Acceptance Criteria**:
+
+1. WHEN o aluno abre o Perfil THEN the system SHALL exibir em "Meus relógios" a entrada "Relógio Polar" com seta e uma linha: o convite, a última sincronização ou o progresso e a falha da sincronização.  <!-- POL-18 -->
+2. WHEN o aluno toca na entrada THEN the system SHALL abrir a tela "Relógio Polar", com a barra e o voltar das outras telas abertas por cima das abas.  <!-- POL-19 -->
+3. WHILE o Polar está conectado the system SHALL exibir na tela a última sincronização, "Sincronizar agora" e "Desconectar relógio".  <!-- POL-20 -->
+
+**Independent Test**: tocar em "Relógio Polar" no Perfil, conectar, sincronizar, desconectar e voltar.
 
 ---
 
@@ -144,8 +158,11 @@ Para conectar o relógio Polar o aluno precisa abrir o site. Ele deve conectar e
 | POL-15 | P1: Desconectar | - | Verified |
 | POL-16 | P2: Sincronizar | - | Verified |
 | POL-17 | P1: Servidor | - | Verified |
+| POL-18 | P1: Tela | - | Implemented |
+| POL-19 | P1: Tela | - | Implemented |
+| POL-20 | P1: Tela | - | Implemented |
 
-**Coverage:** 17 total, 17 verified (POL-10 a POL-13 e POL-17 no servidor)
+**Coverage:** 20 total, 17 verified, 3 implemented (POL-18 a POL-20, pedidas depois do teste em aparelho)
 
 ---
 
