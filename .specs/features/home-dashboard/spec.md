@@ -130,6 +130,18 @@ A aba Início ainda é um placeholder provisório (saudação e "Sair"). O aluno
 
 ---
 
+### P2: Puxar traz os treinos do relógio
+
+**User Story**: As a aluno, I want que puxar a Início busque meus treinos do relógio so that eu não precise abrir a tela dele.
+
+**Acceptance Criteria**:
+
+1. WHEN o aluno puxa a Início com um relógio conectado e internet THEN the system SHALL sincronizar Garmin e Polar sem esperar o intervalo de uma hora e sem segurar o indicador de atualização.  <!-- HOME-21 -->
+
+**Independent Test**: treinar com o relógio, puxar a Início e ver o treino na Evolução.
+
+---
+
 ## Edge Cases
 
 - WHEN o app fica aberto de um dia para o outro THEN the system SHALL mostrar o novo dia ao voltar ao primeiro plano (HOME-16).
@@ -179,5 +191,6 @@ A aba Início ainda é um placeholder provisório (saudação e "Sair"). O aluno
 | HOME-18 | P1: Estado, offline e atualização | Specify | Verified |
 | HOME-19 | P1: Estado, offline e atualização | Specify | Verified |
 | HOME-20 | P1: Saber quem é o professor | - | Implemented |
+| HOME-21 | P2: Puxar traz os treinos | - | Implemented |
 
 **Coverage:** 19 total, 19 mapped to tasks (T1-T9), 0 unmapped, 19 verified (`validation.md`). HOME-20, pedida depois, vem do campo `trainer_name` de `GET /users/profile` (servidor publicado necessário).

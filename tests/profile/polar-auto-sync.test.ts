@@ -71,6 +71,16 @@ it.each([
   expect(sync).not.toHaveBeenCalled();
 });
 
+it('when asked, syncs inside the hour, but never a watch that is not connected (HOME-21)', async () => {
+  read.mockResolvedValue({ is_authorized: true, last_successful_sync: hoursAgo(0.1) });
+  await autoSyncPolar('7', true);
+  expect(sync).toHaveBeenCalledTimes(1);
+
+  read.mockResolvedValue({ is_authorized: false });
+  await autoSyncPolar('7', true);
+  expect(sync).toHaveBeenCalledTimes(1);
+});
+
 it('runs when the app opens (POL-16)', async () => {
   await renderHook(() => usePolarAutoSync());
 

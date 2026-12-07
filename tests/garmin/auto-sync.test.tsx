@@ -104,3 +104,22 @@ it('não faz nada sem sessão', async () => {
 
   expect(state).not.toHaveBeenCalled();
 });
+
+it('a pedido sincroniza dentro do intervalo de uma hora (HOME-21)', async () => {
+  attempt.mockResolvedValue(Date.now() - 60_000);
+
+  await autoSyncGarmin('7', true);
+
+  expect(sync).toHaveBeenCalledWith('7');
+});
+
+it.each([
+  ['não conectado', { has_credentials: false }],
+  ['com a conexão expirada', { has_credentials: true, is_token_valid: false }],
+])('a pedido não sincroniza um relógio %s (HOME-21)', async (_name, answer) => {
+  state.mockResolvedValue(answer);
+
+  await autoSyncGarmin('7', true);
+
+  expect(sync).not.toHaveBeenCalled();
+});

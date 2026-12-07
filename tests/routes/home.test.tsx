@@ -1,3 +1,5 @@
+import { autoSyncGarmin } from '@/features/garmin/use-garmin-auto-sync';
+import { autoSyncPolar } from '@/features/profile/polar';
 import path from 'path';
 
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
@@ -33,7 +35,8 @@ let mockDb: TestDb;
 let mockOnline = true;
 
 jest.mock('@/features/training/use-training-sync', () => ({ useTrainingSync: jest.fn() }));
-jest.mock('@/features/garmin/use-garmin-auto-sync', () => ({ useGarminAutoSync: jest.fn() }));
+jest.mock('@/features/garmin/use-garmin-auto-sync', () => ({ useGarminAutoSync: jest.fn(), autoSyncGarmin: jest.fn() }));
+jest.mock('@/features/profile/polar', () => ({ ...jest.requireActual('@/features/profile/polar'), autoSyncPolar: jest.fn() }));
 jest.mock('@/features/profile/use-polar-auto-sync', () => ({ usePolarAutoSync: jest.fn() }));
 jest.mock('@/features/training/outbox', () => ({
   getLocalDb: () => mockDb,
@@ -340,6 +343,19 @@ describe('HOME-15: pull to refresh', () => {
     await waitFor(() => expect(control().props.refreshing).toBe(false));
     expect(getMonth.mock.calls.map(([, month]) => month).sort()).toEqual([11, 12]);
     expect(getCycles).toHaveBeenCalledTimes(1);
+  });
+
+  it('asks both watches to sync now, without waiting for them (HOME-21)', async () => {
+    await open();
+    await screen.findByText('2 de 4 treinos');
+    jest.mocked(autoSyncGarmin).mockReturnValue(new Promise(() => undefined));
+    const control = () => screen.getByTestId('home-scroll').props.refreshControl;
+
+    await act(async () => control().props.onRefresh());
+
+    await waitFor(() => expect(control().props.refreshing).toBe(false));
+    expect(autoSyncGarmin).toHaveBeenCalledWith(expect.any(String), true);
+    expect(autoSyncPolar).toHaveBeenCalledWith(expect.any(String), true);
   });
 
   it('clears the indicator when the reload fails', async () => {

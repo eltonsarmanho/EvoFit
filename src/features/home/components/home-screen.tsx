@@ -11,6 +11,8 @@ import { WeekCard } from '@/features/home/components/week-card';
 import { useHome } from '@/features/home/use-home';
 import { useProfile } from '@/features/profile/queries';
 import { GarminCard } from '@/features/garmin/components/garmin-card';
+import { autoSyncGarmin } from '@/features/garmin/use-garmin-auto-sync';
+import { autoSyncPolar } from '@/features/profile/polar';
 import { OfflineBanner } from '@/features/training/components/offline-banner';
 import { useTheme } from '@/theme/use-theme';
 
@@ -21,6 +23,7 @@ import { useTheme } from '@/theme/use-theme';
 export function HomeScreen() {
   const { colors, spacing, typography } = useTheme();
   const name = useSession((state) => state.session?.user.name ?? null);
+  const userId = useSession((state) => (state.session ? String(state.session.user.id) : null));
   const home = useHome();
   const profile = useProfile();
   const trainer = profile.data?.data.trainer_name?.trim();
@@ -31,6 +34,11 @@ export function HomeScreen() {
     try {
       // The name rarely changes, so a slow profile read never holds the indicator.
       void profile.refetch();
+      // The watches sync too, in the background: their own cards tell the progress.
+      if (userId !== null) {
+        void autoSyncGarmin(userId, true);
+        void autoSyncPolar(userId, true);
+      }
       await home.refresh();
     } finally {
       setRefreshing(false);

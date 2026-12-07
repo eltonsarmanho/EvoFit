@@ -192,12 +192,14 @@ export function removePolar(userId: string, client: QueryClient): Promise<void> 
 }
 
 /** Reads the connection and syncs when due (POL-16). Without internet or a readable state it does nothing. */
-export async function autoSyncPolar(userId: string): Promise<void> {
+export async function autoSyncPolar(userId: string, asked = false): Promise<void> {
   if (!isOnline()) return;
   const state = await queryClient
     .fetchQuery({ queryKey: polarKeys.state, queryFn: getPolarState, staleTime: 0 })
     .catch(() => null);
   if (!state?.is_authorized) return;
+  // A pull to refresh is a request: no one hour wait (HOME-21).
+  if (asked) return syncPolar(userId, queryClient);
   const row = await getResponse(getLocalDb(), userId, POLAR_ATTEMPT_KEY).catch(() => null);
   if (syncIsDue(state.last_successful_sync, row?.fetchedAt ?? null, Date.now())) await syncPolar(userId, queryClient);
 }
