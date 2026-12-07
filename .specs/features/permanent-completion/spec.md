@@ -82,15 +82,15 @@ A conclusão de uma data é recalculada comparando os registros com o treino com
 
 | Requirement ID | Story | Phase | Status |
 | -------------- | ----- | ----- | ------ |
-| DONE-01 | P1: Permanente | - | Pending |
-| DONE-02 | P1: Permanente | - | Pending |
-| DONE-03 | P1: Permanente | - | Pending |
-| DONE-04 | P1: Permanente | - | Pending |
-| DONE-05 | P1: Permanente | - | Pending |
-| DONE-06 | P1: Permanente | Execute | Implemented (app, falta o servidor) |
-| DONE-07 | P1: Permanente | - | Pending |
+| DONE-01 | P1: Permanente | Execute | Implemented (não publicado) |
+| DONE-02 | P1: Permanente | Execute | Implemented (não publicado) |
+| DONE-03 | P1: Permanente | Execute | Implemented (não publicado) |
+| DONE-04 | P1: Permanente | Execute | Implemented (não publicado) |
+| DONE-05 | P1: Permanente | Execute | Implemented (não publicado) |
+| DONE-06 | P1: Permanente | Execute | Implemented (não publicado) |
+| DONE-07 | P1: Permanente | Execute | Implemented (não publicado) |
 
-**Coverage:** 7 total, 0 mapped to tasks, 7 unmapped
+**Coverage:** 7 total, 7 mapped to tasks, 0 unmapped
 
 ---
 
