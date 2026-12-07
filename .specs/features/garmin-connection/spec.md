@@ -19,7 +19,7 @@ Hoje o aluno só conecta o relógio Garmin pelo site, e as atividades só chegam
 | Agendamento de sincronização no servidor | Evolução do backend, depois de medir o limite de chamadas da Garmin |
 | Polar | Continua pela web |
 | Aba Perfil | É a feature `profile-devices` |
-| Credenciais da Garmin no `.env` do app | O app só leria variáveis `EXPO_PUBLIC_*`, que vão dentro do pacote instalado |
+| Usar as credenciais da Garmin do `.env` no app | As quatro variáveis ficam no `.env` local (ignorado pelo git) por decisão do responsável, mas o app não as lê: só variáveis `EXPO_PUBLIC_*` chegam ao app, e elas vão dentro do pacote instalado |
 
 ---
 
@@ -27,13 +27,13 @@ Hoje o aluno só conecta o relógio Garmin pelo site, e as atividades só chegam
 
 | Assumption / decision | Chosen default | Rationale | Confirmed? |
 | --------------------- | -------------- | --------- | ---------- |
-| Como conectar | E-mail, senha e código de verificação, enviados às rotas que a web já usa (`/devices/garmin/auth`, `/credentials`, `/devices/sync`) | Funciona hoje na web. Substitui a decisão de conectar pela web | n |
-| Onde fica | Tela empilhada "Relógio Garmin", aberta por um cartão na Início e pelo estado vazio de Treino na Evolução | A aba Perfil ainda não existe | n |
-| Intervalo da sincronização automática | No máximo uma por hora, ao abrir o app ou voltar a ele | A Garmin limita chamadas, e todos os alunos saem pelo mesmo servidor | n |
-| Dependência do backend | A sincronização automática só liga quando o estado da conexão traz `last_successful_sync`. O backend precisa antes: repetir a sincronização sem duplicar nem perder atividades, não travar os outros pedidos e informar a última sincronização que deu certo | Sincronizar sozinho com o backend atual pode alterar dados do aluno. Detalhes ficam no repositório privado | n |
-| Sem o campo novo | Conectar, desconectar e "Sincronizar agora" funcionam como na web | Mesmo padrão do AD-005 | n |
-| Contas com verificação em duas etapas | O app pede o código e reenvia | É o contrato atual do servidor. Precisa de teste com uma conta real | n |
-| Termos da Garmin | O acesso por e-mail e senha não é oficial e pode parar de funcionar quando a Garmin mudar o login | Já aconteceu com a biblioteca antiga em 2026. É o mesmo risco da web hoje | n |
+| Como conectar | E-mail, senha e código de verificação, enviados às rotas que a web já usa (`/devices/garmin/auth`, `/credentials`, `/devices/sync`) | Funciona hoje na web. Substitui a decisão de conectar pela web | y |
+| Onde fica | Tela empilhada "Relógio Garmin", aberta por um cartão na Início e pelo estado vazio de Treino na Evolução | A aba Perfil ainda não existe | y |
+| Intervalo da sincronização automática | No máximo uma por hora, ao abrir o app ou voltar a ele | A Garmin limita chamadas, e todos os alunos saem pelo mesmo servidor | y |
+| Dependência do backend | A sincronização automática só liga quando o estado da conexão traz `last_successful_sync`. O backend precisa antes: repetir a sincronização sem duplicar nem perder atividades, não travar os outros pedidos e informar a última sincronização que deu certo | Sincronizar sozinho com o backend atual pode alterar dados do aluno. Detalhes ficam no repositório privado | y |
+| Sem o campo novo | Conectar, desconectar e "Sincronizar agora" funcionam como na web | Mesmo padrão do AD-005 | y |
+| Contas com verificação em duas etapas | O app pede o código e reenvia | É o contrato atual do servidor. Esse caminho é coberto por testes automáticos | y |
+| Termos da Garmin | O acesso por e-mail e senha não é oficial e pode parar de funcionar quando a Garmin mudar o login | Já aconteceu com a biblioteca antiga em 2026. É o mesmo risco da web hoje | y |
 
 **Open questions:** none - all resolved or logged above.
 
