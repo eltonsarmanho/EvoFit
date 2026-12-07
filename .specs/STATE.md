@@ -71,7 +71,7 @@
 - **Feature**: `.specs/features/polar-connection` (e `polar-mobile-connect` no repositório privado)
 - **Phase / Task**: implementadas e verificadas na segunda rodada (PASS, 2026-12-07). `profile-devices` PASS na terceira rodada
 - **Completed**: conectar, sincronizar (manual e ao abrir) e desconectar o Polar no app
-- **Next step**: servidor publicado em 2026-12-07. Conectar, desconectar e sincronizar testados pelo responsável. Aceitar as linhas "n" das specs
+- **Next step**: servidor publicado em 2026-12-07. Conectar, desconectar e sincronizar testados pelo responsável. Aceitar as linhas "n" das specs. Pendente: ver um treino chegar pela sincronização (sem relógio e sem dados na Polar no momento). O endereço de teste do Expo Go foi removido do servidor, então conectar pelo Expo Go não funciona até ser redefinido
 - **UX ideas (fora do spec, não implementadas)**: mostrar no cartão do Polar a hora da última sincronização, como no Garmin
 - **Blockers**: none
 - **Branch**: main
