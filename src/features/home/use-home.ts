@@ -2,6 +2,7 @@ import { useQueryClient } from '@tanstack/react-query';
 import { useFocusEffect } from 'expo-router';
 import { useCallback, useMemo, useRef } from 'react';
 
+import { withCalendar } from '@/features/diary/domain/done-dates';
 import { diaryKeys, useCalendarMonth } from '@/features/diary/queries';
 import { useDoneDates } from '@/features/diary/use-done-dates';
 import { recentWorkouts, type RecentWorkout } from '@/features/home/domain/recent';
@@ -34,7 +35,7 @@ export function useHome() {
   // A week inside one month needs one read only: the second stays off (HOME-10).
   const second = useCalendarMonth(months[1]?.year ?? 0, months[1]?.month ?? 0, months.length > 1);
   const cycles = useCycleTrainings();
-  const done = useDoneDates();
+  const cycleDone = useDoneDates();
   const localConcluded = useLocalConcludedDates();
 
   const weekReads = months.length > 1 ? [first, second] : [first];
@@ -59,6 +60,8 @@ export function useHome() {
     const prefix = `${months[index].year}-${String(months[index].month).padStart(2, '0')}-`;
     return (read.data?.data.days ?? []).filter((day) => day.date.startsWith(prefix));
   });
+
+  const done = withCalendar(cycleDone, calendarDays);
 
   const todayCard: TodayState = todayState({
     today,

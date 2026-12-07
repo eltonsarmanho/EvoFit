@@ -1,6 +1,6 @@
 # permanent-completion Specification
 
-**Status: aguardando aprovação** (escrita em 2026-12-07). Muda o servidor (repositório privado), o banco e o app.
+**Status: aprovada em 2026-12-07**. Muda o servidor (repositório privado), o banco e o app.
 
 ## Problem Statement
 
@@ -26,12 +26,12 @@ A conclusão de uma data é recalculada comparando os registros com o treino com
 | Assumption / decision | Chosen default | Rationale | Confirmed? |
 | --------------------- | -------------- | --------- | ---------- |
 | Concluído é permanente | Gravado no momento em que o último exercício é registrado | Decisão do responsável em 2026-12-07 | y |
-| Datas antigas | Na publicação, recebem a conclusão as que têm hoje todos os exercícios registrados | É a única informação que existe sobre o passado | n |
-| Excluir um ciclo | As datas concluídas e os registros delas são mantidos, sem ciclo. O resto é apagado como hoje | "Permanente" vale também contra a exclusão de ciclo | n |
-| Site: apagar ou mudar a data de um treino concluído | Recusado, com mensagem | Mesmo motivo. Hoje o site apaga o treino e as cargas | n |
-| Concluído sem internet e treino alterado antes do envio | O servidor compara com o treino já alterado e pode não gravar | Caso raro. Resolver exigiria o app informar a lista que concluiu | n |
+| Datas antigas | Na publicação, recebem a conclusão as que têm hoje todos os exercícios registrados | É a única informação que existe sobre o passado | y |
+| Excluir um ciclo | As datas concluídas e os registros delas são mantidos, sem ciclo. O resto é apagado como hoje | "Permanente" vale também contra a exclusão de ciclo | y |
+| Site: apagar ou mudar a data de um treino concluído | Recusado, com mensagem | Mesmo motivo. Hoje o site apaga o treino e as cargas | y |
+| Concluído sem internet e treino alterado antes do envio | O servidor compara com o treino já alterado e pode não gravar | Caso raro. Resolver exigiria o app informar a lista que concluiu | y |
 
-**Open questions:** none - all resolved or logged above. As linhas com "n" precisam do seu aceite.
+**Open questions:** none - all resolved or logged above. Todas aceitas pelo responsável.
 
 ---
 
@@ -87,7 +87,7 @@ A conclusão de uma data é recalculada comparando os registros com o treino com
 | DONE-03 | P1: Permanente | - | Pending |
 | DONE-04 | P1: Permanente | - | Pending |
 | DONE-05 | P1: Permanente | - | Pending |
-| DONE-06 | P1: Permanente | - | Pending |
+| DONE-06 | P1: Permanente | Execute | Implemented (app, falta o servidor) |
 | DONE-07 | P1: Permanente | - | Pending |
 
 **Coverage:** 7 total, 0 mapped to tasks, 7 unmapped

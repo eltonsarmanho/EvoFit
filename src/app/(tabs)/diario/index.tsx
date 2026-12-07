@@ -7,6 +7,7 @@ import { ActivityIndicator, ScrollView, StyleSheet, Text, View } from 'react-nat
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { Button } from '@/components/ui/button';
+import { withCalendar } from '@/features/diary/domain/done-dates';
 import { MonthGrid } from '@/features/diary/components/month-grid';
 import { MonthHeader } from '@/features/diary/components/month-header';
 import { MonthSummary } from '@/features/diary/components/month-summary';
@@ -60,7 +61,7 @@ export default function DiaryRoute() {
           year={view.year}
           month={view.month}
           days={data.days}
-          done={done}
+          done={withCalendar(done, data.days)}
           today={today}
           onPressDay={(date) => router.push(`/diario/${date}` as Href)}
         />

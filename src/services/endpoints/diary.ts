@@ -155,6 +155,8 @@ const isoDate = z.string().regex(/^\d{4}-\d{2}-\d{2}$/);
 const calendarDaySchema = z.object({
   date: isoDate,
   scheduled_training: z.string().nullable().optional(),
+  /** The conclusion the server recorded for the date; absent on an older backend (DONE-06). */
+  completed: z.boolean().optional(),
   has_heart_rate_data: z.boolean().optional(),
   avg_hr: z.number().nullable().optional(),
   max_hr: z.number().nullable().optional(),

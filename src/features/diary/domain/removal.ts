@@ -30,7 +30,7 @@ export function removalState(
   const trainings = cycles.status === 'ok' ? (cycles.data ?? []).flatMap((cycle) => cycle.trainings) : [];
   const entries = trainings.flatMap((training) => training.scheduled_dates ?? []).filter((scheduled) => scheduled.date === date);
   const loaded = rows.some(({ load }) => load.kind === 'registered' || load.kind === 'pending');
-  if (entries.some((entry) => entry.has_executions) || loaded || localConcluded.has(date)) return 'concluded';
+  if (entries.some((entry) => entry.has_executions || entry.completed) || loaded || localConcluded.has(date)) return 'concluded';
   if (cycles.status === 'loading') return 'loading';
   if (daySource === 'cache' || executionsSource === 'cache' || (cycles.status === 'ok' && cycles.source === 'cache')) return 'unconfirmed';
   if (!trainings.some((training) => training.scheduled_dates !== undefined)) return 'unsupported';

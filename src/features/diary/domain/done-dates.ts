@@ -1,4 +1,4 @@
-import type { CycleTraining, CycleTrainings } from '@/services/endpoints/diary';
+import type { CalendarDay, CycleTraining, CycleTrainings } from '@/services/endpoints/diary';
 
 type ScheduledDate = NonNullable<CycleTraining['scheduled_dates']>[number];
 
@@ -34,4 +34,14 @@ export function doneDates(cycles: CycleTrainings | null | undefined, local: Loca
 /** Concluded scheduled dates of one training (DIARY-28). */
 export function doneCount(training: CycleTraining, local: LocalCounts): number {
   return (training.scheduled_dates ?? []).filter((entry) => isDone(training, entry, local)).length;
+}
+
+/**
+ * Adds the dates the month calendar marks as completed: it knows them with or without an active cycle, so the
+ * mark does not vanish when a cycle ends (DONE-06). `null` only when neither source can say.
+ */
+export function withCalendar(done: ReadonlySet<string> | null, days: readonly CalendarDay[]): ReadonlySet<string> | null {
+  const told = days.filter((day) => day.completed !== undefined);
+  if (done === null && told.length === 0) return null;
+  return new Set([...(done ?? []), ...told.filter((day) => day.completed).map((day) => day.date)]);
 }

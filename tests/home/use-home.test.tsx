@@ -453,3 +453,15 @@ describe('DIARY-40: what the Início may say about a workout of today', () => {
     expect(result.current.recent).toEqual([]);
   });
 });
+
+describe('DONE-06: a recorded conclusion without an active cycle', () => {
+  it('shows the workout of today as concluded', async () => {
+    getMonth.mockResolvedValue({ days: [{ date: '2026-12-09', scheduled_training: 'Treino B', completed: true }] });
+    getCycles.mockResolvedValue([]);
+
+    const { result } = await renderHook(() => useHome(), { wrapper });
+
+    await waitFor(() => expect(result.current.todayCard).toEqual({ kind: 'concluded', name: 'Treino B' }));
+    expect(result.current.week?.days[3].state).toBe('done');
+  });
+});

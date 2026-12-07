@@ -158,3 +158,9 @@ it('DIARY-40: a started, unfinished workout keeps its protection against removal
 
   expect(removalState('2026-12-07', [], { status: 'ok', data: started, source: 'network' }, new Set(), 'network', 'network')).toBe('concluded');
 });
+
+it('DONE-04: a recorded conclusion blocks the removal even with no record left', () => {
+  const kept = cycles([{ date: '2026-12-07', has_executions: false, completed: true }]);
+
+  expect(removalState('2026-12-07', [], { status: 'ok', data: kept, source: 'network' }, new Set(), 'network', 'network')).toBe('concluded');
+});

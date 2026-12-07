@@ -90,7 +90,7 @@ Explicitamente excluído para evitar crescimento de escopo.
 10. WHEN o mês carrega THEN the system SHALL exibir "Treinos agendados: N" e "Atividades: M" a partir de `summary.total_days_scheduled` e `summary.total_activities`, e SHALL NOT exibir `total_workouts_logged` nem `completion_rate`.  <!-- DIARY-10 -->
 11. WHEN o aluno toca em um dia THEN the system SHALL abrir a rota `diario/<YYYY-MM-DD>` com a data como único parâmetro.  <!-- DIARY-11 -->
 12. IF o carregamento do mês falha por erro do servidor ou rede e não há cópia guardada THEN the system SHALL exibir "Não foi possível carregar o mês. Tente de novo." com o botão "Tentar de novo" no lugar da grade, mantendo o cabeçalho e os botões de mês.  <!-- DIARY-12 -->
-13. IF `cycle-trainings` falha ou não traz `scheduled_dates` com `completed` THEN the system SHALL exibir a grade sem marcas de "concluído" e sem mensagem de erro, mantendo ponto, chip e resumo.  <!-- DIARY-13 -->
+13. IF `cycle-trainings` falha ou não traz `scheduled_dates` com `completed`, e o calendário do mês não informa `completed` (DONE-06), THEN the system SHALL exibir a grade sem marcas de "concluído" e sem mensagem de erro, mantendo ponto, chip e resumo.  <!-- DIARY-13 -->
 
 **Independent Test**: Abrir a aba, ver dezembro de 2026 com pontos nos dias de treino, check no dia concluído e `Z3` no dia com relógio; tocar em "Mês anterior" e ver novembro.
 

@@ -1,4 +1,4 @@
-import { doneCount, doneDates } from '@/features/diary/domain/done-dates';
+import { doneCount, doneDates, withCalendar } from '@/features/diary/domain/done-dates';
 import type { CycleTraining, CycleTrainings } from '@/services/endpoints/diary';
 
 const training = (over: Partial<CycleTraining> = {}): CycleTraining => ({
@@ -109,5 +109,25 @@ describe('DIARY-28: doneCount', () => {
 
   it('is 0 without scheduled_dates', () => {
     expect(doneCount(training(), here(5, '2026-12-02'))).toBe(0);
+  });
+});
+
+describe('DONE-06: the month calendar also tells the concluded dates', () => {
+  const days = [
+    { date: '2026-11-02', completed: true },
+    { date: '2026-11-03', completed: false },
+  ];
+
+  it('marks them even when no active cycle can say', () => {
+    expect(withCalendar(null, days)).toEqual(new Set(['2026-11-02']));
+  });
+
+  it('adds them to what the cycles and the device say', () => {
+    expect(withCalendar(new Set(['2026-12-05']), days)).toEqual(new Set(['2026-12-05', '2026-11-02']));
+  });
+
+  it('stays unknown with an older backend', () => {
+    expect(withCalendar(null, [{ date: '2026-11-02' }])).toBeNull();
+    expect(withCalendar(new Set(['2026-12-05']), [{ date: '2026-11-02' }])).toEqual(new Set(['2026-12-05']));
   });
 });
