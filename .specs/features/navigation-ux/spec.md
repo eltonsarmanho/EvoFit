@@ -159,9 +159,9 @@ Escopo médio: dimensões presentes cobertas abaixo; as demais N/A para este esc
 | NAV-21 | P1: Voltar nativo | Execute | Verified |
 | NAV-22 | P1: Voltar nativo | Execute | Verified |
 | NAV-23 | P2: Tema | Execute | Verified |
-| NAV-24 | P2: Tema | Execute | Pending device confirmation |
+| NAV-24 | P2: Tema | Execute | Verified |
 
-**Coverage:** 24 total, 24 mapped to tasks (NAV-24 e a parte de gesto de NAV-21 só com verificação manual), 0 unmapped. 23 verified (`validation.md`), NAV-24 pendente de confirmação em aparelho.
+**Coverage:** 24 total, 24 mapped to tasks (NAV-24 e a parte de gesto de NAV-21 só com verificação manual), 0 unmapped. 24 verified (`validation.md`).
 
 ---
 

@@ -171,9 +171,9 @@ Os vídeos vêm em `urls` de cada exercício (`GET /diary/exercises/{date}`) e s
 | VID-09 | P1: Vídeo no exercício | Specify | Verified |
 | VID-10 | P1: Vídeo no exercício | Specify | Verified |
 | VID-11 | P1: Vídeo no exercício | Specify | Verified |
-| VID-12 | P1: Vídeo no exercício | Execute | Needs Fix |
+| VID-12 | P1: Vídeo no exercício | Execute | Verified |
 
-**Coverage:** 26 total, 25 verified (`validation.md`). VID-12 needs fix.
+**Coverage:** 26 total, 25 mapped to tasks, 26 verified (`validation.md`). Device-only checks are listed there.
 
 **Substitui:** TRAIN-64 e TRAIN-65 de `training-execution`. VID-08 mantém o comportamento de TRAIN-64 para links que não são do YouTube, e VID-09 repete TRAIN-65. Os requisitos UNSCH-01 e UNSCH-02 são implementados e testados no repositório privado do backend.
 

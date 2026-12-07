@@ -3,7 +3,7 @@
   "promote_threshold": 2,
   "window_days": 45,
   "quarantine_threshold": 2,
-  "next_id": 55,
+  "next_id": 56,
   "lessons": [
     {
       "id": "L-001",
@@ -978,6 +978,24 @@
       ],
       "created": "2026-12-07T14:43:51Z",
       "last_seen": "2026-12-07T14:43:51Z"
+    },
+    {
+      "id": "L-055",
+      "key": "ac_gap::check each privacy or storage clause of an ac against the native code of every platform not only that the prop meant to deliver it is set",
+      "text": "Check each privacy or storage clause of an AC against the native code of every platform, not only that the prop meant to deliver it is set.",
+      "signal": "ac_gap",
+      "scope": "ui",
+      "status": "candidate",
+      "features": [
+        "training-adjustments"
+      ],
+      "recurrence": 1,
+      "harmful": 0,
+      "evidence": [
+        "VID-12 video-player.tsx (ui)"
+      ],
+      "created": "2026-12-07T15:07:45Z",
+      "last_seen": "2026-12-07T15:07:45Z"
     }
   ]
 }

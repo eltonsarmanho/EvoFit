@@ -336,6 +336,12 @@ Seen once or not yet corroborated. Tracked, not trusted.
 - evidence: HOME-18 tests/home/use-home.test.tsx (testing)
 - last seen: 2026-12-07T14:43:51Z
 
+### L-055 - Check each privacy or storage clause of an AC against the native code of every platform, not only that the prop meant to deliver it is set.
+- signal: `ac_gap` · recurrence: 1 feature(s) · scope: `ui` · harmful: 0
+- features: training-adjustments
+- evidence: VID-12 video-player.tsx (ui)
+- last seen: 2026-12-07T15:07:45Z
+
 ## Quarantined (failed when applied - ignore)
 
 A confirmed lesson that recurred alongside failure. Kept for the maintainer to review.

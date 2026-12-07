@@ -1,6 +1,6 @@
 # training-adjustments Validation
 
-## Validation: training-adjustments - PASS-WITH-GAPS (rodada final de 2026-12-07: contraste corrigido, restam itens de aparelho e uma decisão de privacidade, ambos com o responsável)
+## Validation: training-adjustments - PASS-WITH-GAPS (VID-12 corrigido em `f3da053` e verificado no código, falta reproduzir o vídeo em Android e iOS com a nova configuração)
 
 **Date**: 2026-12-05
 **Spec**: `.specs/features/training-adjustments/spec.md` (UNSCH-01..14, VID-01..11)
@@ -131,7 +131,7 @@ Method: scratch worktree of the app at HEAD (node_modules symlinked), full suite
 | B7 | `[B] diary.py:~444` | guard answers 400 instead of 409 | KILLED (`test_unsch01_409_...`) |
 
 **Sensor depth**: P0 manual fault injection, 45 mutants (38 app, 7 backend) over the allow-list, WebView lockdown, local concluded check, clean-after-confirm and scoping, 409/404/5xx mapping, double tap, offline, player closing, and the backend guard and list. 45 killed, 0 survived, 0 not applicable.
-**Result**: PASS (no surviving mutant).
+**Sensor**: PASS (no surviving mutant).
 
 ---
 
@@ -437,3 +437,59 @@ typecheck 0, lint 0, `npm test` 3 rodadas (109 suítes, 1764 passed, 0 avisos de
 
 - aparelho: o áudio parar ao trocar de exercício, fechar, sair da tela e ir para segundo plano, a mensagem offline do vídeo, o toque no logo ou no título, a tela cheia no iOS, os casos de borda de `URL` no Hermes e a remoção de agendamento contra o backend publicado;
 - decisão: o modo sem cookies e o teste de `incognito` e `thirdPartyCookiesEnabled: false`.
+
+---
+
+## VID-12 e testes do responsável (2026-12-07)
+
+**Verifier**: o mesmo sub-agente independente (autor != verificador). HEAD `9002b17`. Gate na árvore real: typecheck 0, lint 0, 149 suítes e 2558 testes passaram, `expo-doctor` 20/20. Mutantes em `git worktree` descartável, removido no fim. Nenhum código ou teste alterado.
+
+### Testes do responsável em aparelho
+
+Palavras dele: "Butao do android Funciona. Testes OK. Nao aceitamos cookies." As perguntas sobre o vídeo cobriam o áudio parar ao trocar, fechar, sair e ir para segundo plano, a mensagem offline, o toque no logo ou no título não abrir nada inesperado, a tela cheia no iOS manter o cartão utilizável e a remoção de agendamento com o backend publicado. Ficam registrados como aprovados pelo responsável (não conduzidos por esta verificação), junto com a reprodução dentro do cartão em Android e iOS já relatada.
+
+**Esses testes foram feitos antes de `9002b17`.** A reprodução com os cookies recusados não foi testada em aparelho. Os casos de borda de `URL` no Hermes não foram relatados.
+
+### Os três props chegam ao WebView nativo
+
+`react-native-youtube-bridge/lib/module/YoutubeView.js:187` espalha `webViewProps` depois dos padrões do pacote, e `react-native-webview` 14.0.1 repassa `incognito`, `thirdPartyCookiesEnabled` e `sharedCookiesEnabled` (`WebView.android.tsx:260,283`, `WebView.ios.tsx:201,236`). Teste: `tests/training/youtube-bridge-contract.test.tsx` "VID-12: the WebView accepts and keeps no cookies", que roda com o pacote real e o WebView simulado. Mutantes: cada prop invertido e removido, 6 de 6 mortos. O teste prova o repasse dos props, não o comportamento nativo.
+
+### O que a biblioteca instalada faz com eles
+
+| Prop | Android | iOS |
+| ---- | ------- | --- |
+| `thirdPartyCookiesEnabled: false` | recusa cookies de terceiros (`RNCWebViewManagerImpl.kt:709-711`). O embed é terceiro para `https://localhost/` | não existe implementação |
+| `incognito: true` | apaga uma vez os cookies existentes do app todo, pede para não usar cache, limpa histórico e dados de formulário (`RNCWebViewManagerImpl.kt:469-488`). Não desliga nem limpa o armazenamento DOM | armazenamento não persistente (`RNCWebViewImpl.m:462-463`): cookies, armazenamento e cache só em memória |
+| `sharedCookiesEnabled: false` | sem efeito (setter vazio) | não troca cookies com o armazenamento do app (já é o padrão) |
+
+| Cláusula do VID-12 | Resultado |
+| ------------------ | --------- |
+| recusa cookies de terceiros | Android: atendida no código. iOS: nenhum prop faz isso |
+| recusa cookies compartilhados | atendida (iOS pelo prop, Android não tem o recurso) |
+| "não persiste dados" | iOS: atendida. **Android: não garantida**: o pacote liga `domStorageEnabled` (`YoutubeView.js:174`), o app não o desliga, e `incognito` não toca nele, então o que a página gravar em `localStorage` fica no aparelho (não foi verificado se o WebView restringe isso para o quadro do YouTube ao recusar cookies de terceiros) |
+| "não aceitar cookies" | **iOS: não garantida**: o armazenamento em memória aceita cookies enquanto o player existe. Se o WebKit bloqueia os de terceiros por conta própria, não foi verificado |
+
+Também não garantido no Android: o "sem cache". `cacheEnabled` fica no padrão `true`, e o seu setter grava o mesmo `cacheMode` que o `incognito` (`RNCWebViewManagerImpl.kt:466`), então a ordem de aplicação decide. O comentário em `video-player.tsx` ("nothing is kept on the device", "no cache"), a AD-008 e o `CLAUDE.md` afirmam mais do que o código entrega no Android. Se o YouTube de fato grava algo no armazenamento DOM não foi observado em aparelho.
+
+### Para fechar (uma das duas)
+
+1. Código: acrescentar `domStorageEnabled: false` e `cacheEnabled: false` aos `webViewProps`, com asserção no teste de contrato, e testar no aparelho que o vídeo ainda toca (o player pode depender do armazenamento DOM). No iOS resta decidir se cookie só em memória é aceitável.
+2. Texto (decisão do responsável): reescrever VID-12, AD-008, `CLAUDE.md` e o comentário para o que é entregue: sem cookies de terceiros no Android, nada gravado no iOS, armazenamento DOM mantido no Android.
+
+Em qualquer das duas, falta o teste de reprodução em Android e iOS depois de `9002b17`.
+
+---
+
+## VID-12 reverificado (2026-12-07, `f3da053`)
+
+Substitui o veredito e o "Para fechar" da seção anterior. Gate na árvore real: typecheck 0, lint 0, 149 suítes e 2558 testes passaram, `expo-doctor` 20/20.
+
+- `domStorageEnabled: false` e `cacheEnabled: false` em `video-player.tsx`, com asserção em `tests/training/youtube-bridge-contract.test.tsx` "VID-12". Mutantes (cada um invertido e removido): 4 de 4 mortos, em `git worktree` descartável já removido.
+- No Android o prop sobrepõe o `domStorageEnabled = true` da criação do WebView (`RNCWebViewManagerImpl.kt:78` e `:587-589`), e `cacheEnabled` e `incognito` passam a pedir o mesmo `cacheMode`, então a ordem não importa mais.
+- VID-12, a linha "Cookies" do spec, a AD-008, o `CLAUDE.md`, o comentário e o design (G7) agora separam o que cada sistema entrega, inclusive que o iOS não tem prop para recusar cookies em memória. As frases de abertura ("não aceita cookies", "No cookies") são mais largas, mas vêm qualificadas no mesmo parágrafo.
+
+### O que resta
+
+1. **Aparelho (responsável)**: reproduzir um vídeo em Android e iOS depois de `9002b17` e `f3da053`. Os testes dele são anteriores. Sem armazenamento local há risco de tela preta ou erro 150/152/153, o que afetaria também VID-04.
+2. **Resíduo no Android, não observado**: só cookies de terceiros são recusados. Um cookie da própria página `https://localhost/` (um script do documento principal poderia gravá-lo) não tem prop que o recuse e só seria apagado na próxima criação do player. Também não foi verificado se o `cacheMode` sem cache impede a escrita em disco ou só a leitura. Nesses dois pontos o "SHALL NOT guardar" do VID-12 é mais amplo que o que o código prova.
+3. **Aparelho**: casos de borda de `URL` no Hermes, não relatados.

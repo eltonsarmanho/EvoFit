@@ -1,6 +1,6 @@
 # navigation-ux Validation
 
-## Validation: navigation-ux - PASS-WITH-GAPS (rodada final de 2026-12-07: G3 fechada, só NAV-24 aguarda confirmação do responsável)
+## Validation: navigation-ux - PASS (2026-12-07: NAV-24 confirmado pelo responsável no Android)
 
 **Date**: 2026-12-06
 **Spec**: `.specs/features/navigation-ux/spec.md`
@@ -209,3 +209,11 @@ G1 (NAV-04), G2 (NAV-16) e G3 (NAV-10) fechadas: o layout raiz real passa a afir
 **Resta, com o responsável**: confirmar NAV-24 (voltar do sistema no Android). A seção de 2026-12-06 o registra como aprovado e o handoff posterior de `.specs/STATE.md` o lista como pendente.
 
 **Rastreabilidade**: NAV-10 passa a `Verified` sem ressalva.
+
+---
+
+## NAV-24 confirmado (2026-12-07)
+
+O responsável respondeu à pergunta sobre o voltar do sistema no Android voltar à tela anterior: "Butao do android Funciona." (teste em aparelho dele, não conduzido por esta verificação). Isso resolve a divergência com o handoff de `.specs/STATE.md`.
+
+Nenhuma lacuna aberta. Gate em `9002b17`: typecheck 0, lint 0, 149 suítes e 2558 testes passaram. NAV-24 marcado como `Verified` em `spec.md`.
