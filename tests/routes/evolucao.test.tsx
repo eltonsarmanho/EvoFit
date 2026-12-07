@@ -457,6 +457,26 @@ describe('ECL-08..14: editing and deleting from Corpo', () => {
     expect(screen.queryByRole('button', { name: 'Excluir medição' })).toBeNull();
   });
 
+  it('a save that ends after the student left its form does not close the one opened next', async () => {
+    let finish!: () => void;
+    updateMock.mockReturnValue(
+      new Promise<void>((resolve) => {
+        finish = resolve;
+      }),
+    );
+    await openEdit();
+    await fireEvent.changeText(screen.getByLabelText('Peso (kg)'), '71,5');
+    await fireEvent.press(screen.getByRole('button', { name: 'Salvar alterações' }));
+    await fireEvent.press(screen.getByRole('tab', { name: 'Corpo' })); // leaves the form while the call runs
+    await fireEvent.press(await screen.findByRole('button', { name: 'Registrar medição' }));
+
+    await act(async () => {
+      finish();
+    });
+
+    expect(screen.getByRole('button', { name: 'Salvar medição' })).toBeTruthy();
+  });
+
   it('the Android system back closes the open form and is not listened to once it is closed', async () => {
     const remove = jest.fn();
     const listen = jest.spyOn(BackHandler, 'addEventListener').mockReturnValue({ remove });

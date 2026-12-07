@@ -125,8 +125,9 @@ export function validateMeasurement(
   return { errors, payload };
 }
 
-/** A stored number as the form shows it: pt-BR decimal comma, nothing rounded, `null` empty (ECL-08). */
-const asText = (value: number | null | undefined) => (value == null ? '' : String(value).replace('.', ','));
+/** A stored number as the form shows it: pt-BR decimal comma, at most two decimals, `null` empty (ECL-08). */
+const asText = (value: number | null | undefined) =>
+  value == null ? '' : String(Math.round(value * 100) / 100).replace('.', ',');
 
 /** The edit form of a measurement, filled with its four fields (ECL-08). */
 export function editInitial(measurement: Measurement): MeasurementInput {
@@ -161,14 +162,26 @@ export function measurementPatch(original: Measurement, payload: MeasurementRequ
   return Object.keys(patch).length > 0 ? patch : null;
 }
 
-/** Checks the edit form with the rules of the new one (EVO-13) and says what would be sent (ECL-09). */
+/**
+ * Checks the edit form with the rules of the new one (EVO-13) and says what would be sent (ECL-09). A field left
+ * as it was opened never counts as a change: not when the stored number has more decimals than shown, and not
+ * when a record made elsewhere would not pass these rules (no weight, for instance).
+ */
 export function evaluateEdit(
   original: Measurement,
   input: MeasurementInput,
   today: string,
 ): { errors: MeasurementErrors; patch: MeasurementPatch | null; changed: boolean } {
+  const initial = editInitial(original);
+  const kept = (field: keyof MeasurementInput) => input[field].trim() === initial[field];
   const { errors, payload } = validateMeasurement(input, today);
-  if (payload === null) return { errors, patch: null, changed: true };
+  if (payload === null) {
+    const changed = (Object.keys(initial) as (keyof MeasurementInput)[]).some((field) => !kept(field));
+    return { errors, patch: null, changed };
+  }
+  if (kept('weight') && original.weight != null) payload.weight = original.weight;
+  if (kept('bodyFat') && original.body_fat_percentage != null) payload.body_fat_percentage = original.body_fat_percentage;
+  if (kept('waist') && original.waist_circumference != null) payload.waist_circumference = original.waist_circumference;
   const patch = measurementPatch(original, payload);
   return { errors, patch, changed: patch !== null };
 }

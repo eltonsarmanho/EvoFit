@@ -91,9 +91,14 @@ export function EvolutionScreen() {
     setNotice(result);
     scroll.current?.scrollTo({ y: 0, animated: false });
   }, []);
+  // The result of a save or delete: it closes the form it came from, never one opened after it.
   const onDone = useCallback(
-    (text: string, ok: boolean) => closeForm({ text, ok }),
-    [closeForm],
+    (text: string, ok: boolean) => {
+      setNotice({ text, ok });
+      setForm((current) => (current === form ? null : current));
+      if (form) scroll.current?.scrollTo({ y: 0, animated: false });
+    },
+    [form],
   );
 
   // Android's system back closes an open form instead of leaving the tab (Android navigation guidelines).

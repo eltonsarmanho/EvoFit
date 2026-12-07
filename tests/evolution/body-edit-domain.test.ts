@@ -91,6 +91,20 @@ describe('evaluateEdit (ECL-09)', () => {
     });
   });
 
+  it('an untouched record the rules would refuse (made on the web, without weight) is still unchanged', () => {
+    const noWeight = { ...original, weight: null };
+    expect(evaluateEdit(noWeight, editInitial(noWeight), TODAY)).toMatchObject({ changed: false, patch: null });
+    expect(evaluateEdit(noWeight, { ...editInitial(noWeight), waist: '79' }, TODAY).errors.weight).toBe('Informe o peso.');
+  });
+
+  it('shows at most two decimals and never sends a field left as shown', () => {
+    const precise = { ...original, body_fat_percentage: 18.234567, weight: 72.456 };
+    const opened = editInitial(precise);
+    expect(opened).toMatchObject({ weight: '72,46', bodyFat: '18,23' });
+    expect(evaluateEdit(precise, opened, TODAY)).toMatchObject({ changed: false, patch: null });
+    expect(evaluateEdit(precise, { ...opened, waist: '79' }, TODAY).patch).toEqual({ waist_circumference: 79 });
+  });
+
   it('applies the rules of the new measurement and reads as changed so the errors show', () => {
     const result = evaluateEdit(original, { ...initial, weight: '' }, TODAY);
     expect(result.errors.weight).toBe('Informe o peso.');
