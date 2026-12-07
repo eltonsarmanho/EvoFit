@@ -6,7 +6,7 @@ import { Alert } from 'react-native';
 import { sessionManager } from '@/features/auth/session';
 import { refreshCharts } from '@/features/garmin/sync';
 import { PolarCard } from '@/features/profile/components/polar-card';
-import { resetPolarSync } from '@/features/profile/polar';
+import { resetPolarSync, syncPolar } from '@/features/profile/polar';
 import { AppApiError } from '@/services/api/errors';
 import {
   completePolarConnection,
@@ -492,4 +492,51 @@ it('a finished result does not come back after signing in again', async () => {
   await act(async () => signIn());
 
   expect(screen.queryByText('2 atividades novas.')).toBeNull();
+});
+
+it('holds "Conectar Polar" while a disconnection still reads the state', async () => {
+  const alert = await askToDisconnect();
+  read.mockReturnValue(new Promise(() => undefined));
+
+  await act(async () => alert.mock.calls[0][2]?.[1].onPress?.());
+
+  expect((await screen.findByRole('button', { name: 'Conectar Polar' })).props.accessibilityState.busy).toBe(true);
+});
+
+it('another student signing in before the disconnection answers keeps their own watch', async () => {
+  let release!: () => void;
+  remove.mockReturnValue(new Promise<void>((resolve) => (release = resolve)));
+  const alert = await askToDisconnect();
+  await act(async () => alert.mock.calls[0][2]?.[1].onPress?.());
+
+  await act(async () => signIn(9));
+  await act(async () => release());
+
+  expect(screen.getByText('Conectado')).toBeTruthy();
+});
+
+it('a connection that finishes with the card closed is not called unconfirmed', async () => {
+  let close!: (value: ReturnType<typeof answer>) => void;
+  browser.mockReturnValue(new Promise((resolve) => (close = resolve)) as never);
+  const first = await notConnected();
+  await press('Conectar Polar');
+  await first.unmount();
+  read.mockResolvedValue({ is_authorized: true });
+
+  await act(async () => close(answer('state=s1&code=CODE-123')));
+  await open();
+
+  expect(await screen.findByText('Conectado')).toBeTruthy();
+  expect(screen.queryByText('Não foi possível confirmar a conexão.')).toBeNull();
+});
+
+it('while connecting there is no "unconfirmed" message and no sync', async () => {
+  browser.mockReturnValue(new Promise(() => undefined));
+  await notConnected();
+  await press('Conectar Polar');
+  expect(screen.queryByText('Não foi possível confirmar a conexão.')).toBeNull();
+
+  await act(async () => syncPolar('7', client));
+
+  expect(sync).not.toHaveBeenCalled();
 });

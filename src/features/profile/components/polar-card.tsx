@@ -99,7 +99,13 @@ export function PolarCard() {
       {state.data && !online ? <Text style={muted}>{GARMIN_COPY.needsInternet}</Text> : null}
       {!state.data && state.isError ? <Button label="Tentar de novo" onPress={() => void state.refetch()} /> : null}
       {connected === false ? (
-        <Button label="Conectar Polar" onPress={() => void connect()} loading={link === 'connecting'} disabled={!online} />
+        <Button
+          label="Conectar Polar"
+          onPress={() => void connect()}
+          // A disconnection still reading the state holds the connection too.
+          loading={link === 'connecting' || link === 'disconnecting'}
+          disabled={!online}
+        />
       ) : null}
       {connected ? (
         <>
