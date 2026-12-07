@@ -378,6 +378,42 @@ Seen once or not yet corroborated. Tracked, not trusted.
 - evidence: N2 N3 profile/polar.ts:59 (async)
 - last seen: 2026-12-07T16:12:55Z
 
+### L-062 - When one status line serves several actions, starting an action must clear the previous action's error, and test the sequence failure then other action
+- signal: `ac_gap` · recurrence: 1 feature(s) · scope: `features` · harmful: 0
+- features: polar-connection
+- evidence: polar-card.tsx:57 PROF-16 (features)
+- last seen: 2026-12-07T16:32:58Z
+
+### L-063 - Assert every response field a rule depends on survives the Zod schema, since z.object drops unknown keys
+- signal: `surviving_mutant` · recurrence: 1 feature(s) · scope: `services/endpoints` · harmful: 0
+- features: polar-connection
+- evidence: A22 services/endpoints/polar.ts:8 (services/endpoints)
+- last seen: 2026-12-07T16:32:58Z
+
+### L-064 - Test each app-open hook itself, not only the function it should call, when route tests mock the hook
+- signal: `surviving_mutant` · recurrence: 1 feature(s) · scope: `features` · harmful: 0
+- features: polar-connection
+- evidence: A21 use-polar-auto-sync.ts:6 (features)
+- last seen: 2026-12-07T16:32:58Z
+
+### L-065 - Test a late failure as well as a late success from a previous session
+- signal: `surviving_mutant` · recurrence: 1 feature(s) · scope: `features` · harmful: 0
+- features: polar-connection
+- evidence: A09 polar.ts:60 (features)
+- last seen: 2026-12-07T16:32:58Z
+
+### L-066 - Assert the in-progress and mutual disabled states of every button that starts a server action
+- signal: `surviving_mutant` · recurrence: 1 feature(s) · scope: `features` · harmful: 0
+- features: polar-connection
+- evidence: A15 A16 A23 polar-card.tsx:109 (features)
+- last seen: 2026-12-07T16:32:58Z
+
+### L-067 - Name the exact step that refuses a replayed request in the acceptance test
+- signal: `spec_precision_gap` · recurrence: 1 feature(s) · scope: `specs` · harmful: 0
+- features: polar-connection
+- evidence: POL-11 independent test (specs)
+- last seen: 2026-12-07T16:32:58Z
+
 ## Quarantined (failed when applied - ignore)
 
 A confirmed lesson that recurred alongside failure. Kept for the maintainer to review.

@@ -3,7 +3,7 @@
   "promote_threshold": 2,
   "window_days": 45,
   "quarantine_threshold": 2,
-  "next_id": 62,
+  "next_id": 68,
   "lessons": [
     {
       "id": "L-001",
@@ -1104,6 +1104,114 @@
       ],
       "created": "2026-12-07T16:12:55Z",
       "last_seen": "2026-12-07T16:12:55Z"
+    },
+    {
+      "id": "L-062",
+      "key": "ac_gap::when one status line serves several actions starting an action must clear the previous action s error and test the sequence failure then other action",
+      "text": "When one status line serves several actions, starting an action must clear the previous action's error, and test the sequence failure then other action",
+      "signal": "ac_gap",
+      "scope": "features",
+      "status": "candidate",
+      "features": [
+        "polar-connection"
+      ],
+      "recurrence": 1,
+      "harmful": 0,
+      "evidence": [
+        "polar-card.tsx:57 PROF-16 (features)"
+      ],
+      "created": "2026-12-07T16:32:58Z",
+      "last_seen": "2026-12-07T16:32:58Z"
+    },
+    {
+      "id": "L-063",
+      "key": "surviving_mutant::assert every response field a rule depends on survives the zod schema since z object drops unknown keys",
+      "text": "Assert every response field a rule depends on survives the Zod schema, since z.object drops unknown keys",
+      "signal": "surviving_mutant",
+      "scope": "services/endpoints",
+      "status": "candidate",
+      "features": [
+        "polar-connection"
+      ],
+      "recurrence": 1,
+      "harmful": 0,
+      "evidence": [
+        "A22 services/endpoints/polar.ts:8 (services/endpoints)"
+      ],
+      "created": "2026-12-07T16:32:58Z",
+      "last_seen": "2026-12-07T16:32:58Z"
+    },
+    {
+      "id": "L-064",
+      "key": "surviving_mutant::test each app open hook itself not only the function it should call when route tests mock the hook",
+      "text": "Test each app-open hook itself, not only the function it should call, when route tests mock the hook",
+      "signal": "surviving_mutant",
+      "scope": "features",
+      "status": "candidate",
+      "features": [
+        "polar-connection"
+      ],
+      "recurrence": 1,
+      "harmful": 0,
+      "evidence": [
+        "A21 use-polar-auto-sync.ts:6 (features)"
+      ],
+      "created": "2026-12-07T16:32:58Z",
+      "last_seen": "2026-12-07T16:32:58Z"
+    },
+    {
+      "id": "L-065",
+      "key": "surviving_mutant::test a late failure as well as a late success from a previous session",
+      "text": "Test a late failure as well as a late success from a previous session",
+      "signal": "surviving_mutant",
+      "scope": "features",
+      "status": "candidate",
+      "features": [
+        "polar-connection"
+      ],
+      "recurrence": 1,
+      "harmful": 0,
+      "evidence": [
+        "A09 polar.ts:60 (features)"
+      ],
+      "created": "2026-12-07T16:32:58Z",
+      "last_seen": "2026-12-07T16:32:58Z"
+    },
+    {
+      "id": "L-066",
+      "key": "surviving_mutant::assert the in progress and mutual disabled states of every button that starts a server action",
+      "text": "Assert the in-progress and mutual disabled states of every button that starts a server action",
+      "signal": "surviving_mutant",
+      "scope": "features",
+      "status": "candidate",
+      "features": [
+        "polar-connection"
+      ],
+      "recurrence": 1,
+      "harmful": 0,
+      "evidence": [
+        "A15 A16 A23 polar-card.tsx:109 (features)"
+      ],
+      "created": "2026-12-07T16:32:58Z",
+      "last_seen": "2026-12-07T16:32:58Z"
+    },
+    {
+      "id": "L-067",
+      "key": "spec_precision_gap::name the exact step that refuses a replayed request in the acceptance test",
+      "text": "Name the exact step that refuses a replayed request in the acceptance test",
+      "signal": "spec_precision_gap",
+      "scope": "specs",
+      "status": "candidate",
+      "features": [
+        "polar-connection"
+      ],
+      "recurrence": 1,
+      "harmful": 0,
+      "evidence": [
+        "POL-11 independent test (specs)"
+      ],
+      "created": "2026-12-07T16:32:58Z",
+      "last_seen": "2026-12-07T16:32:58Z"
     }
   ]
 }

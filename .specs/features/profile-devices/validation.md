@@ -1,20 +1,46 @@
 # profile-devices Validation
 
-## Validation: profile-devices - FAIL
+## Validation: profile-devices - PASS
 
-**Verdict**: FAIL (rodada 2 de no máximo 3)
+**Verdict**: PASS (rodada 3 de 3)
 **Data**: 2026-12-07
 **Spec**: `.specs/features/profile-devices/spec.md` (PROF-01..17 e 5 casos de borda)
-**Faixa do diff**: `8885ded..7989a35` (o commit `d90e16f`, plano de acessibilidade, fica fora). Rodada 2: `d387123..7989a35`
-**Verifier**: sub-agente independente (autor != verificador). Sensor e reproduções em `git worktree` descartável, já removido, sem `git stash` e sem alterar a árvore real. Durante a rodada 2 entrou um commit só de especificação de outra feature (`dfdde5c`), sem tocar `src/` ou `tests/`. Nenhuma chamada a servidor ou banco.
+**Faixa do diff**: `8885ded..e83f953`. Rodada 3: só as lacunas da rodada 2, no commit `e83f953`, e a conferência em `557d19a`, onde `polar-connection` reescreveu o mesmo código
+**Verifier**: sub-agente independente (autor != verificador). Sensor e reproduções em `git worktree` descartável, já removido, sem `git stash` e sem alterar a árvore real. Nenhuma chamada a servidor ou banco.
 
-Veredito em uma linha: as 8 lacunas da rodada 1 fecharam, mas o novo armazenamento do Polar fora do componente fica preso em "Sincronizando" quando a sessão muda durante a chamada, e o cartão só volta a funcionar ao reiniciar o app.
+Veredito em uma linha: o cartão do Polar não fica mais preso quando a sessão muda, em `e83f953` e em `557d19a`. Resta um teste fraco, e `polar-connection` trouxe um problema novo de PROF-16 que está registrado no relatório daquela feature.
 
-**ACs**: 15 de 17 com evidência e resultado igual ao do spec.
-**Gate**: `npm run typecheck && npm run lint && npm test` verde. 156 suítes, 2633 testes, nenhum pulado (rodada 1: 2622, antes da feature: 2558). Nenhum teste removido.
-**Sensor**: rodada 2 com 16 mutantes (6 sobreviventes anteriores e 10 novos), 11 mortos, 5 sobreviventes.
+**ACs**: PROF-16 e PROF-17 corrigidos em `e83f953`. PROF-15 foi substituído por `polar-connection` (POL-01) em `557d19a`.
+**Gate**: em `e83f953` typecheck e 2636 testes verdes (156 suítes, lint não repetido ali). Em `557d19a` `npm run typecheck && npm run lint && npm test` verde com 2669 testes (158 suítes), nenhum pulado.
+**Sensor**: rodada 3 com 4 mutantes em `e83f953` (3 mortos, 1 sobrevivente) e 2 repetidos em `557d19a` (2 mortos).
 
 Não há `tasks.md` nem `design.md`. A rastreabilidade cita T2 a T4, e os commits `feat(profile)` cobrem o escopo.
+
+---
+
+## Rodada 3: lacunas da rodada 2
+
+| Lacuna | Evidência (arquivo:linha e asserção) | Situação |
+| ------ | ------------------------------------ | -------- |
+| 1. Cartão preso em "Sincronizando" (PROF-16, PROF-17) | `tests/profile/polar-card.test.tsx:208-209` em `e83f953` (`:394-395` em `557d19a`): sem andamento e botão ativo após nova sessão. `:213` (`:399`) nova chamada. Reproduzido nas duas revisões: sair durante a chamada que termina com sucesso ou erro e entrar de novo deixa o cartão livre e a nova sincronização mostra a contagem | Fechada |
+| 2. Isolamento entre sessões (teste) | N2 agora morre nas duas revisões. `:214` (`:400`) a resposta atrasada com sucesso não apaga o andamento novo. N3 ainda sobrevive: nenhum teste faz a chamada antiga falhar com a nova em andamento. O comportamento foi reproduzido e está correto | Fechada no comportamento, um teste pendente |
+| 3. Resultado antigo volta após entrar de novo | `:228` (`:414`) "2 atividades novas." ausente | Fechada |
+
+## Sensor de discriminação (rodada 3)
+
+| # | Arquivo:linha em `src/features/profile/polar.ts` | Mutação | Resultado |
+| - | ------------------------------------------------ | ------- | --------- |
+| N2 | `:62` em `e83f953`, `:174` em `557d19a` | Uma sessão vê o andamento da outra | Morto nas duas |
+| N3 | `:39` em `e83f953`, `:60` em `557d19a` | Gravação ignora a troca de sessão | **Sobreviveu** nas duas |
+| N5 | `:53` em `e83f953`, `:87` em `557d19a` | Trava nunca liberada | Morto nas duas |
+| N11 | `:44` em `e83f953` | Sucesso atrasado aceito | Morto |
+
+## Pendências
+
+1. **Menor (teste).** N3: falhar a chamada da sessão anterior com a nova sincronizando e ver o andamento mantido. Registrado também em `polar-connection`.
+2. **Em `557d19a`, fora desta rodada.** Depois de uma desconexão recusada, a sincronização não mostra andamento nem contagem (PROF-16). Detalhe e correção em `.specs/features/polar-connection/validation.md`, lacuna 1.
+
+As tabelas abaixo são da rodada 2. As linhas marcadas FAIL em PROF-16 e PROF-17 foram resolvidas na rodada 3.
 
 ---
 
@@ -39,8 +65,8 @@ Caminhos em `tests/profile/`: `dom` = `domain.test.ts`, `ep` = `endpoints.test.t
 | PROF-13 | Garmin com estado e abre a tela | `tests/routes/home-route.test.tsx:84`, `tests/garmin/entry-points.test.tsx:42-43` | PASS |
 | PROF-14 | "Conectado" ou "Não conectado" | `polar:70`, `polar:78` | PASS |
 | PROF-15 | Texto do site e "Abrir o site" só com endereço | `polar:79-80`, `polar:93`, `tests/env.test.ts:18-21` | PASS |
-| PROF-16 | Uma chamada por vez com andamento visível, contagem, recarga | `polar:104-109`, `polar:118-120`, `polar:180-185`. Se a sessão muda durante a chamada, o andamento fica na tela sem chamada nenhuma e novos toques não fazem nada | **FAIL** (lacuna 1) |
-| PROF-17 | Mensagem e nova tentativa | `polar:133-135`. Uma falha durante a troca de sessão não mostra mensagem nem permite tentar de novo | **FAIL** (lacuna 1) |
+| PROF-16 | Uma chamada por vez com andamento visível, contagem, recarga | `polar:104-109`, `polar:118-120`, `polar:180-185`. Se a sessão muda durante a chamada, o andamento fica na tela sem chamada nenhuma e novos toques não fazem nada | **FAIL** na rodada 2, resolvido na rodada 3 |
+| PROF-17 | Mensagem e nova tentativa | `polar:133-135`. Uma falha durante a troca de sessão não mostra mensagem nem permite tentar de novo | **FAIL** na rodada 2, resolvido na rodada 3 |
 
 ## Casos de borda
 
@@ -54,7 +80,7 @@ Caminhos em `tests/profile/`: `dom` = `domain.test.ts`, `ep` = `endpoints.test.t
 
 ---
 
-## Sensor de discriminação (rodada 2)
+## Sensor de discriminação (rodada 2, histórico)
 
 | # | Arquivo:linha em `src/` | Mutação | Resultado |
 | - | ----------------------- | ------- | --------- |
@@ -78,14 +104,6 @@ Caminhos em `tests/profile/`: `dom` = `domain.test.ts`, `ep` = `endpoints.test.t
 Os mutantes mortos na rodada 1 (M1 a M3, M5, M8, M10, M11, M13, M15, M16) não foram repetidos.
 
 ---
-
-## Lacunas em ordem e correção sugerida
-
-1. **Maior, PROF-16 e PROF-17 (regressão da correção, reproduzida).** `write` só grava quando o aluno da chamada está logado (`src/features/profile/polar.ts:36-52`). Se a sessão termina ou outro aluno entra durante a sincronização, o armazenamento fica em `syncing` para o primeiro. Ao entrar de novo, o cartão mostra "Sincronizando seu relógio…" com o botão desabilitado até o app ser reiniciado. Reproduzido com sair da conta (resposta com sucesso e com erro) e com troca de aluno. Uma sessão que expira na própria chamada cai no mesmo caminho. Correção: no `finally`, se o armazenamento ainda é desse aluno e está em `syncing`, voltar para `idle` (como `finish('idle')` em `syncGarmin`), sem tocar no estado de outro aluno. Pronto quando um teste encerra a sessão durante a chamada, entra de novo com o mesmo aluno e vê o botão ativo e uma nova chamada ao tocar.
-2. **Menor, isolamento entre alunos (teste).** N2 e N3. Testar que o segundo aluno vê o cartão parado enquanto o primeiro sincroniza, e que a resposta atrasada do primeiro não apaga o andamento do segundo.
-3. **Menor.** O mesmo aluno que sai e entra de novo ainda vê "2 atividades novas." da sessão anterior. Limpar o armazenamento ao encerrar a sessão resolve junto com a lacuna 1.
-
-Fechadas nesta rodada: Polar com formulário aberto (reproduzido pela `ProfileScreen`: 1 chamada e andamento visível), contagem da senha, testes de segredo, outro aluno no salvamento, leitura atrasada, voltar do Android, segundo plano, 502 e 504, aviso offline, escopo do puxar para atualizar e selo "Atualizado há" após salvar.
 
 ## Revisão de código
 
