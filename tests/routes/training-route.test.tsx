@@ -172,6 +172,15 @@ describe('TRAIN-01, TRAIN-02, TRAIN-03, TRAIN-22: screen states', () => {
     expect(refetch).toHaveBeenCalledTimes(1);
   });
 
+  it('the state screens scroll, so a large font never hides the button (HARD-06)', async () => {
+    useWorkout.mockReturnValue(pinned({ status: 'error', message: 'Não foi possível carregar o treino.' }));
+    await open();
+    let node = screen.getByRole('button', { name: 'Tentar de novo' }).parent;
+    while (node && node.type !== 'RCTScrollView') node = node.parent;
+
+    expect(node).not.toBeNull();
+  });
+
   it('a day with nothing to execute has no retry button', async () => {
     useWorkout.mockReturnValue(pinned({ status: 'none', message: 'Nenhum treino agendado para este dia.' }));
     await open();

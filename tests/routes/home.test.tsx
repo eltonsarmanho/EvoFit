@@ -371,6 +371,18 @@ describe('HOME-15: pull to refresh', () => {
   });
 });
 
+describe('HARD-07: "Atualizar" for the screen reader', () => {
+  it('on the greeting reloads what pulling reloads', async () => {
+    await open();
+    await screen.findByText('2 de 4 treinos');
+    getCycles.mockClear();
+
+    await act(async () => void fireEvent(screen.getByRole('header', { name: /^Olá/ }), 'accessibilityAction'));
+
+    await waitFor(() => expect(getCycles).toHaveBeenCalledTimes(1));
+  });
+});
+
 describe('HOME-16: focus and the clock', () => {
   it('coming back to the tab reloads cycle-trainings and the month of today, not the other month', async () => {
     await open();

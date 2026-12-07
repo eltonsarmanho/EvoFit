@@ -116,3 +116,13 @@ describe('TRAIN-58: choosing a day', () => {
     expect(source).toContain('useTheme');
   });
 });
+
+it('HARD-09: every day has the minimum touch target', async () => {
+  pinClock(2026, 12, 7, 12);
+  await render(<DayPicker cycleStart="2026-12-01" cycleEnd="2026-12-09" selected={null} onSelect={jest.fn()} />);
+
+  const days = screen.getAllByRole('radio');
+  expect(days.length).toBeGreaterThan(0);
+  for (const day of days) expect(day).toHaveStyle({ minHeight: 44 });
+  jest.useRealTimers();
+});

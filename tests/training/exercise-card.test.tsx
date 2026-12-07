@@ -385,3 +385,29 @@ describe('HARD-07: the screen reader follows the workout', () => {
     expect(focus).toHaveBeenCalledWith(expect.anything(), 'focus');
   });
 });
+
+describe('HARD-07: the result of sending is heard', () => {
+  const spoken = () => jest.mocked(AccessibilityInfo.announceForAccessibilityWithOptions);
+  beforeEach(() => spoken().mockClear());
+
+  it('says nothing for a state the student did not just send', async () => {
+    draft({ status: 'saved' });
+    await render(<ExerciseCard exercise={exercise} />);
+
+    expect(spoken()).not.toHaveBeenCalled();
+  });
+
+  it('after concluding says the state with the exercise name, queued, and not the passing "Enviando…"', async () => {
+    const view = await render(<ExerciseCard exercise={exercise} />);
+    await fireEvent.press(screen.getByRole('button', { name: 'Concluir exercício' }));
+    for (const status of ['pending', 'sending', 'saved'] as const) {
+      draft({ status });
+      await view.rerender(<ExerciseCard exercise={exercise} />);
+    }
+
+    expect(spoken().mock.calls).toEqual([
+      [`${exercise.exercise_name}: Pendente de envio`, { queue: true }],
+      [`${exercise.exercise_name}: Salvo no servidor`, { queue: true }],
+    ]);
+  });
+});

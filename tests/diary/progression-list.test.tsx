@@ -240,3 +240,9 @@ describe('DIARY-36: stored copy', () => {
     expect(screen.queryByRole('button', { name: 'Tentar de novo' })).toBeNull();
   });
 });
+
+it('HARD-09: the row that opens a training has the minimum touch target', async () => {
+  await render(<ProgressionList cycles={cycles} />);
+
+  expect(screen.getByRole('button', { name: 'Treino A — 2 de 3 concluídos' })).toHaveStyle({ minHeight: 44 });
+});

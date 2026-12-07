@@ -3,7 +3,7 @@ import path from 'path';
 
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { act, fireEvent, render, screen } from '@testing-library/react-native';
-import { Alert, type AlertButton } from 'react-native';
+import { AccessibilityInfo, Alert, type AlertButton } from 'react-native';
 
 import { TrainingDetail } from '@/features/training/components/training-detail';
 import { isOnline } from '@/features/training/connectivity';
@@ -264,6 +264,7 @@ describe('UNSCH-03..14: removing a schedule', () => {
     expect(unschedule).toHaveBeenCalledTimes(1);
     expect(unschedule).toHaveBeenCalledWith('2026-12-07');
     expect(await screen.findByText('Agendamento removido.')).toBeTruthy();
+    expect(AccessibilityInfo.announceForAccessibility).toHaveBeenCalledWith('Agendamento removido.');
   });
 
   it.each([

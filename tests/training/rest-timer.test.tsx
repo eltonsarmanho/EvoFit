@@ -79,3 +79,13 @@ describe('HARD-07: the rest is spoken at the start and at the end only', () => {
     expect(screen.toJSON()).not.toHaveProperty('props.accessibilityLiveRegion');
   });
 });
+
+it('HARD-07: announces a rest restarted during another one', async () => {
+  const announce = jest.spyOn(AccessibilityInfo, 'announceForAccessibility');
+  announce.mockReset();
+  const view = await render(<RestTimer seconds={60} timer={counting(60)} />);
+  await view.rerender(<RestTimer seconds={60} timer={counting(40)} />);
+  await view.rerender(<RestTimer seconds={60} timer={counting(60)} />);
+
+  expect(announce.mock.calls).toEqual([['Descanso de 60 segundos.'], ['Descanso de 60 segundos.']]);
+});

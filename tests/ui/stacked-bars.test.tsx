@@ -230,3 +230,10 @@ describe('StackedBars theme (EVO-21)', () => {
     }
   });
 });
+
+it('HARD-08: separates the segments of a column, except above the top one', async () => {
+  await bars(columns);
+
+  expect(screen.getByTestId('segment-2026-12-07-z1', HIDDEN)).toHaveStyle({ borderTopWidth: 2 });
+  expect(screen.getByTestId('segment-2026-12-07-z2', HIDDEN)).toHaveStyle({ borderTopWidth: 0 });
+});

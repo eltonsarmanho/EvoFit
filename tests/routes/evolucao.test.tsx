@@ -5,7 +5,7 @@ import path from 'path';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { Slot } from 'expo-router';
 import { act, fireEvent, renderRouter, screen, waitFor } from 'expo-router/testing-library';
-import { Alert, BackHandler, ScrollView } from 'react-native';
+import { AccessibilityInfo, Alert, BackHandler, ScrollView } from 'react-native';
 
 import { sessionManager } from '@/features/auth/session';
 import { AppApiError } from '@/services/api/errors';
@@ -398,6 +398,7 @@ describe('ECL-08..14: editing and deleting from Corpo', () => {
     await fireEvent.press(screen.getByRole('button', { name: 'Salvar alterações' }));
 
     expect(await screen.findByText('Medição atualizada.')).toBeTruthy();
+    expect(AccessibilityInfo.announceForAccessibility).toHaveBeenCalledWith('Medição atualizada.');
     expect(updateMock).toHaveBeenCalledTimes(1);
     expect(updateMock).toHaveBeenCalledWith(1, { weight: 71.5, bmi: null });
     expect(screen.queryByText('Editar medição')).toBeNull();

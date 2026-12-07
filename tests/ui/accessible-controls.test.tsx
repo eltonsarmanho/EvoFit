@@ -46,3 +46,12 @@ describe('HARD-07: touch targets, names and states', () => {
     expect(screen.getByRole('header', { name: 'Editar medição' })).toBeTruthy();
   });
 });
+
+it('HARD-09: asks 48 dp on Android', () => {
+  jest.isolateModules(() => {
+    const { Platform } = require('react-native');
+    Object.defineProperty(Platform, 'OS', { configurable: true, get: () => 'android' });
+
+    expect(require('@/theme/tokens').minTouch).toBe(48);
+  });
+});

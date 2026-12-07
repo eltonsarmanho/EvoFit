@@ -5,7 +5,7 @@ import path from 'path';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { act, fireEvent, render, screen } from '@testing-library/react-native';
 import type { ReactNode } from 'react';
-import { Alert } from 'react-native';
+import { AccessibilityInfo, Alert, TextInput } from 'react-native';
 
 import { EditMeasurementForm, MeasurementForm } from '@/features/evolution/components/measurement-form';
 import { isOnline, useIsOnline } from '@/features/training/connectivity';
@@ -477,5 +477,26 @@ describe('EditMeasurementForm (ECL-08..14)', () => {
 
     expect(onDone).toHaveBeenCalledTimes(1);
     expect(onDone).toHaveBeenCalledWith('Medição excluída.', true);
+  });
+});
+
+describe('HARD-07: a refused save', () => {
+  it('goes to the first refused field and says its error, and only that one while it is fixed', async () => {
+    const focus = jest.spyOn(TextInput.prototype as unknown as { focus: () => void }, 'focus');
+    const announce = jest.spyOn(AccessibilityInfo, 'announceForAccessibility');
+    focus.mockClear();
+    announce.mockClear();
+    await open();
+    await type('Peso (kg)', '0');
+    await type('Cintura (cm, opcional)', '301');
+
+    await save();
+
+    expect((focus.mock.contexts[0] as { props: { accessibilityLabel: string } }).props.accessibilityLabel).toBe('Peso (kg)');
+    expect(announce).toHaveBeenCalledTimes(1);
+
+    await type('Peso (kg)', '70');
+
+    expect(announce).toHaveBeenCalledTimes(1);
   });
 });

@@ -1,6 +1,6 @@
 import { QueryClientProvider } from '@tanstack/react-query';
 import { act, fireEvent, render, screen, waitFor } from '@testing-library/react-native';
-import { BackHandler } from 'react-native';
+import { AccessibilityInfo, BackHandler, TextInput } from 'react-native';
 
 import { sessionManager } from '@/features/auth/session';
 import { ProfileScreen } from '@/features/profile/components/profile-screen';
@@ -330,4 +330,28 @@ it('without internet the banner does not promise a queue', async () => {
   await open();
 
   expect(screen.getByText('Sem conexão. Para salvar ou sincronizar, conecte-se à internet.')).toBeTruthy();
+});
+
+it('HARD-07: a form that opens takes the screen reader, and a refused save goes to the field', async () => {
+  const moved = jest.spyOn(AccessibilityInfo, 'sendAccessibilityEvent').mockImplementation(() => undefined);
+  const focus = jest.spyOn(TextInput.prototype as unknown as { focus: () => void }, 'focus');
+  await edit();
+  expect(screen.getByRole('header', { name: 'Editar dados' })).toBeTruthy();
+  expect(moved).toHaveBeenCalledWith(expect.anything(), 'focus');
+  focus.mockClear();
+
+  await type('Altura (cm)', '10');
+  await press('Salvar');
+
+  expect((focus.mock.contexts[0] as { props: { accessibilityLabel: string } }).props.accessibilityLabel).toBe('Altura (cm)');
+});
+
+it('HARD-07: "Atualizar" on the title reads the profile again', async () => {
+  await open();
+  await screen.findByRole('button', { name: 'Editar dados' });
+  read.mockClear();
+
+  await act(async () => void fireEvent(screen.getByRole('header', { name: 'Perfil' }), 'accessibilityAction'));
+
+  await waitFor(() => expect(read).toHaveBeenCalled());
 });
