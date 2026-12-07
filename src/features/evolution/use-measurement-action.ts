@@ -48,7 +48,15 @@ export function useMeasurementAction(success: string, failure: string) {
       try {
         const current = sessionManager.getCurrent();
         const userId = current ? String(current.session.user.id) : null;
-        const reload = async () => {
+        const reload = async (change?: MeasurementPatch | null) => {
+          // A read still on its way carries the list from before: keep it off the screen and the stored copy.
+          await client.cancelQueries({ queryKey: evolutionKeys.body });
+          if (change !== undefined) {
+            client.setQueryData<Sourced<BodyHistory>>(
+              evolutionKeys.body,
+              (read) => read && { ...read, data: applyChange(read.data, id, change) },
+            );
+          }
           if (userId !== null) await deleteResponse(getLocalDb(), userId, BODY_CACHE_KEY).catch(() => undefined);
           void client.invalidateQueries({ queryKey: evolutionKeys.body, refetchType: 'all' }).catch(() => undefined);
         };
@@ -63,13 +71,7 @@ export function useMeasurementAction(success: string, failure: string) {
           if (status === 422) return { ok: false, reason: 'invalid', message: EDIT_MESSAGES.invalid };
           return { ok: false, reason: 'error', message: failure };
         }
-        // A read still on its way would carry the list from before the change.
-        await client.cancelQueries({ queryKey: evolutionKeys.body });
-        client.setQueryData<Sourced<BodyHistory>>(
-          evolutionKeys.body,
-          (read) => read && { ...read, data: applyChange(read.data, id, patch) },
-        );
-        await reload();
+        await reload(patch);
         return { ok: true, message: success };
       } finally {
         inFlight.current = false;

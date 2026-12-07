@@ -441,11 +441,11 @@ Correções da segunda verificação (`validation.md`). A lacuna dos ícones de 
 
 **Done when**:
 
-- [ ] Leitura cancelada não grava a cópia nem chega à tela, também no 404
-- [ ] Gate (full) e commit atômico, sem push
+- [x] Leitura cancelada não grava a cópia nem chega à tela, também no 404
+- [x] Gate (full) e commit atômico, sem push
 
 **Commit**: `fix(evolution): keep a cancelled history read out of the stored copy`
-**Status**: Pending
+**Status**: Done
 
 ---
 

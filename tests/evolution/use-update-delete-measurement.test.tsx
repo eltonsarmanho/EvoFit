@@ -174,16 +174,26 @@ describe.each(ACTIONS)('$name a measurement (ECL-10, ECL-12..15)', ({ mock, succ
     expect([shown.latest_weight, shown.weight_change, shown.weight_trend]).toEqual([null, null, null]);
   });
 
-  it('a reload that was already running cannot bring the old list back', async () => {
-    (mock as jest.Mock).mockResolvedValue(undefined);
+  /** An older read in flight, then the reload that follows the action, both answered by hand. */
+  async function actWithReadInFlight(use: () => { act: () => Promise<unknown> }) {
     const reader = await renderHook(() => useBodyHistory(), { wrapper });
     await waitFor(() => expect(reader.result.current.data?.data).toEqual(before));
     const { result } = await renderHook(use, { wrapper });
     const older = deferred<BodyHistory>();
-    history.mockReturnValueOnce(older.promise).mockRejectedValue(new AppApiError('http', { status: 422 }));
+    let failReload!: () => void;
+    const reload = new Promise<BodyHistory>((_, reject) => {
+      failReload = () => reject(new AppApiError('network'));
+    });
+    history.mockReturnValueOnce(older.promise).mockReturnValue(reload);
     await act(async () => {
       void reader.result.current.refetch();
     });
+    return { reader, result, older, failReload: () => (client.setDefaultOptions({ queries: { retry: false } }), failReload()) };
+  }
+
+  it('an older read that answers after the change reaches neither the screen nor the stored copy', async () => {
+    (mock as jest.Mock).mockResolvedValue(undefined);
+    const { reader, result, older, failReload } = await actWithReadInFlight(use);
 
     await act(async () => {
       await result.current.act();
@@ -191,9 +201,58 @@ describe.each(ACTIONS)('$name a measurement (ECL-10, ECL-12..15)', ({ mock, succ
     await act(async () => {
       older.resolve(before);
     });
+    await act(async () => {
+      failReload();
+    });
 
-    await waitFor(() => expect(reader.result.current.isError).toBe(true));
     expect(reader.result.current.data!.data.measurements).not.toEqual(before.measurements);
+    expect(await getResponse(mockDb, '7', 'body-composition:history')).toBeNull();
+  });
+
+  it('an older read that answers while the stored copy is being dropped does not undo the change', async () => {
+    (mock as jest.Mock).mockResolvedValue(undefined);
+    const { reader, result, older, failReload } = await actWithReadInFlight(use);
+    const dropped = deferred<void>();
+    const run = mockDb.run.bind(mockDb);
+    jest.spyOn(mockDb, 'run').mockImplementation(async (sql, params) => {
+      if (sql.startsWith('DELETE')) await dropped.promise;
+      return run(sql, params);
+    });
+
+    let done!: Promise<unknown>;
+    await act(async () => {
+      done = result.current.act();
+    });
+    await act(async () => {
+      older.resolve(before);
+    });
+    await act(async () => {
+      dropped.resolve();
+      await done;
+    });
+    await act(async () => {
+      failReload();
+    });
+
+    expect(reader.result.current.data!.data.measurements).not.toEqual(before.measurements);
+    expect(await getResponse(mockDb, '7', 'body-composition:history')).toBeNull();
+  });
+
+  it('after a 404 too, an older read does not put the gone measurement back in the stored copy', async () => {
+    (mock as jest.Mock).mockRejectedValue(new AppApiError('http', { status: 404 }));
+    const { result, older, failReload } = await actWithReadInFlight(use);
+
+    await act(async () => {
+      await result.current.act();
+    });
+    await act(async () => {
+      older.resolve(before);
+    });
+    await act(async () => {
+      failReload();
+    });
+
+    expect(await getResponse(mockDb, '7', 'body-composition:history')).toBeNull();
   });
 
   it('404: the measurement is gone, said in words, and the history reloaded (ECL-14)', async () => {

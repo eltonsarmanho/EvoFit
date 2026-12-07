@@ -64,14 +64,20 @@ export function shouldRetry(failureCount: number, error: unknown): boolean {
 /**
  * Network first. A success is stored for the current user; a transient failure serves that user's
  * stored copy (marked `cache`); with no copy the error goes on. Responses that fail validation
- * never reach the cache or the screen (design: Leituras com fallback).
+ * never reach the cache or the screen (design: Leituras com fallback). With a `signal`, a cancelled read is not
+ * stored, so it cannot bring back what was changed meanwhile.
  */
-export async function readThrough<T>(key: string, schema: ZodType<T>, fetcher: () => Promise<T>): Promise<Sourced<T>> {
+export async function readThrough<T>(
+  key: string,
+  schema: ZodType<T>,
+  fetcher: () => Promise<T>,
+  signal?: AbortSignal,
+): Promise<Sourced<T>> {
   const userId = currentUserId();
   try {
     const data = await fetcher();
     const fetchedAt = Date.now();
-    if (userId !== null) {
+    if (userId !== null && !signal?.aborted) {
       try {
         await putResponse(getLocalDb(), userId, key, data, fetchedAt);
       } catch {

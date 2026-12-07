@@ -71,7 +71,7 @@ export function useWeeklyLoad(days: number) {
 export function useBodyHistory() {
   return useQuery({
     queryKey: evolutionKeys.body,
-    queryFn: () => readThrough(BODY_CACHE_KEY, bodyHistorySchema, () => getBodyHistory()),
+    queryFn: ({ signal }) => readThrough(BODY_CACHE_KEY, bodyHistorySchema, () => getBodyHistory(), signal),
     networkMode: 'always',
     retry: shouldRetry,
   });
