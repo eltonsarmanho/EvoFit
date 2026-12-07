@@ -46,3 +46,23 @@ describe('DUNS-11: the success color is readable as text (WCAG AA, 4.5:1)', () =
     expect(contrast('#FFFFFF', '#FFFFFF')).toBeCloseTo(1, 5);
   });
 });
+
+describe('WCAG 1.4.3: the warning text', () => {
+  const luminance = (hex: string) => {
+    const [r, g, b] = [1, 3, 5].map((at) => {
+      const channel = parseInt(hex.slice(at, at + 2), 16) / 255;
+      return channel <= 0.04045 ? channel / 12.92 : ((channel + 0.055) / 1.055) ** 2.4;
+    });
+    return 0.2126 * r + 0.7152 * g + 0.0722 * b;
+  };
+  const ratio = (a: string, b: string) => {
+    const [high, low] = [luminance(a), luminance(b)].sort((x, y) => y - x);
+    return (high + 0.05) / (low + 0.05);
+  };
+
+  it.each(['light', 'dark'] as const)('%s: at least 4.5:1 on every background', (name) => {
+    for (const background of ['background', 'surface', 'surfaceMuted'] as const) {
+      expect(ratio(palette[name].warning, palette[name][background])).toBeGreaterThanOrEqual(4.5);
+    }
+  });
+});

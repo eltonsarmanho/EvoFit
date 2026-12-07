@@ -12,7 +12,7 @@ export const palette = {
     primaryAccent: '#9333EA',
     onPrimary: '#FFFFFF',
     success: '#15803D',
-    warning: '#D97706',
+    warning: '#B45309',
     danger: '#DC2626',
     zone0: '#94A3B8',
     zone1: '#0EA5E9',
