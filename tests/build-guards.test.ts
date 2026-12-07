@@ -67,5 +67,19 @@ describe('HARD-13: the end to end flow', () => {
     const at = ['"Entrar"', '"Diário.*"', '"Concluir exercício"', '"Evolução.*"', '"Sair da conta'].map((step) => flow.indexOf(step));
     expect(at).not.toContain(-1);
     expect(at).toEqual([...at].sort((a, b) => a - b));
+    expect(flow).toContain('visible: ".*42 ?kg.*"');
+  });
+});
+
+describe('HARD-02: the build runs the check', () => {
+  const before = { ...process.env };
+  afterEach(() => {
+    process.env = { ...before };
+  });
+
+  it('loading the configuration of an installable build with a http address fails', () => {
+    Object.assign(process.env, { EAS_BUILD: 'true', EAS_BUILD_PROFILE: 'preview', EXPO_PUBLIC_API_URL: 'http://example.com/api' });
+
+    expect(() => appConfig({ config: {} })).toThrow('https://');
   });
 });

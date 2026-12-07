@@ -35,7 +35,7 @@ function summaryText({ scheduledCount, doneCount }: WeekSummary): string {
 /** The week, Sunday to Saturday: how many workouts are concluded and a marker per day (HOME-08..11). */
 export function WeekCard({ status, week, onRetry }: WeekCardProps) {
   const { colors, spacing, radius, typography } = useTheme();
-  // The circle grows with the font, up to what seven of them fit on a narrow screen.
+  // The circle grows with the font and never beyond its column, so seven always fit.
   const circle = Math.min(40, 32 * Math.max(1, useFontScale()));
 
   let body;
@@ -69,8 +69,9 @@ export function WeekCard({ status, week, onRetry }: WeekCardProps) {
                   style={[
                     styles.circle,
                     {
-                      width: circle,
-                      height: circle,
+                      width: '100%',
+                      maxWidth: circle,
+                      aspectRatio: 1,
                       backgroundColor: filled ? tone : 'transparent',
                       borderColor: state === 'free' ? 'transparent' : tone,
                       borderRadius: radius.pill,

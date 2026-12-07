@@ -3,7 +3,7 @@ import { StyleSheet, Text, View } from 'react-native';
 import type { ExerciseStatus } from '@/features/training/domain/exercise-status';
 import { useTheme } from '@/theme/use-theme';
 
-const LABELS: Record<ExerciseStatus, string> = {
+export const STATUS_LABELS: Record<ExerciseStatus, string> = {
   not_done: 'Não concluído',
   pending: 'Pendente de envio',
   sending: 'Enviando…',
@@ -21,7 +21,7 @@ export function StatusBadge({ status }: { status: ExerciseStatus }) {
     saved: colors.success,
     attention: colors.danger,
   };
-  const label = LABELS[status];
+  const label = STATUS_LABELS[status];
 
   return (
     <View

@@ -1,5 +1,5 @@
 import { Timer } from 'lucide-react-native';
-import { useEffect } from 'react';
+import { useEffect, useRef } from 'react';
 import { AccessibilityInfo, StyleSheet, Text, View } from 'react-native';
 
 import { Button } from '@/components/ui/button';
@@ -17,10 +17,16 @@ export function RestTimer({ seconds, timer }: RestTimerProps) {
   const { colors, spacing, radius, typography } = useTheme();
   const phase = seconds === null ? null : timer.running ? 'running' : timer.finished ? 'finished' : null;
   // Spoken at the start and at the end only: a live region would read every second (HARD-07).
+  // The time left only goes up when a rest starts, a restart during another rest included.
+  const left = useRef(0);
   useEffect(() => {
-    if (!phase) return;
-    AccessibilityInfo.announceForAccessibility(phase === 'running' ? `Descanso de ${seconds} segundos.` : 'Descanso concluído');
-  }, [phase, seconds]);
+    const now = phase === 'running' ? timer.remaining : 0;
+    if (now > left.current) AccessibilityInfo.announceForAccessibility(`Descanso de ${seconds} segundos.`);
+    left.current = now;
+  }, [phase, seconds, timer.remaining]);
+  useEffect(() => {
+    if (phase === 'finished') AccessibilityInfo.announceForAccessibility('Descanso concluído');
+  }, [phase]);
   if (!phase) return null;
 
   return (

@@ -2,6 +2,7 @@ import { Check } from 'lucide-react-native';
 import { useEffect, useRef, useState } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 
+import { FormTitle } from '@/components/ui/form-title';
 import { StatusMessage, useAnnounce } from '@/components/ui/status-message';
 import { Button } from '@/components/ui/button';
 import { CancelButton } from '@/components/ui/cancel-button';
@@ -72,6 +73,7 @@ export function EditProfileForm({ profile, onSaved, onCancel, onBusyChange }: Ed
 
   return (
     <View style={{ gap: spacing.md }}>
+      <FormTitle>Editar dados</FormTitle>
       <TextField
         ref={nameInput}
         label="Nome"

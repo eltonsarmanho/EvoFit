@@ -56,6 +56,7 @@ import { localIsoDate } from '@/features/training/domain/dates';
 import type { Sourced } from '@/features/training/queries';
 import type { LoadStatus } from '@/services/endpoints/charts';
 import type { ThemeColors } from '@/theme/tokens';
+import { minTouch } from '@/theme/tokens';
 import { useTheme } from '@/theme/use-theme';
 
 export const EMPTY_TEXT =
@@ -558,8 +559,8 @@ const styles = StyleSheet.create({
   statusRow: { flexDirection: 'row', alignItems: 'center' },
   dot: { width: 12, height: 12, borderRadius: 6 },
   step: {
-    width: 44,
-    height: 44,
+    width: minTouch,
+    height: minTouch,
     alignItems: 'center',
     justifyContent: 'center',
   },

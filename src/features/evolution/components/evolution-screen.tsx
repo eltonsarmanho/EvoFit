@@ -6,11 +6,10 @@ import {
   RefreshControl,
   ScrollView,
   StyleSheet,
-  Text,
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
-import { refreshAction } from '@/components/ui/refresh-action';
+import { ScreenTitle } from '@/components/ui/screen-title';
 import { StatusMessage } from '@/components/ui/status-message';
 import { SegmentedControl } from '@/components/ui/segmented-control';
 import { StaleLabel } from '@/features/diary/components/stale-label';
@@ -41,7 +40,7 @@ type Mode = (typeof MODES)[number]['id'];
  * from Corpo (EVO-01, EVO-18, EVO-19, ECL-08).
  */
 export function EvolutionScreen() {
-  const { colors, spacing, typography } = useTheme();
+  const { colors, spacing } = useTheme();
   const [mode, setMode] = useState<Mode>('training');
   const [days, setDays] = useState<number>(DEFAULT_PERIOD);
   // `measurement` null is the form of a new one.
@@ -140,13 +139,7 @@ export function EvolutionScreen() {
             />
           }
         >
-          <Text
-            {...refreshAction(() => void onRefresh())}
-            accessibilityRole="header"
-            style={[typography.title, { color: colors.text }]}
-          >
-            Evolução
-          </Text>
+          <ScreenTitle title="Evolução" onRefresh={() => void onRefresh()} />
           <OfflineBanner />
           {stale !== null ? (
             <StaleLabel

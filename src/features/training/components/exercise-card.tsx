@@ -6,7 +6,7 @@ import { Button } from '@/components/ui/button';
 import { LoadEntry } from '@/features/training/components/load-entry';
 import { RestTimer } from '@/features/training/components/rest-timer';
 import { SetCheck } from '@/features/training/components/set-check';
-import { StatusBadge } from '@/features/training/components/status-badge';
+import { StatusBadge, STATUS_LABELS } from '@/features/training/components/status-badge';
 import { VideoLinks } from '@/features/training/components/video-links';
 import { useExerciseDraft } from '@/features/training/draft-store';
 import { isPyramid, setCount, validateLoad } from '@/features/training/domain/loads';
@@ -64,7 +64,17 @@ export function ExerciseCard({ exercise, onConcluded, active = true, takeFocus =
     void draft.toggleSet(index);
   };
 
+  // Spoken only for what the student sent here, queued behind the move to the next exercise.
+  const sent = useRef(false);
+  useEffect(() => {
+    if (!sent.current || draft.status === 'not_done' || draft.status === 'sending') return;
+    AccessibilityInfo.announceForAccessibilityWithOptions(`${exercise.exercise_name}: ${STATUS_LABELS[draft.status]}`, {
+      queue: true,
+    });
+  }, [draft.status, exercise.exercise_name]);
+
   const conclude = async () => {
+    sent.current = true;
     const result = await draft.conclude();
     if (result.ok) onConcluded?.();
   };
@@ -114,7 +124,10 @@ export function ExerciseCard({ exercise, onConcluded, active = true, takeFocus =
       {draft.status === 'attention' ? (
         <View style={{ gap: spacing.sm }}>
           <StatusMessage message="Este exercício não pôde ser salvo. Toque para tentar de novo." tone="danger" variant="caption" />
-          <Button label="Tentar de novo" onPress={() => void draft.retry()} />
+          <Button label="Tentar de novo" onPress={() => {
+              sent.current = true;
+              void draft.retry();
+            }} />
           <Button label="Descartar" variant="destructive" onPress={askDiscard} />
         </View>
       ) : null}

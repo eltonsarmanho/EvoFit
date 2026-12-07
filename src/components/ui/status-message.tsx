@@ -1,4 +1,4 @@
-import { useEffect } from 'react';
+import { useEffect, useState } from 'react';
 import { AccessibilityInfo, Platform, StyleSheet, Text, View, type StyleProp, type TextStyle } from 'react-native';
 
 import { useTheme } from '@/theme/use-theme';
@@ -11,8 +11,22 @@ export function useAnnounce(message: string | null | undefined): void {
 }
 
 /**
- * A result or an error, on screen and spoken by the screen reader (HARD-07). Render it always and give it
- * `null` when there is nothing to say: Android only announces changes inside a region already on screen.
+ * Android only announces changes inside a region already on screen. A component mounted together with its text
+ * gets it one frame later, so that change exists. iOS announces by itself and shows it at once.
+ */
+function useAfterRegion(message: string | null | undefined) {
+  const [ready, setReady] = useState(Platform.OS !== 'android');
+  useEffect(() => {
+    if (ready) return;
+    const frame = requestAnimationFrame(() => setReady(true));
+    return () => cancelAnimationFrame(frame);
+  }, [ready]);
+  return ready ? message : null;
+}
+
+/**
+ * A result or an error, on screen and spoken by the screen reader (HARD-07). Give it `null` when there is
+ * nothing to say.
  */
 export function StatusMessage({
   message,
@@ -27,13 +41,15 @@ export function StatusMessage({
 }) {
   const { colors, typography } = useTheme();
   useAnnounce(message);
+  const shown = useAfterRegion(message);
 
   return (
     // Empty, it leaves the layout, so it never opens a gap between its neighbours.
-    <View accessibilityLiveRegion="polite" style={message ? undefined : styles.empty}>
-      {message ? (
+    // `collapsable={false}`: a bare View is flattened away on Android, and the region with it.
+    <View collapsable={false} accessibilityLiveRegion="polite" style={shown ? undefined : styles.empty}>
+      {shown ? (
         <Text accessibilityRole="alert" style={[typography[variant], { color: colors[tone] }, style]}>
-          {message}
+          {shown}
         </Text>
       ) : null}
     </View>

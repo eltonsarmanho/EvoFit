@@ -18,12 +18,15 @@ describe('TRAIN-35: OfflineBanner', () => {
     expect(screen.getByText(MESSAGE)).toBeTruthy();
   });
 
-  it('with a connection renders nothing', async () => {
+  it('with a connection shows nothing, and keeps only the empty live region that takes no space', async () => {
     mockOnline = true;
     await render(<OfflineBanner />);
 
     expect(screen.queryByText(MESSAGE)).toBeNull();
-    expect(screen.toJSON()).toBeNull();
+    expect(screen.toJSON()).toMatchObject({
+      children: [],
+      props: { accessibilityLiveRegion: 'polite', collapsable: false, style: { position: 'absolute' } },
+    });
   });
 
   it('colors come only from the theme (no hexadecimal in the file)', () => {

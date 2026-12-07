@@ -17,6 +17,8 @@ appId: com.eltonsarmanho.evofit
     timeout: 30000
 
 - tapOn: "Diário.*"
+- scrollUntilVisible:
+    element: ".*, hoje.*"
 - tapOn: ".*, hoje.*"
 - extendedWaitUntil:
     visible: "Abrir treino"
@@ -30,8 +32,9 @@ appId: com.eltonsarmanho.evofit
     element: "Concluir exercício"
 - tapOn: "Concluir exercício"
 - tapOn: "Anterior"
-- extendedWaitUntil:
-    visible: "Salvo no servidor"
+- scrollUntilVisible:
+    element: "Salvo no servidor"
+    direction: UP
     timeout: 30000
 
 - back
@@ -42,6 +45,10 @@ appId: com.eltonsarmanho.evofit
 
 - tapOn: "Evolução.*"
 - assertVisible: "Corpo"
+- extendedWaitUntil:
+    notVisible: "Carregando.*"
+    timeout: 30000
+- assertNotVisible: "Não foi possível carregar.*"
 
 - tapOn: "Perfil.*"
 - scrollUntilVisible:

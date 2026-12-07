@@ -34,18 +34,21 @@ import { useTheme } from '@/theme/use-theme';
 function useFields(initial: () => MeasurementInput) {
   const [input, setInput] = useState<MeasurementInput>(initial);
   const [errors, setErrors] = useState<MeasurementErrors>({});
+  const [refused, setRefused] = useState<string>();
   const weight = useRef<TextFieldRef>(null);
   const bodyFat = useRef<TextFieldRef>(null);
   const waist = useRef<TextFieldRef>(null);
   const change = (field: keyof MeasurementInput) => (text: string) => {
     setInput((previous) => ({ ...previous, [field]: text }));
     setErrors((previous) => ({ ...previous, [field]: undefined }));
+    setRefused(undefined);
   };
-  // The first refused field is spoken; each one also shows under its input.
-  useAnnounce(errors.date ?? errors.weight ?? errors.bodyFat ?? errors.waist);
+  // The first error of a save is spoken, never the next one while the student fixes it. Each also shows under its input.
+  useAnnounce(refused);
   /** Shows the errors of a save and moves to the first refused field. The date is not typed. */
   const refuse = (found: MeasurementErrors) => {
     setErrors(found);
+    setRefused(found.date ?? found.weight ?? found.bodyFat ?? found.waist);
     const first = (['weight', 'bodyFat', 'waist'] as const).find((field) => found[field]);
     if (first) ({ weight, bodyFat, waist })[first].current?.focus();
   };

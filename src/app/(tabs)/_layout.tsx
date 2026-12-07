@@ -3,12 +3,14 @@ import { CalendarDays, CircleUser, Dumbbell, House, TrendingUp } from 'lucide-re
 
 import { useGarminAutoSync } from '@/features/garmin/use-garmin-auto-sync';
 import { usePolarAutoSync } from '@/features/profile/use-polar-auto-sync';
+import { useOfflineAnnouncement } from '@/features/training/use-offline-announcement';
 import { useTrainingSync } from '@/features/training/use-training-sync';
 import { useTheme } from '@/theme/use-theme';
 
 export default function TabsLayout() {
   const { colors } = useTheme();
   useTrainingSync();
+  useOfflineAnnouncement();
   useGarminAutoSync();
   usePolarAutoSync();
 

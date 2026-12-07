@@ -2,6 +2,7 @@ import { Eye, EyeOff } from 'lucide-react-native';
 import { createRef, useEffect, useRef, useState } from 'react';
 import { AppState, Pressable, StyleSheet, Text, View } from 'react-native';
 
+import { FormTitle } from '@/components/ui/form-title';
 import { StatusMessage } from '@/components/ui/status-message';
 import { Button } from '@/components/ui/button';
 import { CancelButton } from '@/components/ui/cancel-button';
@@ -87,6 +88,7 @@ export function PasswordForm({ onChanged, onCancel, onBusyChange }: PasswordForm
 
   return (
     <View style={{ gap: spacing.md }}>
+      <FormTitle>Trocar senha</FormTitle>
       <TextField
         {...hidden}
         label="Senha atual"

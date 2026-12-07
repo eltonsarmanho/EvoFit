@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { RefreshControl, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
-import { refreshAction } from '@/components/ui/refresh-action';
+import { ScreenTitle } from '@/components/ui/screen-title';
 import { StaleLabel } from '@/features/diary/components/stale-label';
 import { greeting } from '@/features/auth/greeting';
 import { useSession } from '@/features/auth/session';
@@ -35,7 +35,7 @@ export function HomeScreen() {
     try {
       // The name rarely changes, so a slow profile read never holds the indicator.
       void profile.refetch();
-      // The watches sync too, in the background: their own cards tell the progress.
+      // The watches sync too, in the background. The Garmin card here tells its progress, the Polar's is in the Perfil.
       if (userId !== null) {
         void autoSyncGarmin(userId, true);
         void autoSyncPolar(userId, true);
@@ -53,9 +53,7 @@ export function HomeScreen() {
         contentContainerStyle={{ padding: spacing.lg, gap: spacing.lg }}
         refreshControl={<RefreshControl refreshing={refreshing} onRefresh={() => void onRefresh()} tintColor={colors.primary} />}>
         <View style={{ gap: spacing.xs }}>
-          <Text {...refreshAction(() => void onRefresh())} accessibilityRole="header" style={[typography.title, { color: colors.text }]}>
-            {greeting(name)}
-          </Text>
+          <ScreenTitle title={greeting(name)} onRefresh={() => void onRefresh()} />
           {/* No line limit: a long name wraps instead of being cut, also with large fonts. */}
           {trainer ? <Text style={[typography.body, { color: colors.textMuted }]}>Professor responsável: {trainer}</Text> : null}
         </View>

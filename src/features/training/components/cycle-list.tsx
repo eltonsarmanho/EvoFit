@@ -4,6 +4,7 @@ import { ActivityIndicator, Pressable, ScrollView, StyleSheet, Text, View } from
 import { Button } from '@/components/ui/button';
 import { formatAge, localIsoDate } from '@/features/training/domain/dates';
 import { useAvailableTrainings, useCycleTrainings } from '@/features/training/queries';
+import { minTouch } from '@/theme/tokens';
 import { useTheme } from '@/theme/use-theme';
 
 type CycleListProps = {
@@ -79,7 +80,7 @@ export function CycleList({ onSelect, onExecute }: CycleListProps) {
                   accessibilityRole="button"
                   accessibilityLabel={[training.name, `nível ${training.level}`, training.frequency].filter(Boolean).join(', ')}
                   onPress={() => onSelect(cycle.cycle_id, training.template_id)}
-                  style={{ gap: spacing.xs }}>
+                  style={{ gap: spacing.xs, minHeight: minTouch, justifyContent: 'center' }}>
                   <Text style={[typography.body, styles.name, { color: colors.text }]}>{training.name}</Text>
                   <Text style={[typography.caption, { color: colors.textMuted }]}>{`Nível ${training.level}`}</Text>
                   {training.frequency ? (

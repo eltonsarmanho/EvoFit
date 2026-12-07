@@ -1,9 +1,8 @@
 import { fireEvent, render, screen } from '@testing-library/react-native';
-import { Text } from 'react-native';
 
 import config from '../../app.json';
 import { LineChart } from '@/components/charts/line-chart';
-import { refreshAction } from '@/components/ui/refresh-action';
+import { ScreenTitle } from '@/components/ui/screen-title';
 import { HowToRead } from '@/components/ui/how-to-read';
 import { CALENDAR_HELP } from '@/features/diary/domain/zones';
 
@@ -27,8 +26,8 @@ describe('HARD-07 and HARD-08: finishes', () => {
 
   it('offers "Atualizar" to the screen reader on the screen title', async () => {
     const refresh = jest.fn();
-    await render(<Text {...refreshAction(refresh)}>Perfil</Text>);
-    const title = screen.getByText('Perfil');
+    await render(<ScreenTitle title="Perfil" onRefresh={refresh} />);
+    const title = screen.getByRole('header', { name: 'Perfil' });
 
     expect(title.props.accessibilityActions).toEqual([{ name: 'refresh', label: 'Atualizar' }]);
     await fireEvent(title, 'accessibilityAction', { nativeEvent: { actionName: 'refresh' } });
