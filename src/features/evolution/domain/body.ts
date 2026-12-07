@@ -1,4 +1,9 @@
-import type { BodyHistory, Measurement, MeasurementRequest } from '@/services/endpoints/body-composition';
+import type {
+  BodyHistory,
+  Measurement,
+  MeasurementPatch,
+  MeasurementRequest,
+} from '@/services/endpoints/body-composition';
 
 import { formatBrDate } from '@/features/training/domain/dates';
 
@@ -118,4 +123,52 @@ export function validateMeasurement(
   if (fat !== undefined) payload.body_fat_percentage = fat;
   if (waist !== undefined) payload.waist_circumference = waist;
   return { errors, payload };
+}
+
+/** A stored number as the form shows it: pt-BR decimal comma, nothing rounded, `null` empty (ECL-08). */
+const asText = (value: number | null | undefined) => (value == null ? '' : String(value).replace('.', ','));
+
+/** The edit form of a measurement, filled with its four fields (ECL-08). */
+export function editInitial(measurement: Measurement): MeasurementInput {
+  return {
+    date: measurement.measurement_date,
+    weight: asText(measurement.weight),
+    bodyFat: asText(measurement.body_fat_percentage),
+    waist: asText(measurement.waist_circumference),
+  };
+}
+
+/**
+ * Only the fields of a validated form that differ from the stored measurement, or `null` when nothing changed.
+ * An optional field the student emptied goes as `null` (the server clears it); a changed weight also sends
+ * `bmi: null` so the server recomputes the BMI instead of keeping a stale one (ECL-10).
+ */
+export function measurementPatch(original: Measurement, payload: MeasurementRequest): MeasurementPatch | null {
+  const patch: MeasurementPatch = {};
+  if (payload.measurement_date !== original.measurement_date) patch.measurement_date = payload.measurement_date;
+  if (payload.weight !== original.weight) {
+    patch.weight = payload.weight;
+    patch.bmi = null;
+  }
+  const optional = [
+    ['body_fat_percentage', payload.body_fat_percentage, original.body_fat_percentage],
+    ['waist_circumference', payload.waist_circumference, original.waist_circumference],
+  ] as const;
+  for (const [field, next, previous] of optional) {
+    if (next !== undefined && next !== previous) patch[field] = next;
+    else if (next === undefined && previous != null) patch[field] = null;
+  }
+  return Object.keys(patch).length > 0 ? patch : null;
+}
+
+/** Checks the edit form with the rules of the new one (EVO-13) and says what would be sent (ECL-09). */
+export function evaluateEdit(
+  original: Measurement,
+  input: MeasurementInput,
+  today: string,
+): { errors: MeasurementErrors; patch: MeasurementPatch | null; changed: boolean } {
+  const { errors, payload } = validateMeasurement(input, today);
+  if (payload === null) return { errors, patch: null, changed: true };
+  const patch = measurementPatch(original, payload);
+  return { errors, patch, changed: patch !== null };
 }

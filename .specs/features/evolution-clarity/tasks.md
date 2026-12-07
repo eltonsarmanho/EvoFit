@@ -117,15 +117,15 @@ T8 → T9
 
 **Done when**:
 
-- [ ] Sem alteração devolve `null`; cada campo alterado isolado; opcional esvaziado vira `null`
-- [ ] Peso alterado inclui `bmi: null`; peso igual não inclui
-- [ ] Preenchimento inicial com vírgula decimal e campos nulos vazios
-- [ ] Gate (quick) e commit atômico, sem push
+- [x] Sem alteração devolve `null`; cada campo alterado isolado; opcional esvaziado vira `null`
+- [x] Peso alterado inclui `bmi: null`; peso igual não inclui
+- [x] Preenchimento inicial com vírgula decimal e campos nulos vazios
+- [x] Gate (quick) e commit atômico, sem push
 
 **Tests**: unit
 **Gate**: quick
 **Commit**: `feat(evolution): add the measurement edit domain`
-**Status**: Pending
+**Status**: Done
 
 ---
 
