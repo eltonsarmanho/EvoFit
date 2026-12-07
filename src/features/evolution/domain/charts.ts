@@ -72,6 +72,20 @@ export function weeklyStacks(data: WeeklyLoad['data']): WeekStack[] {
   return stacks.every((stack) => stack.total === 0) ? [] : stacks;
 }
 
+/**
+ * The server leaves out a week without points: from the first returned up to the week of `until`, each missing one
+ * comes back as an empty stack, so the bars never look consecutive when they are not (ECL-06).
+ */
+export function fillWeeks(stacks: WeekStack[], until: string): WeekStack[] {
+  if (stacks.length === 0) return stacks;
+  const known = new Set(stacks.map((stack) => stack.date));
+  const filled = [...stacks];
+  for (let date = addDaysIso(stacks[0].date, 7); date <= until; date = addDaysIso(date, 7)) {
+    if (!known.has(date)) filled.push({ date, total: 0, segments: [] });
+  }
+  return filled.sort((a, b) => a.date.localeCompare(b.date));
+}
+
 function range(values: number[]): { min: number; max: number } {
   return { min: Math.min(...values), max: Math.max(...values) };
 }

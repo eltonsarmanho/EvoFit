@@ -341,11 +341,11 @@ Correções da primeira verificação (`validation.md`), em ordem. A lacuna 5 (c
 
 **Done when**:
 
-- [ ] Barras zero até hoje (cópia: até o dia dela); cartão "0 pontos" com a frase
-- [ ] Gate (full) e commit atômico, sem push
+- [x] Barras zero até hoje (cópia: até o dia dela); cartão "0 pontos" com a frase
+- [x] Gate (full) e commit atômico, sem push
 
 **Commit**: `fix(evolution): show the weeks without training as empty bars`
-**Status**: Pending
+**Status**: Done
 
 ---
 

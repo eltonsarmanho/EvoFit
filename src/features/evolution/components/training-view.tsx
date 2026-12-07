@@ -28,6 +28,7 @@ import { SegmentedControl } from "@/components/ui/segmented-control";
 import { StaleLabel } from "@/features/diary/components/stale-label";
 import {
   downsample,
+  fillWeeks,
   intensityRows,
   intensitySummary,
   isOutdated,
@@ -310,7 +311,11 @@ export function TrainingView({ days, onChangeDays, reads }: TrainingViewProps) {
         query={reads.weekly}
         shown={weekly}
         render={(data, period) => {
-          const stacks = weeklyStacks(data.data);
+          // A stored copy knows nothing about the days after it was read.
+          const until = new Date(
+            weekly?.read.source === "cache" ? weekly.read.fetchedAt : Date.now(),
+          );
+          const stacks = fillWeeks(weeklyStacks(data.data), localIsoDate(until));
           if (stacks.length === 0) return null;
           return {
             summary: weeklySummary(stacks, period),
@@ -457,6 +462,11 @@ function WeeklyContent({ stacks }: { stacks: WeekStack[] }) {
             Icon={ChevronRight}
           />
         </View>
+        {detail.rows.length === 0 ? (
+          <Text style={[typography.body, { color: colors.text }]}>
+            Nenhum treino com frequência cardíaca nesta semana.
+          </Text>
+        ) : null}
         {detail.rows.map((row) => (
           <View key={row.zone} style={[styles.statusRow, { gap: spacing.sm }]}>
             <View

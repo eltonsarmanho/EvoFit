@@ -513,7 +513,9 @@ describe("TrainingView period (EVO-01, EVO-05)", () => {
         "Semana de 07/09: 80 pontos de esforço. Zona 4 · Forte: 80 pontos de esforço",
       ),
     ).toBeTruthy();
-    expect(screen.queryByLabelText(/^Semana de 30\/11/)).toBeNull();
+    // the 30 day value is gone: in 90 days that week is only the empty bar up to today (ECL-06)
+    expect(screen.queryByLabelText(/^Semana de 30\/11: 12 /)).toBeNull();
+    expect(screen.getByLabelText("Semana de 30/11: 0 pontos de esforço")).toBeTruthy();
     expect(
       screen.getAllByRole("header", { name: /nos últimos 90 dias/ }),
     ).toHaveLength(2);
@@ -795,6 +797,34 @@ describe("TrainingView weekly detail (ECL-05, ECL-06, ECL-07)", () => {
     expect(screen.getAllByTestId(/^column-/)).toHaveLength(1);
     expect(screen.getByRole("button", { name: "Próxima semana" }).props.accessibilityState.disabled).toBe(true);
     expect(screen.getByRole("button", { name: "Semana anterior" }).props.accessibilityState.disabled).toBe(true);
+  });
+
+  const NO_WORKOUT = "Nenhum treino com frequência cardíaca nesta semana.";
+  const columns = () => screen.getAllByTestId(/^column-/).map((column) => column.props.testID);
+
+  it("shows the weeks without training as empty bars up to today, each saying so", async () => {
+    answer(30, { ...happy, weekly: { data: [weekly3.data[0]] } });
+    await render(<Harness />, { wrapper });
+
+    expect(await screen.findByText("Semana de 30/11 a 06/12: 0 pontos")).toBeTruthy();
+    expect(screen.getByText(NO_WORKOUT)).toBeTruthy();
+    expect(columns()).toEqual(["column-2026-11-16", "column-2026-11-23", "column-2026-11-30"]);
+    expect(screen.getByLabelText("Semana de 23/11: 0 pontos de esforço")).toBeTruthy();
+
+    await fireEvent.press(screen.getByTestId("column-2026-11-16"));
+    expect(screen.getByText("Semana de 16/11 a 22/11: 40 pontos")).toBeTruthy();
+    expect(screen.queryByText(NO_WORKOUT)).toBeNull();
+  });
+
+  it("a stored copy is filled only up to the week of the day it was read", async () => {
+    const at = new Date(2026, 10, 25, 12, 0, 0).getTime();
+    await putResponse(mockDb, "7", "charts:training-load:30", { data: [weekly3.data[0]] }, at);
+    answer(30, happy);
+    weeklyMock.mockRejectedValue(new AppApiError("network"));
+    await render(<Harness />, { wrapper });
+
+    expect(await screen.findByText("Semana de 23/11 a 29/11: 0 pontos")).toBeTruthy();
+    expect(columns()).toEqual(["column-2026-11-16", "column-2026-11-23"]);
   });
 
   it("labels each column for the screen reader with the full term and the unit", async () => {

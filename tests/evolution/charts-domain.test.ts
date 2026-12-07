@@ -1,5 +1,6 @@
 import {
   downsample,
+  fillWeeks,
   intensityRows,
   intensitySummary,
   latestLoad,
@@ -143,6 +144,30 @@ describe('weeklyStacks (EVO-04)', () => {
   it('is empty without data or without any TRIMP', () => {
     expect(weeklyStacks([])).toEqual([]);
     expect(weeklyStacks([{ date: '2026-12-07', zones: [{ zona: ZONE_NAMES[2], trimp: 0 }] }])).toEqual([]);
+  });
+});
+
+describe('fillWeeks (ECL-06)', () => {
+  const week = (date: string) => ({ date, total: 5, segments: [{ zone: 2, label: 'Zona 2', value: 5 }] });
+  const dates = (stacks: { date: string; total: number }[]) => stacks.map(({ date, total }) => [date, total]);
+
+  it('adds the missing weeks as empty ones, up to the week of the given day', () => {
+    expect(dates(fillWeeks([week('2026-11-09'), week('2026-11-23')], '2026-12-02'))).toEqual([
+      ['2026-11-09', 5],
+      ['2026-11-16', 0],
+      ['2026-11-23', 5],
+      ['2026-11-30', 0],
+    ]);
+  });
+
+  it('a Sunday still belongs to its week, a Monday starts the next one', () => {
+    expect(fillWeeks([week('2026-11-23')], '2026-11-29').map((s) => s.date)).toEqual(['2026-11-23']);
+    expect(fillWeeks([week('2026-11-23')], '2026-11-30').map((s) => s.date)).toEqual(['2026-11-23', '2026-11-30']);
+  });
+
+  it('keeps an empty block empty and never drops a week returned after the day', () => {
+    expect(fillWeeks([], '2026-12-02')).toEqual([]);
+    expect(fillWeeks([week('2026-12-07')], '2026-12-02').map((s) => s.date)).toEqual(['2026-12-07']);
   });
 });
 
