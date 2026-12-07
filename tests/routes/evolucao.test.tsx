@@ -398,6 +398,8 @@ describe('ECL-08..14: editing and deleting from Corpo', () => {
     await waitFor(() => expect(screen.getAllByText('71,5 kg')).toHaveLength(2));
     expect(screen.queryByText('72,5 kg')).toBeNull();
     expect(await getResponse(mockDb, '7', 'body-composition:history')).toMatchObject({ body: edited });
+    // The form that closed released the selector.
+    expect(tabsDisabled()).toEqual([false, false]);
   });
 
   it('deletes after the confirmation: "Medição excluída." and the row and the chart are gone', async () => {
@@ -525,17 +527,21 @@ describe('ECL-08..14: editing and deleting from Corpo', () => {
       await fireEvent.press(screen.getByRole('button', { name: 'Cancelar' }));
       await fireEvent.press(await screen.findByRole('button', { name: 'Registrar medição' }));
     }
+    // A change first, so "Salvar alterações" would be enabled if the running call did not hold it.
+    await fireEvent.changeText(screen.getByLabelText('Peso (kg)'), '71,5');
     if (action === 'delete') {
       await fireEvent.press(screen.getByRole('button', { name: 'Excluir medição' }));
       await act(async () => alert.mock.calls[0][2]![1].onPress!());
     } else {
-      await fireEvent.changeText(screen.getByLabelText('Peso (kg)'), '71,5');
       await fireEvent.press(
         screen.getByRole('button', { name: action === 'save' ? 'Salvar alterações' : 'Salvar medição' }),
       );
     }
 
     expect(tabsDisabled()).toEqual([true, true]);
+    const isDisabled = (name: string) => screen.getByRole('button', { name }).props.accessibilityState.disabled;
+    expect(isDisabled('Cancelar')).toBe(true);
+    if (action === 'delete') expect(isDisabled('Salvar alterações')).toBe(true);
     for (const name of TABS) await fireEvent.press(screen.getByRole('tab', { name }));
     let handled: unknown;
     await act(async () => {

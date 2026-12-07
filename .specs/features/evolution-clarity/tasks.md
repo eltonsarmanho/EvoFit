@@ -457,11 +457,11 @@ Correções da segunda verificação (`validation.md`). A lacuna dos ícones de 
 
 **Done when**:
 
-- [ ] "Cancelar" e "Salvar alterações" desabilitados durante a chamada; seletor liberado depois do sucesso
-- [ ] Gate (full) e commit atômico, sem push
+- [x] "Cancelar" e "Salvar alterações" desabilitados durante a chamada; seletor liberado depois do sucesso
+- [x] Gate (full) e commit atômico, sem push
 
 **Commit**: `test(evolution): cover the locks of a running call`
-**Status**: Pending
+**Status**: Done
 
 ---
 
