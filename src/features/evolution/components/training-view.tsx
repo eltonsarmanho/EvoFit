@@ -59,7 +59,7 @@ import type { ThemeColors } from "@/theme/tokens";
 import { useTheme } from "@/theme/use-theme";
 
 export const EMPTY_TEXT =
-  "Sem atividades de dispositivo neste período. Conecte seu relógio pelo site para ver seu esforço.";
+  "Sem atividades de dispositivo neste período. Conecte ou sincronize seu relógio para ver seu esforço.";
 export const ADVICE_TEXT = "Orientação geral: fale com seu treinador.";
 
 const zoneColor = (zone: number) => `zone${zone}` as keyof ThemeColors;

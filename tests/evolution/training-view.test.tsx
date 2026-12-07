@@ -398,7 +398,7 @@ describe("TrainingView states (EVO-06)", () => {
       expect(screen.getAllByText(EMPTY_TEXT)).toHaveLength(3),
     );
     expect(EMPTY_TEXT).toBe(
-      "Sem atividades de dispositivo neste período. Conecte seu relógio pelo site para ver seu esforço.",
+      "Sem atividades de dispositivo neste período. Conecte ou sincronize seu relógio para ver seu esforço.",
     );
     expect(screen.queryByRole("image")).toBeNull();
     // GARM: one way into the watch screen, in the first block only.
