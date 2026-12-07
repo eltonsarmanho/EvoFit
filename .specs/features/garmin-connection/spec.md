@@ -88,6 +88,7 @@ Hoje o aluno só conecta o relógio Garmin pelo site, e as atividades só chegam
 
 - IF o aluno não tem perfil de aluno THEN the system SHALL exibir "Seu perfil de aluno ainda não foi criado. Fale com seu treinador.".
 - IF o estado da conexão não carrega THEN the system SHALL exibir "Não foi possível verificar o relógio." com "Tentar de novo", e não sincronizar.
+- IF o servidor volta a pedir o código depois de um envio com código THEN the system SHALL exibir "Código não aceito. Confira o código e tente de novo.".
 - IF o aluno sai da tela durante a conexão THEN the system SHALL concluir a chamada sem reabrir a tela nem guardar o resultado secreto.
 
 ## Implicit-requirement dimensions (closure sweep)
@@ -109,14 +110,14 @@ Hoje o aluno só conecta o relógio Garmin pelo site, e as atividades só chegam
 | Requirement ID | Story | Phase | Status |
 | -------------- | ----- | ----- | ------ |
 | GARM-01 | P1: Conectar e desconectar | T2 | Implementing |
-| GARM-02 | P1: Conectar e desconectar | - | Pending |
-| GARM-03 | P1: Conectar e desconectar | T1 | Implementing |
-| GARM-04 | P1: Conectar e desconectar | T1 | Implementing |
+| GARM-02 | P1: Conectar e desconectar | T5 | Implementing |
+| GARM-03 | P1: Conectar e desconectar | T5 | Implementing |
+| GARM-04 | P1: Conectar e desconectar | T5 | Implementing |
 | GARM-05 | P1: Conectar e desconectar | - | Pending |
-| GARM-06 | P1: Conectar e desconectar | T2 | Implementing |
-| GARM-07 | P1: Conectar e desconectar | - | Pending |
+| GARM-06 | P1: Conectar e desconectar | T5 | Implementing |
+| GARM-07 | P1: Conectar e desconectar | T5 | Implementing |
 | GARM-08 | P1: Conectar e desconectar | - | Pending |
-| GARM-09 | P1: Conectar e desconectar | - | Pending |
+| GARM-09 | P1: Conectar e desconectar | T5 | Implementing |
 | GARM-10 | P1: Conectar e desconectar | T2 | Implementing |
 | GARM-11 | P1: Sincronizar ao abrir | T4 | Implementing |
 | GARM-12 | P1: Sincronizar ao abrir | T3 | Implementing |

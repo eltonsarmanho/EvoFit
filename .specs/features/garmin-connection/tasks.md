@@ -104,8 +104,8 @@ T1 → T2 → T3 → T4 → T5 → T6 → T7 → T8
 **Requirement**: GARM-02, GARM-03, GARM-04, GARM-06, GARM-07, GARM-09
 **Done when**:
 
-- [ ] Uma só chamada por toque, código de verificação e erros testados
-- [ ] Gate passa
+- [x] Uma só chamada por toque, código de verificação e erros testados
+- [x] Gate passa
 
 **Tests**: integration
 **Gate**: build
