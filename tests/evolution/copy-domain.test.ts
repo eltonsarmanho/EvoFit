@@ -6,6 +6,7 @@ import {
 import {
   effortText,
   LOAD_HELP,
+  noRecentCopy,
   pointsText,
   ratioText,
   statusCopy,
@@ -277,5 +278,11 @@ describe("weekDetail (ECL-06, ECL-07)", () => {
     expect(weekDetail(week, "2026-12-20").accessibilityLabel).toBe(
       "Semana de 23/11: 528 pontos de esforço. Zona 1 · Muito leve: 408 pontos de esforço; Zona 3 · Moderada: 120 pontos de esforço",
     );
+  });
+});
+
+describe('ECL-02: the state without recent records', () => {
+  it('has its own icon and the muted color', () => {
+    expect(noRecentCopy('2026-11-24')).toMatchObject({ icon: 'pause', color: 'textMuted' });
   });
 });

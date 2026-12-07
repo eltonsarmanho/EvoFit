@@ -222,6 +222,20 @@ describe('DUNS-02..05: remove action', () => {
     expect(screen.getAllByRole('button', { name: 'Tentar de novo' })).toHaveLength(1);
   });
 
+  it.each([
+    ['the copy label', { source: 'cache' as const }],
+    ['the loads warning', { loadsFailed: true }],
+  ])('unconfirmed: the "Tentar de novo" of %s reloads the day and cycle-trainings too (DUNS-20)', async (_name, overrides) => {
+    const detail = ready(overrides);
+    const removal = removalOf({ state: 'unconfirmed' });
+    await show(detail, '2026-12-02', jest.fn(), removal);
+
+    await fireEvent.press(screen.getByRole('button', { name: 'Tentar de novo' }));
+
+    expect(detail.refetch).toHaveBeenCalledTimes(1);
+    expect(removal.onRetry).toHaveBeenCalledTimes(1);
+  });
+
   it.each(['removable', 'concluded', 'unsupported'] as const)('%s: no "Tentar de novo"', async (state) => {
     await show(ready(), '2026-12-02', jest.fn(), removalOf({ state }));
 

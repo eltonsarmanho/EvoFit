@@ -328,6 +328,7 @@ describe("TrainingView status and the age of the last record (ECL-02)", () => {
     expect(screen.queryByText(/até o seu último treino, em/)).toBeNull();
     expect(screen.queryByText(ADVICE_TEXT)).toBeNull();
     expect(title.parent!.children.length).toBe(2); // the icon and the title
+    expect(screen.getByTestId("status-icon-pause")).toBeTruthy();
     expect(
       StyleSheet.flatten(title.parent!.parent!.props.style).borderLeftColor,
     ).toBe(palette.light.textMuted);

@@ -250,6 +250,25 @@ describe('DUNS-17: the calendar loses the mark after removing', () => {
   });
 });
 
+describe('DUNS-20: executions read from the network whose reload then fails', () => {
+  it('takes the removal button away and says the loads could not be confirmed', async () => {
+    getCycles.mockResolvedValue(cyclesOf([{ date: '2026-12-02', has_executions: false }]));
+    getExec.mockResolvedValue([]);
+    await open('2026-12-02');
+    expect(await screen.findByRole('button', { name: 'Remover agendamento' })).toBeTruthy();
+
+    getExec.mockRejectedValue(new AppApiError('http', { status: 403 }));
+    await act(async () => {
+      await client.refetchQueries();
+    });
+
+    expect(
+      await screen.findByText('Não foi possível confirmar as cargas do dia. Tente de novo mais tarde.'),
+    ).toBeTruthy();
+    expect(screen.queryByRole('button', { name: 'Remover agendamento' })).toBeNull();
+  });
+});
+
 describe('DUNS-11: the removal result stays visible when the day reload fails', () => {
   const DATE = '2026-12-02';
   let alertSpy: jest.SpyInstance;

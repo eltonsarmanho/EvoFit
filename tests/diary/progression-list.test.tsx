@@ -163,6 +163,21 @@ describe('DIARY-31, DIARY-34: opening a training', () => {
   });
 });
 
+describe('DIARY-33, DIARY-34: copy and failure while still loading', () => {
+  it('shows no "Atualizado há" until the progression has loaded, and one "Tentar de novo" for the failed sessions', async () => {
+    const retryFailed = jest.fn();
+    mockProgression = progressionOf({ loading: true, source: 'cache', done: 1, total: 2, failed: ['2026-12-02'], retryFailed });
+    await render(<ProgressionList cycles={cycles} />);
+    await fireEvent.press(screen.getByRole('button', { name: 'Treino A — 2 de 3 concluídos' }));
+
+    expect(screen.queryByText(/Atualizado há/)).toBeNull();
+    expect(screen.getByTestId('progression-loading')).toBeTruthy();
+    expect(screen.getAllByRole('button', { name: 'Tentar de novo' })).toHaveLength(1);
+    await fireEvent.press(screen.getByRole('button', { name: 'Tentar de novo' }));
+    expect(retryFailed).toHaveBeenCalledTimes(1);
+  });
+});
+
 describe('DIARY-33: partial failure', () => {
   it('keeps the loaded sessions, shows "Não foi possível carregar N sessões." and retries only the failed ones', async () => {
     const retryFailed = jest.fn();

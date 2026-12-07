@@ -371,6 +371,23 @@ describe('HOME-16: focus', () => {
   });
 });
 
+describe('HOME-16: the mount with data already cached', () => {
+  it('reloads nothing: the first focus is not a return to the tab', async () => {
+    at(CROSSING);
+    client.setDefaultOptions({ queries: { retry: false, staleTime: Infinity } });
+    const read = <T,>(data: T) => ({ data, source: 'network' as const, fetchedAt: Date.now() });
+    client.setQueryData(['calendar', 2026, 11], read(november));
+    client.setQueryData(['calendar', 2026, 12], read(decemberCrossing));
+    client.setQueryData(['cycle-trainings'], read(cycles(undefined)));
+
+    await renderHook(() => useHome(), { wrapper });
+    await idle();
+
+    expect(getMonth).not.toHaveBeenCalled();
+    expect(getCycles).not.toHaveBeenCalled();
+  });
+});
+
 describe('HOME-19: no workout reads', () => {
   it('never asks for the exercises of a day or for executions', async () => {
     const { result } = await renderHook(() => useHome(), { wrapper });

@@ -283,3 +283,27 @@ it('colors come only from the theme (no hexadecimal in the file)', () => {
 
   expect(source).not.toMatch(/#[0-9a-fA-F]{3,8}/);
 });
+
+describe('VID-07: the failure callback of the latest render', () => {
+  it.each([
+    ['a player error', async (emit: (type: string, data?: unknown) => Promise<void>) => emit('error', { code: 101 })],
+    ['the ready timeout', async () => act(async () => jest.advanceTimersByTime(PLAYER_READY_TIMEOUT_MS))],
+  ])('%s reports to the new onFailure, not to the old one', async (_name, fail) => {
+    jest.useFakeTimers();
+    jest.spyOn(console, 'warn').mockImplementation(() => undefined);
+    try {
+      const first = jest.fn();
+      const second = jest.fn();
+      const { emit } = await renderPlayer(first);
+      await screen.rerender(<VideoPlayer id={ID} onFailure={second} />);
+
+      await fail(emit);
+
+      expect(second).toHaveBeenCalledTimes(1);
+      expect(first).not.toHaveBeenCalled();
+    } finally {
+      jest.useRealTimers();
+      jest.restoreAllMocks();
+    }
+  });
+});
