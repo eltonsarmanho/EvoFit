@@ -1,6 +1,7 @@
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 
-import { minTouch } from '@/theme/tokens';
+import { largeText, minTouch } from '@/theme/tokens';
+import { useFontScale } from '@/theme/use-font-scale';
 import { useTheme } from '@/theme/use-theme';
 
 type Option<T extends string | number> = {
@@ -24,9 +25,11 @@ export function SegmentedControl<T extends string | number>({
   disabled = false,
 }: SegmentedControlProps<T>) {
   const { colors, spacing, radius, typography } = useTheme();
+  // Stacked with a large font, so no word breaks in the middle.
+  const large = useFontScale() >= largeText;
 
   return (
-    <View accessibilityRole="tablist" style={[styles.row, { gap: spacing.sm }]}>
+    <View accessibilityRole="tablist" style={[!large && styles.row, { gap: spacing.sm }]}>
       {options.map(({ id, label, accessibilityLabel }) => {
         const selected = value === id;
         return (
@@ -39,6 +42,7 @@ export function SegmentedControl<T extends string | number>({
             onPress={() => onChange(id)}
             style={[
               styles.option,
+              !large && styles.share,
               {
                 backgroundColor: selected ? colors.primary : colors.surface,
                 borderColor: selected ? colors.primary : colors.border,
@@ -65,8 +69,8 @@ export function SegmentedControl<T extends string | number>({
 
 const styles = StyleSheet.create({
   row: { flexDirection: 'row' },
+  share: { flex: 1 },
   option: {
-    flex: 1,
     alignItems: 'center',
     justifyContent: 'center',
     borderWidth: 1,

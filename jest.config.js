@@ -1,7 +1,7 @@
 module.exports = {
   preset: 'jest-expo',
   globalSetup: '<rootDir>/tests/global-setup.js',
-  setupFiles: ['<rootDir>/tests/setup-env.js', '<rootDir>/tests/setup-async-storage.js', '<rootDir>/tests/setup-netinfo.js', '<rootDir>/tests/setup-youtube.js', '<rootDir>/tests/setup-router.js', '<rootDir>/tests/setup-date-picker.js'],
+  setupFiles: ['<rootDir>/tests/setup-env.js', '<rootDir>/tests/setup-async-storage.js', '<rootDir>/tests/setup-netinfo.js', '<rootDir>/tests/setup-youtube.js', '<rootDir>/tests/setup-router.js', '<rootDir>/tests/setup-date-picker.js', '<rootDir>/tests/setup-font.js'],
   testMatch: ['<rootDir>/tests/**/*.test.ts?(x)'],
   moduleNameMapper: {
     '^@/(.*)$': '<rootDir>/src/$1',

@@ -39,5 +39,5 @@ export function RestTimer({ seconds, timer }: RestTimerProps) {
 
 const styles = StyleSheet.create({
   box: {},
-  row: { flexDirection: 'row', alignItems: 'center' },
+  row: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center' },
 });

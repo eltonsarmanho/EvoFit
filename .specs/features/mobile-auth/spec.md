@@ -187,7 +187,7 @@ O app só tem uma tela de conectividade. O aluno precisa entrar com o e-mail e a
 10. WHEN o login é exibido depois de uma sessão encerrada com o motivo `trainer` THEN the system SHALL exibir "Esta conta é de treinador. Use a versão web do EvoFit.".  <!-- AUTH-45 -->
 11. WHEN o login é exibido depois de uma sessão encerrada com o motivo `user` THEN the system SHALL NOT exibir aviso; and WHEN o usuário toca em "Entrar" com o formulário válido THEN the system SHALL remover qualquer aviso de sessão encerrada.  <!-- AUTH-46 -->
 12. The system SHALL guardar o motivo do encerramento somente em memória, de modo que o aviso não reapareça depois de o app ser fechado e reaberto.  <!-- AUTH-47 -->
-13. The system SHALL exibir na tela inicial provisória, em uma linha com reticências se não couber, a saudação "Olá, <primeiro nome>!", em que primeiro nome é o primeiro trecho, separado por espaço em branco, do `name` sem espaços nas pontas (ou "Olá!" quando `name` é nulo ou vazio), e o botão "Sair".  <!-- AUTH-39 -->
+13. The system SHALL exibir na tela inicial provisória, inteira, quebrando de linha se preciso (HARD-06, 2026-12-07), a saudação "Olá, <primeiro nome>!", em que primeiro nome é o primeiro trecho, separado por espaço em branco, do `name` sem espaços nas pontas (ou "Olá!" quando `name` é nulo ou vazio), e o botão "Sair".  <!-- AUTH-39 -->
 
 **Independent Test**: Entrar, tocar em Sair, confirmar e verificar que o `SecureStore` está vazio, o cache de queries vazio e o login visível; repetir com o logout do servidor falhando.
 

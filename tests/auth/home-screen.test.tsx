@@ -91,14 +91,13 @@ afterEach(() => {
 });
 
 describe('content (AUTH-39)', () => {
-  it('shows the first-name greeting on a single ellipsized line, and no Sair button (PROF-07)', async () => {
+  it('shows the whole first-name greeting, and no Sair button (PROF-07)', async () => {
     signedIn();
 
     await render(<HomeScreen />);
 
     const greeting = screen.getByText('Olá, Maria!');
-    expect(greeting.props.numberOfLines).toBe(1);
-    expect(greeting.props.ellipsizeMode).toBe('tail');
+    expect(greeting.props.numberOfLines).toBeUndefined();
     expect(screen.queryByRole('button', { name: 'Sair' })).toBeNull();
   });
 

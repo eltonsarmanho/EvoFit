@@ -4,6 +4,7 @@ import { ActivityIndicator, StyleSheet, Text, View } from 'react-native';
 import { Button } from '@/components/ui/button';
 import type { ReadStatus } from '@/features/home/domain/today';
 import { shortDate, type WeekDayState, type WeekSummary } from '@/features/home/domain/week';
+import { useFontScale } from '@/theme/use-font-scale';
 import { useTheme } from '@/theme/use-theme';
 
 type WeekCardProps = {
@@ -34,6 +35,8 @@ function summaryText({ scheduledCount, doneCount }: WeekSummary): string {
 /** The week, Sunday to Saturday: how many workouts are concluded and a marker per day (HOME-08..11). */
 export function WeekCard({ status, week, onRetry }: WeekCardProps) {
   const { colors, spacing, radius, typography } = useTheme();
+  // The circle grows with the font, up to what seven of them fit on a narrow screen.
+  const circle = Math.min(40, 32 * Math.max(1, useFontScale()));
 
   let body;
   if (status === 'error') {
@@ -66,6 +69,8 @@ export function WeekCard({ status, week, onRetry }: WeekCardProps) {
                   style={[
                     styles.circle,
                     {
+                      width: circle,
+                      height: circle,
                       backgroundColor: filled ? tone : 'transparent',
                       borderColor: state === 'free' ? 'transparent' : tone,
                       borderRadius: radius.pill,
@@ -111,5 +116,5 @@ const styles = StyleSheet.create({
   card: { borderWidth: 1 },
   markers: { flexDirection: 'row' },
   marker: { flex: 1, alignItems: 'center' },
-  circle: { width: 32, height: 32, borderWidth: 2, alignItems: 'center', justifyContent: 'center' },
+  circle: { borderWidth: 2, alignItems: 'center', justifyContent: 'center' },
 });

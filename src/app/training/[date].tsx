@@ -20,6 +20,8 @@ import { ProgressBar } from '@/features/training/components/progress-bar';
 import { closeWorkout } from '@/features/training/draft-store';
 import { useWorkout } from '@/features/training/use-workout';
 import type { DayExercise } from '@/services/endpoints/diary';
+import { largeText } from '@/theme/tokens';
+import { useFontScale } from '@/theme/use-font-scale';
 import { useTheme } from '@/theme/use-theme';
 
 const pad = (value: number) => String(value).padStart(2, '0');
@@ -36,6 +38,8 @@ export default function TrainingRoute() {
   const workout = useWorkout(date);
   const { colors, spacing, typography } = useTheme();
   const { width } = useWindowDimensions();
+  // With a large font the progress and the navigation scroll with the card, which would be squeezed otherwise.
+  const large = useFontScale() >= largeText;
   const focused = useIsFocused();
 
   const listRef = useRef<FlatList<DayExercise>>(null);
@@ -91,26 +95,43 @@ export default function TrainingRoute() {
   if (workout.status !== 'ready') {
     const canRetry = workout.status === 'error' || workout.status === 'offline-empty';
     return shell(
-      <View style={[styles.center, side, { gap: spacing.lg }]}>
+      <ScrollView contentContainerStyle={[styles.state, side, { gap: spacing.lg }]}>
         <Text accessibilityRole="alert" style={[typography.body, styles.message, { color: colors.text }]}>
           {workout.message}
         </Text>
         {canRetry ? <Button label="Tentar de novo" onPress={() => void workout.refetch()} /> : null}
-      </View>,
+      </ScrollView>,
     );
   }
 
   if (workout.allSaved && !reviewing) {
     return shell(
-      <View style={[styles.center, side, { gap: spacing.lg }]}>
+      <ScrollView contentContainerStyle={[styles.state, side, { gap: spacing.lg }]}>
         <Text accessibilityRole="header" style={[typography.title, styles.message, { color: colors.text }]}>
           Treino concluído
         </Text>
         <ProgressBar done={workout.progress.done} total={workout.progress.total} />
         <Button label="Revisar exercícios" onPress={() => setReviewing(true)} />
-      </View>,
+      </ScrollView>,
     );
   }
+
+  const status = (
+    <View style={{ gap: spacing.md }}>
+      <ProgressBar done={workout.progress.done} total={workout.progress.total} />
+      <Text style={[typography.caption, { color: colors.textMuted }]}>{`Exercício ${current + 1} de ${total}`}</Text>
+    </View>
+  );
+  const nav = (
+    <View style={[!large && styles.nav, { gap: spacing.md }]}>
+      <View style={!large && styles.fill}>
+        <Button label="Anterior" onPress={() => goTo(current - 1)} disabled={current === 0} />
+      </View>
+      <View style={!large && styles.fill}>
+        <Button label="Próximo" onPress={() => goTo(current + 1)} disabled={current >= total - 1} />
+      </View>
+    </View>
+  );
 
   return shell(
     <>
@@ -119,8 +140,7 @@ export default function TrainingRoute() {
         {workout.source === 'cache' && workout.fetchedAt !== null ? (
           <Text style={[typography.caption, { color: colors.textMuted }]}>{`Dados de ${formatDateTime(workout.fetchedAt)}`}</Text>
         ) : null}
-        <ProgressBar done={workout.progress.done} total={workout.progress.total} />
-        <Text style={[typography.caption, { color: colors.textMuted }]}>{`Exercício ${current + 1} de ${total}`}</Text>
+        {large ? null : status}
       </View>
 
       <FlatList
@@ -144,7 +164,8 @@ export default function TrainingRoute() {
             style={{ width }}
             accessibilityElementsHidden={position !== current}
             importantForAccessibility={position === current ? 'auto' : 'no-hide-descendants'}>
-            <ScrollView keyboardShouldPersistTaps="handled" contentContainerStyle={side}>
+            <ScrollView keyboardShouldPersistTaps="handled" contentContainerStyle={[side, { gap: spacing.md }]}>
+              {large ? status : null}
               <ExerciseCard
                 exercise={item}
                 onConcluded={() => {
@@ -154,19 +175,13 @@ export default function TrainingRoute() {
                 active={position === current && focused}
                 takeFocus={focusCard === position}
               />
+              {large ? nav : null}
             </ScrollView>
           </View>
         )}
       />
 
-      <View style={[styles.nav, side, { gap: spacing.md }]}>
-        <View style={styles.fill}>
-          <Button label="Anterior" onPress={() => goTo(current - 1)} disabled={current === 0} />
-        </View>
-        <View style={styles.fill}>
-          <Button label="Próximo" onPress={() => goTo(current + 1)} disabled={current >= total - 1} />
-        </View>
-      </View>
+      {large ? null : <View style={side}>{nav}</View>}
     </>,
   );
 }
@@ -174,6 +189,7 @@ export default function TrainingRoute() {
 const styles = StyleSheet.create({
   fill: { flex: 1 },
   center: { flex: 1, justifyContent: 'center' },
+  state: { flexGrow: 1, justifyContent: 'center' },
   message: { textAlign: 'center' },
   nav: { flexDirection: 'row' },
 });

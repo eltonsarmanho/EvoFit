@@ -3,6 +3,7 @@ import { View, Text, type LayoutChangeEvent } from 'react-native';
 import Svg, { Circle, G, Line, Polyline, Text as SvgText } from 'react-native-svg';
 
 import type { ThemeColors } from '@/theme/tokens';
+import { useFontScale } from '@/theme/use-font-scale';
 import { useTheme } from '@/theme/use-theme';
 
 import { dayNumber, integerTicks, niceScale, scaleLinear } from './scale';
@@ -35,6 +36,8 @@ type LineChartProps = {
 
 const DEFAULT_WIDTH = 320;
 const PAD = { top: 12, right: 12, bottom: 28, left: 48 };
+/** The drawn texts grow with the system font up to here, as in the bar chart. */
+const MAX_FONT_SCALE = 1.5;
 
 /** Line chart drawn with `react-native-svg`: a point per value, a line only from two points on (EVO-02, EVO-08). */
 export function LineChart({
@@ -49,6 +52,7 @@ export function LineChart({
 }: LineChartProps) {
   const { colors, spacing, typography } = useTheme();
   const [width, setWidth] = useState(DEFAULT_WIDTH);
+  const scale = Math.min(MAX_FONT_SCALE, Math.max(1, useFontScale()));
   const onLayout = (event: LayoutChangeEvent) =>
     setWidth(Math.round(event.nativeEvent.layout.width) || DEFAULT_WIDTH);
 
@@ -62,12 +66,12 @@ export function LineChart({
   const values = all.map((p) => p.y);
   const low = includeZero ? Math.min(0, ...values) : Math.min(...values);
   const axis = integerAxis ? integerTicks(Math.max(...values)) : niceScale(low, Math.max(...values));
-  const labelSize = typography.caption.fontSize;
-  const left = PAD.left;
+  const labelSize = typography.caption.fontSize * scale;
+  const left = PAD.left * scale;
   const right = width - PAD.right;
   // The unit takes a line above the first mark.
   const top = PAD.top + (unit ? labelSize + 4 : 0);
-  const bottom = height - PAD.bottom;
+  const bottom = height - PAD.bottom * scale;
   const x = (iso: string) => scaleLinear(dayNumber(iso), firstDay, lastDay, left, right);
   const y = (value: number) => scaleLinear(value, axis.min, axis.max, bottom, top);
   const first = all.find((p) => dayNumber(p.x) === firstDay)!.x;

@@ -305,6 +305,20 @@ describe('TRAIN-10, TRAIN-11, TRAIN-12: one exercise at a time', () => {
     expect(focus).toHaveBeenCalledTimes(1);
   });
 
+  it('with a large font puts the progress and the navigation inside the scrolling page (HARD-06)', async () => {
+    (globalThis as { testFontScale?: number }).testFontScale = 2;
+    try {
+      await openReady();
+      await settle();
+
+      // One per page of the pager, only the one in view is read.
+      expect(screen.getAllByRole('button', { name: 'Próximo', includeHiddenElements: true })).toHaveLength(3);
+      expect(screen.getAllByRole('button', { name: 'Próximo' })).toHaveLength(1);
+    } finally {
+      (globalThis as { testFontScale?: number }).testFontScale = undefined;
+    }
+  });
+
   it('concluding an exercise queues it and moves to the next one', async () => {
     await openReady();
     await settle();

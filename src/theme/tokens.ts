@@ -61,3 +61,6 @@ export const typography = {
 
 /** Smallest touch target: 44 pt on iOS (HIG), 48 dp on Android (Material). */
 export const minTouch = Platform.OS === 'android' ? 48 : 44;
+
+/** From this font factor on, side by side controls stack and the calendar becomes a list. */
+export const largeText = 1.5;
