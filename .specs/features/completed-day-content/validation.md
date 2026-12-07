@@ -3,7 +3,7 @@
 **Date:** 2026-12-07
 **Verifier:** agente independente (autor diferente do verificador)
 **Alvo:** commits `feat(diary): keep the exercises of a completed day` e `fix(diary): store the day lists again after the swap` do backend (repositório privado). O app não mudou
-**Verdict: PASS** (rodada 2. A rodada 1 deu FAIL, e as três lacunas foram fechadas)
+**Verdict: PASS** (rodada 2, com as três lacunas da rodada 1 fechadas)
 
 ## Rodada 2
 
