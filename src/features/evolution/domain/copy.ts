@@ -89,7 +89,7 @@ const SEE_TRAINER = 'É uma orientação geral, não um diagnóstico. Em caso de
 
 /** "Como ler" of the load block (ECL-03): effort and points, the two lines, the five status ranges. */
 export const LOAD_HELP = [
-  'O esforço de cada treino é um número de pontos: soma quanto tempo você treinou e o quanto o seu coração trabalhou (o nome técnico é TRIMP).',
+  'O esforço de cada treino é um número de pontos que combina quanto tempo você treinou com o quanto o seu coração trabalhou (o nome técnico é TRIMP).',
   '"Últimos 7 dias" é a média diária de pontos de esforço da última semana. "Média de 4 semanas" é a média diária dos últimos 28 dias: o seu ritmo habitual.',
   'O status compara as duas linhas (o nome técnico é ACWR): quantas vezes o esforço recente é o seu habitual.',
   'Ritmo equilibrado: de 0,8× a 1,3×. Abaixo do seu ritmo: menos de 0,8×, treinou menos que o habitual. Esforço subindo: de 1,3× a menos de 1,5×, evite aumentar mais por enquanto. Esforço muito acima do habitual: 1,5× ou mais, aumentos bruscos podem aumentar a chance de lesão e de cansaço excessivo; considere aliviar.',

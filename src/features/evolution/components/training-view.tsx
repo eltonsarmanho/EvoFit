@@ -311,7 +311,13 @@ export function TrainingView({ days, onChangeDays, reads }: TrainingViewProps) {
           if (stacks.length === 0) return null;
           return {
             summary: weeklySummary(stacks, period),
-            node: <WeeklyContent stacks={stacks} period={period} />,
+            node: (
+              <View style={{ gap: spacing.md }}>
+                {/* Keyed by period: a new period, or going back to one, starts on its most recent week. */}
+                <WeeklyContent key={period} stacks={stacks} />
+                <HowToRead text={WEEK_HELP} subject="esforço por semana" />
+              </View>
+            ),
           };
         }}
       />
@@ -368,22 +374,16 @@ function StatusBlock({ status, date, ratio }: StatusBlockProps) {
   );
 }
 
-/**
- * The weekly chart with its week card (ECL-05, ECL-06). The week picked is remembered with its period, so a new
- * period starts on its most recent week, and a week that no longer exists falls back to it too.
- */
-function WeeklyContent({ stacks, period }: { stacks: WeekStack[]; period: number }) {
+/** The weekly chart with its week card (ECL-05, ECL-06); a picked week that no longer exists falls back to the latest. */
+function WeeklyContent({ stacks }: { stacks: WeekStack[] }) {
   const { colors, spacing, radius, typography } = useTheme();
-  const [picked, setPicked] = useState<{ period: number; date: string } | null>(null);
-  const found =
-    picked?.period === period
-      ? stacks.findIndex((stack) => stack.date === picked.date)
-      : -1;
+  const [picked, setPicked] = useState<string | null>(null);
+  const found = stacks.findIndex((stack) => stack.date === picked);
   const index = found >= 0 ? found : stacks.length - 1;
   const today = localIsoDate(new Date());
   const details = stacks.map((stack) => weekDetail(stack, today));
   const detail = details[index];
-  const select = (next: number) => setPicked({ period, date: stacks[next].date });
+  const select = (next: number) => setPicked(stacks[next].date);
 
   return (
     <View style={{ gap: spacing.md }}>
@@ -454,7 +454,6 @@ function WeeklyContent({ stacks, period }: { stacks: WeekStack[]; period: number
           </View>
         ))}
       </View>
-      <HowToRead text={WEEK_HELP} subject="esforço por semana" />
     </View>
   );
 }

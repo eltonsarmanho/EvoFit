@@ -794,6 +794,11 @@ describe("TrainingView weekly detail (ECL-05, ECL-06, ECL-07)", () => {
     await waitFor(() => expect(screen.getByTestId("column-2026-11-09")).toBeTruthy());
     expect(screen.getByText(LATEST_HEADING)).toBeTruthy();
     expect(screen.getByTestId("column-2026-11-30").props.accessibilityState.selected).toBe(true);
+
+    // going back to the first period does not bring the old pick back
+    await fireEvent.press(screen.getByRole("tab", { name: "30 dias" }));
+    await waitFor(() => expect(screen.queryByTestId("column-2026-11-09")).toBeNull());
+    expect(screen.getByText(LATEST_HEADING)).toBeTruthy();
   });
 
   it("writes no number over the bars at 7, 30 and 90 days (14 weeks)", async () => {
