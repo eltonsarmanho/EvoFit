@@ -30,7 +30,10 @@ const sync = jest.mocked(syncPolarActivities);
 const charts = jest.mocked(refreshCharts);
 let client: QueryClient;
 
-function signIn(generation = 1, id = 7) {
+// As in the app, each sign-in is a new generation; it also keeps a call left pending by one test out of the next.
+let generation = 0;
+function signIn(id = 7) {
+  generation += 1;
   sessionManager.store.setState(
     {
       status: 'authenticated',
@@ -142,7 +145,7 @@ it('drops the result when another student signed in meanwhile', async () => {
   await ready();
   await press('Sincronizar Polar');
 
-  signIn(2, 9);
+  signIn(9);
   await act(async () => release({ success: true, saved: 2, updated: 0 }));
 
   expect(screen.queryByText('2 atividades novas.')).toBeNull();
@@ -183,4 +186,44 @@ it('keeps the progress and the single call when the card is closed and opened ag
 
   expect(sync).toHaveBeenCalledTimes(1);
   expect(screen.getByText('1 atividade nova.')).toBeTruthy();
+});
+
+const pendingSync = () => {
+  let release!: (value: { success: boolean; saved: number; updated: number }) => void;
+  sync.mockReturnValueOnce(new Promise((resolve) => (release = resolve)));
+  return (saved: number) => act(async () => release({ success: true, saved, updated: 0 }));
+};
+
+it.each([
+  ['the same student signs in again', 7],
+  ['another student signs in', 9],
+])('a sync still pending does not hold the card when %s (PROF-16, PROF-17)', async (_name, id) => {
+  const releaseFirst = pendingSync();
+  const releaseSecond = pendingSync();
+  await open();
+  await ready();
+  await press('Sincronizar Polar');
+
+  await act(async () => signIn(id));
+  expect(screen.queryByText('Sincronizando seu relógio…')).toBeNull();
+  expect(screen.getByRole('button', { name: 'Sincronizar Polar' }).props.accessibilityState.disabled).toBe(false);
+  await press('Sincronizar Polar');
+  await releaseFirst(5);
+
+  expect(sync).toHaveBeenCalledTimes(2);
+  expect(screen.getByText('Sincronizando seu relógio…')).toBeTruthy();
+  await releaseSecond(1);
+  expect(screen.getByText('1 atividade nova.')).toBeTruthy();
+});
+
+it('a finished result does not come back after signing in again', async () => {
+  sync.mockResolvedValue({ success: true, saved: 2, updated: 0 });
+  await open();
+  await ready();
+  await press('Sincronizar Polar');
+  expect(screen.getByText('2 atividades novas.')).toBeTruthy();
+
+  await act(async () => signIn());
+
+  expect(screen.queryByText('2 atividades novas.')).toBeNull();
 });
