@@ -1,6 +1,7 @@
 import { useQueryClient } from '@tanstack/react-query';
 import { useCallback, useRef, useState } from 'react';
 
+import { SCHEDULE_DRAFTS_KEY } from '@/features/diary/use-day-detail';
 import { calendarCacheKey, diaryKeys } from '@/features/diary/queries';
 import { sessionManager } from '@/features/auth/session';
 import { isOnline } from '@/features/training/connectivity';
@@ -93,7 +94,7 @@ export function useUnscheduleTraining() {
         await Promise.all([
           reloadCycles(),
           client.invalidateQueries({ queryKey: diaryKeys.calendar(year, month), refetchType: 'all' }),
-          client.invalidateQueries({ queryKey: ['diary-drafts'] }),
+          client.invalidateQueries({ queryKey: SCHEDULE_DRAFTS_KEY }),
           client.invalidateQueries({ queryKey: ['available'], refetchType: 'all' }),
           client.invalidateQueries({ queryKey: LOCAL_CONCLUDED_KEY }),
         ]);

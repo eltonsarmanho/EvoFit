@@ -73,13 +73,13 @@ function currentUserId(): string | null {
   return current ? String(current.session.user.id) : null;
 }
 
-/** Drafts of the current user for one schedule; a read failure is no drafts. */
 export const SCHEDULE_DRAFTS_KEY = ['diary-drafts'] as const;
 
+/** Drafts of the current user for one schedule; a read failure is no drafts. */
 function useScheduleDrafts(scheduleId: number | undefined) {
   const client = useQueryClient();
   const userId = currentUserId();
-  const key = ['diary-drafts', userId, scheduleId] as const;
+  const key = [...SCHEDULE_DRAFTS_KEY, userId, scheduleId] as const;
   const query = useQuery({
     queryKey: key,
     queryFn: async (): Promise<DraftRow[]> => {
@@ -93,7 +93,7 @@ function useScheduleDrafts(scheduleId: number | undefined) {
     enabled: scheduleId !== undefined,
     networkMode: 'always',
   });
-  useEffect(() => getOutbox().subscribe(() => void client.invalidateQueries({ queryKey: ['diary-drafts'] })), [client]);
+  useEffect(() => getOutbox().subscribe(() => void client.invalidateQueries({ queryKey: SCHEDULE_DRAFTS_KEY })), [client]);
   return query;
 }
 

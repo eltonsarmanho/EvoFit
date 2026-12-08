@@ -1,6 +1,6 @@
 import NetInfo from '@react-native-community/netinfo';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
-import { Slot } from 'expo-router';
+import { router, Slot, Stack } from 'expo-router';
 import { act, fireEvent, renderRouter, screen, waitFor } from 'expo-router/testing-library';
 import { Alert, type AlertButton } from 'react-native';
 
@@ -12,6 +12,7 @@ import { inspectBeforeSignOut } from '@/features/training/sign-out';
 import { concludedDraftCounts, concludedDraftDates } from '@/services/local-store/drafts-repo';
 import { apiClient } from '@/services/api/client';
 import { migrate } from '@/services/local-store/migrations';
+import { putResponse } from '@/services/local-store/response-cache-repo';
 
 import { installFakeAdapter, type FakeAdapter } from '../support/fake-adapter';
 import { resetFakeSecureStore } from '../support/fake-secure-store';
@@ -413,5 +414,57 @@ describe('FREE-15: a record the cycles do not tell about', () => {
 
     await waitFor(() => expect(screen.getByText('Este treino já foi registrado. Não pode ser desagendado.')).toBeTruthy());
     expect(screen.queryByRole('button', { name: 'Remover agendamento' })).toBeNull();
+  });
+});
+
+describe('FREE-10: concluding from the day of the diary', () => {
+  it('going back shows what waits to be sent', async () => {
+    fake.on('GET', DAY_PATH, { data: dayOf(null) }, { data: dayOf(null) }, { data: dayOf(null) });
+    for (const reply of [0, 1, 2]) {
+      void reply;
+      fake.on('GET', '/diary/exercise-executions', { data: [] });
+      fake.on('GET', '/diary/calendar/month', { data: { days: [] } });
+      fake.on('GET', '/diary/calendar/cycle-trainings', { data: [] });
+    }
+    function Layout() {
+      return (
+        <QueryClientProvider client={client}>
+          <Stack />
+        </QueryClientProvider>
+      );
+    }
+    await renderRouter({ appDir: APP_DIR, overrides: { _layout: Layout } }, { initialUrl: `/diario/${DATE}` });
+    await screen.findByText('Nada registrado ainda.');
+    await fireEvent.press(button('Abrir treino'));
+    await screen.findByText('O que você fez?');
+    await setConnection(false);
+    await fill();
+    await fireEvent.press(button('Concluir treino'));
+    await answer('Concluir');
+    await waitFor(() => expect(screen.getByText('Pendente de envio')).toBeTruthy());
+
+    await act(async () => router.back());
+
+    await waitFor(() => expect(screen.getByLabelText('Duração: 40 minutos')).toBeTruthy());
+    expect(screen.getByText('Pendente de envio')).toBeTruthy();
+    expect(screen.queryByText('Nada registrado ainda.')).toBeNull();
+  });
+});
+
+describe('FREE-05: a stored copy of the day', () => {
+  it('says when it was read', async () => {
+    await putResponse(mockDb, '7', `exercises:${DATE}`, dayOf(null), Date.now());
+    fake.on('GET', DAY_PATH, { networkError: true });
+    function Layout() {
+      return (
+        <QueryClientProvider client={client}>
+          <Slot />
+        </QueryClientProvider>
+      );
+    }
+    await renderRouter({ appDir: APP_DIR, overrides: { _layout: Layout } }, { initialUrl: `/training/${DATE}` });
+
+    await screen.findByText('O que você fez?');
+    expect(screen.getByText(/^Dados de /)).toBeTruthy();
   });
 });
