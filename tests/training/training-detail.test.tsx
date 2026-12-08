@@ -37,12 +37,14 @@ const training: CycleTraining = { template_id: 5, name: 'Treino A', level: 2, fr
 const cycle: Cycle = { cycle_id: 3, cycle_name: 'Ciclo Força', start_date: '2026-12-01', end_date: '2026-12-31', trainings: [training] };
 
 const onExecute = jest.fn();
+const onOpenTraining = jest.fn();
+let others: CycleTraining[] = [];
 let client: QueryClient;
 
 function renderDetail(t: CycleTraining = training) {
   return render(
     <QueryClientProvider client={client}>
-      <TrainingDetail cycle={cycle} training={t} onExecute={onExecute} />
+      <TrainingDetail cycle={cycle} training={t} cycles={[{ ...cycle, trainings: [t, ...others] }]} onOpenTraining={onOpenTraining} onExecute={onExecute} />
     </QueryClientProvider>,
   );
 }
@@ -56,6 +58,7 @@ beforeEach(() => {
   jest.clearAllMocks();
   online.mockReturnValue(true);
   mockConcluded = new Set();
+  others = [];
   client = new QueryClient({ defaultOptions: { queries: { retry: false }, mutations: { retry: false } } });
 });
 afterEach(() => jest.useRealTimers());
@@ -124,11 +127,11 @@ describe('TRAIN-59, TRAIN-60, TRAIN-61: failure messages', () => {
     expect(schedule).not.toHaveBeenCalled();
   });
 
-  it('TRAIN-60: a 409 shows "Este dia já tem exercícios registrados de outro treino."', async () => {
+  it('ONE-06: a 409 shows "Já há um treino nesta data. Veja o dia no Diário."', async () => {
     schedule.mockRejectedValue(new AppApiError('http', { status: 409 }));
     await confirmToday();
 
-    expect(await screen.findByText('Este dia já tem exercícios registrados de outro treino.')).toBeTruthy();
+    expect(await screen.findByText('Já há um treino nesta data. Veja o dia no Diário.')).toBeTruthy();
     expect(screen.queryByText('Treino agendado.')).toBeNull();
   });
 
@@ -315,5 +318,80 @@ describe('theme tokens', () => {
 
     expect(source).not.toMatch(/#[0-9a-fA-F]{3,8}/);
     expect(source).toContain('useTheme');
+  });
+});
+
+describe('ONE-02 to ONE-05: a date holds one training', () => {
+  const entry = (date: string, hasExecutions = false) => ({ date, has_executions: hasExecutions, completed: false });
+  const holder = (hasExecutions = false): CycleTraining => ({
+    ...training,
+    template_id: 6,
+    name: 'Treino B',
+    scheduled_dates: [entry('2026-12-09', hasExecutions)],
+  });
+  const taken = () => screen.getByRole('radio', { name: 'Qua 09/12, ocupado: Treino B' });
+
+  it('ONE-02: marks the taken date with the training and the others as free', async () => {
+    others = [holder()];
+    await renderDetail();
+
+    expect(taken()).toBeTruthy();
+    expect(screen.getByText('● Treino B')).toBeTruthy();
+    expect(screen.getAllByText('livre').length).toBeGreaterThan(0);
+    expect(screen.queryByText(/Já há um treino/)).toBeNull();
+  });
+
+  it('ONE-03: choosing it explains, offers the other training and blocks "Agendar"', async () => {
+    others = [holder()];
+    await renderDetail();
+
+    await fireEvent.press(taken());
+
+    expect(screen.getByText('Já há um treino em 09/12: Treino B.')).toBeTruthy();
+    expect(screen.getByText('Para agendar aqui, remova antes esse agendamento.')).toBeTruthy();
+    expect(isDisabled(agendar())).toBe(true);
+    await fireEvent.press(agendar());
+    expect(schedule).not.toHaveBeenCalled();
+    await fireEvent.press(screen.getByRole('button', { name: 'Ver Treino B' }));
+    expect(onOpenTraining).toHaveBeenCalledWith(3, 6);
+  });
+
+  it('a free date leaves "Agendar" on', async () => {
+    others = [holder()];
+    await renderDetail();
+
+    await fireEvent.press(screen.getByRole('radio', { name: 'Qui 10/12' }));
+
+    expect(isDisabled(agendar())).toBe(false);
+  });
+
+  it('ONE-04: a training with records cannot be removed', async () => {
+    others = [holder(true)];
+    await renderDetail();
+
+    await fireEvent.press(taken());
+
+    expect(screen.getByText('Ele já tem registros e não pode ser removido.')).toBeTruthy();
+    expect(screen.queryByRole('button', { name: 'Ver Treino B' })).toBeNull();
+  });
+
+  it('ONE-04: records only on this device count too', async () => {
+    mockConcluded = new Set(['2026-12-09']);
+    others = [holder()];
+    await renderDetail();
+
+    await fireEvent.press(taken());
+
+    expect(screen.getByText('Ele já tem registros e não pode ser removido.')).toBeTruthy();
+  });
+
+  it('ONE-05: the same training says it is already scheduled', async () => {
+    await renderDetail({ ...training, scheduled_dates: [entry('2026-12-09')] });
+
+    await fireEvent.press(screen.getByRole('radio', { name: 'Qua 09/12, ocupado: Treino A' }));
+
+    expect(screen.getByText('Este treino já está agendado em 09/12.')).toBeTruthy();
+    expect(screen.queryByRole('button', { name: 'Ver Treino A' })).toBeNull();
+    expect(isDisabled(agendar())).toBe(true);
   });
 });

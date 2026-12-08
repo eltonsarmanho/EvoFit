@@ -12,6 +12,8 @@ type DayPickerProps = {
   cycleStart: string;
   cycleEnd: string;
   selected: string | null;
+  /** The training name of each date already scheduled (ONE-02). */
+  occupied?: ReadonlyMap<string, { name: string }>;
   /** Receives the chosen day as `YYYY-MM-DD`. */
   onSelect: (date: string) => void;
 };
@@ -35,7 +37,7 @@ function dayLabel(iso: string, today: string): string {
 }
 
 /** Row of selectable days of the cycle; no calendar library. */
-export function DayPicker({ cycleStart, cycleEnd, selected, onSelect }: DayPickerProps) {
+export function DayPicker({ cycleStart, cycleEnd, selected, occupied, onSelect }: DayPickerProps) {
   const { colors, spacing, radius, typography } = useTheme();
   const today = localIsoDate(new Date());
   const days = listDays(today, cycleStart, cycleEnd);
@@ -48,16 +50,18 @@ export function DayPicker({ cycleStart, cycleEnd, selected, onSelect }: DayPicke
     <View accessibilityRole="radiogroup" style={[styles.wrap, { gap: spacing.sm }]}>
       {days.map((day) => {
         const isSelected = day === selected;
+        const holder = occupied?.get(day)?.name;
+        const color = isSelected ? colors.onPrimary : colors.text;
         return (
           <Pressable
             key={day}
             accessibilityRole="radio"
-            accessibilityLabel={dayLabel(day, today)}
+            accessibilityLabel={holder ? `${dayLabel(day, today)}, ocupado: ${holder}` : dayLabel(day, today)}
             accessibilityState={{ checked: isSelected }}
             onPress={() => onSelect(day)}
             style={{
-              backgroundColor: isSelected ? colors.primary : colors.surface,
-              borderColor: isSelected ? colors.primary : colors.border,
+              backgroundColor: isSelected ? colors.primary : holder ? colors.surfaceMuted : colors.surface,
+              borderColor: isSelected ? colors.primary : holder ? colors.borderStrong : colors.border,
               borderRadius: radius.md,
               borderWidth: 1,
               paddingVertical: spacing.sm,
@@ -65,7 +69,12 @@ export function DayPicker({ cycleStart, cycleEnd, selected, onSelect }: DayPicke
               minHeight: minTouch,
               justifyContent: 'center',
             }}>
-            <Text style={[typography.body, { color: isSelected ? colors.onPrimary : colors.text }]}>{dayLabel(day, today)}</Text>
+            <Text style={[typography.body, { color }]}>{dayLabel(day, today)}</Text>
+            {occupied ? (
+              <Text style={[typography.caption, holder ? styles.holder : null, { color: isSelected || holder ? color : colors.textMuted }]}>
+                {holder ? `● ${holder}` : 'livre'}
+              </Text>
+            ) : null}
           </Pressable>
         );
       })}
@@ -75,4 +84,5 @@ export function DayPicker({ cycleStart, cycleEnd, selected, onSelect }: DayPicke
 
 const styles = StyleSheet.create({
   wrap: { flexDirection: 'row', flexWrap: 'wrap' },
+  holder: { fontWeight: '600' },
 });

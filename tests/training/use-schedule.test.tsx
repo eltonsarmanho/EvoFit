@@ -112,7 +112,7 @@ describe('TRAIN-59: no connection', () => {
 });
 
 describe('TRAIN-60, TRAIN-61: messages by status', () => {
-  it('409: the day already has executions of another training; nothing local changes', async () => {
+  it('ONE-06: 409, the date is taken: the lists are read again and nothing is queued', async () => {
     schedule.mockRejectedValue(new AppApiError('http', { status: 409 }));
     getCycles.mockResolvedValue(cyclesBefore);
     const cycles = await renderHook(() => useCycleTrainings(), { wrapper });
@@ -124,9 +124,9 @@ describe('TRAIN-60, TRAIN-61: messages by status', () => {
     expect(outcome).toEqual({
       ok: false,
       reason: 'error',
-      message: 'Este dia já tem exercícios registrados de outro treino.',
+      message: 'Já há um treino nesta data. Veja o dia no Diário.',
     });
-    expect(getCycles).toHaveBeenCalledTimes(1);
+    expect(getCycles).toHaveBeenCalledTimes(2);
     expect(await getResponse(mockDb, '7', 'cycle-trainings')).toMatchObject({ body: cyclesBefore });
     expect(await mockDb.all('SELECT * FROM outbox')).toEqual([]);
   });

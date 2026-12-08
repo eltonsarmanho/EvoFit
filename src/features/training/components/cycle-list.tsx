@@ -70,22 +70,31 @@ export function CycleList({ onSelect, onExecute }: CycleListProps) {
             const runsToday =
               scheduled?.scheduled_template_id === training.template_id && scheduled?.scheduled_cycle_id === cycle.cycle_id;
             return (
-              <Pressable
+              <View
                 key={training.template_id}
-                accessibilityRole="button"
-                accessibilityLabel={[training.name, `nível ${training.level}`, training.frequency, runsToday ? 'agendado para hoje' : null]
-                  .filter(Boolean)
-                  .join(', ')}
-                onPress={() => (runsToday ? onExecute(today) : onSelect(cycle.cycle_id, training.template_id))}
-                style={[
-                  styles.card,
-                  { backgroundColor: colors.surface, borderColor: colors.border, borderRadius: radius.md, padding: spacing.md, gap: spacing.xs },
-                ]}>
-                <Text style={[typography.body, styles.name, { color: colors.text }]}>{training.name}</Text>
-                <Text style={[typography.caption, { color: colors.textMuted }]}>{`Nível ${training.level}`}</Text>
-                {training.frequency ? <Text style={[typography.caption, { color: colors.textMuted }]}>{training.frequency}</Text> : null}
-                {runsToday ? <Text style={[typography.caption, styles.name, { color: colors.text }]}>Agendado para hoje</Text> : null}
-              </Pressable>
+                style={[styles.card, { backgroundColor: colors.surface, borderColor: colors.border, borderRadius: radius.md }]}>
+                <Pressable
+                  accessibilityRole="button"
+                  accessibilityLabel={[training.name, `nível ${training.level}`, training.frequency, runsToday ? 'agendado para hoje' : null]
+                    .filter(Boolean)
+                    .join(', ')}
+                  onPress={() => (runsToday ? onExecute(today) : onSelect(cycle.cycle_id, training.template_id))}
+                  style={[styles.main, { padding: spacing.md, gap: spacing.xs }]}>
+                  <Text style={[typography.body, styles.name, { color: colors.text }]}>{training.name}</Text>
+                  <Text style={[typography.caption, { color: colors.textMuted }]}>{`Nível ${training.level}`}</Text>
+                  {training.frequency ? <Text style={[typography.caption, { color: colors.textMuted }]}>{training.frequency}</Text> : null}
+                  {runsToday ? <Text style={[typography.caption, styles.name, { color: colors.text }]}>Agendado para hoje</Text> : null}
+                </Pressable>
+                {runsToday ? (
+                  <Pressable
+                    accessibilityRole="button"
+                    accessibilityLabel={`Ver agendamentos de ${training.name}`}
+                    onPress={() => onSelect(cycle.cycle_id, training.template_id)}
+                    style={[styles.link, { paddingHorizontal: spacing.md }]}>
+                    <Text style={[typography.body, { color: colors.primary }]}>Ver agendamentos</Text>
+                  </Pressable>
+                ) : null}
+              </View>
             );
           })}
         </View>
@@ -98,6 +107,8 @@ const styles = StyleSheet.create({
   fill: { flex: 1 },
   middle: { justifyContent: 'center' },
   centered: { textAlign: 'center' },
-  card: { borderWidth: 1, minHeight: minTouch, justifyContent: 'center' },
+  card: { borderWidth: 1 },
+  main: { minHeight: minTouch, justifyContent: 'center' },
+  link: { minHeight: minTouch, justifyContent: 'center', alignSelf: 'flex-start' },
   name: { fontWeight: '600' },
 });

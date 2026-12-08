@@ -8,7 +8,7 @@ import { scheduleTraining, type ScheduleRequest } from '@/services/endpoints/dia
 
 export const SCHEDULE_MESSAGES = {
   offline: 'Agendar precisa de internet.',
-  conflict: 'Este dia já tem exercícios registrados de outro treino.',
+  conflict: 'Já há um treino nesta data. Veja o dia no Diário.',
   unavailable: 'Este treino não está disponível nesta data.',
   generic: 'Não foi possível agendar o treino. Tente de novo.',
 } as const;
@@ -30,20 +30,23 @@ function messageFor(error: unknown): string {
 
 /**
  * Schedules a training for a date (TRAIN-58..63). It needs the connection and never queues. A tap while a
- * request is in flight is ignored. On success the cycle and availability lists are fetched again, which also
- * refreshes their stored copies.
+ * request is in flight is ignored. On success, and on a taken date, the cycle and availability lists are
+ * fetched again, which also refreshes their stored copies.
  */
 export function useScheduleTraining() {
   const client = useQueryClient();
   const inFlight = useRef(false);
+  const reload = () =>
+    Promise.all([
+      client.invalidateQueries({ queryKey: trainingKeys.cycleTrainings, refetchType: 'all' }),
+      client.invalidateQueries({ queryKey: ['available'], refetchType: 'all' }),
+    ]);
   const mutation = useMutation({
     mutationFn: (request: ScheduleRequest) => scheduleTraining(request),
     networkMode: 'always',
-    onSuccess: () =>
-      Promise.all([
-        client.invalidateQueries({ queryKey: trainingKeys.cycleTrainings, refetchType: 'all' }),
-        client.invalidateQueries({ queryKey: ['available'], refetchType: 'all' }),
-      ]),
+    onSuccess: reload,
+    // A date taken meanwhile: the lists were behind (ONE-06).
+    onError: (error) => (error instanceof AppApiError && error.status === 409 ? reload() : undefined),
   });
   const { mutateAsync } = mutation;
 

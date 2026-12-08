@@ -7,15 +7,20 @@ import { isDone } from '@/features/diary/domain/done-dates';
 import { DayPicker } from '@/features/training/components/day-picker';
 import { ScheduledDates } from '@/features/training/components/scheduled-dates';
 import { formatBrDate } from '@/features/training/domain/dates';
+import { occupiedDates } from '@/features/training/domain/occupancy';
 import { useLocalConcludedCounts, useLocalConcludedDates } from '@/features/training/use-local-concluded-dates';
 import { useScheduleTraining } from '@/features/training/use-schedule';
 import { REMOVE_MESSAGES, useUnscheduleTraining } from '@/features/training/use-unschedule';
-import type { Cycle, CycleTraining } from '@/services/endpoints/diary';
+import type { Cycle, CycleTraining, CycleTrainings } from '@/services/endpoints/diary';
 import { useTheme } from '@/theme/use-theme';
 
 type TrainingDetailProps = {
   cycle: Cycle;
   training: CycleTraining;
+  /** Every active cycle, to tell which dates are already taken. */
+  cycles: CycleTrainings;
+  /** "Ver <treino>" of a taken date: open that training. */
+  onOpenTraining: (cycleId: number, templateId: number) => void;
   /** "Executar agora" after a successful scheduling: open the workout of `date`. */
   onExecute: (date: string) => void;
 };
@@ -24,8 +29,8 @@ type TrainingDetailProps = {
  * Metadata of one training, the scheduling flow and the removal of a schedule (TRAIN-53, TRAIN-58..63, UNSCH-03..14).
  * The name is not repeated here: the route shows it in the native bar (NAV-14, NAV-18).
  */
-export function TrainingDetail({ cycle, training, onExecute }: TrainingDetailProps) {
-  const { colors, spacing, typography } = useTheme();
+export function TrainingDetail({ cycle, training, cycles, onOpenTraining, onExecute }: TrainingDetailProps) {
+  const { colors, spacing, radius, typography } = useTheme();
   const { schedule, isPending } = useScheduleTraining();
   const [date, setDate] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -37,6 +42,13 @@ export function TrainingDetail({ cycle, training, onExecute }: TrainingDetailPro
     (training.scheduled_dates ?? []).filter((entry) => isDone(training, entry, localCounts)).map((entry) => entry.date),
   );
   const [removal, setRemoval] = useState<{ ok: boolean; text: string } | null>(null);
+  const muted = [typography.body, { color: colors.textMuted }];
+  const occupied = occupiedDates(cycles, concludedLocally);
+  // Right after scheduling the chosen date is taken by this training: "Treino agendado." already says it.
+  const holder = date && date !== scheduledOn ? occupied.get(date) : undefined;
+  const own = holder?.templateId === training.template_id;
+  const day = date ? `${date.slice(8, 10)}/${date.slice(5, 7)}` : '';
+  const taken = !holder ? null : own ? `Este treino já está agendado em ${day}.` : `Já há um treino em ${day}: ${holder.name}.`;
 
   const choose = (next: string) => {
     setDate(next);
@@ -72,7 +84,6 @@ export function TrainingDetail({ cycle, training, onExecute }: TrainingDetailPro
     );
 
   const { exercise_count: exercises, scheduled_count: times } = training;
-  const muted = [typography.body, { color: colors.textMuted }];
 
   return (
     <ScrollView contentContainerStyle={{ padding: spacing.lg, gap: spacing.lg }}>
@@ -97,9 +108,27 @@ export function TrainingDetail({ cycle, training, onExecute }: TrainingDetailPro
         <Text accessibilityRole="header" style={[typography.heading, { color: colors.text }]}>
           Agendar treino
         </Text>
-        <DayPicker cycleStart={cycle.start_date} cycleEnd={cycle.end_date} selected={date} onSelect={choose} />
-        <Button label="Agendar" onPress={() => void confirm()} loading={isPending} disabled={date === null} />
-        <StatusMessage message={error} tone="danger" />
+        <DayPicker cycleStart={cycle.start_date} cycleEnd={cycle.end_date} selected={date} occupied={occupied} onSelect={choose} />
+        {holder ? (
+          <View style={{ borderWidth: 1, borderColor: colors.warning, borderRadius: radius.md, padding: spacing.md, gap: spacing.sm }}>
+            <StatusMessage message={taken} />
+            {own ? null : holder.recorded ? (
+              <Text style={muted}>Ele já tem registros e não pode ser removido.</Text>
+            ) : (
+              <>
+                <Text style={muted}>Para agendar aqui, remova antes esse agendamento.</Text>
+                <Button label={`Ver ${holder.name}`} onPress={() => onOpenTraining(holder.cycleId, holder.templateId)} />
+              </>
+            )}
+          </View>
+        ) : null}
+        <Button
+          label="Agendar"
+          onPress={() => void confirm()}
+          loading={isPending}
+          disabled={date === null || occupied.has(date)}
+        />
+        <StatusMessage message={holder ? null : error} tone="danger" />
         {scheduledOn ? (
           <View style={{ gap: spacing.md }}>
             <StatusMessage message="Treino agendado." tone="success" />

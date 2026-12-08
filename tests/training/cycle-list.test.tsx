@@ -161,6 +161,19 @@ describe('TRAIN-57: the training scheduled today opens the workout', () => {
     expect(onSelect).not.toHaveBeenCalled();
   });
 
+  it('ONE-07: only the card of today has "Ver agendamentos", which opens the detail', async () => {
+    useCycles.mockReturnValue(ok(cycles));
+    available(5, 4);
+    await renderList();
+
+    expect(screen.getAllByText('Ver agendamentos')).toHaveLength(1);
+    const link = within(screen.getByTestId('cycle-4')).getByRole('button', { name: 'Ver agendamentos de Treino A' });
+    expect(link).toHaveStyle({ minHeight: 44 });
+    await fireEvent.press(link);
+    expect(onSelect).toHaveBeenCalledWith(4, 5);
+    expect(onExecute).not.toHaveBeenCalled();
+  });
+
   it('the other cycle with the same template still opens the detail', async () => {
     useCycles.mockReturnValue(ok(cycles));
     available(5, 4);
