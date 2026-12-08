@@ -86,6 +86,12 @@ beforeEach(async () => {
 afterEach(() => mockDb.close());
 
 describe('open: prefill (TRAIN-06) and sets (TRAIN-05)', () => {
+  it('LOAD-03: an exercise never done starts empty, whatever the trainer default', async () => {
+    await openWorkout({ ...workout(), exercises: [{ ...squat, recorded: null }] });
+
+    expect(item(2).loads).toEqual(['']);
+  });
+
   it('starts every exercise from the server weight with unchecked sets', async () => {
     await openWorkout(workout());
 

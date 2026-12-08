@@ -1,4 +1,4 @@
-import { isPyramid, prefillLoads, setCount, stepLoad, validateLoad } from '@/features/training/domain/loads';
+import { isPyramid, prefillLoads, setCount, stepLoad, validateLoad, startingWeight } from '@/features/training/domain/loads';
 
 const ex = (planned_reps: string | null, planned_sets: number | null = null) => ({ planned_reps, planned_sets });
 
@@ -94,5 +94,29 @@ describe('stepLoad (TRAIN-07)', () => {
   it('starts from 0 when the entry is empty', () => {
     expect(stepLoad('', 2.5)).toBe('2.5');
     expect(stepLoad('', -2.5)).toBe('0');
+  });
+});
+
+describe('LOAD-03: where the load field starts', () => {
+  const server = { weight: '20kg', last_session_weight: null };
+
+  it('uses the record of the date over the last session', () => {
+    expect(startingWeight({ weight: '50kg', last_session_weight: '45kg', recorded: { actual_weight: '50kg' } })).toBe('50kg');
+  });
+
+  it('uses the last session without a record', () => {
+    expect(startingWeight({ weight: '45kg', last_session_weight: '45kg', recorded: null })).toBe('45kg');
+  });
+
+  it('is empty without both, even with a trainer default', () => {
+    expect(startingWeight({ ...server, recorded: null })).toBeNull();
+  });
+
+  it('a record without load stays empty, the last session is not used', () => {
+    expect(startingWeight({ weight: '', last_session_weight: '45kg', recorded: { actual_weight: '' } })).toBe('');
+  });
+
+  it('keeps the resolved weight with a server that does not tell the record', () => {
+    expect(startingWeight(server)).toBe('20kg');
   });
 });

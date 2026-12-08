@@ -4,7 +4,7 @@ import { useStore } from 'zustand';
 import { createStore, type StoreApi } from 'zustand/vanilla';
 
 import { exerciseStatus, type ExerciseStatus } from '@/features/training/domain/exercise-status';
-import { loadEntryCount, prefillLoads, setCount, stepLoad as stepLoadText, validateLoad } from '@/features/training/domain/loads';
+import { loadEntryCount, prefillLoads, setCount, startingWeight, stepLoad as stepLoadText, validateLoad } from '@/features/training/domain/loads';
 import { buildPayload } from '@/features/training/domain/payload';
 import { getLocalDb, getOutbox } from '@/features/training/outbox';
 import type { DayExercise } from '@/services/endpoints/diary';
@@ -73,7 +73,7 @@ const isFlag = (value: unknown): value is boolean => typeof value === 'boolean';
 
 function initialItem(exercise: DayExercise): ExerciseDraft {
   return {
-    loads: prefillLoads(exercise.weight, exercise),
+    loads: prefillLoads(startingWeight(exercise), exercise),
     checked: Array<boolean>(setCount(exercise)).fill(false),
     concludedVersion: 0,
     savedVersion: 0,

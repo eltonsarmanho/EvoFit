@@ -12,6 +12,8 @@ const exerciseSchema = z.object({
   weight: z.string().nullable(),
   last_session_weight: z.string().nullable(),
   last_session_date: z.string().nullable(),
+  /** The record of this date, null without one. Absent on a server that does not tell. */
+  recorded: z.object({ actual_weight: z.string(), sets_completed: z.number().int().nullable() }).nullable().optional(),
   planned_sets: z.number().int().nullable(),
   planned_reps: z.string().nullable(),
   urls: z.array(z.string()).nullable(),

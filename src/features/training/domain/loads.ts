@@ -43,6 +43,19 @@ export function prefillLoads(weight: string | null, exercise: PlannedVolume): st
   return empty;
 }
 
+/**
+ * The load the field starts from: the record of this date, else the last session of the cycle, else none, never
+ * the trainer's default (LOAD-03). A server that does not tell the record keeps the resolved `weight`.
+ */
+export function startingWeight(exercise: {
+  weight: string | null;
+  last_session_weight: string | null;
+  recorded?: { actual_weight: string } | null;
+}): string | null {
+  if (exercise.recorded === undefined) return exercise.weight;
+  return exercise.recorded ? exercise.recorded.actual_weight : exercise.last_session_weight;
+}
+
 export const MAX_LOAD = 999;
 
 const LOAD_PATTERN = /^\d{1,3}(?:[.,]\d)?$/;
