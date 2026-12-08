@@ -15,6 +15,7 @@ export async function getSettings(): Promise<AppSettings> {
   return parse(settingsSchema, data);
 }
 
-export async function putSettings(settings: AppSettings): Promise<void> {
-  await apiClient.put('/users/settings', settings);
+/** Only the fields the student changed travel, so a choice never overwrites another one stored on the server. */
+export async function putSettings(patch: Partial<AppSettings>): Promise<void> {
+  await apiClient.put('/users/settings', patch);
 }

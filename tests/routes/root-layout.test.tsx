@@ -3,7 +3,7 @@ import { router } from 'expo-router';
 import { act, fireEvent, renderRouter, screen, waitFor } from 'expo-router/testing-library';
 import * as SplashScreen from 'expo-splash-screen';
 import { StrictMode } from 'react';
-import { Alert } from 'react-native';
+import { Alert, AppState } from 'react-native';
 
 import { sessionManager } from '@/features/auth/session';
 import { apiClient } from '@/services/api/client';
@@ -22,6 +22,13 @@ import { usePolarAutoSync } from '@/features/profile/use-polar-auto-sync';
 jest.mock('@/features/training/use-training-sync', () => ({ useTrainingSync: jest.fn() }));
 jest.mock('@/features/garmin/use-garmin-auto-sync', () => ({ useGarminAutoSync: jest.fn() }));
 jest.mock('@/features/profile/use-polar-auto-sync', () => ({ usePolarAutoSync: jest.fn() }));
+const mockLoadSettings = jest.fn();
+const mockResetSettings = jest.fn();
+jest.mock('@/features/settings/store', () => ({
+  ...jest.requireActual('@/features/settings/store'),
+  loadSettings: (userId: string) => mockLoadSettings(userId),
+  resetSettings: () => mockResetSettings(),
+}));
 jest.mock('expo-splash-screen', () => ({
   preventAutoHideAsync: jest.fn(() => Promise.resolve(true)),
   hide: jest.fn(),
@@ -111,6 +118,32 @@ describe('initial route by stored session (AUTH-15, AUTH-16, AUTH-20)', () => {
     expect(homeVisible()).toBe(false);
     expect(fake.calls).toHaveLength(0);
     expect(shownTitles()).toEqual([]); // NAV-04: the login has no bar
+  });
+
+  it("CONF-09, CONF-10: loads the student's settings on sign in and when the app returns", async () => {
+    mockLoadSettings.mockClear();
+    const listen = jest.spyOn(AppState, 'addEventListener');
+    listen.mockClear();
+    await seedStoredSession();
+    fake.on('GET', ME, { data: user });
+
+    await renderApp('/');
+    await waitFor(() => expect(mockLoadSettings).toHaveBeenCalledWith('7'));
+    mockLoadSettings.mockClear();
+    await act(async () => listen.mock.calls.forEach(([, listener]) => listener('active')));
+
+    expect(mockLoadSettings).toHaveBeenCalledWith('7');
+  });
+
+  it('CONF-11: without a session the app follows the device', async () => {
+    mockResetSettings.mockClear();
+    mockLoadSettings.mockClear();
+
+    await renderApp('/');
+    await waitFor(() => expect(loginFormVisible()).toBe(true));
+
+    expect(mockResetSettings).toHaveBeenCalled();
+    expect(mockLoadSettings).not.toHaveBeenCalled();
   });
 
   it('with a stored session, "/" shows the home with no network call to restore (only the background /me)', async () => {

@@ -14,8 +14,9 @@ export const useSettings = create<{ values: AppSettings; saveError: string | nul
   saveError: null,
 }));
 
-/** The student the choices in memory belong to; `generation` drops what was asked for a previous one. */
+/** The student the choices in memory belong to, the choices not yet confirmed, and a counter of loads. */
 let owner: string | null = null;
+let unsent: Partial<AppSettings> = {};
 let generation = 0;
 let sending: Promise<void> = Promise.resolve();
 
@@ -24,31 +25,34 @@ function apply(values: AppSettings): void {
   Appearance.setColorScheme(values.appearance === 'system' ? 'unspecified' : values.appearance);
 }
 
-/** The device copy; `unsent` is a choice the server has not confirmed (CONF-09). */
-async function keep(userId: string, values: AppSettings, unsent: boolean): Promise<void> {
+/** The device copy, with what the server has not confirmed (CONF-09). */
+async function keep(userId: string, values: AppSettings): Promise<void> {
   await putResponse(getLocalDb(), userId, CACHE_KEY, { values, unsent }, Date.now());
 }
 
-async function kept(userId: string): Promise<{ values: AppSettings; unsent: boolean } | null> {
+async function kept(userId: string): Promise<{ values: AppSettings; unsent: Partial<AppSettings> } | null> {
   try {
     const body = (await getResponse(getLocalDb(), userId, CACHE_KEY))?.body as { values?: unknown; unsent?: unknown } | undefined;
     const values = settingsSchema.safeParse(body?.values);
-    return values.success ? { values: values.data, unsent: body?.unsent === true } : null;
+    const pending = settingsSchema.partial().safeParse(body?.unsent);
+    return values.success ? { values: values.data, unsent: pending.success ? pending.data : {} } : null;
   } catch {
     return null;
   }
 }
 
-/** One send at a time, always of the latest choices, so an older one never arrives last. */
+/** One send at a time, always of the latest unconfirmed choices of the student who made them. */
 function send(): Promise<void> {
+  const userId = owner;
   sending = sending.then(async () => {
-    const mine = generation;
-    const userId = owner;
-    const values = useSettings.getState().values;
-    if (userId === null) return;
+    const patch = unsent;
+    if (userId === null || owner !== userId || Object.keys(patch).length === 0) return;
     try {
-      await putSettings(values);
-      if (mine === generation && useSettings.getState().values === values) await keep(userId, values, false);
+      await putSettings(patch);
+      // A newer choice of the same field replaced `unsent`, so it stays pending.
+      if (owner !== userId || unsent !== patch) return;
+      unsent = {};
+      await keep(userId, useSettings.getState().values);
     } catch {
       // stays unsent: the next opening of the app sends it again
     }
@@ -57,24 +61,30 @@ function send(): Promise<void> {
 }
 
 /**
- * Applies the device copy at once, then sends an unsent choice or reads the server's (CONF-04, CONF-09, CONF-10).
- * Called when a student signs in and when the app returns to the foreground.
+ * Applies the device copy at once, sends what is unsent and reads the server's (CONF-04, CONF-09, CONF-10). Called when
+ * a student signs in and when the app returns to the foreground.
  */
 export async function loadSettings(userId: string): Promise<void> {
-  if (owner !== userId) apply(DEFAULT_SETTINGS);
+  if (owner !== userId) {
+    unsent = {};
+    apply(DEFAULT_SETTINGS);
+  }
   owner = userId;
   const mine = ++generation;
   const copy = await kept(userId);
   if (mine !== generation) return;
-  if (copy) apply(copy.values);
-  if (copy?.unsent) return send();
+  // A choice in memory that the device could not keep is newer than the copy.
+  unsent = { ...copy?.unsent, ...unsent };
+  if (copy) apply({ ...copy.values, ...unsent });
+  await send();
+  if (mine !== generation) return;
   const before = useSettings.getState().values;
   try {
-    const values = await getSettings();
+    const server = await getSettings();
     // A choice made while the answer was on its way is newer than the answer.
     if (mine !== generation || useSettings.getState().values !== before) return;
-    apply(values);
-    await keep(userId, values, false);
+    apply({ ...server, ...unsent });
+    await keep(userId, useSettings.getState().values);
   } catch {
     // offline or an older server: the copy, or the defaults, stay
   }
@@ -86,8 +96,9 @@ export async function changeSettings(patch: Partial<AppSettings>): Promise<void>
   apply(values);
   useSettings.setState({ saveError: null });
   if (owner === null) return;
+  unsent = { ...unsent, ...patch };
   try {
-    await keep(owner, values, true);
+    await keep(owner, values);
   } catch {
     useSettings.setState({ saveError: SETTINGS_SAVE_ERROR });
   }
@@ -97,6 +108,7 @@ export async function changeSettings(patch: Partial<AppSettings>): Promise<void>
 /** Signed out: the app follows the device again (CONF-11). */
 export function resetSettings(): void {
   owner = null;
+  unsent = {};
   generation += 1;
   apply(DEFAULT_SETTINGS);
   useSettings.setState({ saveError: null });
