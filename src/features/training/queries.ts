@@ -165,9 +165,10 @@ function localIsoDate(now: Date): string {
  */
 export async function prefetchToday(userId: string): Promise<void> {
   const date = localIsoDate(new Date());
+  const askedAt = Date.now();
   try {
     const data = await getDayExercises(date);
-    await putResponse(getLocalDb(), userId, exercisesCacheKey(date), data, Date.now());
+    await putResponse(getLocalDb(), userId, exercisesCacheKey(date), data, askedAt);
   } catch {
     // nothing to keep; the screen reads the network or whatever is already stored
   }

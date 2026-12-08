@@ -14,6 +14,7 @@ import type { DraftRow, OutboxStatus } from '@/services/local-store/local-db';
 import { discardItem, enqueue, getOutboxItem, listBySchedule, remove, requeue } from '@/services/local-store/outbox-repo';
 
 export const SAVE_ERROR = 'Não foi possível guardar no aparelho. Não feche o app.';
+export const UNREAD_ERROR = 'Conecte-se à internet para carregar o que está salvo antes de alterar.';
 
 /** What the screen shows for one exercise; the server-side facts mirror the `drafts` and `outbox` rows. */
 export type ExerciseDraft = {
@@ -24,6 +25,8 @@ export type ExerciseDraft = {
   dirty: boolean;
   /** Status of the queue item of this exercise, null when nothing waits to be sent. */
   outbox: OutboxStatus | null;
+  /** When a refused change was discarded, while no read told what the server holds. Nothing is saved meanwhile. */
+  unread?: number;
 };
 
 export type DraftState = {
@@ -125,6 +128,7 @@ function restoredItem(exercise: DayExercise, row: DraftRow | undefined, outbox: 
     savedVersion: row.saved_version,
     dirty: row.dirty === 1,
     outbox,
+    unread: says === null && awaitsRead(row) ? -row.updated_at : undefined,
   };
   // The record was removed elsewhere: not concluded any more, what was typed stays.
   return says === false ? { ...item, concludedVersion: 0, savedVersion: 0, dirty: false } : item;
@@ -193,7 +197,8 @@ function toRow(state: DraftState, exerciseId: number, item: ExerciseDraft): Draf
     concluded_version: item.concludedVersion,
     saved_version: item.savedVersion,
     dirty: item.dirty ? 1 : 0,
-    updated_at: Date.now(),
+    // Edits keep the mark of an unread draft, so the read still replaces it.
+    updated_at: item.unread ? -item.unread : Date.now(),
   };
 }
 
@@ -303,6 +308,10 @@ export function concludeExercise(exerciseId: number, confirmed = false): Promise
     const exercise = before.plan[exerciseId];
     if (!item || !exercise || before.userId === null || before.scheduleId === null) return { ok: false, reason: 'save' };
     const { userId, scheduleId } = before;
+    if (item.unread) {
+      set({ saveError: UNREAD_ERROR });
+      return { ok: false, reason: 'save' };
+    }
 
     const checks = item.loads.map(validateLoad);
     const invalid = checks.flatMap((check, index) => (check.ok ? [] : [index]));
@@ -415,18 +424,15 @@ export function discardExercise(exerciseId: number): Promise<boolean> {
     const held = (before.items[exerciseId]?.savedVersion ?? 0) > 0;
     // What the server holds is only known from a read: without one the fields stay empty, never a guess.
     const blank = initialItem(exercise);
-    const next = !held
-      ? blank
-      : exercise.recorded
-        ? recordedItem(exercise)
-        : { ...blank, loads: blank.loads.map(() => ''), concludedVersion: 1, savedVersion: 1 };
+    const known = exercise.recorded ? recordedItem(exercise) : { ...blank, loads: blank.loads.map(() => ''), concludedVersion: 1, savedVersion: 1 };
+    const next: ExerciseDraft = held ? { ...known, unread: Date.now() } : blank;
     try {
       const done = await getLocalDb().transaction(async (tx) => {
         const row = await getOutboxItem(tx, userId, scheduleId, exerciseId);
         if (row?.status !== 'attention') return false;
         await remove(tx, userId, scheduleId, exerciseId, row.version);
         await deleteDraft(tx, userId, scheduleId, exerciseId);
-        if (held) await upsertDraft(tx, userId, { ...toRow(before, exerciseId, next), updated_at: -Date.now() });
+        if (held) await upsertDraft(tx, userId, toRow(before, exerciseId, next));
         return true;
       });
       if (!done) return false;
@@ -469,7 +475,7 @@ export async function unmarkExercise(exerciseId: number): Promise<UnmarkResult> 
       if (!isCurrent()) return ignored;
       return serial(async (): Promise<UnmarkResult> => {
         const latest = sameWorkout(before, get()) ? (get().items[exerciseId] ?? item) : item;
-        const next: ExerciseDraft = { ...latest, concludedVersion: 0, savedVersion: 0, dirty: false, outbox: null };
+        const next: ExerciseDraft = { ...latest, concludedVersion: 0, savedVersion: 0, dirty: false, outbox: null, unread: undefined };
         await getLocalDb().transaction(async (tx) => {
           await discardItem(tx, userId, scheduleId, exerciseId);
           await putUnconcludedDraft(tx, userId, toRow(before, exerciseId, next));

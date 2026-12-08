@@ -253,3 +253,46 @@ describe('CONF-09, CONF-10: unsent choices and late reads', () => {
     expect(values()).toEqual({ appearance: 'dark', rest_timer_enabled: true });
   });
 });
+
+describe('CONF-03, CONF-10: choosing during a load', () => {
+  const until = async (condition: () => boolean) => {
+    while (!condition()) await new Promise((resolve) => setTimeout(resolve, 0));
+  };
+  const server: AppSettings = { appearance: 'light', rest_timer_enabled: false };
+
+  beforeEach(async () => {
+    await loadSettings('7');
+  });
+
+  it('keeps both of two choices made during one read', async () => {
+    let release: (value: AppSettings) => void = () => {};
+    read.mockClear();
+    read.mockImplementationOnce(() => new Promise((resolve) => (release = resolve)));
+    const loading = loadSettings('7');
+    await until(() => read.mock.calls.length === 1);
+
+    await changeSettings({ appearance: 'dark' });
+    await changeSettings({ rest_timer_enabled: true });
+    release(server);
+    await loading;
+
+    expect(values()).toEqual(dark);
+  });
+
+  it('keeps a choice made while a pending one is sent again', async () => {
+    write.mockRejectedValueOnce(offline);
+    await changeSettings({ rest_timer_enabled: true });
+    let release = () => {};
+    write.mockClear();
+    write.mockImplementationOnce(() => new Promise<void>((resolve) => (release = resolve)));
+    read.mockResolvedValue({ appearance: 'light', rest_timer_enabled: true });
+    const loading = loadSettings('7');
+    await until(() => write.mock.calls.length === 1);
+
+    const choosing = changeSettings({ appearance: 'dark' });
+    release();
+    await Promise.all([loading, choosing]);
+
+    expect(values()).toEqual(dark);
+  });
+});

@@ -1,7 +1,7 @@
 import { act, renderHook } from '@testing-library/react-native';
 import * as Haptics from 'expo-haptics';
 
-import {
+import { UNREAD_ERROR,
   closeWorkout,
   concludeExercise,
   discardExercise,
@@ -833,6 +833,36 @@ describe('TOG-09: what a read may not change', () => {
 
     expect(selectConcluded(draftStore.getState(), 2)).toBe(true);
     expect(await getOutboxItem(mockDb, '7', 10, 2)).not.toBeNull();
+
+    // Once sent, the draft is still the concluded one.
+    await markDraftSaved(mockDb, '7', 10, 2, 1, Date.now());
+    await remove(mockDb, '7', 10, 2, 1);
+    await refreshWorkout();
+    expect(selectConcluded(draftStore.getState(), 2)).toBe(true);
+  });
+
+  it('a send confirmed while the workout opens is not unmarked by the older read', async () => {
+    await open(gone, 0);
+    await concludeExercise(2);
+    closeWorkout();
+    const readAt = Date.now() + 1;
+    const all = mockDb.all.bind(mockDb);
+    let confirmed = false;
+    const spy = jest.spyOn(mockDb, 'all').mockImplementation((async (...args: Parameters<typeof all>) => {
+      const rows = await all(...args);
+      if (!confirmed) {
+        confirmed = true;
+        await markDraftSaved(mockDb, '7', 10, 2, 1, readAt + 1000);
+        await remove(mockDb, '7', 10, 2, 1);
+      }
+      return rows;
+    }) as typeof mockDb.all);
+
+    await open(gone, readAt);
+    spy.mockRestore();
+
+    expect(confirmed).toBe(true);
+    expect(selectConcluded(draftStore.getState(), 2)).toBe(true);
   });
 
   it('after a discard, a stored copy read before it does not unmark', async () => {
@@ -851,6 +881,35 @@ describe('TOG-09: what a read may not change', () => {
 
     expect(selectConcluded(draftStore.getState(), 2)).toBe(true);
     expect(await concludeExercise(1)).toEqual({ ok: false, reason: 'confirm', total: 2 });
+  });
+
+  it('after a discard nothing is saved before the read, even after ticking a set', async () => {
+    await open(gone, 0);
+    await concludeExercise(2);
+    await markDraftSaved(mockDb, '7', 10, 2, 1, Date.now());
+    await remove(mockDb, '7', 10, 2, 1);
+    await setLoad(2, 0, '70');
+    await concludeExercise(2);
+    await markAttention(mockDb, '7', 10, 2, 422);
+    await refreshWorkout();
+    await discardExercise(2);
+    const readAt = Date.now() + 1000;
+
+    await toggleSet(2, 0);
+
+    expect(await concludeExercise(2)).toEqual({ ok: false, reason: 'save' });
+    expect(draftStore.getState().saveError).toBe(UNREAD_ERROR);
+    expect(await getOutboxItem(mockDb, '7', 10, 2)).toBeNull();
+
+    // Reopened without a read, it is still waiting.
+    closeWorkout();
+    await open(gone, 0);
+    expect(await concludeExercise(2)).toEqual({ ok: false, reason: 'save' });
+
+    await open({ ...squat, recorded: { actual_weight: '60', sets_completed: 1 } }, readAt);
+
+    expect(item(2).loads).toEqual(['60']);
+    expect(await concludeExercise(2)).toEqual({ ok: true });
   });
 
   it('after a discard shows no guessed values, and the next read brings the ones of the server', async () => {

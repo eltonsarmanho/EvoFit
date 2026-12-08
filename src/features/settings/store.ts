@@ -78,9 +78,9 @@ export async function loadSettings(userId: string): Promise<void> {
   // A choice in memory that the device could not keep is newer than the copy.
   unsent = { ...copy?.unsent, ...unsent };
   if (copy) apply({ ...copy.values, ...unsent });
+  chosen = {};
   await send();
   if (mine !== generation) return;
-  chosen = {};
   try {
     const server = await getSettings();
     if (mine !== generation) return;
