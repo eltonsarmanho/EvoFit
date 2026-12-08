@@ -107,7 +107,7 @@ Explicitamente excluído para evitar crescimento de escopo.
 1. IF `date` da rota não é uma data válida `YYYY-MM-DD` THEN the system SHALL exibir "Data inválida." sem chamar a API.  <!-- DIARY-14 -->
 2. WHEN o aluno abre `diario/<date>` e há conexão THEN the system SHALL chamar `GET /diary/exercises/{date}` e, com o `schedule_id`, `GET /diary/exercise-executions`, e exibir a data por extenso, o `training_type` e os exercícios na ordem de `order`.  <!-- DIARY-15 -->
 3. WHEN há execução para o exercício THEN the system SHALL exibir "Carga registrada: <actual_weight>" e, quando `sets_completed` existe, "<n> séries"; WHEN o `actual_weight` é vazio THEN SHALL exibir "Peso corporal".  <!-- DIARY-16 -->
-4. WHEN não há execução para o exercício THEN the system SHALL exibir somente o nome do exercício (mudança pedida pelo responsável em 2026-12-07).  <!-- DIARY-17 -->
+4. WHEN não há execução para o exercício THEN the system SHALL NOT exibir texto sobre a carga (mudança pedida pelo responsável em 2026-12-07). Todo exercício com categoria exibe "Músculo trabalhado: <categoria>", ou "Tipo: <categoria>" quando ela é Alongamento, Mobilidade, Aquecimento ou Cardio.  <!-- DIARY-17 -->
 5. The system SHALL NOT exibir o `weight` de `exercises/{date}` como carga registrada.  <!-- DIARY-18 -->
 6. WHERE o aparelho tem um exercício concluído desse dia ainda não confirmado pelo servidor THEN the system SHALL exibir a carga do rascunho com o selo "Pendente de envio" no lugar de "Sem carga registrada".  <!-- DIARY-19 -->
 7. IF a resposta de `exercises/{date}` é 404, vazia ou não passa na validação THEN the system SHALL exibir "Nenhum treino agendado para este dia." sem botão "Abrir treino".  <!-- DIARY-20 -->
@@ -118,7 +118,7 @@ Explicitamente excluído para evitar crescimento de escopo.
 12. IF o carregamento do dia falha e não há cópia guardada THEN the system SHALL exibir "Não foi possível carregar o dia. Tente de novo." com "Tentar de novo".  <!-- DIARY-25 -->
 13. The system SHALL NOT colocar token, senha nem carga em rota, chave de consulta, log ou mensagem de erro (TRAIN-38).  <!-- DIARY-26 -->
 
-**Independent Test**: Tocar no dia 02/12, ver "Treino A", o supino com "Carga registrada: 40-45kg", um exercício só com o nome, o bloco de FC e "Abrir treino" levando a `training/2026-12-02`.
+**Independent Test**: Tocar no dia 02/12, ver "Treino A", o supino com "Carga registrada: 40-45kg", um exercício com o nome e o músculo trabalhado, o bloco de FC e "Abrir treino" levando a `training/2026-12-02`.
 
 ---
 
@@ -134,8 +134,8 @@ Explicitamente excluído para evitar crescimento de escopo.
 2. WHEN o aluno abre "Progressão" e `cycle-trainings` traz `scheduled_dates` THEN the system SHALL listar cada ciclo ativo com nome e período `dd/mm/aaaa a dd/mm/aaaa` e, por treino, "<nome> — <C> de <A> concluídos", onde C conta as datas concluídas (DIARY-40) e A é `scheduled_count`.  <!-- DIARY-28 -->
 3. IF `cycle-trainings` não traz `scheduled_dates` com `completed` THEN the system SHALL exibir "Disponível depois da atualização do servidor." no lugar da lista, sem erro.  <!-- DIARY-29 -->
 4. IF não há ciclo ativo THEN the system SHALL exibir "Nenhum ciclo ativo."; IF um treino do ciclo não tem nenhuma data com exercício registrado THEN SHALL exibir "Nenhuma carga registrada neste ciclo ainda." nesse treino (a regra é por treino, não pelo ciclo inteiro).  <!-- DIARY-30 -->
-5. WHEN o aluno toca em um treino com datas que têm exercício registrado THEN the system SHALL carregar apenas essas datas, no máximo 3 de cada vez, e exibir por exercício, na ordem do treino, as sessões da mais antiga à mais recente como "dd/mm — <actual_weight>".  <!-- DIARY-31 -->
-6. WHEN há duas sessões consecutivas com número em `actual_weight` THEN the system SHALL exibir a variação do maior valor de uma para a outra como "+2,5 kg", "−5 kg" ou "igual", com vírgula decimal; sem número SHALL exibir "Peso corporal" e nenhuma variação.  <!-- DIARY-32 -->
+5. WHEN o aluno toca em um treino com datas que têm exercício registrado THEN the system SHALL carregar apenas essas datas, no máximo 3 de cada vez, e exibir por exercício, na ordem do treino, as sessões da mais antiga à mais recente como "dd/mm — <actual_weight>".  Exibição substituída por `progression-summary` (2026-12-07). <!-- DIARY-31 -->
+6. WHEN há duas sessões consecutivas com número em `actual_weight` THEN the system SHALL exibir a variação do maior valor de uma para a outra como "+2,5 kg", "−5 kg" ou "igual", com vírgula decimal; sem número SHALL exibir "Peso corporal" e nenhuma variação.  Substituída por `progression-summary` (2026-12-07). <!-- DIARY-32 -->
 7. IF algumas sessões falham ao carregar THEN the system SHALL manter as carregadas, exibir "Não foi possível carregar N sessões." e o botão "Tentar de novo" que repete somente as que falharam.  <!-- DIARY-33 -->
 8. WHILE as sessões carregam the system SHALL exibir o indicador de carregamento e "Carregando sessão X de Y".  <!-- DIARY-34 -->
 

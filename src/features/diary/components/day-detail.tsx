@@ -97,7 +97,7 @@ export function DayDetail({ date, detail, onOpenTraining, removal }: DayDetailPr
       ) : null}
       <View>
         {detail.rows.map((row) => (
-          <ExerciseLoadRow key={row.exercise.id} name={row.exercise.exercise_name} load={row.load} />
+          <ExerciseLoadRow key={row.exercise.id} name={row.exercise.exercise_name} category={row.exercise.category} load={row.load} />
         ))}
       </View>
       <HeartRateBlock

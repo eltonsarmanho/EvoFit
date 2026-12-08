@@ -346,7 +346,7 @@ describe('DIARY-22: a workout done without a watch', () => {
   it('one registered exercise among others is enough to count as trained', async () => {
     const rows = [
       { exercise, load: { kind: 'none' } as const },
-      { exercise: { ...exercise, id: 2, exercise_name: 'Remada' }, load: { kind: 'registered', text: '30kg', sets: 3 } as const },
+      { exercise: { ...exercise, id: 2, exercise_name: 'Remada', category: 'Costas' }, load: { kind: 'registered', text: '30kg', sets: 3 } as const },
     ];
     await show(ready({ heartRate: noWatch, rows }));
 
