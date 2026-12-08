@@ -328,3 +328,20 @@ describe('navigation-ux: the native bar of the training detail', () => {
     expect(safeAreaEdges()).toEqual([{ top: 'off', right: 'additive', bottom: 'additive', left: 'additive' }]);
   });
 });
+
+describe('ONE-02, ONE-03: the route gives the detail every cycle', () => {
+  it('marks a date taken in another cycle and "Ver <treino>" opens it', async () => {
+    const [force] = cycles;
+    const entry = { date: '2026-12-04', has_executions: false, completed: false };
+    getCycles.mockResolvedValue([
+      force,
+      { ...force, cycle_id: 4, cycle_name: 'Outro', trainings: [{ ...force.trainings[1], template_id: 9, name: 'Treino Z', scheduled_dates: [entry] }] },
+    ]);
+    await open('/treinos/3/5');
+
+    await fireEvent.press(await screen.findByRole('radio', { name: 'Hoje, ocupado: Treino Z' }));
+    await fireEvent.press(screen.getByRole('button', { name: 'Ver Treino Z' }));
+
+    await waitFor(() => expect(screen).toHavePathname('/treinos/4/9'));
+  });
+});

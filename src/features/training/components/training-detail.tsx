@@ -35,6 +35,7 @@ export function TrainingDetail({ cycle, training, cycles, onOpenTraining, onExec
   const [date, setDate] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [scheduledOn, setScheduledOn] = useState<string | null>(null);
+  const [attempted, setAttempted] = useState<string | null>(null);
   const { unschedule, pendingDate } = useUnscheduleTraining();
   const localCounts = useLocalConcludedCounts();
   const concludedLocally = useLocalConcludedDates();
@@ -44,25 +45,34 @@ export function TrainingDetail({ cycle, training, cycles, onOpenTraining, onExec
   const [removal, setRemoval] = useState<{ ok: boolean; text: string } | null>(null);
   const muted = [typography.body, { color: colors.textMuted }];
   const occupied = occupiedDates(cycles, concludedLocally);
-  // Right after scheduling the chosen date is taken by this training: "Treino agendado." already says it.
-  const holder = date && date !== scheduledOn ? occupied.get(date) : undefined;
+  // An older server does not say which dates are taken, so no date is called free.
+  const known = cycles.some((item) => item.trainings.some((entry) => entry.scheduled_dates !== undefined));
+  // The date being scheduled becomes taken by this very request: "Treino agendado." says it.
+  const holder = date && date !== attempted ? occupied.get(date) : undefined;
+  // The panel replaces the refusal, which must not come back once the date is free again.
+  if (holder && error) setError(null);
   const own = holder?.templateId === training.template_id;
   const day = date ? `${date.slice(8, 10)}/${date.slice(5, 7)}` : '';
   const taken = !holder ? null : own ? `Este treino já está agendado em ${day}.` : `Já há um treino em ${day}: ${holder.name}.`;
 
   const choose = (next: string) => {
     setDate(next);
+    setAttempted(null);
     setError(null);
     setScheduledOn(null);
   };
 
   const confirm = async () => {
     if (!date) return;
+    setAttempted(date);
     setError(null);
     setScheduledOn(null);
     const outcome = await schedule({ training_date: date, template_id: training.template_id, cycle_id: cycle.cycle_id });
     if (outcome.ok) setScheduledOn(outcome.date);
-    else if (outcome.reason !== 'busy') setError(outcome.message);
+    else if (outcome.reason !== 'busy') {
+      setAttempted(null);
+      setError(outcome.message);
+    }
   };
 
   const remove = async (target: string) => {
@@ -108,7 +118,7 @@ export function TrainingDetail({ cycle, training, cycles, onOpenTraining, onExec
         <Text accessibilityRole="header" style={[typography.heading, { color: colors.text }]}>
           Agendar treino
         </Text>
-        <DayPicker cycleStart={cycle.start_date} cycleEnd={cycle.end_date} selected={date} occupied={occupied} onSelect={choose} />
+        <DayPicker cycleStart={cycle.start_date} cycleEnd={cycle.end_date} selected={date} occupied={known ? occupied : undefined} onSelect={choose} />
         {holder ? (
           <View style={{ borderWidth: 1, borderColor: colors.warning, borderRadius: radius.md, padding: spacing.md, gap: spacing.sm }}>
             <StatusMessage message={taken} />
@@ -128,7 +138,7 @@ export function TrainingDetail({ cycle, training, cycles, onOpenTraining, onExec
           loading={isPending}
           disabled={date === null || occupied.has(date)}
         />
-        <StatusMessage message={holder ? null : error} tone="danger" />
+        <StatusMessage message={error} tone="danger" />
         {scheduledOn ? (
           <View style={{ gap: spacing.md }}>
             <StatusMessage message="Treino agendado." tone="success" />

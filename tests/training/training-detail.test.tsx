@@ -395,3 +395,57 @@ describe('ONE-02 to ONE-05: a date holds one training', () => {
     expect(isDisabled(agendar())).toBe(true);
   });
 });
+
+describe('ONE-05, ONE-06: what is said after asking', () => {
+  const day = '2026-12-09';
+  const mine: CycleTraining = { ...training, scheduled_dates: [{ date: day, has_executions: false, completed: false }] };
+  const other: CycleTraining = { ...mine, template_id: 6, name: 'Treino B' };
+  const free: CycleTraining = { ...training, scheduled_dates: [] };
+  const view = (own: CycleTraining, ...rest: CycleTraining[]) => (
+    <QueryClientProvider client={client}>
+      <TrainingDetail cycle={cycle} training={own} cycles={[{ ...cycle, trainings: [own, ...rest] }]} onOpenTraining={onOpenTraining} onExecute={onExecute} />
+    </QueryClientProvider>
+  );
+  const choose = () => fireEvent.press(screen.getByRole('radio', { name: /^Qua 09\/12/ }));
+
+  it('the date being scheduled never says it was already scheduled, before or after the answer', async () => {
+    let release = () => {};
+    schedule.mockImplementation(
+      () => new Promise((resolve) => (release = () => resolve({ schedule_id: 1, training_date: day }))),
+    );
+    const { rerender } = await render(view(free));
+    await choose();
+    await fireEvent.press(agendar());
+
+    await rerender(view(mine));
+    expect(screen.queryByText(/já está agendado/)).toBeNull();
+    await act(async () => release());
+
+    expect(await screen.findByText('Treino agendado.')).toBeTruthy();
+    expect(screen.queryByText(/já está agendado/)).toBeNull();
+  });
+
+  it('after a refusal the panel takes its place, and a freed date shows neither', async () => {
+    schedule.mockRejectedValue(new AppApiError('http', { status: 409 }));
+    const { rerender } = await render(view(free));
+    await choose();
+    await fireEvent.press(agendar());
+    expect(await screen.findByText('Já há um treino nesta data. Veja o dia no Diário.')).toBeTruthy();
+
+    await rerender(view(free, other));
+    expect(screen.getByText('Já há um treino em 09/12: Treino B.')).toBeTruthy();
+    expect(screen.queryByText(/Veja o dia no Diário/)).toBeNull();
+
+    await rerender(view(free, { ...other, scheduled_dates: [] }));
+    expect(screen.queryByText(/Veja o dia no Diário/)).toBeNull();
+    expect(screen.queryByText(/Já há um treino/)).toBeNull();
+    expect(screen.getByRole('radio', { name: 'Qua 09/12' })).toBeTruthy();
+    expect(isDisabled(agendar())).toBe(false);
+  });
+
+  it('an older server that says nothing about dates calls none free', async () => {
+    await render(view(training));
+
+    expect(screen.queryByText('livre')).toBeNull();
+  });
+});
