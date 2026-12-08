@@ -351,6 +351,7 @@ describe('DIARY-22: a workout done without a watch', () => {
     await show(ready({ heartRate: noWatch, rows }));
 
     expect(screen.getByText(MESSAGE)).toBeTruthy();
+    expect(screen.getByText('Músculo trabalhado: Costas')).toBeTruthy(); // DIARY-17
   });
 
   it('shows no zone for it, even if one came with the day', async () => {

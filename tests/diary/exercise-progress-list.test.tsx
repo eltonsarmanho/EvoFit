@@ -1,4 +1,5 @@
 import { render, screen, within } from '@testing-library/react-native';
+import { StyleSheet } from 'react-native';
 
 import { ExerciseProgressList } from '@/features/diary/components/exercise-progress-list';
 import type { ProgressionExercise } from '@/features/diary/use-progression';
@@ -118,4 +119,36 @@ it('with large text the bar goes below the date and the load, with every informa
   const card = screen.getByLabelText(/^Supino/);
   expect(within(card).getByText('45 kg')).not.toHaveStyle({ textAlign: 'right' });
   expect(width(1, '23')).toBe('100%');
+});
+
+it('writes a load stored with a dot with a decimal comma', async () => {
+  await show(exercise(1, 'Supino', ['02', '40'], ['23', '42.5kg']));
+
+  expect(screen.getByText('42,5 kg')).toBeTruthy();
+});
+
+it('PROG-10: the card is one element for the screen reader', async () => {
+  await show(exercise(1, 'Supino', ['02', '40'], ['23', '45']));
+
+  expect(screen.getByLabelText(/^Supino/).props.accessible).toBe(true);
+});
+
+it('PROG-01: both load columns have the same width, so the two bars share one scale', async () => {
+  await show(exercise(1, 'Leg press', ['02', '40'], ['23', '100']));
+
+  const widths = ['40 kg', '100 kg'].map((text) => StyleSheet.flatten(screen.getByText(text).props.style).width);
+  expect(widths[0]).toBeGreaterThan(0);
+  expect(widths[1]).toBe(widths[0]);
+});
+
+it.each([
+  [1, ['date', 'bar', 'load']],
+  [2, ['date', 'load', 'bar']],
+])('at font scale %d the order is %j', async (scale, order) => {
+  font.testFontScale = scale;
+  await show(exercise(1, 'Supino', ['02', '40']));
+
+  const tree = JSON.stringify(screen.toJSON());
+  const at = { date: tree.indexOf('02/12'), bar: tree.indexOf('bar-1-2026-12-02'), load: tree.indexOf('"40 kg"') };
+  expect([...order].sort((a, b) => at[a as keyof typeof at] - at[b as keyof typeof at])).toEqual(order);
 });

@@ -74,10 +74,10 @@ describe('DIARY-17: the muscle worked', () => {
     expect(screen.getByText('Músculo trabalhado: Costas')).toBeTruthy();
   });
 
-  it('a kind of exercise is not called a muscle', async () => {
-    await show('Alongamento');
+  it.each(['Alongamento', 'Condicionamento'])('a kind of exercise is not called a muscle (%s)', async (kind) => {
+    await show(kind);
 
-    expect(screen.getByText('Tipo: Alongamento')).toBeTruthy();
+    expect(screen.getByText(`Tipo: ${kind}`)).toBeTruthy();
     expect(screen.queryByText(/Músculo/)).toBeNull();
   });
 

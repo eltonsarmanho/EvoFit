@@ -7,7 +7,7 @@ import { useTheme } from '@/theme/use-theme';
 type ExerciseLoadRowProps = { name: string; category: string | null; load: DayLoad };
 
 // Categories the trainer uses that name a kind of exercise, not a muscle.
-const NOT_MUSCLES = /^(alongamento|mobilidade|aquecimento|cardio)$/i;
+const NOT_MUSCLES = /^(alongamento|mobilidade|aquecimento|condicionamento|cardio)$/i;
 
 /** One exercise of the day with its registered or pending (device draft) load, or only its name (DIARY-16..19). */
 export function ExerciseLoadRow({ name, category, load }: ExerciseLoadRowProps) {
