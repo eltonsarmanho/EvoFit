@@ -27,6 +27,7 @@ export interface DraftRow {
   saved_version: number;
   dirty: number;
   updated_at: number;
+  tried: number;
 }
 
 /** Row of `outbox`; `payload` holds the JSON body of the POST. */

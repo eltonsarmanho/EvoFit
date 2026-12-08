@@ -205,3 +205,20 @@ export async function getExecutions(scheduleId: number): Promise<Execution[]> {
   const { data } = await apiClient.get('/diary/exercise-executions', { params: { schedule_id: scheduleId } });
   return parse(executionsSchema, data);
 }
+
+const executionIdsSchema = z.array(z.object({ id: z.number().int(), exercise_id: z.number().int() }));
+
+/**
+ * Removes what the server holds for one exercise of one schedule (TOG-04). Nothing there, or gone meanwhile (404),
+ * counts as removed. A concluded training answers 409.
+ */
+export async function deleteExecution(scheduleId: number, exerciseId: number): Promise<void> {
+  const { data } = await apiClient.get('/diary/exercise-executions', { params: { schedule_id: scheduleId } });
+  for (const execution of parse(executionIdsSchema, data).filter((row) => row.exercise_id === exerciseId)) {
+    try {
+      await apiClient.delete(`/diary/exercise-executions/${execution.id}`);
+    } catch (error) {
+      if (!(error instanceof AppApiError && error.status === 404)) throw error;
+    }
+  }
+}

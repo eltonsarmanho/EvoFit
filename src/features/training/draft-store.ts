@@ -7,10 +7,11 @@ import { exerciseStatus, type ExerciseStatus } from '@/features/training/domain/
 import { loadEntryCount, prefillLoads, setCount, startingWeight, stepLoad as stepLoadText, validateLoad } from '@/features/training/domain/loads';
 import { buildPayload } from '@/features/training/domain/payload';
 import { getLocalDb, getOutbox } from '@/features/training/outbox';
-import type { DayExercise } from '@/services/endpoints/diary';
-import { deleteDraft, getDrafts, upsertDraft } from '@/services/local-store/drafts-repo';
+import { AppApiError } from '@/services/api/errors';
+import { deleteExecution, type DayExercise } from '@/services/endpoints/diary';
+import { deleteDraft, getDrafts, putUnconcludedDraft, upsertDraft, type DraftInput } from '@/services/local-store/drafts-repo';
 import type { DraftRow, OutboxStatus } from '@/services/local-store/local-db';
-import { enqueue, getOutboxItem, listBySchedule, remove, requeue } from '@/services/local-store/outbox-repo';
+import { discardItem, enqueue, getOutboxItem, listBySchedule, remove, requeue } from '@/services/local-store/outbox-repo';
 
 export const SAVE_ERROR = 'Não foi possível guardar no aparelho. Não feche o app.';
 
@@ -32,6 +33,8 @@ export type DraftState = {
   plan: Record<number, DayExercise>;
   items: Record<number, ExerciseDraft>;
   saveError: string | null;
+  /** Exercises being unmarked: more taps on them are ignored. */
+  removing: number[];
 };
 
 const initialState: DraftState = {
@@ -41,6 +44,7 @@ const initialState: DraftState = {
   plan: {},
   items: {},
   saveError: null,
+  removing: [],
 };
 
 /** The one store of the open workout (a vanilla store: actions are plain functions below). */
@@ -82,9 +86,16 @@ function initialItem(exercise: DayExercise): ExerciseDraft {
   };
 }
 
+/** Concluded on this device or recorded on the server: waiting to be sent counts. */
+const marked = (item: ExerciseDraft) => item.outbox !== null || item.concludedVersion > 0;
+
 /** Stored values win over the server's (TRAIN-17); a stored shape that does not fit the exercise is not trusted. */
 function restoredItem(exercise: DayExercise, row: DraftRow | undefined, outbox: OutboxStatus | null): ExerciseDraft {
   const base = initialItem(exercise);
+  if (!row && !outbox && exercise.recorded) {
+    const done = exercise.recorded.sets_completed ?? 0;
+    return { ...base, checked: base.checked.map((_, index) => index < done), concludedVersion: 1, savedVersion: 1 };
+  }
   if (!row) return { ...base, outbox };
   const loads = parseArray(row.loads, isText);
   const checked = parseArray(row.checked, isFlag);
@@ -122,12 +133,12 @@ export function openWorkout(input: {
     const items = same ? { ...current.items } : {};
     for (const exercise of exercises) {
       plan[exercise.id] = exercise;
-      // What is already in memory is newer than anything stored: reopening never overwrites it.
-      items[exercise.id] ??= restoredItem(
-        exercise,
-        rows.find((row) => row.exercise_id === exercise.id),
-        queued.find((row) => row.exercise_id === exercise.id)?.status ?? null,
-      );
+      // What is in memory is newer than anything stored, except an untouched exercise that a newer read of the day
+      // shows as recorded (TOG-09).
+      const row = rows.find((candidate) => candidate.exercise_id === exercise.id);
+      const held = items[exercise.id];
+      if (held && (row || marked(held) || !exercise.recorded)) continue;
+      items[exercise.id] = restoredItem(exercise, row, queued.find((candidate) => candidate.exercise_id === exercise.id)?.status ?? null);
     }
     set({ userId, scheduleId, workoutDate, plan, items, saveError: same ? current.saveError : null });
   });
@@ -138,7 +149,7 @@ export function closeWorkout(): void {
   set(initialState);
 }
 
-function toRow(state: DraftState, exerciseId: number, item: ExerciseDraft): Omit<DraftRow, 'user_id'> {
+function toRow(state: DraftState, exerciseId: number, item: ExerciseDraft): DraftInput {
   return {
     schedule_id: state.scheduleId as number,
     exercise_id: exerciseId,
@@ -219,6 +230,18 @@ export function selectStatus(state: DraftState, exerciseId: number): ExerciseSta
     outboxRow: item.outbox ? { status: item.outbox } : null,
     draft: { saved_version: item.savedVersion, dirty: item.dirty ? 1 : 0 },
   });
+}
+
+/** True when the exercise counts as concluded; one being unmarked still does until that is confirmed. */
+export function selectConcluded(state: DraftState, exerciseId: number): boolean {
+  const item = state.items[exerciseId];
+  return item !== undefined && marked(item);
+}
+
+/** True when every exercise is concluded and none was refused: from here on nothing is unmarked (TOG-13). */
+export function selectWorkoutConcluded(state: DraftState): boolean {
+  const ids = Object.keys(state.plan).map(Number);
+  return ids.length > 0 && ids.every((id) => selectConcluded(state, id) && state.items[id].outbox !== 'attention');
 }
 
 /** True when every exercise of the open workout is confirmed by the server (TRAIN-14). */
@@ -361,6 +384,52 @@ export function discardExercise(exerciseId: number): Promise<boolean> {
     if (sameWorkout(before, after)) set({ items: { ...after.items, [exerciseId]: initialItem(exercise) } });
     return true;
   });
+}
+
+export type UnmarkResult = { ok: true } | { ok: false; reason: 'offline' | 'failed' | 'concluded' | 'ignored' };
+
+/**
+ * "Desmarcar exercício": a record that may be on the server is removed there first (TOG-04), one never sent only
+ * leaves the queue (TOG-03). Loads and checks stay. Nothing is sent while this runs.
+ */
+export async function unmarkExercise(exerciseId: number): Promise<UnmarkResult> {
+  const before = get();
+  const item = before.items[exerciseId];
+  const { userId, scheduleId } = before;
+  const ignored: UnmarkResult = { ok: false, reason: 'ignored' };
+  if (!item || userId === null || scheduleId === null) return ignored;
+  if (!marked(item) || before.removing.includes(exerciseId) || selectWorkoutConcluded(before)) return ignored;
+  set({ removing: [...before.removing, exerciseId] });
+  try {
+    return await getOutbox().exclusive(async (isCurrent): Promise<UnmarkResult> => {
+      const row = (await getDrafts(getLocalDb(), userId, scheduleId)).find((candidate) => candidate.exercise_id === exerciseId);
+      if ((row?.tried ?? 0) > 0 || (row?.saved_version ?? 0) > 0 || item.savedVersion > 0) {
+        try {
+          await deleteExecution(scheduleId, exerciseId);
+        } catch (error) {
+          const kind = error instanceof AppApiError ? error : null;
+          if (kind?.kind === 'network') return { ok: false, reason: 'offline' };
+          return { ok: false, reason: kind?.status === 409 ? 'concluded' : 'failed' };
+        }
+      }
+      if (!isCurrent()) return ignored;
+      return serial(async (): Promise<UnmarkResult> => {
+        const latest = sameWorkout(before, get()) ? (get().items[exerciseId] ?? item) : item;
+        const next: ExerciseDraft = { ...latest, concludedVersion: 0, savedVersion: 0, dirty: false, outbox: null };
+        await getLocalDb().transaction(async (tx) => {
+          await discardItem(tx, userId, scheduleId, exerciseId);
+          await putUnconcludedDraft(tx, userId, toRow(before, exerciseId, next));
+        });
+        if (sameWorkout(before, get())) set((state) => ({ items: { ...state.items, [exerciseId]: next }, saveError: null }));
+        return { ok: true };
+      });
+    });
+  } catch {
+    if (sameWorkout(before, get())) set({ saveError: SAVE_ERROR });
+    return { ok: false, reason: 'failed' };
+  } finally {
+    set((state) => ({ removing: state.removing.filter((id) => id !== exerciseId) }));
+  }
 }
 
 const NO_LOADS: string[] = [];

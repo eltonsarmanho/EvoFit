@@ -142,6 +142,11 @@ export async function remove(
   return false;
 }
 
+/** Takes the item of one exercise out of the queue whatever its version (the exercise was unmarked). */
+export async function discardItem(db: LocalDb, userId: string, scheduleId: number, exerciseId: number): Promise<void> {
+  await db.run('DELETE FROM outbox WHERE user_id = ? AND schedule_id = ? AND exercise_id = ?', [userId, scheduleId, exerciseId]);
+}
+
 /** Items of the user not yet confirmed: pending, sending and attention (TRAIN-39). */
 export async function countUnsent(db: LocalDb, userId: string): Promise<number> {
   const row = await db.first<{ total: number }>('SELECT COUNT(*) AS total FROM outbox WHERE user_id = ?', [userId]);

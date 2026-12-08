@@ -1,7 +1,7 @@
 import type { DraftRow, LocalDb } from '@/services/local-store/local-db';
 
 /** A draft as the caller writes it: the owner comes from `userId`, never from the row. */
-export type DraftInput = Omit<DraftRow, 'user_id'>;
+export type DraftInput = Omit<DraftRow, 'user_id' | 'tried'>;
 
 const RETENTION_DAYS = 7;
 
@@ -43,6 +43,28 @@ export async function upsertDraft(db: LocalDb, userId: string, row: DraftInput):
       row.updated_at,
     ],
   );
+}
+
+/** A send of this exercise is starting: from here on the server may hold its record. */
+export async function markDraftTried(db: LocalDb, userId: string, scheduleId: number, exerciseId: number): Promise<void> {
+  await db.run('UPDATE drafts SET tried = 1 WHERE user_id = ? AND schedule_id = ? AND exercise_id = ?', [
+    userId,
+    scheduleId,
+    exerciseId,
+  ]);
+}
+
+/**
+ * Writes the draft of an exercise that is not concluded any more, loads and checks kept (TOG-03, TOG-04). The row
+ * stays so that an older copy of the day, which still tells a record, does not conclude it again.
+ */
+export async function putUnconcludedDraft(db: LocalDb, userId: string, row: DraftInput): Promise<void> {
+  await upsertDraft(db, userId, { ...row, concluded_version: 0, saved_version: 0, dirty: 0 });
+  await db.run('UPDATE drafts SET saved_version = 0, tried = 0 WHERE user_id = ? AND schedule_id = ? AND exercise_id = ?', [
+    userId,
+    row.schedule_id,
+    row.exercise_id,
+  ]);
 }
 
 /** Deletes the draft of one exercise of `userId` ("Descartar", TRAIN-31). */

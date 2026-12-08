@@ -115,7 +115,7 @@ describe('openLocalDb (TRAIN-16, TRAIN-19)', () => {
     expect(mockOpenDatabase).toHaveBeenCalledTimes(1);
     expect(mockOpenDatabase.mock.calls[0][0]).toBe('evofit.db');
     expect(execCalls).toEqual(['PRAGMA journal_mode = WAL']);
-    expect(await db.first('PRAGMA user_version')).toEqual({ user_version: 1 });
+    expect(await db.first('PRAGMA user_version')).toEqual({ user_version: 2 });
     const names = (await db.all<{ name: string }>("SELECT name FROM sqlite_master WHERE type = 'table' ORDER BY name")).map(
       (row) => row.name,
     );

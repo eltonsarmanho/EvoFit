@@ -108,7 +108,7 @@ async function conclude(userId: string, exerciseId: number, weight: string, sche
     payload: JSON.stringify(payload),
     now: clock,
   });
-  const row: Omit<DraftRow, 'user_id'> = {
+  const row: Omit<DraftRow, 'user_id' | 'tried'> = {
     schedule_id: scheduleId,
     exercise_id: exerciseId,
     workout_date: '2026-12-04',
@@ -985,5 +985,51 @@ describe('subscribe (TRAIN-40)', () => {
     await idle();
     expect(good).toHaveBeenCalled();
     expect(await row('u1', 1)).toBeNull();
+  });
+});
+
+describe('TOG-04: nothing is sent while a record is being removed', () => {
+  const tried = async (exerciseId: number) =>
+    (await db.first<{ tried: number }>('SELECT tried FROM drafts WHERE user_id = ? AND exercise_id = ?', ['7', exerciseId]))?.tried;
+
+  it('marks the draft as tried when its send starts, not before', async () => {
+    await conclude('7', 1, '40');
+    expect(await tried(1)).toBe(0);
+
+    build();
+    await outbox.start('7');
+    await idle();
+
+    expect(await tried(1)).toBe(1);
+  });
+
+  it('holds a new conclusion until the task ends, then sends it', async () => {
+    build();
+    await outbox.start('7');
+    let during = -1;
+
+    await outbox.exclusive(async () => {
+      await conclude('7', 2, '50');
+      outbox.kick();
+      await idle();
+      during = (await db.all('SELECT * FROM outbox')).length;
+    });
+    await idle();
+
+    expect(during).toBe(1);
+    expect(await db.all('SELECT * FROM outbox')).toHaveLength(0);
+  });
+
+  it('tells the task when the queue changed owner', async () => {
+    build();
+    await outbox.start('7');
+
+    const current = await outbox.exclusive(async (isCurrent) => {
+      const first = isCurrent();
+      outbox.stop();
+      return [first, isCurrent()];
+    });
+
+    expect(current).toEqual([true, false]);
   });
 });

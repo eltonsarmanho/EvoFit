@@ -1,7 +1,7 @@
 import { classify } from '@/features/training/outbox/classify';
 import { delayFor } from '@/features/training/outbox/backoff';
 import type { ExecutionPayload } from '@/features/training/domain/payload';
-import { markDraftSaved } from '@/services/local-store/drafts-repo';
+import { markDraftSaved, markDraftTried } from '@/services/local-store/drafts-repo';
 import type { LocalDb, OutboxRow } from '@/services/local-store/local-db';
 import {
   countUnsent,
@@ -43,6 +43,11 @@ export type Outbox = {
    * still unsent when the queue ends its pass or `timeoutMs` passes. Offline it answers at once.
    */
   flushNow(timeoutMs: number): Promise<{ remaining: number }>;
+  /**
+   * Runs `task` with nothing being sent and nothing starting, so what it removes on the server cannot be sent again
+   * meanwhile (TOG-04). `isCurrent` turns false when the queue changes owner.
+   */
+  exclusive<T>(task: (isCurrent: () => boolean) => Promise<T>): Promise<T>;
   /** `listener` runs after every change of an item's state made by the engine; returns the cancel function. */
   subscribe(listener: () => void): () => void;
 };
@@ -62,6 +67,7 @@ export function createOutbox(deps: OutboxDeps): Outbox {
   let generation = 0;
   let active = false;
   let paused = false;
+  let holds = 0;
   let userId: string | null = null;
   let loop: Promise<void> | null = null;
   let again = false;
@@ -97,6 +103,7 @@ export function createOutbox(deps: OutboxDeps): Outbox {
   function claim(user: string, due: OutboxRow): Promise<OutboxRow | null> {
     return db.transaction(async (tx) => {
       await markSending(tx, user, due.schedule_id, due.exercise_id);
+      await markDraftTried(tx, user, due.schedule_id, due.exercise_id);
       const claimed = await getOutboxItem(tx, user, due.schedule_id, due.exercise_id);
       return claimed?.status === 'sending' ? claimed : null;
     });
@@ -152,7 +159,7 @@ export function createOutbox(deps: OutboxDeps): Outbox {
   }
 
   async function drain(user: string, gen: number): Promise<void> {
-    while (gen === generation && isOnline()) {
+    while (gen === generation && holds === 0 && isOnline()) {
       const due = await nextDue(db, user, now());
       if (gen !== generation) return;
       if (!due) {
@@ -193,7 +200,7 @@ export function createOutbox(deps: OutboxDeps): Outbox {
   }
 
   function run(): void {
-    if (!active || paused || userId === null) return;
+    if (!active || paused || holds > 0 || userId === null) return;
     if (loop) {
       again = true;
       return;
@@ -275,6 +282,18 @@ export function createOutbox(deps: OutboxDeps): Outbox {
       await Promise.race([settled(), expired]);
       clearTimer(deadline);
       return { remaining: await countUnsent(db, user) };
+    },
+    async exclusive(task) {
+      const gen = generation;
+      holds += 1;
+      try {
+        await settled();
+        return await task(() => gen === generation);
+      } finally {
+        holds -= 1;
+        notify();
+        run();
+      }
     },
     subscribe(listener) {
       listeners.add(listener);

@@ -44,7 +44,7 @@ async function all(userId: string): Promise<DraftRow[]> {
 describe('getDrafts / upsertDraft (TRAIN-16, TRAIN-17, TRAIN-18)', () => {
   it('stores a draft and returns it for the same user and schedule', async () => {
     await upsertDraft(db, 'u1', draft());
-    expect(await getDrafts(db, 'u1', 10)).toEqual([{ user_id: 'u1', ...draft() }]);
+    expect(await getDrafts(db, 'u1', 10)).toEqual([{ user_id: 'u1', ...draft(), tried: 0 }]);
   });
 
   it('replaces the draft of the same key instead of adding a row', async () => {

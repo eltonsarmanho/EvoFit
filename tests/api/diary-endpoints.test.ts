@@ -2,6 +2,7 @@ import { installAuthInterceptors } from '@/services/api/auth-interceptors';
 import { apiClient } from '@/services/api/client';
 import { AppApiError } from '@/services/api/errors';
 import {
+  deleteExecution,
   getAvailableTrainings,
   getCycleTrainings,
   getDayExercises,
@@ -440,5 +441,35 @@ describe('unscheduleTraining (UNSCH-07, UNSCH-10, UNSCH-11)', () => {
   it('rejects a timeout as network', async () => {
     fake.on('DELETE', '/diary/calendar/schedule/2026-12-07', { timeout: true });
     await expect(unscheduleTraining('2026-12-07')).rejects.toMatchObject({ kind: 'network' });
+  });
+});
+
+describe('TOG-04: removing the record of one exercise', () => {
+  const list = { data: [{ id: 91, exercise_id: 5 }, { id: 92, exercise_id: 6 }] };
+
+  it('deletes only the record of that exercise', async () => {
+    fake.on('GET', '/diary/exercise-executions', list);
+    fake.on('DELETE', '/diary/exercise-executions/91', { data: {} });
+
+    await deleteExecution(10, 5);
+
+    expect(fake.calls.map((call) => `${call.method} ${call.url.split('/').pop()}`)).toEqual(['GET exercise-executions', 'DELETE 91']);
+    expect(fake.calls[0].params).toEqual({ schedule_id: 10 });
+  });
+
+  it('asks for no deletion when the server holds nothing', async () => {
+    fake.on('GET', '/diary/exercise-executions', { data: [] });
+
+    await deleteExecution(10, 5);
+
+    expect(fake.calls).toHaveLength(1);
+  });
+
+  it('counts a record already gone as removed and passes a refusal on', async () => {
+    fake.on('GET', '/diary/exercise-executions', list, list);
+    fake.on('DELETE', '/diary/exercise-executions/91', { status: 404 }, { status: 409 });
+
+    await expect(deleteExecution(10, 5)).resolves.toBeUndefined();
+    expect(await rejection(deleteExecution(10, 5))).toMatchObject({ kind: 'http', status: 409 });
   });
 });

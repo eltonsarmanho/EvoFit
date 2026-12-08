@@ -15,8 +15,12 @@ import {
   setLoad,
   stepLoad,
   toggleSet,
+  unmarkExercise,
+  selectConcluded,
+  selectWorkoutConcluded,
   useExerciseDraft,
 } from '@/features/training/draft-store';
+import { AppApiError } from '@/services/api/errors';
 import type { DayExercise } from '@/services/endpoints/diary';
 import * as draftsRepo from '@/services/local-store/drafts-repo';
 import { getDrafts, markDraftSaved, upsertDraft } from '@/services/local-store/drafts-repo';
@@ -28,11 +32,14 @@ import { createSqliteDb, type TestDb } from '../support/sqlite-db';
 
 let mockDb: TestDb;
 const mockKick = jest.fn();
+let mockOwner = true;
+const mockDelete = jest.fn();
 
 jest.mock('@/features/training/outbox', () => ({
   getLocalDb: () => mockDb,
-  getOutbox: () => ({ kick: mockKick }),
+  getOutbox: () => ({ kick: mockKick, exclusive: (task: (isCurrent: () => boolean) => unknown) => task(() => mockOwner) }),
 }));
+jest.mock('@/services/endpoints/diary', () => ({ deleteExecution: (...args: unknown[]) => mockDelete(...args) }));
 jest.mock('expo-haptics', () => ({
   impactAsync: jest.fn(() => Promise.resolve()),
   ImpactFeedbackStyle: { Light: 'light' },
@@ -79,6 +86,9 @@ beforeEach(async () => {
   closeWorkout();
   upsertSpy.mockClear();
   mockKick.mockReset();
+  mockDelete.mockReset();
+  mockDelete.mockResolvedValue(undefined);
+  mockOwner = true;
   upsertSpy.mockImplementation(actualUpsert);
   impact.mockReset();
   impact.mockResolvedValue(undefined);
@@ -523,5 +533,134 @@ describe('useExerciseDraft', () => {
     });
     expect(concluded).toEqual({ ok: true });
     expect(result.current.status).toBe('pending');
+  });
+});
+
+describe('TOG-09: exercises recorded on the server', () => {
+  const recorded = { ...squat, recorded: { actual_weight: '55', sets_completed: 1 } };
+
+  it('shows as concluded and saved, with the recorded load and sets', async () => {
+    await openWorkout({ ...workout(), exercises: [exercise(), recorded] });
+
+    expect(selectStatus(draftStore.getState(), 2)).toBe('saved');
+    expect(item(2).loads).toEqual(['55']);
+    expect(item(2).checked).toEqual([true, false]);
+    expect(selectConcluded(draftStore.getState(), 1)).toBe(false);
+  });
+
+  it('a newer read of the day concludes an exercise left untouched', async () => {
+    await openWorkout(workout());
+    await openWorkout({ ...workout(), exercises: [exercise(), recorded] });
+
+    expect(selectConcluded(draftStore.getState(), 2)).toBe(true);
+  });
+});
+
+describe('TOG-03 to TOG-06: unmarking', () => {
+  const sent = async (id: number) => {
+    await concludeExercise(id);
+    const row = await getOutboxItem(mockDb, '7', 10, id);
+    await draftsRepo.markDraftTried(mockDb, '7', 10, id);
+    await markDraftSaved(mockDb, '7', 10, id, row!.version);
+    await remove(mockDb, '7', 10, id, row!.version);
+    await refreshWorkout();
+  };
+
+  it('TOG-03: a record never sent only leaves the queue, loads kept, without asking the server', async () => {
+    await openWorkout(workout());
+    await setLoad(2, 0, '62');
+    await concludeExercise(2);
+
+    expect(await unmarkExercise(2)).toEqual({ ok: true });
+
+    expect(mockDelete).not.toHaveBeenCalled();
+    expect(await getOutboxItem(mockDb, '7', 10, 2)).toBeNull();
+    expect(selectConcluded(draftStore.getState(), 2)).toBe(false);
+    expect(item(2).loads).toEqual(['62']);
+  });
+
+  it('TOG-04: a sent record is removed on the server first', async () => {
+    await openWorkout(workout());
+    await sent(2);
+
+    expect(await unmarkExercise(2)).toEqual({ ok: true });
+
+    expect(mockDelete).toHaveBeenCalledWith(10, 2);
+    expect(selectConcluded(draftStore.getState(), 2)).toBe(false);
+    expect(selectStatus(draftStore.getState(), 2)).toBe('not_done');
+  });
+
+  it('TOG-04: a send that was tried and not confirmed also asks the server', async () => {
+    await openWorkout(workout());
+    await concludeExercise(2);
+    await draftsRepo.markDraftTried(mockDb, '7', 10, 2);
+
+    await unmarkExercise(2);
+
+    expect(mockDelete).toHaveBeenCalledWith(10, 2);
+    expect(await getOutboxItem(mockDb, '7', 10, 2)).toBeNull();
+  });
+
+  it.each([
+    [new AppApiError('network'), 'offline'],
+    [new AppApiError('http', { status: 500 }), 'failed'],
+    [new AppApiError('http', { status: 409 }), 'concluded'],
+  ])('TOG-05, TOG-06: %s keeps the exercise concluded (%s)', async (error, reason) => {
+    await openWorkout(workout());
+    await sent(2);
+    mockDelete.mockRejectedValue(error);
+
+    expect(await unmarkExercise(2)).toEqual({ ok: false, reason });
+
+    expect(selectConcluded(draftStore.getState(), 2)).toBe(true);
+    expect(selectStatus(draftStore.getState(), 2)).toBe('saved');
+    expect(draftStore.getState().removing).toEqual([]);
+  });
+
+  it('ignores a second tap while the removal runs', async () => {
+    await openWorkout(workout());
+    await sent(2);
+    let release = () => {};
+    mockDelete.mockImplementation(() => new Promise<void>((resolve) => (release = resolve)));
+
+    const first = unmarkExercise(2);
+    expect(await unmarkExercise(2)).toEqual({ ok: false, reason: 'ignored' });
+    while (mockDelete.mock.calls.length === 0) await new Promise((resolve) => setTimeout(resolve, 0));
+    release();
+
+    expect(await first).toEqual({ ok: true });
+    expect(mockDelete).toHaveBeenCalledTimes(1);
+  });
+
+  it('writes nothing when another student took the queue meanwhile', async () => {
+    await openWorkout(workout());
+    await sent(2);
+    mockOwner = false;
+
+    expect(await unmarkExercise(2)).toEqual({ ok: false, reason: 'ignored' });
+
+    expect((await getDrafts(mockDb, '7', 10)).find((row) => row.exercise_id === 2)?.concluded_version).toBe(1);
+  });
+
+  it('stays unconcluded after reopening, even with a day copy that still tells the record', async () => {
+    const recorded = { ...squat, recorded: { actual_weight: '55', sets_completed: 1 } };
+    await openWorkout({ ...workout(), exercises: [exercise(), recorded] });
+
+    await unmarkExercise(2);
+    closeWorkout();
+    await openWorkout({ ...workout(), exercises: [exercise(), recorded] });
+
+    expect(mockDelete).toHaveBeenCalledWith(10, 2);
+    expect(selectConcluded(draftStore.getState(), 2)).toBe(false);
+  });
+
+  it('TOG-13: with every exercise concluded nothing is unmarked', async () => {
+    await openWorkout(workout());
+    await concludeExercise(1);
+    await concludeExercise(2);
+
+    expect(selectWorkoutConcluded(draftStore.getState())).toBe(true);
+    expect(await unmarkExercise(2)).toEqual({ ok: false, reason: 'ignored' });
+    expect(await getOutboxItem(mockDb, '7', 10, 2)).not.toBeNull();
   });
 });
