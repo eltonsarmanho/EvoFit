@@ -56,7 +56,7 @@ O aluno não escolhe a aparência do app, que segue a do aparelho. E o timer de 
 **Acceptance Criteria**:
 
 1. WHEN o aluno abre o Perfil THEN the system SHALL exibir em "Configurações" a chave "Tempo entre séries" com o texto "Conta o descanso quando você marca uma série.".  <!-- CONF-05 -->
-2. WHILE o aluno não ligou a chave the system SHALL NOT exibir o timer, vibrar ou manter a tela acesa ao marcar uma série.  <!-- CONF-06 -->
+2. WHILE o aluno não ligou a chave the system SHALL NOT contar o descanso, avisar o fim dele ou manter a tela acesa. A vibração curta do próprio toque na série (TRAIN-09) continua.  <!-- CONF-06 -->
 3. WHILE a chave está ligada the system SHALL contar o descanso como hoje (TRAIN-44 a TRAIN-51).  <!-- CONF-07 -->
 
 **Independent Test**: marcar uma série sem ligar a chave, ligar e marcar a próxima.
@@ -69,8 +69,8 @@ O aluno não escolhe a aparência do app, que segue a do aparelho. E o timer de 
 
 **Acceptance Criteria**:
 
-1. WHEN o aluno muda uma escolha THEN the system SHALL aplicá-la na hora e gravá-la no servidor.  <!-- CONF-08 -->
-2. IF o envio de uma escolha falha THEN the system SHALL mantê-la no aparelho e reenviá-la quando o app voltar a ser aberto.  <!-- CONF-09 -->
+1. WHEN o aluno muda uma escolha THEN the system SHALL aplicá-la na hora e gravar no servidor somente o campo mudado.  <!-- CONF-08 -->
+2. IF o envio de uma escolha falha THEN the system SHALL mantê-la no aparelho e reenviá-la quando o app voltar a ser aberto. "Sair" antes disso a descarta.  <!-- CONF-09 -->
 3. WHEN o aluno entra no app THEN the system SHALL usar as escolhas gravadas para ele no servidor, salvo uma ainda não enviada.  <!-- CONF-10 -->
 4. WHEN o aluno sai THEN the system SHALL voltar a seguir a aparência do aparelho.  <!-- CONF-11 -->
 

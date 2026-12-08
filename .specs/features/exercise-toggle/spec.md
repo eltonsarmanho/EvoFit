@@ -53,7 +53,7 @@ O aluno não consegue desfazer um "Concluir exercício" tocado por engano. E o �
 6. IF o servidor não confirma a exclusão THEN the system SHALL manter o exercício concluído e exibir "Não foi possível desmarcar. Tente de novo.".  <!-- TOG-06 -->
 7. WHILE o exercício está sendo enviado the system SHALL desabilitar "Desmarcar exercício".  <!-- TOG-07 -->
 8. WHEN o aluno altera a carga ou as séries de um exercício concluído THEN the system SHALL exibir "Salvar alteração" para reenviá-lo.  <!-- TOG-08 -->
-9. WHERE o treino lido, do servidor ou da cópia guardada, informa um registro do dia the system SHALL exibir o exercício como concluído, salvo se o aparelho tiver um rascunho mais novo dele.  <!-- TOG-09 -->
+9. WHERE o treino lido, do servidor ou da cópia guardada, informa um registro do dia the system SHALL exibir o exercício como concluído, salvo se o aparelho tiver uma mudança dele feita depois dessa leitura. Uma leitura mais nova sem o registro o exibe como "Não concluído".  <!-- TOG-09 -->
 10. WHILE um exercício está concluído the system SHALL exibir o rótulo verde "Concluído", com "Pendente de envio", "Enviando…" ou "Salvo no servidor" abaixo, e SHALL contá-lo na barra de progresso.  <!-- TOG-14 -->
 11. WHILE um exercício não está concluído the system SHALL exibir o rótulo cinza "Não concluído".  <!-- TOG-15 -->
 12. WHEN o aluno conclui um exercício THEN the system SHALL permanecer nele.  <!-- TOG-16 -->
@@ -79,6 +79,8 @@ O aluno não consegue desfazer um "Concluir exercício" tocado por engano. E o �
 
 - IF o treino tem um único exercício THEN the system SHALL perguntar antes de concluí-lo.
 - WHILE a exclusão está em andamento the system SHALL ignorar novos toques no mesmo exercício.
+- WHILE a exclusão está em andamento the system SHALL perguntar antes de concluir o último dos outros, porque a exclusão ainda pode falhar.
+- WHEN o aluno descarta uma alteração recusada de um exercício que o servidor já tem THEN the system SHALL mantê-lo concluído.
 - IF outro aluno entra antes da resposta THEN the system SHALL descartar o resultado.
 - IF o servidor responde que o treino já foi concluído THEN the system SHALL manter o exercício concluído e exibir "Este treino já foi concluído.".
 
