@@ -1,7 +1,7 @@
 import { act, renderHook } from '@testing-library/react-native';
 import * as Haptics from 'expo-haptics';
 
-import { UNREAD_ERROR,
+import { UNREAD_ERROR, selectSaveError,
   closeWorkout,
   concludeExercise,
   discardExercise,
@@ -931,5 +931,48 @@ describe('TOG-09: what a read may not change', () => {
 
     expect(item(2).loads).toEqual(['60']);
     expect(item(2).checked).toEqual([true, false]);
+  });
+});
+
+describe('TOG-09: the wait after a discard ends', () => {
+  const gone = { ...squat, recorded: null };
+  const open = (second: DayExercise, readAt: number) => openWorkout({ ...workout(), exercises: [exercise(), second], readAt });
+  const discarded = async () => {
+    await open(gone, 0);
+    await concludeExercise(2);
+    await markDraftSaved(mockDb, '7', 10, 2, 1, Date.now());
+    await remove(mockDb, '7', 10, 2, 1);
+    await setLoad(2, 0, '70');
+    await concludeExercise(2);
+    await markAttention(mockDb, '7', 10, 2, 422);
+    await refreshWorkout();
+    await discardExercise(2);
+    await concludeExercise(2);
+  };
+
+  it('says why only on the card that waits, and stops once the day is read', async () => {
+    await discarded();
+    expect(selectSaveError(draftStore.getState(), 2)).toBe(UNREAD_ERROR);
+    expect(selectSaveError(draftStore.getState(), 1)).toBeNull();
+
+    await open({ ...squat, recorded: { actual_weight: '60', sets_completed: 1 } }, Date.now() + 1000);
+
+    expect(selectSaveError(draftStore.getState(), 2)).toBeNull();
+  });
+
+  it('a newer read without the record releases it', async () => {
+    await discarded();
+
+    await open(gone, Date.now() + 1000);
+
+    expect((await concludeExercise(2, true)).ok).toBe(true);
+  });
+
+  it('"Desmarcar" ends it', async () => {
+    await discarded();
+
+    await unmarkExercise(2);
+
+    expect((await concludeExercise(2, true)).ok).toBe(true);
   });
 });

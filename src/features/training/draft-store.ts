@@ -261,6 +261,11 @@ export async function toggleSet(exerciseId: number, setIndex: number): Promise<v
   }
 }
 
+/** The save problem to show on a card: the wait for a read is said only where it holds, and only while it does. */
+export function selectSaveError(state: DraftState, exerciseId: number): string | null {
+  return state.saveError === UNREAD_ERROR && !state.items[exerciseId]?.unread ? null : state.saveError;
+}
+
 /** Derived state of one exercise from its queue item and draft, never from a flag set by a tap (TRAIN-27). */
 export function selectStatus(state: DraftState, exerciseId: number): ExerciseStatus {
   const item = state.items[exerciseId];
@@ -499,7 +504,7 @@ const NO_CHECKS: boolean[] = [];
 export function useExerciseDraft(exerciseId: number) {
   const item = useStore(draftStore, (state) => state.items[exerciseId]);
   const status = useStore(draftStore, (state) => selectStatus(state, exerciseId));
-  const saveError = useStore(draftStore, (state) => state.saveError);
+  const saveError = useStore(draftStore, (state) => selectSaveError(state, exerciseId));
   const concluded = useStore(draftStore, (state) => selectConcluded(state, exerciseId));
   const removing = useStore(draftStore, (state) => state.removing.includes(exerciseId));
   const workoutConcluded = useStore(draftStore, selectWorkoutConcluded);

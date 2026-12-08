@@ -81,6 +81,7 @@ O aluno não consegue desfazer um "Concluir exercício" tocado por engano. E o �
 - WHILE a exclusão está em andamento the system SHALL ignorar novos toques no mesmo exercício.
 - WHILE a exclusão está em andamento the system SHALL perguntar antes de concluir o último dos outros, porque a exclusão ainda pode falhar.
 - WHEN o aluno descarta uma alteração recusada de um exercício que o servidor já tem THEN the system SHALL mantê-lo concluído.
+- WHILE o treino não foi relido depois desse descarte the system SHALL NOT gravar alteração do exercício e SHALL dizer "Conecte-se à internet para carregar o que está salvo antes de alterar.".
 - IF outro aluno entra antes da resposta THEN the system SHALL descartar o resultado.
 - IF o servidor responde que o treino já foi concluído THEN the system SHALL manter o exercício concluído e exibir "Este treino já foi concluído.".
 
