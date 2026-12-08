@@ -510,6 +510,60 @@ Seen once or not yet corroborated. Tracked, not trusted.
 - evidence: DIARY-40 round 2 A15: week marker icon swapped with the same testID, suite green (tests icons non-color-cues)
 - last seen: 2026-12-07T20:23:44Z
 
+### L-084 - Test a confirmation gate while a conflicting async action is in flight and then fails, not only when it succeeds.
+- signal: `ac_gap` · recurrence: 1 feature(s) · scope: `draft-store` · harmful: 0
+- features: exercise-toggle
+- evidence: TOG-10 draft-store.ts:279 (draft-store)
+- last seen: 2026-12-08T01:39:20Z
+
+### L-085 - Specify who wins between a local draft and a newer server record in both directions, and test the record that was added or removed on another device.
+- signal: `ac_gap` · recurrence: 1 feature(s) · scope: `local-store` · harmful: 0
+- features: exercise-toggle
+- evidence: TOG-09 draft-store.ts:95 (local-store)
+- last seen: 2026-12-08T01:39:20Z
+
+### L-086 - Test the root layout wiring of a session bound store by asserting the load and reset calls, not only by allowing the URL.
+- signal: `surviving_mutant` · recurrence: 1 feature(s) · scope: `routes` · harmful: 0
+- features: app-settings
+- evidence: M12 M13 M14 _layout.tsx (routes)
+- last seen: 2026-12-08T01:39:20Z
+
+### L-087 - Add an endpoint parsing test for every new optional response field, because Zod strips an unknown key silently.
+- signal: `surviving_mutant` · recurrence: 1 feature(s) · scope: `endpoints` · harmful: 0
+- features: session-load
+- evidence: L5 endpoints/diary.ts:16 (endpoints)
+- last seen: 2026-12-08T01:39:20Z
+
+### L-088 - Send only the fields the user changed, so an unloaded default never overwrites a stored choice.
+- signal: `ac_gap` · recurrence: 1 feature(s) · scope: `settings` · harmful: 0
+- features: app-settings
+- evidence: CONF-08 settings/store.ts:50 (settings)
+- last seen: 2026-12-08T01:39:21Z
+
+### L-089 - Date a server read by the moment the request started, not when the answer arrived, before letting it override a local change.
+- signal: `ac_gap` · recurrence: 1 feature(s) · scope: `offline-cache` · harmful: 0
+- features: exercise-toggle
+- evidence: TOG-09 queries.ts:79 (offline-cache)
+- last seen: 2026-12-08T02:00:27Z
+
+### L-090 - When a rule depends on a timestamp passed by a caller, test the caller passes it, not only the function with a hand made value.
+- signal: `surviving_mutant` · recurrence: 1 feature(s) · scope: `wiring` · harmful: 0
+- features: exercise-toggle
+- evidence: N5 N8 engine.ts:155 use-workout.ts:37 (wiring)
+- last seen: 2026-12-08T02:00:27Z
+
+### L-091 - When a fix changes how a stored value is dated or validated, search every writer of that stored key (background warm-ups included) and apply it to all of them, with one test per writer
+- signal: `ac_gap` · recurrence: 1 feature(s) · scope: `offline-cache` · harmful: 0
+- features: exercise-toggle
+- evidence: T1 (offline-cache)
+- last seen: 2026-12-08T02:19:35Z
+
+### L-092 - A test for a guard on queued items must run the queue to confirmation and assert the final state, because the pending status alone can hide the damage done to the stored row
+- signal: `surviving_mutant` · recurrence: 1 feature(s) · scope: `offline-queue` · harmful: 0
+- features: exercise-toggle
+- evidence: N3 (offline-queue)
+- last seen: 2026-12-08T02:19:35Z
+
 ## Quarantined (failed when applied - ignore)
 
 A confirmed lesson that recurred alongside failure. Kept for the maintainer to review.

@@ -3,7 +3,7 @@
   "promote_threshold": 2,
   "window_days": 45,
   "quarantine_threshold": 2,
-  "next_id": 84,
+  "next_id": 93,
   "lessons": [
     {
       "id": "L-001",
@@ -1500,6 +1500,168 @@
       ],
       "created": "2026-12-07T20:23:44Z",
       "last_seen": "2026-12-07T20:23:44Z"
+    },
+    {
+      "id": "L-084",
+      "key": "ac_gap::test a confirmation gate while a conflicting async action is in flight and then fails not only when it succeeds",
+      "text": "Test a confirmation gate while a conflicting async action is in flight and then fails, not only when it succeeds.",
+      "signal": "ac_gap",
+      "scope": "draft-store",
+      "status": "candidate",
+      "features": [
+        "exercise-toggle"
+      ],
+      "recurrence": 1,
+      "harmful": 0,
+      "evidence": [
+        "TOG-10 draft-store.ts:279 (draft-store)"
+      ],
+      "created": "2026-12-08T01:39:20Z",
+      "last_seen": "2026-12-08T01:39:20Z"
+    },
+    {
+      "id": "L-085",
+      "key": "ac_gap::specify who wins between a local draft and a newer server record in both directions and test the record that was added or removed on another device",
+      "text": "Specify who wins between a local draft and a newer server record in both directions, and test the record that was added or removed on another device.",
+      "signal": "ac_gap",
+      "scope": "local-store",
+      "status": "candidate",
+      "features": [
+        "exercise-toggle"
+      ],
+      "recurrence": 1,
+      "harmful": 0,
+      "evidence": [
+        "TOG-09 draft-store.ts:95 (local-store)"
+      ],
+      "created": "2026-12-08T01:39:20Z",
+      "last_seen": "2026-12-08T01:39:20Z"
+    },
+    {
+      "id": "L-086",
+      "key": "surviving_mutant::test the root layout wiring of a session bound store by asserting the load and reset calls not only by allowing the url",
+      "text": "Test the root layout wiring of a session bound store by asserting the load and reset calls, not only by allowing the URL.",
+      "signal": "surviving_mutant",
+      "scope": "routes",
+      "status": "candidate",
+      "features": [
+        "app-settings"
+      ],
+      "recurrence": 1,
+      "harmful": 0,
+      "evidence": [
+        "M12 M13 M14 _layout.tsx (routes)"
+      ],
+      "created": "2026-12-08T01:39:20Z",
+      "last_seen": "2026-12-08T01:39:20Z"
+    },
+    {
+      "id": "L-087",
+      "key": "surviving_mutant::add an endpoint parsing test for every new optional response field because zod strips an unknown key silently",
+      "text": "Add an endpoint parsing test for every new optional response field, because Zod strips an unknown key silently.",
+      "signal": "surviving_mutant",
+      "scope": "endpoints",
+      "status": "candidate",
+      "features": [
+        "session-load"
+      ],
+      "recurrence": 1,
+      "harmful": 0,
+      "evidence": [
+        "L5 endpoints/diary.ts:16 (endpoints)"
+      ],
+      "created": "2026-12-08T01:39:20Z",
+      "last_seen": "2026-12-08T01:39:20Z"
+    },
+    {
+      "id": "L-088",
+      "key": "ac_gap::send only the fields the user changed so an unloaded default never overwrites a stored choice",
+      "text": "Send only the fields the user changed, so an unloaded default never overwrites a stored choice.",
+      "signal": "ac_gap",
+      "scope": "settings",
+      "status": "candidate",
+      "features": [
+        "app-settings"
+      ],
+      "recurrence": 1,
+      "harmful": 0,
+      "evidence": [
+        "CONF-08 settings/store.ts:50 (settings)"
+      ],
+      "created": "2026-12-08T01:39:21Z",
+      "last_seen": "2026-12-08T01:39:21Z"
+    },
+    {
+      "id": "L-089",
+      "key": "ac_gap::date a server read by the moment the request started not when the answer arrived before letting it override a local change",
+      "text": "Date a server read by the moment the request started, not when the answer arrived, before letting it override a local change.",
+      "signal": "ac_gap",
+      "scope": "offline-cache",
+      "status": "candidate",
+      "features": [
+        "exercise-toggle"
+      ],
+      "recurrence": 1,
+      "harmful": 0,
+      "evidence": [
+        "TOG-09 queries.ts:79 (offline-cache)"
+      ],
+      "created": "2026-12-08T02:00:27Z",
+      "last_seen": "2026-12-08T02:00:27Z"
+    },
+    {
+      "id": "L-090",
+      "key": "surviving_mutant::when a rule depends on a timestamp passed by a caller test the caller passes it not only the function with a hand made value",
+      "text": "When a rule depends on a timestamp passed by a caller, test the caller passes it, not only the function with a hand made value.",
+      "signal": "surviving_mutant",
+      "scope": "wiring",
+      "status": "candidate",
+      "features": [
+        "exercise-toggle"
+      ],
+      "recurrence": 1,
+      "harmful": 0,
+      "evidence": [
+        "N5 N8 engine.ts:155 use-workout.ts:37 (wiring)"
+      ],
+      "created": "2026-12-08T02:00:27Z",
+      "last_seen": "2026-12-08T02:00:27Z"
+    },
+    {
+      "id": "L-091",
+      "key": "ac_gap::when a fix changes how a stored value is dated or validated search every writer of that stored key background warm ups included and apply it to all of them with one test per writer",
+      "text": "When a fix changes how a stored value is dated or validated, search every writer of that stored key (background warm-ups included) and apply it to all of them, with one test per writer",
+      "signal": "ac_gap",
+      "scope": "offline-cache",
+      "status": "candidate",
+      "features": [
+        "exercise-toggle"
+      ],
+      "recurrence": 1,
+      "harmful": 0,
+      "evidence": [
+        "T1 (offline-cache)"
+      ],
+      "created": "2026-12-08T02:19:35Z",
+      "last_seen": "2026-12-08T02:19:35Z"
+    },
+    {
+      "id": "L-092",
+      "key": "surviving_mutant::a test for a guard on queued items must run the queue to confirmation and assert the final state because the pending status alone can hide the damage done to the stored row",
+      "text": "A test for a guard on queued items must run the queue to confirmation and assert the final state, because the pending status alone can hide the damage done to the stored row",
+      "signal": "surviving_mutant",
+      "scope": "offline-queue",
+      "status": "candidate",
+      "features": [
+        "exercise-toggle"
+      ],
+      "recurrence": 1,
+      "harmful": 0,
+      "evidence": [
+        "N3 (offline-queue)"
+      ],
+      "created": "2026-12-08T02:19:35Z",
+      "last_seen": "2026-12-08T02:19:35Z"
     }
   ]
 }
