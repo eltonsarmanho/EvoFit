@@ -9,6 +9,8 @@ export type WeekDay = {
   state: WeekDayState;
   /** Only on `today`: it has a training. */
   planned?: true;
+  /** Only on `done`: it is today. */
+  current?: true;
 };
 
 export type WeekSummary = {
@@ -58,7 +60,7 @@ export function weekSummary({
 }): WeekSummary {
   const planned = new Set(scheduled);
   const week = days.map((date): WeekDay => {
-    if (done?.has(date)) return { date, state: 'done' };
+    if (done?.has(date)) return date === today ? { date, state: 'done', current: true } : { date, state: 'done' };
     if (date === today) return planned.has(date) ? { date, state: 'today', planned: true } : { date, state: 'today' };
     if (!planned.has(date)) return { date, state: 'free' };
     if (date > today || !done) return { date, state: 'scheduled' };

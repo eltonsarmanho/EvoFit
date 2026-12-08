@@ -58,27 +58,40 @@ describe('HOME-08: markers and summary', () => {
   });
 });
 
-describe('HOME-08: today is filled only with a training', () => {
-  const circle = (label: RegExp) => {
-    const day = screen.getByLabelText(label);
-    const view = day.children[1] as unknown as { props: { style: unknown } };
-    return StyleSheet.flatten(view.props.style as never) as { backgroundColor?: string; borderColor?: string };
-  };
+describe('HOME-08: today is bold, the blue circle is a scheduled training', () => {
+  const style = (node: unknown) => StyleSheet.flatten((node as { props: { style: never } }).props.style) as Record<string, string>;
+  const day = (label: RegExp) => screen.getByLabelText(label);
+  const circle = (label: RegExp) => style(day(label).children[1]);
+  const weight = (label: RegExp) => style(day(label).children[0]).fontWeight;
   const today = /^quarta-feira, 9 de dezembro: /;
+  const friday = /^sexta-feira, 11 de dezembro: /;
 
-  it('without a training it keeps only the outline', async () => {
+  it('today without a training is only bold, with no circle', async () => {
     await show(summary(['2026-12-11'], []));
 
-    expect(screen.getByLabelText('quarta-feira, 9 de dezembro: hoje, sem treino')).toBeTruthy();
-    expect(circle(today).backgroundColor).toBe('transparent');
-    expect(circle(today).borderColor).not.toBe('transparent');
+    expect(circle(today)).toMatchObject({ backgroundColor: 'transparent', borderColor: 'transparent' });
+    expect(weight(today)).toBe('700');
+    expect(style(screen.getByText('9')).fontWeight).toBe('700');
+    expect(weight(friday)).toBe('400');
+    expect(style(screen.getByText('11')).fontWeight).toBe('400');
   });
 
-  it('with a training it is filled', async () => {
-    await show(summary(['2026-12-09'], []));
+  it('today with a training has the same circle as any scheduled day, and bold text', async () => {
+    await show(summary(['2026-12-09', '2026-12-11'], []));
 
     expect(screen.getByLabelText('quarta-feira, 9 de dezembro: hoje, treino agendado')).toBeTruthy();
+    expect(circle(today)).toMatchObject({ backgroundColor: 'transparent', borderColor: circle(friday).borderColor });
+    expect(circle(today).borderColor).not.toBe('transparent');
+    expect(style(screen.getByText('9')).fontWeight).toBe('700');
+  });
+
+  it('a concluded today is filled with the check, and its weekday stays bold', async () => {
+    await show(summary(['2026-12-09'], ['2026-12-09']));
+
+    expect(screen.getByLabelText('quarta-feira, 9 de dezembro: hoje, treino concluído')).toBeTruthy();
     expect(circle(today).backgroundColor).toBe(circle(today).borderColor);
+    expect(screen.getByTestId('week-check', { includeHiddenElements: true })).toBeTruthy();
+    expect(weight(today)).toBe('700');
   });
 });
 

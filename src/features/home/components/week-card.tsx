@@ -56,17 +56,20 @@ export function WeekCard({ status, week, onRetry }: WeekCardProps) {
       <>
         <Text style={[typography.body, { color: colors.text }]}>{summaryText(week)}</Text>
         <View style={[styles.markers, { gap: spacing.xs }]}>
-          {week.days.map(({ date, state, planned }, index) => {
-            // Today without a training keeps only the outline, so it does not look scheduled.
-            const filled = state === 'done' || planned === true;
+          {week.days.map(({ date, state, planned, current }, index) => {
+            // Today is told only by bold text. The blue circle means a scheduled training.
+            const isToday = state === 'today' || current === true;
+            const bare = state === 'free' || (state === 'today' && !planned);
             const tone = state === 'done' ? colors.success : state === 'missed' ? colors.danger : colors.primary;
             return (
               <View
                 key={date}
                 accessible
-                accessibilityLabel={`${shortDate(date)}: ${planned ? 'hoje, treino agendado' : STATE_LABEL[state]}`}
+                accessibilityLabel={`${shortDate(date)}: ${planned ? 'hoje, treino agendado' : `${current ? 'hoje, ' : ''}${STATE_LABEL[state]}`}`}
                 style={[styles.marker, { gap: spacing.xs }]}>
-                <Text style={[typography.caption, { color: colors.textMuted }]}>{INITIALS[index]}</Text>
+                <Text style={[typography.caption, { color: isToday ? colors.text : colors.textMuted, fontWeight: isToday ? '700' : '400' }]}>
+                  {INITIALS[index]}
+                </Text>
                 <View
                   style={[
                     styles.circle,
@@ -74,8 +77,8 @@ export function WeekCard({ status, week, onRetry }: WeekCardProps) {
                       width: '100%',
                       maxWidth: circle,
                       aspectRatio: 1,
-                      backgroundColor: filled ? tone : 'transparent',
-                      borderColor: state === 'free' ? 'transparent' : tone,
+                      backgroundColor: state === 'done' ? tone : 'transparent',
+                      borderColor: bare ? 'transparent' : tone,
                       borderRadius: radius.pill,
                     },
                   ]}>
@@ -89,7 +92,7 @@ export function WeekCard({ status, week, onRetry }: WeekCardProps) {
                     <Text
                       style={[
                         typography.caption,
-                        { color: filled ? colors.onPrimary : state === 'free' ? colors.textMuted : colors.text, fontWeight: state === 'today' ? '700' : '400' },
+                        { color: state === 'free' ? colors.textMuted : colors.text, fontWeight: isToday ? '700' : '400' },
                       ]}>
                       {Number(date.slice(8, 10))}
                     </Text>
