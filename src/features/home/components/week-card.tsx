@@ -20,7 +20,7 @@ const STATE_LABEL: Record<WeekDayState, string> = {
   scheduled: 'treino agendado',
   incomplete: 'treino incompleto',
   missed: 'treino perdido',
-  today: 'hoje',
+  today: 'hoje, sem treino',
   free: 'sem treino',
 };
 
@@ -56,14 +56,15 @@ export function WeekCard({ status, week, onRetry }: WeekCardProps) {
       <>
         <Text style={[typography.body, { color: colors.text }]}>{summaryText(week)}</Text>
         <View style={[styles.markers, { gap: spacing.xs }]}>
-          {week.days.map(({ date, state }, index) => {
-            const filled = state === 'done' || state === 'today';
+          {week.days.map(({ date, state, planned }, index) => {
+            // Today without a training keeps only the outline, so it does not look scheduled.
+            const filled = state === 'done' || planned === true;
             const tone = state === 'done' ? colors.success : state === 'missed' ? colors.danger : colors.primary;
             return (
               <View
                 key={date}
                 accessible
-                accessibilityLabel={`${shortDate(date)}: ${STATE_LABEL[state]}`}
+                accessibilityLabel={`${shortDate(date)}: ${planned ? 'hoje, treino agendado' : STATE_LABEL[state]}`}
                 style={[styles.marker, { gap: spacing.xs }]}>
                 <Text style={[typography.caption, { color: colors.textMuted }]}>{INITIALS[index]}</Text>
                 <View
@@ -88,7 +89,7 @@ export function WeekCard({ status, week, onRetry }: WeekCardProps) {
                     <Text
                       style={[
                         typography.caption,
-                        { color: state === 'today' ? colors.onPrimary : state === 'free' ? colors.textMuted : colors.text, fontWeight: state === 'today' ? '700' : '400' },
+                        { color: filled ? colors.onPrimary : state === 'free' ? colors.textMuted : colors.text, fontWeight: state === 'today' ? '700' : '400' },
                       ]}>
                       {Number(date.slice(8, 10))}
                     </Text>

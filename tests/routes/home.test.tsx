@@ -177,7 +177,7 @@ describe('HOME-02, HOME-08, HOME-12, HOME-17, HOME-19: the Início', () => {
     expect(screen.getByRole('header', { name: 'Treino de hoje' })).toBeTruthy();
     expect(screen.getByText('Treino B')).toBeTruthy();
     expect(await screen.findByText('2 de 4 treinos')).toBeTruthy();
-    expect(screen.getByLabelText('sexta-feira, 4 de dezembro: hoje')).toBeTruthy();
+    expect(screen.getByLabelText(/^sexta-feira, 4 de dezembro: hoje, /)).toBeTruthy();
     expect(screen.getByLabelText('segunda-feira, 30 de novembro: treino concluído')).toBeTruthy();
     expect(screen.getByLabelText('sábado, 5 de dezembro: treino agendado')).toBeTruthy();
     expect(screen.getByRole('button', { name: 'quarta-feira, 2 de dezembro, Treino A' })).toBeTruthy();
@@ -411,7 +411,7 @@ describe('HOME-16: focus and the clock', () => {
     jest.setSystemTime(new Date(2026, 11, 5, 8, 0, 0));
     await act(async () => listeners.forEach((listener) => listener('active')));
 
-    expect(await screen.findByLabelText('sábado, 5 de dezembro: hoje')).toBeTruthy();
+    expect(await screen.findByLabelText(/^sábado, 5 de dezembro: hoje, /)).toBeTruthy();
     expect(screen.getAllByText('Treino A')).toHaveLength(3); // the card of today and the two recent workouts
     expect(screen.queryByText('Treino B')).toBeNull();
     expect(screen.getByRole('button', { name: 'Começar treino' })).toBeTruthy();

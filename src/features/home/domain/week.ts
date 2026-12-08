@@ -4,7 +4,12 @@ import { addDaysIso } from '@/features/training/domain/dates';
 /** `done` concluded, `scheduled` still to come, `incomplete` past with part of it registered, `missed` past with nothing, `today`, `free`. */
 export type WeekDayState = 'done' | 'scheduled' | 'incomplete' | 'missed' | 'today' | 'free';
 
-export type WeekDay = { date: string; state: WeekDayState };
+export type WeekDay = {
+  date: string;
+  state: WeekDayState;
+  /** Only on `today`: it has a training. */
+  planned?: true;
+};
 
 export type WeekSummary = {
   days: WeekDay[];
@@ -54,7 +59,7 @@ export function weekSummary({
   const planned = new Set(scheduled);
   const week = days.map((date): WeekDay => {
     if (done?.has(date)) return { date, state: 'done' };
-    if (date === today) return { date, state: 'today' };
+    if (date === today) return planned.has(date) ? { date, state: 'today', planned: true } : { date, state: 'today' };
     if (!planned.has(date)) return { date, state: 'free' };
     if (date > today || !done) return { date, state: 'scheduled' };
     return { date, state: started.has(date) ? 'incomplete' : 'missed' };

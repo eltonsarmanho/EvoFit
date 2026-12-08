@@ -1,4 +1,5 @@
 import { fireEvent, render, screen } from '@testing-library/react-native';
+import { StyleSheet } from 'react-native';
 
 import { WeekCard } from '@/features/home/components/week-card';
 import { weekDays, weekSummary } from '@/features/home/domain/week';
@@ -39,7 +40,7 @@ describe('HOME-08: markers and summary', () => {
     expect(screen.getByLabelText('domingo, 6 de dezembro: sem treino')).toBeTruthy();
     expect(screen.getByLabelText('segunda-feira, 7 de dezembro: treino concluído')).toBeTruthy();
     expect(screen.getByLabelText('terça-feira, 8 de dezembro: treino perdido')).toBeTruthy();
-    expect(screen.getByLabelText('quarta-feira, 9 de dezembro: hoje')).toBeTruthy();
+    expect(screen.getByLabelText('quarta-feira, 9 de dezembro: hoje, sem treino')).toBeTruthy();
     expect(screen.getByLabelText('quinta-feira, 10 de dezembro: sem treino')).toBeTruthy();
     expect(screen.getByLabelText('sexta-feira, 11 de dezembro: treino agendado')).toBeTruthy();
     expect(screen.getByLabelText('sábado, 12 de dezembro: sem treino')).toBeTruthy();
@@ -54,6 +55,30 @@ describe('HOME-08: markers and summary', () => {
     expect(screen.queryByText('8')).toBeNull(); // missed: the cross replaces the number
     expect(screen.getByText('9')).toBeTruthy();
     expect(screen.getByText('11')).toBeTruthy();
+  });
+});
+
+describe('HOME-08: today is filled only with a training', () => {
+  const circle = (label: RegExp) => {
+    const day = screen.getByLabelText(label);
+    const view = day.children[1] as unknown as { props: { style: unknown } };
+    return StyleSheet.flatten(view.props.style as never) as { backgroundColor?: string; borderColor?: string };
+  };
+  const today = /^quarta-feira, 9 de dezembro: /;
+
+  it('without a training it keeps only the outline', async () => {
+    await show(summary(['2026-12-11'], []));
+
+    expect(screen.getByLabelText('quarta-feira, 9 de dezembro: hoje, sem treino')).toBeTruthy();
+    expect(circle(today).backgroundColor).toBe('transparent');
+    expect(circle(today).borderColor).not.toBe('transparent');
+  });
+
+  it('with a training it is filled', async () => {
+    await show(summary(['2026-12-09'], []));
+
+    expect(screen.getByLabelText('quarta-feira, 9 de dezembro: hoje, treino agendado')).toBeTruthy();
+    expect(circle(today).backgroundColor).toBe(circle(today).borderColor);
   });
 });
 
