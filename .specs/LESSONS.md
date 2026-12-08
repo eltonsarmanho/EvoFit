@@ -624,6 +624,42 @@ Seen once or not yet corroborated. Tracked, not trusted.
 - evidence: A4 training-detail.tsx:48 (ui)
 - last seen: 2026-12-08T03:17:45Z
 
+### L-103 - When a new training kind has no exercise rows, make every rule derived from rows read its own record too
+- signal: `ac_gap` · recurrence: 1 feature(s) · scope: `diary` · harmful: 0
+- features: free-training
+- evidence: FREE-15 G1 src/features/diary/domain/removal.ts:32 (diary)
+- last seen: 2026-12-08T14:15:42Z
+
+### L-104 - Derive pending from the outbox row, never from draft versions, because the queue version restarts after a confirmed send
+- signal: `ac_gap` · recurrence: 1 feature(s) · scope: `outbox` · harmful: 0
+- features: free-training
+- evidence: FREE-10 G2 src/features/diary/use-day-detail.ts:129 (outbox)
+- last seen: 2026-12-08T14:15:42Z
+
+### L-105 - After a local write, invalidate every query that reads drafts, since the outbox notifies nothing while offline
+- signal: `ac_gap` · recurrence: 1 feature(s) · scope: `outbox` · harmful: 0
+- features: free-training
+- evidence: FREE-10 G3 src/features/free-training/use-free-workout.ts:46 (outbox)
+- last seen: 2026-12-08T14:15:42Z
+
+### L-106 - Test device records through the screen that writes them and then the screens that read them, not only with seeded rows
+- signal: `surviving_mutant` · recurrence: 1 feature(s) · scope: `tests` · harmful: 0
+- features: free-training
+- evidence: M08 M02 M17 free-training (tests)
+- last seen: 2026-12-08T14:15:42Z
+
+### L-107 - Exercise every action named in a test title, including retry after a refused send
+- signal: `surviving_mutant` · recurrence: 1 feature(s) · scope: `tests` · harmful: 0
+- features: free-training
+- evidence: M07 free-training (tests)
+- last seen: 2026-12-08T14:15:42Z
+
+### L-108 - When a criterion quotes UI text for more than one screen, say which text each screen shows
+- signal: `spec_precision_gap` · recurrence: 1 feature(s) · scope: `spec` · harmful: 0
+- features: free-training
+- evidence: FREE-03 (spec)
+- last seen: 2026-12-08T14:15:42Z
+
 ## Quarantined (failed when applied - ignore)
 
 A confirmed lesson that recurred alongside failure. Kept for the maintainer to review.

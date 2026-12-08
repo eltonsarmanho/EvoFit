@@ -3,7 +3,7 @@
   "promote_threshold": 2,
   "window_days": 45,
   "quarantine_threshold": 2,
-  "next_id": 103,
+  "next_id": 109,
   "lessons": [
     {
       "id": "L-001",
@@ -1842,6 +1842,114 @@
       ],
       "created": "2026-12-08T03:17:45Z",
       "last_seen": "2026-12-08T03:17:45Z"
+    },
+    {
+      "id": "L-103",
+      "key": "ac_gap::when a new training kind has no exercise rows make every rule derived from rows read its own record too",
+      "text": "When a new training kind has no exercise rows, make every rule derived from rows read its own record too",
+      "signal": "ac_gap",
+      "scope": "diary",
+      "status": "candidate",
+      "features": [
+        "free-training"
+      ],
+      "recurrence": 1,
+      "harmful": 0,
+      "evidence": [
+        "FREE-15 G1 src/features/diary/domain/removal.ts:32 (diary)"
+      ],
+      "created": "2026-12-08T14:15:42Z",
+      "last_seen": "2026-12-08T14:15:42Z"
+    },
+    {
+      "id": "L-104",
+      "key": "ac_gap::derive pending from the outbox row never from draft versions because the queue version restarts after a confirmed send",
+      "text": "Derive pending from the outbox row, never from draft versions, because the queue version restarts after a confirmed send",
+      "signal": "ac_gap",
+      "scope": "outbox",
+      "status": "candidate",
+      "features": [
+        "free-training"
+      ],
+      "recurrence": 1,
+      "harmful": 0,
+      "evidence": [
+        "FREE-10 G2 src/features/diary/use-day-detail.ts:129 (outbox)"
+      ],
+      "created": "2026-12-08T14:15:42Z",
+      "last_seen": "2026-12-08T14:15:42Z"
+    },
+    {
+      "id": "L-105",
+      "key": "ac_gap::after a local write invalidate every query that reads drafts since the outbox notifies nothing while offline",
+      "text": "After a local write, invalidate every query that reads drafts, since the outbox notifies nothing while offline",
+      "signal": "ac_gap",
+      "scope": "outbox",
+      "status": "candidate",
+      "features": [
+        "free-training"
+      ],
+      "recurrence": 1,
+      "harmful": 0,
+      "evidence": [
+        "FREE-10 G3 src/features/free-training/use-free-workout.ts:46 (outbox)"
+      ],
+      "created": "2026-12-08T14:15:42Z",
+      "last_seen": "2026-12-08T14:15:42Z"
+    },
+    {
+      "id": "L-106",
+      "key": "surviving_mutant::test device records through the screen that writes them and then the screens that read them not only with seeded rows",
+      "text": "Test device records through the screen that writes them and then the screens that read them, not only with seeded rows",
+      "signal": "surviving_mutant",
+      "scope": "tests",
+      "status": "candidate",
+      "features": [
+        "free-training"
+      ],
+      "recurrence": 1,
+      "harmful": 0,
+      "evidence": [
+        "M08 M02 M17 free-training (tests)"
+      ],
+      "created": "2026-12-08T14:15:42Z",
+      "last_seen": "2026-12-08T14:15:42Z"
+    },
+    {
+      "id": "L-107",
+      "key": "surviving_mutant::exercise every action named in a test title including retry after a refused send",
+      "text": "Exercise every action named in a test title, including retry after a refused send",
+      "signal": "surviving_mutant",
+      "scope": "tests",
+      "status": "candidate",
+      "features": [
+        "free-training"
+      ],
+      "recurrence": 1,
+      "harmful": 0,
+      "evidence": [
+        "M07 free-training (tests)"
+      ],
+      "created": "2026-12-08T14:15:42Z",
+      "last_seen": "2026-12-08T14:15:42Z"
+    },
+    {
+      "id": "L-108",
+      "key": "spec_precision_gap::when a criterion quotes ui text for more than one screen say which text each screen shows",
+      "text": "When a criterion quotes UI text for more than one screen, say which text each screen shows",
+      "signal": "spec_precision_gap",
+      "scope": "spec",
+      "status": "candidate",
+      "features": [
+        "free-training"
+      ],
+      "recurrence": 1,
+      "harmful": 0,
+      "evidence": [
+        "FREE-03 (spec)"
+      ],
+      "created": "2026-12-08T14:15:42Z",
+      "last_seen": "2026-12-08T14:15:42Z"
     }
   ]
 }

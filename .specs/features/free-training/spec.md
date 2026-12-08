@@ -56,7 +56,7 @@ O aluno só registra os treinos que o professor prescreveu. Num dia em que quer 
 
 1. WHERE um ciclo está ativo the system SHALL exibir o cartão "Treino Livre" depois dos treinos do ciclo, mesmo que o ciclo não tenha treinos, sem nível e sem contagem de exercícios.  <!-- FREE-01 -->
 2. The system SHALL agendar e remover o Treino Livre com o mesmo seletor de datas, as mesmas marcas de data ocupada e a mesma regra de um treino por data dos treinos do ciclo.  <!-- FREE-02 -->
-3. WHEN o Treino Livre está agendado para hoje THEN the system SHALL exibir "Agendado para hoje" no cartão e na Início, e o toque SHALL abrir o registro.  <!-- FREE-03 -->
+3. WHEN o Treino Livre está agendado para hoje THEN the system SHALL exibir "Agendado para hoje" no cartão e mostrá-lo na Início como o treino de hoje, e o toque em qualquer um SHALL abrir o registro.  <!-- FREE-03 -->
 4. IF o servidor não oferece o Treino Livre THEN the system SHALL NOT exibir o cartão.  <!-- FREE-04 -->
 
 **Independent Test**: agendar o Treino Livre para hoje e ver o círculo azul na Semana e a data ocupada nos outros treinos.
