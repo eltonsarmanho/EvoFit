@@ -419,6 +419,7 @@ describe('ONE-05, ONE-06: what is said after asking', () => {
 
     await rerender(view(mine));
     expect(screen.queryByText(/já está agendado/)).toBeNull();
+    await choose(); // a tap on the date while sending changes nothing
     await act(async () => release());
 
     expect(await screen.findByText('Treino agendado.')).toBeTruthy();

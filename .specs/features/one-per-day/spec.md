@@ -47,7 +47,7 @@ Agendar um segundo treino numa data apagava o primeiro, sem nenhum aviso.
 3. WHEN o aluno escolhe uma data ocupada por outro treino THEN the system SHALL exibir "Já há um treino em dd/mm: <nome>.", "Para agendar aqui, remova antes esse agendamento." e "Ver <nome>", que abre esse treino, e SHALL desligar "Agendar".  <!-- ONE-03 -->
 4. IF esse outro treino já tem registros THEN the system SHALL dizer "Ele já tem registros e não pode ser removido." sem o botão "Ver <nome>".  <!-- ONE-04 -->
 5. WHEN o aluno escolhe uma data em que o próprio treino já está agendado THEN the system SHALL exibir "Este treino já está agendado em dd/mm." e desligar "Agendar".  <!-- ONE-05 -->
-6. IF o servidor responde 409 THEN the system SHALL exibir "Já há um treino nesta data. Veja o dia no Diário." e recarregar os agendamentos.  <!-- ONE-06 -->
+6. IF o servidor responde 409 THEN the system SHALL recarregar os agendamentos e exibir o aviso de ONE-03, ou "Já há um treino nesta data. Veja o dia no Diário." quando a recarga não marca a data.  <!-- ONE-06 -->
 7. WHERE o cartão é o do treino agendado para hoje the system SHALL oferecer "Ver agendamentos", que abre o detalhe, e o toque no restante do cartão SHALL continuar abrindo o treino.  <!-- ONE-07 -->
 
 **Independent Test**: agendar o Treino A em 09/12, abrir o Treino B e ver 09/12 marcada com "Treino A" e "Agendar" desligado.
@@ -80,13 +80,13 @@ Agendar um segundo treino numa data apagava o primeiro, sem nenhum aviso.
 
 | Requirement ID | Story | Phase | Status |
 | -------------- | ----- | ----- | ------ |
-| ONE-01 | P1: Um por dia | Execute | Implementado |
-| ONE-02 | P1: Um por dia | Execute | Implementado |
-| ONE-03 | P1: Um por dia | Execute | Implementado |
-| ONE-04 | P1: Um por dia | Execute | Implementado |
-| ONE-05 | P1: Um por dia | Execute | Implementado |
-| ONE-06 | P1: Um por dia | Execute | Implementado |
-| ONE-07 | P1: Um por dia | Execute | Implementado |
+| ONE-01 | P1: Um por dia | Execute | Verificado |
+| ONE-02 | P1: Um por dia | Execute | Verificado |
+| ONE-03 | P1: Um por dia | Execute | Verificado |
+| ONE-04 | P1: Um por dia | Execute | Verificado |
+| ONE-05 | P1: Um por dia | Execute | Verificado |
+| ONE-06 | P1: Um por dia | Execute | Verificado |
+| ONE-07 | P1: Um por dia | Execute | Verificado |
 
 **Coverage:** 7 total, tarefas implícitas, uma por commit
 

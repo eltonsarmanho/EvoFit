@@ -56,6 +56,8 @@ export function TrainingDetail({ cycle, training, cycles, onOpenTraining, onExec
   const taken = !holder ? null : own ? `Este treino já está agendado em ${day}.` : `Já há um treino em ${day}: ${holder.name}.`;
 
   const choose = (next: string) => {
+    // The request in flight is about the chosen date.
+    if (isPending) return;
     setDate(next);
     setAttempted(null);
     setError(null);

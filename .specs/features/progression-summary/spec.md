@@ -84,16 +84,16 @@ A Progressão lista todas as datas de cada exercício, e o aluno precisa fazer a
 
 | Requirement ID | Story | Phase | Status |
 | -------------- | ----- | ----- | ------ |
-| PROG-01 | P1: Evolução | Execute | Implementado |
-| PROG-02 | P1: Evolução | Execute | Implementado |
-| PROG-03 | P1: Evolução | Execute | Implementado |
-| PROG-04 | P1: Evolução | Execute | Implementado |
-| PROG-05 | P1: Evolução | Execute | Implementado |
-| PROG-06 | P1: Evolução | Execute | Implementado |
-| PROG-07 | P1: Evolução | Execute | Implementado |
-| PROG-08 | P1: Evolução | Execute | Implementado |
-| PROG-09 | P1: Evolução | Execute | Implementado |
-| PROG-10 | P1: Evolução | Execute | Implementado |
+| PROG-01 | P1: Evolução | Execute | Verificado |
+| PROG-02 | P1: Evolução | Execute | Verificado |
+| PROG-03 | P1: Evolução | Execute | Verificado |
+| PROG-04 | P1: Evolução | Execute | Verificado |
+| PROG-05 | P1: Evolução | Execute | Verificado |
+| PROG-06 | P1: Evolução | Execute | Verificado |
+| PROG-07 | P1: Evolução | Execute | Verificado |
+| PROG-08 | P1: Evolução | Execute | Verificado |
+| PROG-09 | P1: Evolução | Execute | Verificado |
+| PROG-10 | P1: Evolução | Execute | Verificado |
 
 **Coverage:** 10 total, tarefas implícitas, uma por commit
 
