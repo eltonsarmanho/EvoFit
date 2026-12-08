@@ -6,7 +6,7 @@ import { useTheme } from '@/theme/use-theme';
 
 type ExerciseLoadRowProps = { name: string; load: DayLoad };
 
-/** The load of one exercise of the day: registered, pending (device draft) or none (DIARY-16..19). */
+/** One exercise of the day with its registered or pending (device draft) load, or only its name (DIARY-16..19). */
 export function ExerciseLoadRow({ name, load }: ExerciseLoadRowProps) {
   const { colors, spacing, typography } = useTheme();
   const bodyweight = load.kind !== 'none' && load.kind !== 'unknown' && load.text === 'Peso corporal';
@@ -25,9 +25,6 @@ export function ExerciseLoadRow({ name, load }: ExerciseLoadRowProps) {
           <Text style={[typography.body, { color: colors.text }]}>{load.text}</Text>
           <StatusBadge status="pending" />
         </>
-      ) : null}
-      {load.kind === 'none' ? (
-        <Text style={[typography.body, { color: colors.textMuted }]}>Sem carga registrada</Text>
       ) : null}
       {sets !== null ? (
         <Text style={[typography.caption, { color: colors.textMuted }]}>{`${sets} séries`}</Text>

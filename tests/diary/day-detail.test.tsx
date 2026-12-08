@@ -67,7 +67,7 @@ describe('DIARY-15..18: workout and loads', () => {
     expect(screen.getByText('quarta-feira, 2 de dezembro de 2026')).toBeTruthy();
     expect(screen.getByText('Treino A')).toBeTruthy();
     expect(screen.getByText('Carga registrada: 40-45kg')).toBeTruthy();
-    expect(screen.getByText('Sem carga registrada')).toBeTruthy();
+    expect(screen.queryByText('Sem carga registrada')).toBeNull();
     expect(screen.getAllByText(/^(Supino|Remada)$/).map((node) => node.props.children)).toEqual(['Supino', 'Remada']);
   });
 

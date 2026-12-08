@@ -162,7 +162,7 @@ describe('DIARY-15..23: the day', () => {
     expect(await screen.findByText('quarta-feira, 2 de dezembro de 2026')).toBeTruthy();
     expect(await screen.findByText('Carga registrada: 40-45kg')).toBeTruthy();
     expect(screen.getByText('Treino A')).toBeTruthy();
-    expect(screen.getByText('Sem carga registrada')).toBeTruthy();
+    expect(screen.queryByText('Sem carga registrada')).toBeNull();
     expect(screen.getAllByText(/^(Supino|Remada)$/).map((node) => node.props.children)).toEqual(['Supino', 'Remada']);
     expect(screen.queryByText('88kg', { exact: false })).toBeNull();
     expect(screen.queryByText('77kg', { exact: false })).toBeNull();

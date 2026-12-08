@@ -41,11 +41,11 @@ describe('DIARY-19: pending draft', () => {
 });
 
 describe('DIARY-17, DIARY-18, DIARY-24: no load', () => {
-  it('shows "Sem carga registrada" for none, with no load text', async () => {
+  it('shows only the name for none', async () => {
     await render(<ExerciseLoadRow name="Remada" load={{ kind: 'none' }} />);
 
-    expect(screen.getByText('Sem carga registrada')).toBeTruthy();
-    expect(screen.queryByText(/^Carga registrada/)).toBeNull();
+    expect(screen.getByText('Remada')).toBeTruthy();
+    expect(screen.queryByText(/carga/i)).toBeNull();
   });
 
   it('shows only the name when the load is unknown (the executions failed to load)', async () => {
