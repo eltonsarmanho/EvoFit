@@ -2,8 +2,8 @@
 
 **Date**: 2026-12-07
 **Spec**: `.specs/features/session-load/spec.md`
-**Diff range**: app `8ec56c5..9928881` (correções da rodada 3 em `9c2d8a5..9928881`), servidor (repositório privado) `e9df7ecd..4cd1ca40`
-**Rodada**: 3 de 3
+**Diff range**: app `8ec56c5..adb78f7` (correções após a rodada 3 em `663f4b0..adb78f7`), servidor (repositório privado) `e9df7ecd..4cd1ca40`
+**Rodada**: confirmação após a rodada 3, pedida pelo responsável
 **Verifier**: sub-agente independente (autor diferente do verificador)
 
 **Verdict: PASS**
@@ -32,7 +32,7 @@ Não há `tasks.md`. Commit `8485e8a` no app e um no servidor, entregues.
 - **G1** (contrato de `recorded` sem teste): corrigido.
 - **G2, baixa, aberto.** Um rascunho nunca concluído criado pela versão anterior guarda o peso do professor. Com uma leitura do dia mais nova sem registro, o valor digitado ou preenchido é mantido.
 - **G3** (rascunho vence o registro feito em outro lugar): corrigido para rascunho não concluído. Um rascunho já concluído mantém a própria carga mesmo que o site a corrija depois.
-- **G4, baixa, tratada em exercise-toggle.** "Descartar" já não mostra a carga da última sessão como salva: mostra o registro lido ou vazio até a releitura (T2 em `.specs/features/exercise-toggle/validation.md`).
+- **G4, baixa, tratada em exercise-toggle.** "Descartar" já não mostra a carga da última sessão como salva: mostra o registro lido ou vazio, e nada é salvo até a releitura (T2 corrigido, em `.specs/features/exercise-toggle/validation.md`).
 - **Observação.** O diário do site passa a mostrar "última sessão" também depois do registro do dia.
 
 ## Compatibilidade e ordem de publicação
@@ -50,7 +50,7 @@ Cópia descartável. `git status --porcelain` dos dois repositórios igual ao in
 | S1, S2, S5, S8 | servidor | registro, última sessão, compatibilidade, ciclo (rodada 1) | mortos |
 | L3 | `exercise-card.tsx:109` (código anterior ao diff) | esconde a última sessão após o registro | sobreviveu, fora do código novo |
 
-L3 e L5 foram repetidos nesta rodada. Os demais ficam como na rodada 2, porque o código deles não mudou.
+Nesta confirmação, N20 e N21 (valores do card após descartar) foram repetidos e morrem. Os demais ficam como na rodada 2, porque o código deles não mudou.
 
 **Sensor depth**: ampliado
 **Result**: 9 de 9 mutantes do código novo mortos - PASS
@@ -61,8 +61,8 @@ Mudança mínima, regra em uma função pura, sem recalcular regra do servidor.
 
 ## Gate Check
 
-- App: `npm run typecheck && npm run lint && npm test`, 173 suítes e 2958 testes passaram (antes da feature 2873, mais 85).
-- Servidor (sem mudança nesta rodada): pytest da suíte completa, 436 testes e 42 subtestes passaram (antes 423, mais 13).
+- App: `npm run typecheck && npm run lint && npm test`, 173 suítes e 2963 testes passaram (antes da feature 2873, mais 90).
+- Servidor em `4cd1ca40` (sem mudança): pytest da suíte completa em cópia descartável, 436 testes e 42 subtestes passaram. Há trabalho posterior e alheio a estas features no repositório do servidor, não verificado aqui.
 - Nenhum teste pulado.
 
 ## Fix Plans

@@ -564,6 +564,12 @@ Seen once or not yet corroborated. Tracked, not trusted.
 - evidence: N3 (offline-queue)
 - last seen: 2026-12-08T02:19:35Z
 
+### L-093 - When a new waiting state blocks an action, test every transition that must release it (each kind of read answer and undo) and that its message goes away, not only that it blocks
+- signal: `surviving_mutant` · recurrence: 1 feature(s) · scope: `offline-state` · harmful: 0
+- features: exercise-toggle
+- evidence: V5 (offline-state)
+- last seen: 2026-12-08T02:31:39Z
+
 ## Quarantined (failed when applied - ignore)
 
 A confirmed lesson that recurred alongside failure. Kept for the maintainer to review.

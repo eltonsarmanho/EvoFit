@@ -107,22 +107,22 @@ O aluno não consegue desfazer um "Concluir exercício" tocado por engano. E o �
 
 | Requirement ID | Story | Phase | Status |
 | -------------- | ----- | ----- | ------ |
-| TOG-01 | P1: Marcar | Execute | Implementado |
-| TOG-02 | P1: Marcar | Execute | Implementado |
-| TOG-03 | P1: Marcar | Execute | Implementado |
-| TOG-04 | P1: Marcar | Execute | Implementado |
-| TOG-05 | P1: Marcar | Execute | Implementado |
-| TOG-06 | P1: Marcar | Execute | Implementado |
-| TOG-07 | P1: Marcar | Execute | Implementado |
-| TOG-08 | P1: Marcar | Execute | Implementado |
-| TOG-09 | P1: Marcar | Execute | Implementado |
-| TOG-14 | P1: Marcar | Execute | Implementado |
-| TOG-15 | P1: Marcar | Execute | Implementado |
-| TOG-16 | P1: Marcar | Execute | Implementado |
-| TOG-10 | P1: Confirmar | Execute | Implementado |
-| TOG-11 | P1: Confirmar | Execute | Implementado |
-| TOG-12 | P1: Confirmar | Execute | Implementado |
-| TOG-13 | P1: Confirmar | Execute | Implementado |
+| TOG-01 | P1: Marcar | Execute | Verificado |
+| TOG-02 | P1: Marcar | Execute | Verificado |
+| TOG-03 | P1: Marcar | Execute | Verificado |
+| TOG-04 | P1: Marcar | Execute | Verificado |
+| TOG-05 | P1: Marcar | Execute | Verificado |
+| TOG-06 | P1: Marcar | Execute | Verificado |
+| TOG-07 | P1: Marcar | Execute | Verificado |
+| TOG-08 | P1: Marcar | Execute | Verificado |
+| TOG-09 | P1: Marcar | Execute | Verificado |
+| TOG-14 | P1: Marcar | Execute | Verificado |
+| TOG-15 | P1: Marcar | Execute | Verificado |
+| TOG-16 | P1: Marcar | Execute | Verificado |
+| TOG-10 | P1: Confirmar | Execute | Verificado |
+| TOG-11 | P1: Confirmar | Execute | Verificado |
+| TOG-12 | P1: Confirmar | Execute | Verificado |
+| TOG-13 | P1: Confirmar | Execute | Verificado |
 
 **Coverage:** 16 total, tarefas implícitas, uma por commit
 

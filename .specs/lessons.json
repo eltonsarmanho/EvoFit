@@ -3,7 +3,7 @@
   "promote_threshold": 2,
   "window_days": 45,
   "quarantine_threshold": 2,
-  "next_id": 93,
+  "next_id": 94,
   "lessons": [
     {
       "id": "L-001",
@@ -1662,6 +1662,24 @@
       ],
       "created": "2026-12-08T02:19:35Z",
       "last_seen": "2026-12-08T02:19:35Z"
+    },
+    {
+      "id": "L-093",
+      "key": "surviving_mutant::when a new waiting state blocks an action test every transition that must release it each kind of read answer and undo and that its message goes away not only that it blocks",
+      "text": "When a new waiting state blocks an action, test every transition that must release it (each kind of read answer and undo) and that its message goes away, not only that it blocks",
+      "signal": "surviving_mutant",
+      "scope": "offline-state",
+      "status": "candidate",
+      "features": [
+        "exercise-toggle"
+      ],
+      "recurrence": 1,
+      "harmful": 0,
+      "evidence": [
+        "V5 (offline-state)"
+      ],
+      "created": "2026-12-08T02:31:39Z",
+      "last_seen": "2026-12-08T02:31:39Z"
     }
   ]
 }

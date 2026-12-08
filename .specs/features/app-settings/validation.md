@@ -2,13 +2,13 @@
 
 **Date**: 2026-12-07
 **Spec**: `.specs/features/app-settings/spec.md`
-**Diff range**: app `8ec56c5..9928881` (correções da rodada 3 em `9c2d8a5..9928881`), servidor (repositório privado) `e9df7ecd..4cd1ca40`
-**Rodada**: 3 de 3
+**Diff range**: app `8ec56c5..adb78f7` (correções após a rodada 3 em `663f4b0..adb78f7`), servidor (repositório privado) `e9df7ecd..4cd1ca40`
+**Rodada**: confirmação após a rodada 3, pedida pelo responsável
 **Verifier**: sub-agente independente (autor diferente do verificador)
 
-**Verdict: FAIL**
+**Verdict: PASS**
 
-O achado e os 3 mutantes da rodada 2 foram resolvidos. O veredito se deve a 1 mutante sobre a correção nova (N27), e há um caso estreito em que uma escolha some da tela (S1). Esta foi a última das 3 rodadas, então a decisão de corrigir ou aceitar passa ao responsável.
+S1 e N27 foram corrigidos, e os mutantes sobre as correções morrem.
 
 ## Task Completion
 
@@ -27,7 +27,7 @@ Não há `tasks.md`. Um commit no app (`cb0dfe4`) e um no servidor, entregues.
 | CONF-07 | Ligada: conta como antes | `tests/training/exercise-card.test.tsx:177` | PASS |
 | CONF-08 | Aplica e grava só o campo mudado | `tests/settings/store.test.ts:108`, `:156`, `tests/api/settings-endpoints.test.ts:12`. Servidor: `test_a_write_keeps_the_fields_that_were_not_sent` | PASS |
 | CONF-09 | Falhou: guarda e reenvia ao reabrir | `tests/settings/store.test.ts:116`. `:225` mantém as duas escolhas não enviadas | PASS |
-| CONF-10 | Ao entrar usa o servidor, salvo não enviada | `tests/settings/store.test.ts:49`, `tests/routes/root-layout.test.tsx:123`. `:232` escolha não enviada vence o servidor, `:241` escolha durante a leitura mantém o outro campo. Duas escolhas durante a mesma leitura não têm teste (N27) | PASS, ver S1 |
+| CONF-10 | Ao entrar usa o servidor, salvo não enviada | `tests/settings/store.test.ts:49`, `tests/routes/root-layout.test.tsx:123`. `:232` escolha não enviada vence o servidor, `:241` escolha durante a leitura mantém o outro campo. `:267` duas escolhas durante a mesma leitura, `:282` escolha durante o reenvio | PASS |
 | CONF-11 | Ao sair volta a seguir o aparelho | `tests/settings/store.test.ts:140`, `tests/routes/root-layout.test.tsx:138` | PASS |
 
 ## Edge Cases
@@ -50,9 +50,9 @@ Não há `tasks.md`. Um commit no app (`cb0dfe4`) e um no servidor, entregues.
 | B4 escolha antiga de outro celular reenviada | reduzido ao campo mudado, como CONF-09 pede |
 | Rodada 2: escolha durante a leitura descartava a resposta inteira | corrigido, `tests/settings/store.test.ts:241` e reprodução repetida |
 
-## Achado da rodada 3
+## Achado da rodada 3 e situação
 
-- **S1, baixa.** `src/features/settings/store.ts:83` zera as escolhas recentes depois de reenviar a pendência. Cenário reproduzido: há uma escolha pendente, o app abre e a reenvia, o aluno toca em "Escuro" durante esse envio, e a leitura calculada antes do novo envio chega depois da confirmação dele. A tela e a cópia voltam ao tema antigo até o app voltar ao primeiro plano, com o servidor já correto. Correção: zerar antes de `await send()`.
+- **S1** (escolha sumia da tela durante o reenvio): corrigido, `tests/settings/store.test.ts:282`.
 
 ## Compatibilidade e ordem de publicação
 
@@ -62,22 +62,12 @@ Não há `tasks.md`. Um commit no app (`cb0dfe4`) e um no servidor, entregues.
 
 ## Discrimination Sensor
 
-Cópia descartável. `git status --porcelain` dos dois repositórios igual ao inicial depois da limpeza.
+Cópia descartável, removida depois. O repositório do app ficou igual ao inicial.
 
-| Mutante | Local | Falha injetada | Resultado |
-| ------- | ----- | -------------- | --------- |
-| M12, M13, M14 | `src/app/_layout.tsx` | ligação com a sessão e com a volta ao app | mortos |
-| M16, M17, M23 | `settings/store.ts` | ordem, resposta atrasada, pendência | mortos |
-| M26 | `endpoints/settings.ts` | gravação errada | morto |
-| M24 | `settings-section.tsx:50` | tocar no próprio controle da chave não grava | morto |
-| N12, N13, N14 | `settings/store.ts` | escolha não enviada perdida ou sobrescrita | mortos |
-| N26 | `settings/store.ts:83` | escolhas recentes nunca zeradas | morto |
-| N27 | `settings/store.ts:102` | guarda só a última escolha feita durante a leitura | **sobreviveu** |
-
-N27 não é equivalente: com duas escolhas durante uma leitura, a primeira volta ao valor antigo na tela. N11 (guarda de dono no envio) foi contado como equivalente, porque as pendências são zeradas na troca de aluno.
+N27 agora morre. N26 foi repetido sobre a ordem nova e morre. Novo: V1 (`store.ts:81`, volta a zerar as escolhas depois do reenvio), morto. Os demais mortos da rodada 3 (M12 a M14, M16, M17, M23, M24, M26, N12 a N14) ficam, porque o código deles não mudou. N11 segue contado como equivalente.
 
 **Sensor depth**: ampliado
-**Result**: 12 de 13 mortos - FAIL
+**Result**: 14 de 14 mortos - PASS
 
 ## Code Quality
 
@@ -85,14 +75,13 @@ Reusa o cache local por usuário e o controle segmentado. Endpoint e raiz agora 
 
 ## Gate Check
 
-- App: `npm run typecheck && npm run lint && npm test`, 173 suítes e 2958 testes passaram (antes da feature 2873, mais 85).
-- Servidor (sem mudança nesta rodada): pytest da suíte completa, 436 testes e 42 subtestes passaram (antes 423, mais 13).
+- App: `npm run typecheck && npm run lint && npm test`, 173 suítes e 2963 testes passaram (antes da feature 2873, mais 90).
+- Servidor em `4cd1ca40` (sem mudança): pytest da suíte completa em cópia descartável, 436 testes e 42 subtestes passaram. Há trabalho posterior e alheio a estas features no repositório do servidor, não verificado aqui.
 - Nenhum teste pulado.
 
 ## Fix Plans
 
-1. N27: teste com duas escolhas confirmadas enquanto a mesma leitura está a caminho.
-2. S1: zerar as escolhas recentes antes de reenviar a pendência, com teste.
+Nenhum.
 
 ## UX para registrar
 
@@ -104,5 +93,5 @@ Não realizado. Falta aparelho: Android e iOS com o sistema claro e o app escuro
 
 ## Requirement Traceability
 
-Verificados: CONF-01 a CONF-11. Falta só o teste de N27 (CONF-10).
+Verificados: CONF-01 a CONF-11.
 
