@@ -450,3 +450,18 @@ describe('ONE-05, ONE-06: what is said after asking', () => {
     expect(screen.queryByText('livre')).toBeNull();
   });
 });
+
+describe('FREE-01, FREE-02: the detail of the free workout', () => {
+  it('has no level and no exercise count, and offers the same scheduling', async () => {
+    const free: CycleTraining = { template_id: 99, name: 'Treino Livre', level: 0, frequency: null, exercise_count: 1, scheduled_count: 0, free: true, scheduled_dates: [] };
+    await render(
+      <QueryClientProvider client={client}>
+        <TrainingDetail cycle={cycle} training={free} cycles={[{ ...cycle, trainings: [free] }]} onOpenTraining={onOpenTraining} onExecute={onExecute} />
+      </QueryClientProvider>,
+    );
+
+    expect(screen.getByText('Você escolhe as atividades')).toBeTruthy();
+    expect(screen.queryByText(/Nível|exercício/)).toBeNull();
+    expect(agendar()).toBeTruthy();
+  });
+});

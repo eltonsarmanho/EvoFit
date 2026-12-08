@@ -37,7 +37,8 @@ export function ProgressionList({ cycles }: ProgressionListProps) {
               {`${formatBrDate(cycle.start_date)} a ${formatBrDate(cycle.end_date)}`}
             </Text>
           </View>
-          {cycle.trainings.map((training) => (
+          {/* The free workout has no loads to compare (FREE-16). */}
+          {cycle.trainings.filter((training) => !training.free).map((training) => (
             <TrainingProgression key={training.template_id} training={training} local={local} />
           ))}
         </View>

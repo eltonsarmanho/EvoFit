@@ -3,6 +3,9 @@ import type { FreeRecord } from '@/services/endpoints/diary';
 /** The free workout waits in the drafts and the queue as one item under this id, which no exercise has. */
 export const FREE_ITEM_ID = 0;
 
+/** Said where a training would tell its level. */
+export const FREE_HINT = 'Você escolhe as atividades';
+
 /**
  * Groups of the ACSM position stand (Garber et al., Med Sci Sports Exerc, 2011), names after the 2024 Adult
  * Compendium of Physical Activities (Herrmann et al., J Sport Health Sci, 2024). Codes are the server's.

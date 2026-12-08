@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { Alert, ScrollView, Text, View } from 'react-native';
 
+import { FREE_HINT } from '@/features/free-training/domain';
 import { StatusMessage } from '@/components/ui/status-message';
 import { Button } from '@/components/ui/button';
 import { isDone } from '@/features/diary/domain/done-dates';
@@ -100,9 +101,9 @@ export function TrainingDetail({ cycle, training, cycles, onOpenTraining, onExec
   return (
     <ScrollView contentContainerStyle={{ padding: spacing.lg, gap: spacing.lg }}>
       <View style={{ gap: spacing.sm }}>
-        <Text style={muted}>{`Nível ${training.level}`}</Text>
+        <Text style={muted}>{training.free ? FREE_HINT : `Nível ${training.level}`}</Text>
         {training.frequency ? <Text style={muted}>{training.frequency}</Text> : null}
-        <Text style={muted}>{`${exercises} ${exercises === 1 ? 'exercício' : 'exercícios'}`}</Text>
+        {training.free ? null : <Text style={muted}>{`${exercises} ${exercises === 1 ? 'exercício' : 'exercícios'}`}</Text>}
         <Text style={muted}>{`Agendado ${times} ${times === 1 ? 'vez' : 'vezes'}`}</Text>
         <Text style={muted}>{`Ciclo ${cycle.cycle_name}: ${formatBrDate(cycle.start_date)} a ${formatBrDate(cycle.end_date)}`}</Text>
       </View>

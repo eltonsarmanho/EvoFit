@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { ActivityIndicator, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 
+import { FREE_HINT } from '@/features/free-training/domain';
 import { Button } from '@/components/ui/button';
 import { formatAge, localIsoDate } from '@/features/training/domain/dates';
 import { useAvailableTrainings, useCycleTrainings } from '@/features/training/queries';
@@ -75,13 +76,15 @@ export function CycleList({ onSelect, onExecute }: CycleListProps) {
                 style={[styles.card, { backgroundColor: colors.surface, borderColor: colors.border, borderRadius: radius.md }]}>
                 <Pressable
                   accessibilityRole="button"
-                  accessibilityLabel={[training.name, `nível ${training.level}`, training.frequency, runsToday ? 'agendado para hoje' : null]
+                  accessibilityLabel={[training.name, training.free ? null : `nível ${training.level}`, training.frequency, runsToday ? 'agendado para hoje' : null]
                     .filter(Boolean)
                     .join(', ')}
                   onPress={() => (runsToday ? onExecute(today) : onSelect(cycle.cycle_id, training.template_id))}
                   style={[styles.main, { padding: spacing.md, gap: spacing.xs }]}>
                   <Text style={[typography.body, styles.name, { color: colors.text }]}>{training.name}</Text>
-                  <Text style={[typography.caption, { color: colors.textMuted }]}>{`Nível ${training.level}`}</Text>
+                  <Text style={[typography.caption, { color: colors.textMuted }]}>
+                    {training.free ? FREE_HINT : `Nível ${training.level}`}
+                  </Text>
                   {training.frequency ? <Text style={[typography.caption, { color: colors.textMuted }]}>{training.frequency}</Text> : null}
                   {runsToday ? <Text style={[typography.caption, styles.name, { color: colors.text }]}>Agendado para hoje</Text> : null}
                 </Pressable>

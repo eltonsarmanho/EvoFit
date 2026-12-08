@@ -268,3 +268,13 @@ it('HARD-09: the row that opens a training has the minimum touch target', async 
 
   expect(screen.getByRole('button', { name: 'Treino A — 2 de 3 concluídos' })).toHaveStyle({ minHeight: 44 });
 });
+
+describe('FREE-16: the free workout has no loads to compare', () => {
+  it('is not listed', async () => {
+    const free = { ...cycles[0].trainings[0], template_id: 99, name: 'Treino Livre', level: 0, free: true };
+    await render(<ProgressionList cycles={[{ ...cycles[0], trainings: [...cycles[0].trainings, free] }]} />);
+
+    expect(screen.getByText(/Treino A —/)).toBeTruthy();
+    expect(screen.queryByText(/Treino Livre/)).toBeNull();
+  });
+});
