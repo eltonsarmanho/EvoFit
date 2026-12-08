@@ -121,7 +121,7 @@ Os vídeos vêm em `urls` de cada exercício (`GET /diary/exercises/{date}`) e s
 
 - WHEN o treino tem datas agendadas e todas já têm cargas THEN the system SHALL exibir só o estado de cada linha, sem botões (UNSCH-05).
 - WHEN `scheduled_dates` vem vazia (`scheduled_count` 0) THEN the system SHALL NOT exibir a lista de datas (UNSCH-03).
-- IF o aluno remove o agendamento de hoje THEN the system SHALL tirar o botão "Executar" da lista de treinos depois de recarregar `available-trainings` (UNSCH-08).
+- IF o aluno remove o agendamento de hoje THEN the system SHALL tirar a marca "Agendado para hoje" da lista de treinos depois de recarregar `available-trainings` (UNSCH-08).
 - IF o exercício tem `urls` vazio ou nulo THEN the system SHALL NOT exibir botão de vídeo.
 - IF o mesmo endereço aparece duas vezes em `urls` THEN the system SHALL exibir um botão por ocorrência, como o backend os entrega (VID-01).
 - IF o endereço de YouTube não tem ID de 11 caracteres válidos THEN the system SHALL tratá-lo como endereço `https` comum (VID-08).

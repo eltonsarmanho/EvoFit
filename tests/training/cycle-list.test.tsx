@@ -139,7 +139,9 @@ describe('TRAIN-56: failed load with nothing stored', () => {
   });
 });
 
-describe('TRAIN-57: "Executar" for the training scheduled today', () => {
+describe('TRAIN-57: the training scheduled today opens the workout', () => {
+  const todays = () => screen.queryByRole('button', { name: /agendado para hoje/ });
+
   it('asks the availability of today (local date)', async () => {
     useCycles.mockReturnValue(ok(cycles));
     await renderList();
@@ -147,40 +149,43 @@ describe('TRAIN-57: "Executar" for the training scheduled today', () => {
     expect(useAvailable).toHaveBeenCalledWith('2026-12-04');
   });
 
-  it('shows "Executar" only on the training whose template and cycle both match, and it reports today', async () => {
+  it('marks only the card whose template and cycle both match, and tapping it reports today', async () => {
     useCycles.mockReturnValue(ok(cycles));
     available(5, 4);
     await renderList();
 
-    expect(screen.getAllByRole('button', { name: 'Executar' })).toHaveLength(1);
-    await fireEvent.press(screen.getByRole('button', { name: 'Executar' }));
+    expect(screen.getAllByText('Agendado para hoje')).toHaveLength(1);
+    expect(screen.queryByText('Executar')).toBeNull();
+    await fireEvent.press(within(screen.getByTestId('cycle-4')).getByRole('button', { name: /agendado para hoje/ }));
     expect(onExecute).toHaveBeenCalledWith('2026-12-04');
     expect(onSelect).not.toHaveBeenCalled();
   });
 
-  it('puts "Executar" in the matching cycle, not in the other cycle with the same template', async () => {
+  it('the other cycle with the same template still opens the detail', async () => {
     useCycles.mockReturnValue(ok(cycles));
     available(5, 4);
     await renderList();
 
-    expect(within(screen.getByTestId('cycle-4')).getByRole('button', { name: 'Executar' })).toBeTruthy();
-    expect(within(screen.getByTestId('cycle-3')).queryByRole('button', { name: 'Executar' })).toBeNull();
+    await fireEvent.press(within(screen.getByTestId('cycle-3')).getByRole('button', { name: /^Treino A/ }));
+    expect(onSelect).toHaveBeenCalledWith(3, 5);
+    expect(onExecute).not.toHaveBeenCalled();
   });
 
-  it('shows no "Executar" when nothing is scheduled today', async () => {
+  it('marks nothing when nothing is scheduled today', async () => {
     useCycles.mockReturnValue(ok(cycles));
     available(null, null);
     await renderList();
 
-    expect(screen.queryByRole('button', { name: 'Executar' })).toBeNull();
+    expect(todays()).toBeNull();
+    expect(screen.queryByText('Agendado para hoje')).toBeNull();
   });
 
-  it('shows no "Executar" when only the template matches', async () => {
+  it('marks nothing when only the template matches', async () => {
     useCycles.mockReturnValue(ok(cycles));
     available(6, 4);
     await renderList();
 
-    expect(screen.queryByRole('button', { name: 'Executar' })).toBeNull();
+    expect(todays()).toBeNull();
   });
 });
 

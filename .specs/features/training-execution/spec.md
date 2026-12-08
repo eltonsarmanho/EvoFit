@@ -202,7 +202,7 @@ O backend não muda. O app usa as rotas de `diary` já existentes; o envio é um
 3. IF não há ciclo ativo THEN the system SHALL exibir "Nenhum ciclo ativo. Fale com seu treinador."  <!-- TRAIN-54 -->
 4. IF a carga da lista falha por rede ou erro do servidor e há resposta guardada THEN the system SHALL exibir a lista guardada com o selo "Atualizado há <tempo>" e um botão "Tentar de novo".  <!-- TRAIN-55 -->
 5. IF a carga falha e não há resposta guardada THEN the system SHALL exibir "Não foi possível carregar os treinos." e o botão "Tentar de novo".  <!-- TRAIN-56 -->
-6. WHERE o treino de hoje já está agendado THEN the system SHALL exibir um botão "Executar" que abre `training/<hoje>`.  <!-- TRAIN-57 -->
+6. WHERE o treino de hoje já está agendado THEN the system SHALL marcar o cartão com "Agendado para hoje" e abrir `training/<hoje>` ao toque, sem botão separado (mudança pedida pelo responsável em 2026-12-07).  <!-- TRAIN-57 -->
 
 **Independent Test**: Com um aluno com ciclo ativo, abrir a aba Treinos e navegar até o detalhe de um treino.
 

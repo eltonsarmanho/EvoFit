@@ -41,7 +41,7 @@ jest.mock('expo-keep-awake', () => ({
 }));
 jest.mock('expo-web-browser', () => ({ openBrowserAsync: jest.fn(() => Promise.resolve({ type: 'opened' })) }));
 
-// The dates follow the device clock: the list shows "Hoje" and decides the "Executar" button from it.
+// The dates follow the device clock: the list shows "Hoje" and marks today's training from it.
 const isoOn = (offsetDays: number) => {
   const now = new Date();
   return localIsoDate(new Date(now.getFullYear(), now.getMonth(), now.getDate() + offsetDays));
@@ -304,7 +304,7 @@ describe('console capture', () => {
 });
 
 describe('UNSCH-03, UNSCH-04, UNSCH-06, UNSCH-08: schedule, remove, and the lists follow', () => {
-  it('scheduling today shows the date and "Executar"; removing it drops the date and the "Executar" button of the training list', async () => {
+  it('scheduling today shows the date and marks the training; removing it drops the date and the mark of the training list', async () => {
     await openRoute('/treinos');
     await fireEvent.press(await screen.findByRole('button', { name: 'Treino A, nível 2' }));
     await screen.findByText('Agendado 0 vezes');
@@ -317,9 +317,10 @@ describe('UNSCH-03, UNSCH-04, UNSCH-06, UNSCH-08: schedule, remove, and the list
     expect(screen.getByRole('button', { name: `Remover agendamento de ${TODAY_BR}` })).toBeTruthy();
 
     await act(async () => router.back());
-    expect(await screen.findByRole('button', { name: 'Executar' })).toBeTruthy();
+    expect(await screen.findByRole('button', { name: /agendado para hoje/ })).toBeTruthy();
 
-    await fireEvent.press(screen.getByRole('button', { name: 'Treino A, nível 2' }));
+    // Today's card opens the workout (TRAIN-57), so the detail is reached by its route.
+    await act(async () => router.push('/treinos/3/5'));
     const dialog = await askRemoval(TODAY_BR);
     expect(dialog.title).toBe('Remover agendamento?');
     expect(dialog.message).toBe(`O treino de ${TODAY_BR} deixa de estar agendado.`);
@@ -334,7 +335,7 @@ describe('UNSCH-03, UNSCH-04, UNSCH-06, UNSCH-08: schedule, remove, and the list
 
     await act(async () => router.back());
     await screen.findByRole('button', { name: 'Treino A, nível 2' });
-    await waitFor(() => expect(screen.queryByRole('button', { name: 'Executar' })).toBeNull());
+    await waitFor(() => expect(screen.queryByRole('button', { name: /agendado para hoje/ })).toBeNull());
     expectCleanConsole();
   });
 });

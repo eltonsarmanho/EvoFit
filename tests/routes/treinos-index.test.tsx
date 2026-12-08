@@ -128,20 +128,20 @@ describe('TRAIN-52: workouts list route', () => {
   });
 });
 
-describe('TRAIN-57: "Executar" of today', () => {
+describe('TRAIN-57: the training of today', () => {
   it('opens training/<today>', async () => {
     getAvailable.mockResolvedValue(availability(5, 3));
     await open();
-    await fireEvent.press(await screen.findByRole('button', { name: 'Executar' }));
+    await fireEvent.press(await screen.findByRole('button', { name: /agendado para hoje/ }));
 
     expect(getAvailable).toHaveBeenCalledWith('2026-12-04');
     expect(screen).toHavePathname('/training/2026-12-04');
   });
 
-  it('shows no "Executar" when nothing is scheduled today', async () => {
+  it('marks nothing when nothing is scheduled today', async () => {
     await open();
     await screen.findByText('Ciclo Força');
 
-    expect(screen.queryByRole('button', { name: 'Executar' })).toBeNull();
+    expect(screen.queryByRole('button', { name: /agendado para hoje/ })).toBeNull();
   });
 });
