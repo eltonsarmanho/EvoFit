@@ -3,7 +3,7 @@
   "promote_threshold": 2,
   "window_days": 45,
   "quarantine_threshold": 2,
-  "next_id": 94,
+  "next_id": 99,
   "lessons": [
     {
       "id": "L-001",
@@ -1680,6 +1680,96 @@
       ],
       "created": "2026-12-08T02:31:39Z",
       "last_seen": "2026-12-08T02:31:39Z"
+    },
+    {
+      "id": "L-094",
+      "key": "surviving_mutant::feed formatting tests with the format the app actually stores not one already written the way the screen shows it",
+      "text": "Feed formatting tests with the format the app actually stores, not one already written the way the screen shows it",
+      "signal": "surviving_mutant",
+      "scope": "diary",
+      "status": "candidate",
+      "features": [
+        "progression-summary"
+      ],
+      "recurrence": 1,
+      "harmful": 0,
+      "evidence": [
+        "M8 progress.ts:33 (diary)"
+      ],
+      "created": "2026-12-08T03:05:35Z",
+      "last_seen": "2026-12-08T03:05:35Z"
+    },
+    {
+      "id": "L-095",
+      "key": "surviving_mutant::assert the accessible prop when a criterion groups content for the screen reader because getbylabeltext passes without it",
+      "text": "Assert the accessible prop when a criterion groups content for the screen reader, because getByLabelText passes without it",
+      "signal": "surviving_mutant",
+      "scope": "ui",
+      "status": "candidate",
+      "features": [
+        "progression-summary"
+      ],
+      "recurrence": 1,
+      "harmful": 0,
+      "evidence": [
+        "M13 exercise-progress-list.tsx:27 (ui)"
+      ],
+      "created": "2026-12-08T03:05:35Z",
+      "last_seen": "2026-12-08T03:05:35Z"
+    },
+    {
+      "id": "L-096",
+      "key": "surviving_mutant::assert child order and column widths when a criterion depends on layout not only that the content is present",
+      "text": "Assert child order and column widths when a criterion depends on layout, not only that the content is present",
+      "signal": "surviving_mutant",
+      "scope": "ui",
+      "status": "candidate",
+      "features": [
+        "progression-summary"
+      ],
+      "recurrence": 1,
+      "harmful": 0,
+      "evidence": [
+        "M11 M12 exercise-progress-list.tsx (ui)"
+      ],
+      "created": "2026-12-08T03:05:35Z",
+      "last_seen": "2026-12-08T03:05:35Z"
+    },
+    {
+      "id": "L-097",
+      "key": "surviving_mutant::test a new prop through the screen that passes it not only the component that renders it",
+      "text": "Test a new prop through the screen that passes it, not only the component that renders it",
+      "signal": "surviving_mutant",
+      "scope": "diary",
+      "status": "candidate",
+      "features": [
+        "progression-summary"
+      ],
+      "recurrence": 1,
+      "harmful": 0,
+      "evidence": [
+        "M14 day-detail.tsx:100 (diary)"
+      ],
+      "created": "2026-12-08T03:05:35Z",
+      "last_seen": "2026-12-08T03:05:35Z"
+    },
+    {
+      "id": "L-098",
+      "key": "spec_precision_gap::say in the criterion whether a registered value is shown verbatim or reformatted and how a percentage rounds",
+      "text": "Say in the criterion whether a registered value is shown verbatim or reformatted, and how a percentage rounds",
+      "signal": "spec_precision_gap",
+      "scope": "specs",
+      "status": "candidate",
+      "features": [
+        "progression-summary"
+      ],
+      "recurrence": 1,
+      "harmful": 0,
+      "evidence": [
+        "PROG-07 (specs)"
+      ],
+      "created": "2026-12-08T03:05:35Z",
+      "last_seen": "2026-12-08T03:05:35Z"
     }
   ]
 }

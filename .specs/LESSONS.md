@@ -570,6 +570,36 @@ Seen once or not yet corroborated. Tracked, not trusted.
 - evidence: V5 (offline-state)
 - last seen: 2026-12-08T02:31:39Z
 
+### L-094 - Feed formatting tests with the format the app actually stores, not one already written the way the screen shows it
+- signal: `surviving_mutant` · recurrence: 1 feature(s) · scope: `diary` · harmful: 0
+- features: progression-summary
+- evidence: M8 progress.ts:33 (diary)
+- last seen: 2026-12-08T03:05:35Z
+
+### L-095 - Assert the accessible prop when a criterion groups content for the screen reader, because getByLabelText passes without it
+- signal: `surviving_mutant` · recurrence: 1 feature(s) · scope: `ui` · harmful: 0
+- features: progression-summary
+- evidence: M13 exercise-progress-list.tsx:27 (ui)
+- last seen: 2026-12-08T03:05:35Z
+
+### L-096 - Assert child order and column widths when a criterion depends on layout, not only that the content is present
+- signal: `surviving_mutant` · recurrence: 1 feature(s) · scope: `ui` · harmful: 0
+- features: progression-summary
+- evidence: M11 M12 exercise-progress-list.tsx (ui)
+- last seen: 2026-12-08T03:05:35Z
+
+### L-097 - Test a new prop through the screen that passes it, not only the component that renders it
+- signal: `surviving_mutant` · recurrence: 1 feature(s) · scope: `diary` · harmful: 0
+- features: progression-summary
+- evidence: M14 day-detail.tsx:100 (diary)
+- last seen: 2026-12-08T03:05:35Z
+
+### L-098 - Say in the criterion whether a registered value is shown verbatim or reformatted, and how a percentage rounds
+- signal: `spec_precision_gap` · recurrence: 1 feature(s) · scope: `specs` · harmful: 0
+- features: progression-summary
+- evidence: PROG-07 (specs)
+- last seen: 2026-12-08T03:05:35Z
+
 ## Quarantined (failed when applied - ignore)
 
 A confirmed lesson that recurred alongside failure. Kept for the maintainer to review.
