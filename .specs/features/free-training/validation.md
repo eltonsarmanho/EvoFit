@@ -30,7 +30,7 @@ Os testes da feature passaram cinco vezes seguidas, sem instabilidade.
 
 - Descartar sem internet uma correção recusada, num dia lido antes do primeiro envio, mostra o formulário vazio com "Concluir treino" (rotulado como cópia). Com internet o registro volta.
 - Um registro recusado aparece no Diário como "Pendente de envio" (padrão herdado dos exercícios).
-- Não testado em aparelho Android nem iOS (fonte grande e leitor de tela).
+- Testado pelo responsável no celular em 2026-12-08, depois da publicação do servidor: a funcionalidade e o salvamento funcionaram. Fonte grande, leitor de tela e modo sem internet não foram relatados.
 
 ---
 
