@@ -710,3 +710,110 @@ describe('TOG-10 to TOG-12: the last exercise asks first', () => {
     expect(await concludeExercise(2)).toEqual({ ok: true });
   });
 });
+
+describe('TOG-09, TOG-10: what the server has, even over an older local draft', () => {
+  const recorded = { ...squat, recorded: { actual_weight: '55', sets_completed: 1 } };
+  const gone = { ...squat, recorded: null };
+  const later = () => Date.now() + 1000;
+  const open = (second: DayExercise, readAt: number) => openWorkout({ ...workout(), exercises: [exercise(), second], readAt });
+
+  it('a record newer than an untouched-looking draft concludes it, and the other one then asks', async () => {
+    await open(gone, 0);
+    await toggleSet(2, 0);
+    closeWorkout();
+
+    await open(recorded, later());
+
+    expect(selectConcluded(draftStore.getState(), 2)).toBe(true);
+    expect(item(2).loads).toEqual(['55']);
+    expect(await concludeExercise(1)).toEqual({ ok: false, reason: 'confirm', total: 2 });
+  });
+
+  it('a read older than the draft changes nothing', async () => {
+    await open(gone, 0);
+    await toggleSet(2, 0);
+    closeWorkout();
+
+    await open(recorded, 1);
+
+    expect(selectConcluded(draftStore.getState(), 2)).toBe(false);
+  });
+
+  it('a record removed elsewhere is not concluded any more, in memory and on the device', async () => {
+    await open(gone, 0);
+    await concludeExercise(2);
+    await markDraftSaved(mockDb, '7', 10, 2, 1, Date.now());
+    await remove(mockDb, '7', 10, 2, 1);
+    await refreshWorkout();
+
+    await open(gone, later());
+
+    expect(selectConcluded(draftStore.getState(), 2)).toBe(false);
+    expect((await getDrafts(mockDb, '7', 10)).find((row) => row.exercise_id === 2)).toMatchObject({ concluded_version: 0, saved_version: 0 });
+  });
+
+  it('a read taken before the server confirmed does not unmark', async () => {
+    await open(gone, 0);
+    await concludeExercise(2);
+    const readAt = Date.now() + 1;
+    await markDraftSaved(mockDb, '7', 10, 2, 1, readAt + 1000);
+    await remove(mockDb, '7', 10, 2, 1);
+    closeWorkout();
+
+    await open(gone, readAt);
+
+    expect(selectConcluded(draftStore.getState(), 2)).toBe(true);
+  });
+
+  it('an exercise removed from the training no longer counts', async () => {
+    await open(gone, 0);
+
+    await openWorkout({ ...workout(), exercises: [exercise()], readAt: later() });
+
+    expect(await concludeExercise(1)).toEqual({ ok: false, reason: 'confirm', total: 1 });
+  });
+
+  it('asks while the only other one is still being unmarked', async () => {
+    await open(recorded, later());
+    let release = () => {};
+    mockDelete.mockImplementation(() => new Promise<void>((resolve) => (release = resolve)));
+    const removal = unmarkExercise(2);
+
+    expect(await concludeExercise(1)).toEqual({ ok: false, reason: 'confirm', total: 2 });
+
+    while (mockDelete.mock.calls.length === 0) await new Promise((resolve) => setTimeout(resolve, 0));
+    release();
+    await removal;
+  });
+
+  it('discarding a refused change keeps the exercise the server already has', async () => {
+    await open(recorded, later());
+    await setLoad(2, 0, '70');
+    await concludeExercise(2);
+    await markAttention(mockDb, '7', 10, 2, 422);
+    await refreshWorkout();
+
+    await discardExercise(2);
+
+    expect(selectConcluded(draftStore.getState(), 2)).toBe(true);
+    expect(item(2).loads).toEqual(['55']);
+    expect(await concludeExercise(1)).toEqual({ ok: false, reason: 'confirm', total: 2 });
+  });
+
+  it('after unmarking, the draft keeps nothing saved and a refused record is neither counted as concluded workout', async () => {
+    await open(recorded, later());
+
+    await unmarkExercise(2);
+
+    expect((await getDrafts(mockDb, '7', 10)).find((row) => row.exercise_id === 2)).toMatchObject({
+      concluded_version: 0,
+      saved_version: 0,
+      tried: 0,
+    });
+    await concludeExercise(1);
+    await concludeExercise(2, true);
+    await markAttention(mockDb, '7', 10, 2, 422);
+    await refreshWorkout();
+    expect(selectWorkoutConcluded(draftStore.getState())).toBe(false);
+  });
+});

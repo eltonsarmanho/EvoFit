@@ -29,12 +29,13 @@ export function useWorkout(date: string) {
   const userId = useSession((state) => (state.session ? String(state.session.user.id) : null));
   const result = query.data;
   const day = result?.status === 'ok' ? result.data : null;
+  const readAt = result?.status === 'ok' ? result.fetchedAt : 0;
 
   // Hand the server data to the draft store; reopening the same training keeps what is in memory.
   useEffect(() => {
     if (!day || userId === null || day.exercises.length === 0) return;
-    void openWorkout({ userId, scheduleId: day.schedule_id, workoutDate: date, exercises: day.exercises });
-  }, [day, userId, date]);
+    void openWorkout({ userId, scheduleId: day.schedule_id, workoutDate: date, exercises: day.exercises, readAt });
+  }, [day, userId, date, readAt]);
 
   // The engine changes queue rows and confirmations: read them again to derive each exercise's state.
   useEffect(() => {

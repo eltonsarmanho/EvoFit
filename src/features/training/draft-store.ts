@@ -89,17 +89,33 @@ function initialItem(exercise: DayExercise): ExerciseDraft {
 /** Concluded on this device or recorded on the server: waiting to be sent counts. */
 const marked = (item: ExerciseDraft) => item.outbox !== null || item.concludedVersion > 0;
 
-/** Stored values win over the server's (TRAIN-17); a stored shape that does not fit the exercise is not trusted. */
-function restoredItem(exercise: DayExercise, row: DraftRow | undefined, outbox: OutboxStatus | null): ExerciseDraft {
+/**
+ * Whether a read of the day says the server holds a record, null when it cannot tell: a server without `recorded`, or a
+ * read that is not newer than the last change on this device (TOG-09).
+ */
+function serverSays(exercise: DayExercise, row: DraftRow | undefined, readAt: number): boolean | null {
+  if (exercise.recorded === undefined || (row && readAt <= row.updated_at)) return null;
+  return exercise.recorded !== null;
+}
+
+/** An exercise as the server has it: concluded, with the sets it recorded. */
+function recordedItem(exercise: DayExercise): ExerciseDraft {
   const base = initialItem(exercise);
-  if (!row && !outbox && exercise.recorded) {
-    const done = exercise.recorded.sets_completed ?? 0;
-    return { ...base, checked: base.checked.map((_, index) => index < done), concludedVersion: 1, savedVersion: 1 };
-  }
+  const done = exercise.recorded?.sets_completed ?? 0;
+  return { ...base, checked: base.checked.map((_, index) => index < done), concludedVersion: 1, savedVersion: 1 };
+}
+
+/**
+ * Stored values win over the server's (TRAIN-17), unless a newer read says otherwise (`says`). A stored shape that does
+ * not fit the exercise is not trusted.
+ */
+function restoredItem(exercise: DayExercise, row: DraftRow | undefined, outbox: OutboxStatus | null, says: boolean | null): ExerciseDraft {
+  const base = initialItem(exercise);
+  if (says === true && (!row || row.concluded_version === 0)) return recordedItem(exercise);
   if (!row) return { ...base, outbox };
   const loads = parseArray(row.loads, isText);
   const checked = parseArray(row.checked, isFlag);
-  return {
+  const item: ExerciseDraft = {
     loads: loads && loads.length === loadEntryCount(exercise) ? loads : base.loads,
     checked: checked && checked.length === setCount(exercise) ? checked : base.checked,
     concludedVersion: row.concluded_version,
@@ -107,6 +123,8 @@ function restoredItem(exercise: DayExercise, row: DraftRow | undefined, outbox: 
     dirty: row.dirty === 1,
     outbox,
   };
+  // The record was removed elsewhere: not concluded any more, what was typed stays.
+  return says === false ? { ...item, concludedVersion: 0, savedVersion: 0, dirty: false } : item;
 }
 
 /** Shows `exercises` of the training `scheduleId` of `userId`, restoring the stored draft (TRAIN-17, TRAIN-18). */
@@ -115,9 +133,11 @@ export function openWorkout(input: {
   scheduleId: number;
   workoutDate: string;
   exercises: DayExercise[];
+  /** When the day was read from the server, in ms. */
+  readAt?: number;
 }): Promise<void> {
   return serial(async () => {
-    const { userId, scheduleId, workoutDate, exercises } = input;
+    const { userId, scheduleId, workoutDate, exercises, readAt = 0 } = input;
     const current = get();
     const same = current.userId === userId && current.scheduleId === scheduleId;
     let rows: DraftRow[] = [];
@@ -129,16 +149,25 @@ export function openWorkout(input: {
     } catch {
       // unreadable database: the workout opens from the server data; writes report their own failure
     }
-    const plan = same ? { ...current.plan } : {};
+    // The plan is only what the day has now, so an exercise the trainer removed no longer counts as missing or done.
+    const plan: Record<number, DayExercise> = {};
     const items = same ? { ...current.items } : {};
     for (const exercise of exercises) {
       plan[exercise.id] = exercise;
-      // What is in memory is newer than anything stored, except an untouched exercise that a newer read of the day
-      // shows as recorded (TOG-09).
       const row = rows.find((candidate) => candidate.exercise_id === exercise.id);
+      const outbox = queued.find((candidate) => candidate.exercise_id === exercise.id)?.status ?? null;
+      const says = outbox === null ? serverSays(exercise, row, readAt) : null;
       const held = items[exercise.id];
-      if (held && (row || marked(held) || !exercise.recorded)) continue;
-      items[exercise.id] = restoredItem(exercise, row, queued.find((candidate) => candidate.exercise_id === exercise.id)?.status ?? null);
+      // What is in memory is newer than anything stored: only a newer read that disagrees corrects it.
+      if (held && (says === null || says === marked(held))) continue;
+      items[exercise.id] = restoredItem(exercise, row, outbox, says);
+      if (says === false && row && row.concluded_version > 0) {
+        try {
+          await putUnconcludedDraft(getLocalDb(), userId, { ...row, updated_at: Date.now() });
+        } catch {
+          // the next opening reads it again
+        }
+      }
     }
     set({ userId, scheduleId, workoutDate, plan, items, saveError: same ? current.saveError : null });
   });
@@ -276,7 +305,7 @@ export function concludeExercise(exerciseId: number, confirmed = false): Promise
     const loads = checks.map((check) => (check.ok ? check.value : ''));
     // Decided inside the serial chain, so two quick taps cannot both think another exercise is still missing (TOG-10).
     const others = Object.keys(before.plan).map(Number).filter((id) => id !== exerciseId);
-    if (!confirmed && !marked(item) && others.every((id) => selectConcluded(before, id) && !before.removing.includes(id))) {
+    if (!confirmed && !marked(item) && others.every((id) => selectConcluded(before, id))) {
       return { ok: false, reason: 'confirm', total: others.length + 1 };
     }
     const payload = buildPayload(scheduleId, exercise, loads, item.checked);
@@ -377,12 +406,16 @@ export function discardExercise(exerciseId: number): Promise<boolean> {
     const exercise = before.plan[exerciseId];
     if (!exercise || before.userId === null || before.scheduleId === null) return false;
     const { userId, scheduleId } = before;
+    // A refused change does not remove an older record: the server still holds the exercise.
+    const held = (before.items[exerciseId]?.savedVersion ?? 0) > 0;
+    const next = held ? recordedItem(exercise) : initialItem(exercise);
     try {
       const done = await getLocalDb().transaction(async (tx) => {
         const row = await getOutboxItem(tx, userId, scheduleId, exerciseId);
         if (row?.status !== 'attention') return false;
         await remove(tx, userId, scheduleId, exerciseId, row.version);
         await deleteDraft(tx, userId, scheduleId, exerciseId);
+        if (held) await upsertDraft(tx, userId, toRow(before, exerciseId, next));
         return true;
       });
       if (!done) return false;
@@ -391,7 +424,7 @@ export function discardExercise(exerciseId: number): Promise<boolean> {
       return false;
     }
     const after = get();
-    if (sameWorkout(before, after)) set({ items: { ...after.items, [exerciseId]: initialItem(exercise) } });
+    if (sameWorkout(before, after)) set({ items: { ...after.items, [exerciseId]: next } });
     return true;
   });
 }

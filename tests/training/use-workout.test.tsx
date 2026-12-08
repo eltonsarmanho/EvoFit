@@ -149,6 +149,18 @@ describe('TRAIN-01, TRAIN-10: ready', () => {
     expect(result.current.progress.text).toBe('2 de 3 exercícios');
   });
 
+  it('TOG-14: a refused record does not count in the progress', async () => {
+    const version = await enqueue(mockDb, '7', { schedule_id: 10, exercise_id: 2, payload: '{}', now: 1 });
+    await upsertDraft(mockDb, '7', draftRow(2, { concluded_version: version }));
+    await mockDb.run("UPDATE outbox SET status = 'attention' WHERE exercise_id = 2");
+    getDay.mockResolvedValue(day);
+
+    const { result } = await renderHook(() => useWorkout('2026-12-04'), { wrapper });
+
+    await waitFor(() => expect(result.current.status).toBe('ready'));
+    expect(result.current.progress.done).toBe(0);
+  });
+
   it('TRAIN-14: exposes when every exercise is saved', async () => {
     for (const id of [1, 2, 3]) await upsertDraft(mockDb, '7', draftRow(id, { concluded_version: 1, saved_version: 1 }));
     getDay.mockResolvedValue(day);

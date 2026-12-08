@@ -26,7 +26,11 @@ const mockKick = jest.fn();
 
 jest.mock('@/features/training/outbox', () => ({
   getLocalDb: () => mockDb,
-  getOutbox: () => ({ kick: mockKick, subscribe: () => () => undefined }),
+  getOutbox: () => ({
+    kick: mockKick,
+    subscribe: () => () => undefined,
+    exclusive: (task: (isCurrent: () => boolean) => unknown) => task(() => true),
+  }),
   startOutboxSession: () => () => undefined,
 }));
 jest.mock('@/features/training/connectivity', () => ({ useIsOnline: () => mockOnline, isOnline: () => mockOnline }));
@@ -44,6 +48,7 @@ jest.mock('expo-web-browser', () => ({ openBrowserAsync: jest.fn(() => Promise.r
 jest.mock('@/services/endpoints/diary', () => ({
   ...jest.requireActual('@/services/endpoints/diary'),
   getDayExercises: jest.fn(),
+  deleteExecution: jest.fn(() => Promise.resolve()),
 }));
 // The real hook by default; individual tests replace it to pin one status (and `mockRestore` is not needed).
 jest.mock('@/features/training/use-workout', () => {
@@ -357,6 +362,18 @@ describe('TRAIN-10, TRAIN-11, TRAIN-12: one exercise at a time', () => {
 
     expect(await getOutboxItem(mockDb, '7', 10, 3)).toMatchObject({ status: 'pending' });
     expect(screen.getByText('Exercício 3 de 3')).toBeTruthy();
+  });
+
+  it('TOG-04: after unmarking, the day is read from the server again', async () => {
+    const recorded = { actual_weight: '40', sets_completed: 3 };
+    getDay.mockResolvedValue({ ...day, exercises: day.exercises.map((item, index) => ({ ...item, recorded: index === 0 ? recorded : null })) });
+    await open();
+    await screen.findByText('1 de 3 exercícios');
+    getDay.mockClear();
+
+    await fireEvent.press(screen.getByRole('button', { name: 'Desmarcar exercício' }));
+
+    await waitFor(() => expect(getDay).toHaveBeenCalled());
   });
 
   it('leaving the screen closes the workout', async () => {

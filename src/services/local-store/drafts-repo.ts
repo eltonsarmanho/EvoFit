@@ -87,12 +87,14 @@ export async function markDraftSaved(
   scheduleId: number,
   exerciseId: number,
   version: number,
+  now = 0,
 ): Promise<void> {
+  // `updated_at` moves too: a read of the day taken before the confirmation does not tell about it (TOG-09).
   await db.run(
     `UPDATE drafts
-     SET saved_version = MAX(saved_version, ?)
+     SET saved_version = MAX(saved_version, ?), updated_at = MAX(updated_at, ?)
      WHERE user_id = ? AND schedule_id = ? AND exercise_id = ?`,
-    [version, userId, scheduleId, exerciseId],
+    [version, now, userId, scheduleId, exerciseId],
   );
 }
 

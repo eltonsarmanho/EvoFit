@@ -473,3 +473,14 @@ describe('TOG-04: removing the record of one exercise', () => {
     expect(await rejection(deleteExecution(10, 5))).toMatchObject({ kind: 'http', status: 409 });
   });
 });
+
+describe('LOAD-03, TOG-09: the record of the date survives parsing', () => {
+  it('keeps `recorded`, and its absence on an older server', async () => {
+    const day = (extra: object) => ({ data: { schedule_id: 10, training_type: 'A', date: '2026-12-04', exercises: [{ ...exercise, ...extra }] } });
+    const recorded = { actual_weight: '40', sets_completed: 2 };
+    fake.on('GET', '/diary/exercises/2026-12-04', day({ order: 1, recorded }), day({ order: 1 }));
+
+    expect((await getDayExercises('2026-12-04')).exercises[0].recorded).toEqual(recorded);
+    expect((await getDayExercises('2026-12-04')).exercises[0].recorded).toBeUndefined();
+  });
+});

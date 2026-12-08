@@ -152,7 +152,7 @@ export function createOutbox(deps: OutboxDeps): Outbox {
       return fail(user, item, error);
     }
     await db.transaction(async (tx) => {
-      await markDraftSaved(tx, user, item.schedule_id, item.exercise_id, sentVersion);
+      await markDraftSaved(tx, user, item.schedule_id, item.exercise_id, sentVersion, now());
       await remove(tx, user, item.schedule_id, item.exercise_id, sentVersion);
     });
     return 'continue';
