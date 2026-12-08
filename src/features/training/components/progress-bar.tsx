@@ -2,7 +2,7 @@ import { StyleSheet, Text, View } from 'react-native';
 
 import { useTheme } from '@/theme/use-theme';
 
-/** Exercises confirmed by the server over the total (TRAIN-10). */
+/** Concluded exercises over the total (TRAIN-10, TOG-14). */
 export function ProgressBar({ done, total }: { done: number; total: number }) {
   const { colors, spacing, radius, typography } = useTheme();
   const text = `${done} de ${total} exercícios`;

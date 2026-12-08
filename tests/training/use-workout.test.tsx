@@ -131,7 +131,7 @@ describe('TRAIN-01, TRAIN-10: ready', () => {
     expect(result.current.progress).toEqual({ done: 0, total: 3, text: '0 de 3 exercícios' });
   });
 
-  it('counts only exercises confirmed by the server, and follows the outbox', async () => {
+  it('TOG-14: counts the concluded exercises, sent or not', async () => {
     await upsertDraft(mockDb, '7', draftRow(1, { concluded_version: 1, saved_version: 1 }));
     const version = await enqueue(mockDb, '7', { schedule_id: 10, exercise_id: 2, payload: '{}', now: 1 });
     await upsertDraft(mockDb, '7', draftRow(2, { concluded_version: version }));
@@ -140,7 +140,7 @@ describe('TRAIN-01, TRAIN-10: ready', () => {
     const { result } = await renderHook(() => useWorkout('2026-12-04'), { wrapper });
 
     await waitFor(() => expect(result.current.status).toBe('ready'));
-    expect(result.current.progress).toEqual({ done: 1, total: 3, text: '1 de 3 exercícios' });
+    expect(result.current.progress).toEqual({ done: 2, total: 3, text: '2 de 3 exercícios' });
 
     await markDraftSaved(mockDb, '7', 10, 2, version);
     await mockDb.run('DELETE FROM outbox WHERE exercise_id = 2');

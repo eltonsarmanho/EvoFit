@@ -1,4 +1,4 @@
-import { useEffect, useRef, type ComponentRef } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { AccessibilityInfo, Alert, StyleSheet, Text, View } from 'react-native';
 
 import { StatusMessage } from '@/components/ui/status-message';
@@ -15,14 +15,18 @@ import { useRestTimer } from '@/features/training/use-rest-timer';
 import type { DayExercise } from '@/services/endpoints/diary';
 import { useTheme } from '@/theme/use-theme';
 
+const UNMARK_MESSAGES = {
+  offline: 'Precisa de internet para desmarcar.',
+  failed: 'Não foi possível desmarcar. Tente de novo.',
+  concluded: 'Este treino já foi concluído.',
+} as const;
+
 type ExerciseCardProps = {
   exercise: DayExercise;
-  /** Called after the exercise was concluded and queued (the screen moves to the next one, TRAIN-12). */
-  onConcluded?: () => void;
+  /** Called after the exercise was unmarked: what was read from the server about it is old. */
+  onUnmarked?: () => void;
   /** False when the card is not the page in view: an open video is closed (VID-04). */
   active?: boolean;
-  /** The screen advanced to this card: the screen reader moves to its name (HARD-07). */
-  takeFocus?: boolean;
 };
 
 /** `2026-11-27` becomes `27/11/2026`; anything else is shown as received. */
@@ -32,16 +36,12 @@ function formatDate(value: string): string {
 }
 
 /** One exercise of the workout (TRAIN-04, TRAIN-05, TRAIN-12, TRAIN-15): presentation over the draft hook. */
-export function ExerciseCard({ exercise, onConcluded, active = true, takeFocus = false }: ExerciseCardProps) {
+export function ExerciseCard({ exercise, onUnmarked, active = true }: ExerciseCardProps) {
   const { colors, spacing, radius, typography } = useTheme();
   const draft = useExerciseDraft(exercise.id);
   const restSeconds = parseRestSeconds(exercise.details);
   const timer = useRestTimer(restSeconds);
-  const title = useRef<ComponentRef<typeof Text>>(null);
-
-  useEffect(() => {
-    if (takeFocus && title.current) AccessibilityInfo.sendAccessibilityEvent(title.current, 'focus');
-  }, [takeFocus]);
+  const [notice, setNotice] = useState<string | null>(null);
 
   const askDiscard = () =>
     Alert.alert(
@@ -76,9 +76,19 @@ export function ExerciseCard({ exercise, onConcluded, active = true, takeFocus =
 
   const conclude = async (confirmed = false) => {
     sent.current = true;
+    setNotice(null);
     const result = await draft.conclude(confirmed);
-    if (result.ok) onConcluded?.();
-    else if (result.reason === 'confirm') askFinish(result.total);
+    if (!result.ok && result.reason === 'confirm') askFinish(result.total);
+  };
+
+  const unmark = async () => {
+    sent.current = false;
+    setNotice(null);
+    const result = await draft.unmark();
+    if (result.ok) {
+      AccessibilityInfo.announceForAccessibility(`${exercise.exercise_name}: Não concluído`);
+      onUnmarked?.();
+    } else if (result.reason !== 'ignored') setNotice(UNMARK_MESSAGES[result.reason]);
   };
 
   // Nothing is written until the student confirms; "Voltar", back and a tap outside change nothing (TOG-12).
@@ -100,7 +110,7 @@ export function ExerciseCard({ exercise, onConcluded, active = true, takeFocus =
   return (
     <View style={[styles.card, { backgroundColor: colors.surface, borderColor: colors.border, borderRadius: radius.lg, padding: spacing.lg, gap: spacing.md }]}>
       <View style={{ gap: spacing.xs }}>
-        <Text ref={title} accessibilityRole="header" style={[typography.heading, { color: colors.text }]}>
+        <Text accessibilityRole="header" style={[typography.heading, { color: colors.text }]}>
           {exercise.exercise_name}
         </Text>
         {exercise.category ? <Text style={[typography.caption, { color: colors.textMuted }]}>{exercise.category}</Text> : null}
@@ -108,8 +118,10 @@ export function ExerciseCard({ exercise, onConcluded, active = true, takeFocus =
         {last ? <Text style={[typography.caption, { color: colors.textMuted }]}>{last}</Text> : null}
       </View>
 
-      <StatusBadge status={draft.status} />
-      {draft.dirty ? <Text style={[typography.caption, { color: colors.warning }]}>Alterado: toque em Concluir</Text> : null}
+      <StatusBadge status={draft.status} concluded={draft.concluded} />
+      {draft.concluded && draft.dirty ? (
+        <Text style={[typography.caption, { color: colors.warning }]}>Alterado: toque em Salvar alteração</Text>
+      ) : null}
 
       <VideoLinks urls={exercise.urls} active={active} />
 
@@ -145,7 +157,15 @@ export function ExerciseCard({ exercise, onConcluded, active = true, takeFocus =
         </View>
       ) : null}
 
-      <Button label="Concluir exercício" onPress={() => void conclude()} disabled={hasInvalidLoad} />
+      <StatusMessage message={notice} tone="danger" variant="caption" />
+
+      {!draft.concluded ? <Button label="Concluir exercício" onPress={() => void conclude()} disabled={hasInvalidLoad} /> : null}
+      {draft.concluded && draft.dirty ? (
+        <Button label="Salvar alteração" onPress={() => void conclude()} disabled={hasInvalidLoad || draft.removing} />
+      ) : null}
+      {draft.concluded && !draft.workoutConcluded && draft.status !== 'attention' ? (
+        <Button label="Desmarcar exercício" onPress={() => void unmark()} disabled={draft.status === 'sending' || draft.removing} />
+      ) : null}
     </View>
   );
 }

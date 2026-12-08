@@ -151,7 +151,7 @@ describe('TRAIN-24, TRAIN-25, TRAIN-26, TRAIN-35: offline workout and reconnecti
     await screen.findByText(OFFLINE_NOTICE);
 
     await conclude(0);
-    await conclude(1);
+    await conclude(0);
 
     expect(screen.getAllByText('Pendente de envio', { includeHiddenElements: true })).toHaveLength(2);
     expect(screen.queryByText('Salvo no servidor', { includeHiddenElements: true })).toBeNull();

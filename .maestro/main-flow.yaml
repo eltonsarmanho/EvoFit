@@ -31,7 +31,6 @@ appId: com.eltonsarmanho.evofit
 - scrollUntilVisible:
     element: "Concluir exercício"
 - tapOn: "Concluir exercício"
-- tapOn: "Anterior"
 - scrollUntilVisible:
     element: "Salvo no servidor"
     direction: UP

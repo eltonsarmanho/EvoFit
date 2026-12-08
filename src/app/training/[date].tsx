@@ -1,3 +1,4 @@
+import { useQueryClient } from '@tanstack/react-query';
 import { useIsFocused, useLocalSearchParams } from 'expo-router';
 import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react';
 import {
@@ -37,6 +38,7 @@ export default function TrainingRoute() {
   const params = useLocalSearchParams<{ date?: string | string[] }>();
   const date = (Array.isArray(params.date) ? params.date[0] : params.date) ?? '';
   const workout = useWorkout(date);
+  const queryClient = useQueryClient();
   const { colors, spacing, typography } = useTheme();
   const { width } = useWindowDimensions();
   // With a large font the progress and the navigation scroll with the card, which would be squeezed otherwise.
@@ -47,8 +49,6 @@ export default function TrainingRoute() {
   const listRef = useRef<FlatList<DayExercise>>(null);
   const [index, setIndex] = useState(0);
   const [reviewing, setReviewing] = useState(false);
-  // The card the screen reader should move to, after an exercise is concluded.
-  const [focusCard, setFocusCard] = useState<number | null>(null);
   const finished = workout.status === 'ready' && workout.allSaved && !reviewing;
   useEffect(() => {
     if (finished) AccessibilityInfo.announceForAccessibility('Treino concluído');
@@ -69,7 +69,6 @@ export default function TrainingRoute() {
   const goTo = useCallback(
     (target: number) => {
       if (target < 0 || target >= total) return;
-      setFocusCard(null);
       setIndex(target);
       listRef.current?.scrollToIndex({ index: target, animated: !reduceMotion });
     },
@@ -170,12 +169,8 @@ export default function TrainingRoute() {
               {large ? status : null}
               <ExerciseCard
                 exercise={item}
-                onConcluded={() => {
-                  goTo(position + 1);
-                  if (position + 1 < total) setFocusCard(position + 1);
-                }}
+                onUnmarked={() => void queryClient.invalidateQueries()}
                 active={position === current && focused}
-                takeFocus={focusCard === position}
               />
               {large ? nav : null}
             </ScrollView>

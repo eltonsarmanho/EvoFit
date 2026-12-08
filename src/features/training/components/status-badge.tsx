@@ -11,8 +11,11 @@ export const STATUS_LABELS: Record<ExerciseStatus, string> = {
   attention: 'Precisa de atenção',
 };
 
-/** The state of one exercise (TRAIN-27); only `saved` says "Salvo no servidor" (TRAIN-26). */
-export function StatusBadge({ status }: { status: ExerciseStatus }) {
+/**
+ * The state of one exercise; only `saved` says "Salvo no servidor" (TRAIN-26). With `concluded` (the workout card) the
+ * label says yes in green or no in gray (TOG-14, TOG-15) and the send state goes below. A refused record keeps its own.
+ */
+export function StatusBadge({ status, concluded }: { status: ExerciseStatus; concluded?: boolean }) {
   const { colors, spacing, radius, typography } = useTheme();
   const tone: Record<ExerciseStatus, string> = {
     not_done: colors.textMuted,
@@ -21,17 +24,23 @@ export function StatusBadge({ status }: { status: ExerciseStatus }) {
     saved: colors.success,
     attention: colors.danger,
   };
-  const label = STATUS_LABELS[status];
+  const yesNo = concluded !== undefined && status !== 'attention';
+  const label = !yesNo ? STATUS_LABELS[status] : concluded ? 'Concluído' : 'Não concluído';
+  const color = !yesNo ? tone[status] : concluded ? colors.success : colors.textMuted;
+  const detail = yesNo && concluded && status !== 'not_done' ? STATUS_LABELS[status] : null;
 
   return (
-    <View
-      accessible
-      accessibilityLabel={label}
-      style={[
-        styles.badge,
-        { borderColor: tone[status], borderRadius: radius.pill, paddingHorizontal: spacing.md, paddingVertical: spacing.xs },
-      ]}>
-      <Text style={[typography.caption, styles.label, { color: tone[status] }]}>{label}</Text>
+    <View style={{ gap: spacing.xs }}>
+      <View
+        accessible
+        accessibilityLabel={label}
+        style={[
+          styles.badge,
+          { borderColor: color, borderRadius: radius.pill, paddingHorizontal: spacing.md, paddingVertical: spacing.xs },
+        ]}>
+        <Text style={[typography.caption, styles.label, { color }]}>{label}</Text>
+      </View>
+      {detail ? <Text style={[typography.caption, { color: colors.textMuted }]}>{detail}</Text> : null}
     </View>
   );
 }

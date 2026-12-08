@@ -1,6 +1,7 @@
 import fs from 'fs';
 import path from 'path';
 
+import { palette } from '@/theme/tokens';
 import { act, fireEvent, render, screen } from '@testing-library/react-native';
 import { AccessibilityInfo, Alert } from 'react-native';
 
@@ -43,12 +44,16 @@ type Draft = {
   dirty: boolean;
   status: ExerciseStatus;
   saveError: string | null;
+  concluded: boolean;
+  removing: boolean;
+  workoutConcluded: boolean;
 };
 const actions = {
   setLoad: jest.fn(),
   stepLoad: jest.fn(),
   toggleSet: jest.fn(),
   conclude: jest.fn(),
+  unmark: jest.fn(),
   retry: jest.fn(),
   discard: jest.fn(),
 };
@@ -59,6 +64,9 @@ function draft(overrides: Partial<Draft> = {}) {
     dirty: false,
     status: 'not_done',
     saveError: null,
+    concluded: (overrides.status ?? 'not_done') !== 'not_done',
+    removing: false,
+    workoutConcluded: false,
     ...overrides,
     ...actions,
   });
@@ -217,26 +225,13 @@ describe('TRAIN-08, TRAIN-12: concluding', () => {
     expect(screen.getByRole('button', { name: 'Concluir exercício' }).props.accessibilityState).toMatchObject({ disabled: true });
   });
 
-  it('with valid loads (empty is bodyweight) it calls conclude and then onConcluded', async () => {
+  it('with valid loads (empty is bodyweight) it calls conclude without asking to confirm it', async () => {
     draft({ loads: [''] });
-    const onConcluded = jest.fn();
-    await render(<ExerciseCard exercise={exercise} onConcluded={onConcluded} />);
+    await render(<ExerciseCard exercise={exercise} />);
 
     await fireEvent.press(screen.getByRole('button', { name: 'Concluir exercício' }));
 
-    expect(actions.conclude).toHaveBeenCalledTimes(1);
-    expect(onConcluded).toHaveBeenCalledTimes(1);
-  });
-
-  it('does not call onConcluded when concluding fails', async () => {
-    actions.conclude.mockResolvedValue({ ok: false, reason: 'save' });
-    const onConcluded = jest.fn();
-    await render(<ExerciseCard exercise={exercise} onConcluded={onConcluded} />);
-
-    await fireEvent.press(screen.getByRole('button', { name: 'Concluir exercício' }));
-
-    expect(actions.conclude).toHaveBeenCalledTimes(1);
-    expect(onConcluded).not.toHaveBeenCalled();
+    expect(actions.conclude).toHaveBeenCalledWith(false);
   });
 
   it('TRAIN-19: shows the local save error', async () => {
@@ -291,18 +286,83 @@ describe('TOG-10 to TOG-12: asking before the workout ends', () => {
   });
 });
 
-describe('TRAIN-15: changed after saving', () => {
-  it('a changed exercise shows "Alterado: toque em Concluir"', async () => {
-    draft({ dirty: true, status: 'saved' });
+describe('TOG-01, TOG-02, TOG-07, TOG-08, TOG-13, TOG-14, TOG-15: yes or no', () => {
+  const names = () => screen.queryAllByRole('button', { name: /exercício|alteração/ }).map((node) => node.props.accessibilityLabel);
+
+  it('not concluded: gray "Não concluído" and only "Concluir exercício"', async () => {
     await render(<ExerciseCard exercise={exercise} />);
 
-    expect(screen.getByText('Alterado: toque em Concluir')).toBeTruthy();
+    expect(screen.getByText('Não concluído').props.style).toContainEqual({ color: palette.light.textMuted });
+    expect(names()).toEqual(['Concluir exercício']);
   });
 
-  it('an unchanged exercise does not', async () => {
+  it.each<[ExerciseStatus, string]>([
+    ['pending', 'Pendente de envio'],
+    ['sending', 'Enviando…'],
+    ['saved', 'Salvo no servidor'],
+  ])('concluded and %s: green "Concluído", "%s" below and "Desmarcar exercício"', async (status, detail) => {
+    draft({ status });
     await render(<ExerciseCard exercise={exercise} />);
 
-    expect(screen.queryByText('Alterado: toque em Concluir')).toBeNull();
+    expect(screen.getByText('Concluído').props.style).toContainEqual({ color: palette.light.success });
+    expect(screen.getByText(detail)).toBeTruthy();
+    expect(names()).toEqual(['Desmarcar exercício']);
+  });
+
+  it('"Desmarcar exercício" is disabled while sending or being removed', async () => {
+    draft({ status: 'sending' });
+    const view = await render(<ExerciseCard exercise={exercise} />);
+    const disabled = () => screen.getByRole('button', { name: 'Desmarcar exercício' }).props.accessibilityState.disabled;
+    expect(disabled()).toBe(true);
+
+    draft({ status: 'saved', removing: true });
+    await view.rerender(<ExerciseCard exercise={{ ...exercise }} />);
+    expect(disabled()).toBe(true);
+  });
+
+  it('a changed concluded exercise stays "Concluído" and offers "Salvar alteração"', async () => {
+    draft({ dirty: true, concluded: true });
+    await render(<ExerciseCard exercise={exercise} />);
+
+    expect(screen.getByText('Concluído')).toBeTruthy();
+    expect(screen.getByText('Alterado: toque em Salvar alteração')).toBeTruthy();
+    expect(names()).toEqual(['Salvar alteração', 'Desmarcar exercício']);
+    await fireEvent.press(screen.getByRole('button', { name: 'Salvar alteração' }));
+    expect(actions.conclude).toHaveBeenCalledTimes(1);
+  });
+
+  it('a concluded workout offers no "Desmarcar exercício"', async () => {
+    draft({ status: 'saved', workoutConcluded: true });
+    await render(<ExerciseCard exercise={exercise} />);
+
+    expect(names()).toEqual([]);
+  });
+});
+
+describe('TOG-04 to TOG-06: the result of unmarking', () => {
+  const press = async (result: unknown, onUnmarked = jest.fn()) => {
+    actions.unmark.mockResolvedValue(result);
+    draft({ status: 'saved' });
+    await render(<ExerciseCard exercise={exercise} onUnmarked={onUnmarked} />);
+    await fireEvent.press(screen.getByRole('button', { name: 'Desmarcar exercício' }));
+    return onUnmarked;
+  };
+
+  it.each([
+    ['offline', 'Precisa de internet para desmarcar.'],
+    ['failed', 'Não foi possível desmarcar. Tente de novo.'],
+    ['concluded', 'Este treino já foi concluído.'],
+  ])('%s says "%s"', async (reason, message) => {
+    const onUnmarked = await press({ ok: false, reason });
+
+    expect(screen.getByText(message)).toBeTruthy();
+    expect(onUnmarked).not.toHaveBeenCalled();
+  });
+
+  it('a success tells the screen', async () => {
+    const onUnmarked = await press({ ok: true });
+
+    expect(onUnmarked).toHaveBeenCalledTimes(1);
   });
 });
 
@@ -414,20 +474,6 @@ it('colors come only from the theme (no hexadecimal in the file)', () => {
   expect(source).toContain('useTheme');
 });
 
-
-describe('HARD-07: the screen reader follows the workout', () => {
-  it('moves to the exercise name when the screen advances to this card', async () => {
-    const focus = jest.spyOn(AccessibilityInfo, 'sendAccessibilityEvent').mockImplementation(() => undefined);
-    draft();
-    const view = await render(<ExerciseCard exercise={exercise} />);
-    expect(focus).not.toHaveBeenCalled();
-
-    await view.rerender(<ExerciseCard exercise={exercise} takeFocus />);
-
-    expect(focus).toHaveBeenCalledTimes(1);
-    expect(focus).toHaveBeenCalledWith(expect.anything(), 'focus');
-  });
-});
 
 describe('HARD-07: the result of sending is heard', () => {
   const spoken = () => jest.mocked(AccessibilityInfo.announceForAccessibilityWithOptions);

@@ -2,7 +2,7 @@ import { useEffect, useMemo } from 'react';
 import { useStore } from 'zustand';
 
 import { useSession } from '@/features/auth/session';
-import { draftStore, openWorkout, refreshWorkout, selectAllSaved, selectStatus } from '@/features/training/draft-store';
+import { draftStore, openWorkout, refreshWorkout, selectAllSaved, selectConcluded, selectStatus } from '@/features/training/draft-store';
 import { getOutbox } from '@/features/training/outbox';
 import { useDayExercises } from '@/features/training/queries';
 import { AppApiError } from '@/services/api/errors';
@@ -44,7 +44,11 @@ export function useWorkout(date: string) {
 
   const opened = useStore(draftStore, (state) => day !== null && state.userId === userId && state.scheduleId === day.schedule_id);
   const done = useStore(draftStore, (state) =>
-    day === null ? 0 : day.exercises.filter((exercise) => selectStatus(state, exercise.id) === 'saved').length,
+    // What the card shows as "Concluído" counts, sent or not (TOG-14).
+    day === null
+      ? 0
+      : day.exercises.filter((exercise) => selectConcluded(state, exercise.id) && selectStatus(state, exercise.id) !== 'attention')
+          .length,
   );
   const allSaved = useStore(draftStore, (state) => opened && selectAllSaved(state));
 

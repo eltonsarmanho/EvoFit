@@ -450,12 +450,16 @@ export function useExerciseDraft(exerciseId: number) {
   const item = useStore(draftStore, (state) => state.items[exerciseId]);
   const status = useStore(draftStore, (state) => selectStatus(state, exerciseId));
   const saveError = useStore(draftStore, (state) => state.saveError);
+  const concluded = useStore(draftStore, (state) => selectConcluded(state, exerciseId));
+  const removing = useStore(draftStore, (state) => state.removing.includes(exerciseId));
+  const workoutConcluded = useStore(draftStore, selectWorkoutConcluded);
   const actions = useMemo(
     () => ({
       setLoad: (index: number, text: string) => setLoad(exerciseId, index, text),
       stepLoad: (index: number, delta: 2.5 | -2.5) => stepLoad(exerciseId, index, delta),
       toggleSet: (index: number) => toggleSet(exerciseId, index),
       conclude: (confirmed?: boolean) => concludeExercise(exerciseId, confirmed),
+      unmark: () => unmarkExercise(exerciseId),
       retry: () => retryExercise(exerciseId),
       discard: () => discardExercise(exerciseId),
     }),
@@ -467,6 +471,9 @@ export function useExerciseDraft(exerciseId: number) {
     dirty: item?.dirty ?? false,
     status,
     saveError,
+    concluded,
+    removing,
+    workoutConcluded,
     ...actions,
   };
 }

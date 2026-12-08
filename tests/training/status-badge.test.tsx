@@ -33,6 +33,13 @@ describe('TRAIN-27: StatusBadge shows the five states', () => {
     expect(screen.queryByText('Salvo no servidor')).toBeNull();
   });
 
+  it('TOG-14: a refused record keeps "Precisa de atenção" on the card', async () => {
+    await render(<StatusBadge status="attention" concluded />);
+
+    expect(screen.getByText('Precisa de atenção')).toBeTruthy();
+    expect(screen.queryByText('Concluído')).toBeNull();
+  });
+
   it('colors come only from the theme (no hexadecimal in the file)', () => {
     const source = fs.readFileSync(path.join(__dirname, '../../src/features/training/components/status-badge.tsx'), 'utf8');
 

@@ -298,20 +298,12 @@ describe('TRAIN-10, TRAIN-11, TRAIN-12: one exercise at a time', () => {
     expect(screen.getAllByLabelText('Carga (kg)')[0].props.value).toBe('55');
   });
 
-  it('hides the pages out of view from the screen reader and moves it to the next exercise (HARD-07)', async () => {
-    const focus = jest.spyOn(AccessibilityInfo, 'sendAccessibilityEvent').mockImplementation(() => undefined);
+  it('hides the pages out of view from the screen reader (HARD-07)', async () => {
     await openReady();
-    await settle();
     const hidden = (position: number) =>
       screen.getByTestId(`exercise-page-${position}`, { includeHiddenElements: true }).props.accessibilityElementsHidden;
+
     expect([hidden(0), hidden(1)]).toEqual([false, true]);
-    expect(focus).not.toHaveBeenCalled();
-
-    await fireEvent.press(screen.getByRole('button', { name: 'Concluir exercício' }));
-    await settle();
-
-    expect([hidden(0), hidden(1)]).toEqual([true, false]);
-    expect(focus).toHaveBeenCalledTimes(1);
   });
 
   it('with a large font puts the progress and the navigation inside the scrolling page (HARD-06)', async () => {
@@ -341,14 +333,16 @@ describe('TRAIN-10, TRAIN-11, TRAIN-12: one exercise at a time', () => {
     jest.mocked(AccessibilityInfo.isReduceMotionEnabled).mockResolvedValue(false);
   });
 
-  it('concluding an exercise queues it and moves to the next one', async () => {
+  it('TOG-16: concluding an exercise queues it and stays on it', async () => {
     await openReady();
     await settle();
 
     await fireEvent.press(screen.getAllByRole('button', { name: 'Concluir exercício', includeHiddenElements: true })[0]);
     await settle();
 
-    await waitFor(() => expect(screen.getByText('Exercício 2 de 3')).toBeTruthy());
+    await waitFor(() => expect(screen.getByText('1 de 3 exercícios')).toBeTruthy());
+    expect(screen.getByText('Exercício 1 de 3')).toBeTruthy();
+    expect(screen.getByRole('button', { name: 'Desmarcar exercício' })).toBeTruthy();
     expect(await getOutboxItem(mockDb, '7', 10, 1)).toMatchObject({ status: 'pending' });
     expect(mockKick).toHaveBeenCalled();
   });
