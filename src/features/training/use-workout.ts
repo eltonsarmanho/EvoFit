@@ -74,6 +74,8 @@ export function useWorkout(date: string) {
     message: status in WORKOUT_MESSAGES ? WORKOUT_MESSAGES[status as keyof typeof WORKOUT_MESSAGES] : null,
     training: day ? { scheduleId: day.schedule_id, type: day.training_type, date: day.date } : null,
     exercises,
+    /** A free workout has no exercises: the screen shows its own form. */
+    free: day?.free ? { scheduleId: day.schedule_id, record: day.free.record, readAt } : null,
     source: result?.status === 'ok' ? result.source : null,
     fetchedAt: result?.status === 'ok' ? result.fetchedAt : null,
     progress: { done, total, text: `${done} de ${total} exercícios` },

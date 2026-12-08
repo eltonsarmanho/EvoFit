@@ -16,6 +16,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { StackHeader } from '@/components/navigation/stack-header';
 import { Button } from '@/components/ui/button';
 import { useReduceMotion } from '@/components/ui/use-reduce-motion';
+import { FreeWorkout } from '@/features/free-training/components/free-workout';
 import { ExerciseCard } from '@/features/training/components/exercise-card';
 import { OfflineBanner } from '@/features/training/components/offline-banner';
 import { ProgressBar } from '@/features/training/components/progress-bar';
@@ -92,6 +93,8 @@ export default function TrainingRoute() {
       </View>,
     );
   }
+
+  if (workout.free) return shell(<FreeWorkout date={date} day={workout.free} />);
 
   if (workout.status !== 'ready') {
     const canRetry = workout.status === 'error' || workout.status === 'offline-empty';
