@@ -3,7 +3,7 @@
   "promote_threshold": 2,
   "window_days": 45,
   "quarantine_threshold": 2,
-  "next_id": 99,
+  "next_id": 103,
   "lessons": [
     {
       "id": "L-001",
@@ -1770,6 +1770,78 @@
       ],
       "created": "2026-12-08T03:05:35Z",
       "last_seen": "2026-12-08T03:05:35Z"
+    },
+    {
+      "id": "L-099",
+      "key": "ac_gap::a state derived from a list that reloads before an action resolves must be tested during that reload with a slow sibling query",
+      "text": "A state derived from a list that reloads before an action resolves must be tested during that reload, with a slow sibling query",
+      "signal": "ac_gap",
+      "scope": "training",
+      "status": "candidate",
+      "features": [
+        "one-per-day"
+      ],
+      "recurrence": 1,
+      "harmful": 0,
+      "evidence": [
+        "ONE-05 training-detail.tsx:48 (training)"
+      ],
+      "created": "2026-12-08T03:17:45Z",
+      "last_seen": "2026-12-08T03:17:45Z"
+    },
+    {
+      "id": "L-100",
+      "key": "ac_gap::test an error message together with the reload it triggers and again after the cause of the error is gone",
+      "text": "Test an error message together with the reload it triggers, and again after the cause of the error is gone",
+      "signal": "ac_gap",
+      "scope": "training",
+      "status": "candidate",
+      "features": [
+        "one-per-day"
+      ],
+      "recurrence": 1,
+      "harmful": 0,
+      "evidence": [
+        "ONE-06 training-detail.tsx:131 (training)"
+      ],
+      "created": "2026-12-08T03:17:45Z",
+      "last_seen": "2026-12-08T03:17:45Z"
+    },
+    {
+      "id": "L-101",
+      "key": "surviving_mutant::test the props a route passes to its screen not only the screen with hand made props",
+      "text": "Test the props a route passes to its screen, not only the screen with hand made props",
+      "signal": "surviving_mutant",
+      "scope": "routes",
+      "status": "candidate",
+      "features": [
+        "one-per-day"
+      ],
+      "recurrence": 1,
+      "harmful": 0,
+      "evidence": [
+        "A7 A8 treinos/[cycleId]/[templateId].tsx:62-63 (routes)"
+      ],
+      "created": "2026-12-08T03:17:45Z",
+      "last_seen": "2026-12-08T03:17:45Z"
+    },
+    {
+      "id": "L-102",
+      "key": "surviving_mutant::add a test for every guard that hides a message right after a successful action",
+      "text": "Add a test for every guard that hides a message right after a successful action",
+      "signal": "surviving_mutant",
+      "scope": "ui",
+      "status": "candidate",
+      "features": [
+        "one-per-day"
+      ],
+      "recurrence": 1,
+      "harmful": 0,
+      "evidence": [
+        "A4 training-detail.tsx:48 (ui)"
+      ],
+      "created": "2026-12-08T03:17:45Z",
+      "last_seen": "2026-12-08T03:17:45Z"
     }
   ]
 }

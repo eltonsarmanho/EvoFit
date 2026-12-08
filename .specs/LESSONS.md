@@ -600,6 +600,30 @@ Seen once or not yet corroborated. Tracked, not trusted.
 - evidence: PROG-07 (specs)
 - last seen: 2026-12-08T03:05:35Z
 
+### L-099 - A state derived from a list that reloads before an action resolves must be tested during that reload, with a slow sibling query
+- signal: `ac_gap` · recurrence: 1 feature(s) · scope: `training` · harmful: 0
+- features: one-per-day
+- evidence: ONE-05 training-detail.tsx:48 (training)
+- last seen: 2026-12-08T03:17:45Z
+
+### L-100 - Test an error message together with the reload it triggers, and again after the cause of the error is gone
+- signal: `ac_gap` · recurrence: 1 feature(s) · scope: `training` · harmful: 0
+- features: one-per-day
+- evidence: ONE-06 training-detail.tsx:131 (training)
+- last seen: 2026-12-08T03:17:45Z
+
+### L-101 - Test the props a route passes to its screen, not only the screen with hand made props
+- signal: `surviving_mutant` · recurrence: 1 feature(s) · scope: `routes` · harmful: 0
+- features: one-per-day
+- evidence: A7 A8 treinos/[cycleId]/[templateId].tsx:62-63 (routes)
+- last seen: 2026-12-08T03:17:45Z
+
+### L-102 - Add a test for every guard that hides a message right after a successful action
+- signal: `surviving_mutant` · recurrence: 1 feature(s) · scope: `ui` · harmful: 0
+- features: one-per-day
+- evidence: A4 training-detail.tsx:48 (ui)
+- last seen: 2026-12-08T03:17:45Z
+
 ## Quarantined (failed when applied - ignore)
 
 A confirmed lesson that recurred alongside failure. Kept for the maintainer to review.
