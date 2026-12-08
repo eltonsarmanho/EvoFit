@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 
 import { runLimited } from '@/features/diary/domain/concurrency';
-import { describeLoad, formatVariation, topLoad } from '@/features/diary/domain/loads';
+import type { ProgressEntry } from '@/features/diary/domain/progress';
 import { executionsCacheKey } from '@/features/diary/queries';
 import { exercisesCacheKey, readThrough } from '@/features/training/queries';
 import {
@@ -22,9 +22,8 @@ type Session = {
   loads: Map<number, string | null>;
 };
 
-/** One concluded session of an exercise: its load as registered and the change from the one before (DIARY-31, DIARY-32). */
-export type ProgressionEntry = { date: string; text: string; variation: string | null };
-export type ProgressionExercise = { id: number; name: string; entries: ProgressionEntry[] };
+/** An exercise with the load of each of its sessions, oldest first (DIARY-31). */
+export type ProgressionExercise = { id: number; name: string; entries: ProgressEntry[] };
 
 export type Progression = {
   /** Sessions already tried, loaded or failed, for "Carregando sessão X de Y" (DIARY-34). */
@@ -70,15 +69,9 @@ function buildExercises(sessions: Session[]): ProgressionExercise[] {
   }
   const result: ProgressionExercise[] = [];
   for (const [id, name] of names) {
-    const entries: ProgressionEntry[] = [];
-    let previous: number | null = null;
-    for (const session of ordered) {
-      if (!session.loads.has(id)) continue;
-      const weight = session.loads.get(id);
-      const top = topLoad(weight);
-      entries.push({ date: session.date, text: describeLoad(weight), variation: entries.length > 0 ? formatVariation(previous, top) : null });
-      previous = top;
-    }
+    const entries: ProgressEntry[] = ordered
+      .filter((session) => session.loads.has(id))
+      .map((session) => ({ date: session.date, weight: session.loads.get(id) ?? '' }));
     if (entries.length > 0) result.push({ id, name, entries });
   }
   return result.sort((a, b) => (rank.get(a.id) ?? 0) - (rank.get(b.id) ?? 0));

@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { ActivityIndicator, Pressable, StyleSheet, Text, View } from 'react-native';
 
 import { Button } from '@/components/ui/button';
-import { SessionLoadList } from '@/features/diary/components/session-load-list';
+import { ExerciseProgressList } from '@/features/diary/components/exercise-progress-list';
 import { StaleLabel } from '@/features/diary/components/stale-label';
 import { doneCount, doneDates, type LocalCounts } from '@/features/diary/domain/done-dates';
 import { useProgression } from '@/features/diary/use-progression';
@@ -107,12 +107,13 @@ function Sessions({ dates, onReload }: { dates: string[]; onReload: () => void }
           </Text>
         </View>
       ) : null}
-      <SessionLoadList exercises={progression.exercises} />
+      <ExerciseProgressList exercises={progression.exercises} />
       {failedCount > 0 ? (
         <View style={{ gap: spacing.md }}>
           <Text accessibilityRole="alert" style={[typography.body, { color: colors.text }]}>
             {failedCount === 1 ? 'Não foi possível carregar 1 sessão.' : `Não foi possível carregar ${failedCount} sessões.`}
           </Text>
+          <Text style={[typography.body, { color: colors.textMuted }]}>A comparação pode estar incompleta.</Text>
           {stale ? null : <Button label="Tentar de novo" onPress={progression.retryFailed} />}
         </View>
       ) : null}

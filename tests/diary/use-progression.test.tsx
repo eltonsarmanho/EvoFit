@@ -135,8 +135,8 @@ describe('DIARY-31: reads only the given dates', () => {
   });
 });
 
-describe('DIARY-31, DIARY-32: exercises and variation', () => {
-  it('lists the sessions oldest first with the load and the change from the previous one', async () => {
+describe('DIARY-31, PROG-01: exercises and their sessions', () => {
+  it('lists the sessions oldest first with the load as registered', async () => {
     const { result } = await renderHook(() => useProgression(['2026-12-09', '2026-12-02']), { wrapper });
 
     await waitFor(() => expect(result.current.loading).toBe(false));
@@ -145,23 +145,23 @@ describe('DIARY-31, DIARY-32: exercises and variation', () => {
         id: 1,
         name: 'Supino',
         entries: [
-          { date: '2026-12-02', text: '40kg', variation: null },
-          { date: '2026-12-09', text: '42,5kg', variation: '+2,5 kg' },
+          { date: '2026-12-02', weight: '40kg' },
+          { date: '2026-12-09', weight: '42,5kg' },
         ],
       },
       {
         id: 2,
         name: 'Remada',
         entries: [
-          { date: '2026-12-02', text: 'Peso corporal', variation: null },
-          { date: '2026-12-09', text: 'Peso corporal', variation: null },
+          { date: '2026-12-02', weight: '' },
+          { date: '2026-12-09', weight: '' },
         ],
       },
     ]);
     expect(result.current.source).toBe('network');
   });
 
-  it('orders the exercises as in the most recent session and shows a drop and a tie', async () => {
+  it('orders the exercises as in the most recent session', async () => {
     getDay.mockImplementation(async (date) =>
       date === '2026-12-09' ? day(date, [exercise(2, 'Remada', 1), exercise(1, 'Supino', 2)]) : day(date),
     );
@@ -181,11 +181,9 @@ describe('DIARY-31, DIARY-32: exercises and variation', () => {
 
     await waitFor(() => expect(result.current.loading).toBe(false));
     expect(result.current.exercises.map((item) => item.name)).toEqual(['Remada', 'Supino']);
-    expect(result.current.exercises[0].entries[1].variation).toBe('igual');
-    expect(result.current.exercises[1].entries[1].variation).toBe('−5 kg');
   });
 
-  it('a load in an unknown format is shown as it came and gets no variation', async () => {
+  it('a load in an unknown format is kept as it came', async () => {
     getExec.mockImplementation(async (scheduleId) =>
       scheduleId === 1209
         ? [{ exercise_id: 1, actual_weight: '3x12', sets_completed: 3 }]
@@ -196,8 +194,8 @@ describe('DIARY-31, DIARY-32: exercises and variation', () => {
 
     await waitFor(() => expect(result.current.loading).toBe(false));
     expect(result.current.exercises[0].entries).toEqual([
-      { date: '2026-12-02', text: '40kg', variation: null },
-      { date: '2026-12-09', text: '3x12', variation: null },
+      { date: '2026-12-02', weight: '40kg' },
+      { date: '2026-12-09', weight: '3x12' },
     ]);
   });
 
@@ -253,7 +251,7 @@ describe('DIARY-33: failures and partial retry', () => {
 
     await waitFor(() => expect(result.current.loading).toBe(false));
     expect(result.current.failed).toEqual(['2026-12-09']);
-    expect(result.current.exercises[0].entries).toEqual([{ date: '2026-12-02', text: '40kg', variation: null }]);
+    expect(result.current.exercises[0].entries).toEqual([{ date: '2026-12-02', weight: '40kg' }]);
 
     fail = false;
     getDay.mockClear();
@@ -265,7 +263,6 @@ describe('DIARY-33: failures and partial retry', () => {
     expect(getExec.mock.calls).toEqual([[1209]]);
     expect(result.current.failed).toEqual([]);
     expect(result.current.exercises[0].entries.map((entry) => entry.date)).toEqual(['2026-12-02', '2026-12-09']);
-    expect(result.current.exercises[0].entries[1].variation).toBe('+2,5 kg');
   });
 
   it('a failing executions read also fails the session', async () => {

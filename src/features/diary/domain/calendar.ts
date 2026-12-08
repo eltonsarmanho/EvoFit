@@ -19,6 +19,11 @@ const MONTH_NAMES = [
   'Dezembro',
 ] as const;
 
+/** "Dezembro" for 12. */
+export function monthName(month: number): string {
+  return MONTH_NAMES[month - 1];
+}
+
 /** Weeks Sunday to Saturday; `null` pads before day 1 and after the last day (DIARY-01). */
 export function buildMonthGrid(year: number, month: number): (number | null)[][] {
   const daysInMonth = new Date(year, month, 0).getDate();

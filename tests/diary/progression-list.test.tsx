@@ -145,14 +145,14 @@ describe('DIARY-31, DIARY-34: opening a training', () => {
     mockProgression = progressionOf({
       total: 2,
       done: 2,
-      exercises: [{ id: 1, name: 'Supino', entries: [{ date: '2026-12-02', text: '40kg', variation: null }, { date: '2026-12-09', text: '42,5kg', variation: '+2,5 kg' }] }],
+      exercises: [{ id: 1, name: 'Supino', entries: [{ date: '2026-12-02', weight: '40kg' }, { date: '2026-12-09', weight: '42,5kg' }] }],
     });
     await render(<ProgressionList cycles={cycles} />);
     await fireEvent.press(screen.getByRole('button', { name: 'Treino A — 2 de 3 concluídos' }));
 
     expect(screen.getByText('Supino')).toBeTruthy();
-    expect(screen.getByText('09/12 — 42,5kg')).toBeTruthy();
-    expect(screen.getByText('+2,5 kg')).toBeTruthy();
+    expect(screen.getByText('42,5 kg')).toBeTruthy();
+    expect(screen.getByText('▲ Aumentou 2,5 kg (+6,3%)')).toBeTruthy();
   });
 
   it('shows the indicator and "Carregando sessão X de Y" while loading', async () => {
@@ -174,7 +174,7 @@ describe('DIARY-31, DIARY-34: opening a training', () => {
   });
 
   it('tapping again closes the training', async () => {
-    mockProgression = progressionOf({ total: 2, done: 2, exercises: [{ id: 1, name: 'Supino', entries: [{ date: '2026-12-02', text: '40kg', variation: null }] }] });
+    mockProgression = progressionOf({ total: 2, done: 2, exercises: [{ id: 1, name: 'Supino', entries: [{ date: '2026-12-02', weight: '40kg' }] }] });
     await render(<ProgressionList cycles={cycles} />);
     const open = screen.getByRole('button', { name: 'Treino A — 2 de 3 concluídos' });
     await fireEvent.press(open);
@@ -207,12 +207,13 @@ describe('DIARY-33: partial failure', () => {
       done: 3,
       failed: ['2026-12-02', '2026-12-09'],
       retryFailed,
-      exercises: [{ id: 1, name: 'Supino', entries: [{ date: '2026-12-16', text: '40kg', variation: null }] }],
+      exercises: [{ id: 1, name: 'Supino', entries: [{ date: '2026-12-16', weight: '40kg' }] }],
     });
     await render(<ProgressionList cycles={cycles} />);
     await fireEvent.press(screen.getByRole('button', { name: 'Treino A — 2 de 3 concluídos' }));
 
-    expect(screen.getByText('16/12 — 40kg')).toBeTruthy();
+    expect(screen.getByText('16/12')).toBeTruthy();
+    expect(screen.getByText('A comparação pode estar incompleta.')).toBeTruthy();
     expect(screen.getByText('Não foi possível carregar 2 sessões.')).toBeTruthy();
     await fireEvent.press(screen.getByRole('button', { name: 'Tentar de novo' }));
     expect(retryFailed).toHaveBeenCalledTimes(1);
