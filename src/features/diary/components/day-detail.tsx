@@ -2,6 +2,7 @@ import { StyleSheet, Text, View } from 'react-native';
 
 import { StatusMessage } from '@/components/ui/status-message';
 import { Button } from '@/components/ui/button';
+import { FreeSummary } from '@/features/free-training/components/free-summary';
 import { ExerciseLoadRow } from '@/features/diary/components/exercise-load-row';
 import { HeartRateBlock } from '@/features/diary/components/heart-rate-block';
 import { StaleLabel } from '@/features/diary/components/stale-label';
@@ -37,6 +38,8 @@ const REMOVAL_NOTICES: Partial<Record<DayRemoval['state'], string>> = {
   unconfirmed: 'Não foi possível confirmar agora. Tente de novo mais tarde.',
   unknown_loads: 'Não foi possível confirmar as cargas do dia. Tente de novo mais tarde.',
 };
+
+const FREE_CONCLUDED = 'Este treino já foi registrado. Não pode ser desagendado.';
 
 /** The day of the diary: workout with registered loads, heart-rate block and "Abrir treino" (DIARY-15..25). */
 export function DayDetail({ date, detail, onOpenTraining, removal }: DayDetailProps) {
@@ -95,6 +98,7 @@ export function DayDetail({ date, detail, onOpenTraining, removal }: DayDetailPr
           {stale ? null : <Button label="Tentar de novo" onPress={retry} />}
         </View>
       ) : null}
+      {detail.free ? <FreeSummary record={detail.free.record} pending={detail.free.pending} /> : null}
       <View>
         {detail.rows.map((row) => (
           <ExerciseLoadRow key={row.exercise.id} name={row.exercise.exercise_name} category={row.exercise.category} load={row.load} />
@@ -102,7 +106,7 @@ export function DayDetail({ date, detail, onOpenTraining, removal }: DayDetailPr
       </View>
       <HeartRateBlock
         day={detail.heartRate}
-        trained={detail.rows.some((row) => row.load.kind === 'registered' || row.load.kind === 'pending')}
+        trained={Boolean(detail.free?.record) || detail.rows.some((row) => row.load.kind === 'registered' || row.load.kind === 'pending')}
       />
       <Button label="Abrir treino" onPress={() => onOpenTraining(date)} />
       {removal?.state === 'removable' ? (
@@ -120,7 +124,9 @@ export function DayDetail({ date, detail, onOpenTraining, removal }: DayDetailPr
         </View>
       ) : null}
       {removal && REMOVAL_NOTICES[removal.state] ? (
-        <Text style={[typography.body, { color: colors.textMuted }]}>{REMOVAL_NOTICES[removal.state]}</Text>
+        <Text style={[typography.body, { color: colors.textMuted }]}>
+          {detail.free && removal.state === 'concluded' ? FREE_CONCLUDED : REMOVAL_NOTICES[removal.state]}
+        </Text>
       ) : null}
       {unconfirmed && !stale && !detail.loadsFailed ? <Button label="Tentar de novo" onPress={retry} /> : null}
       {message}

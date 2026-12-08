@@ -243,3 +243,76 @@ describe('FREE-11: correcting a concluded record', () => {
     expect(screen.getByRole('radio', { name: '8 de 10, Muito forte' }).props.accessibilityState).toMatchObject({ checked: true });
   });
 });
+
+describe('FREE-14, FREE-15: the day in the diary', () => {
+  const cyclesOf = (concluded: boolean) => [
+    {
+      cycle_id: 3,
+      cycle_name: 'Ciclo',
+      start_date: '2026-12-01',
+      end_date: '2026-12-31',
+      trainings: [],
+      free_training: {
+        template_id: 99,
+        name: 'Treino Livre',
+        scheduled_count: 1,
+        scheduled_dates: [{ date: DATE, has_executions: concluded, completed: concluded }],
+      },
+    },
+  ];
+
+  async function openDiary(saved: typeof record | null) {
+    const days = [{ date: DATE, scheduled_training: 'Treino Livre', completed: saved !== null }];
+    fake.on('GET', DAY_PATH, { data: dayOf(saved) }, { data: dayOf(saved) }, { data: dayOf(saved) });
+    for (const reply of [0, 1, 2]) {
+      void reply;
+      fake.on('GET', '/diary/exercise-executions', { data: [] });
+      fake.on('GET', '/diary/calendar/month', { data: { days } });
+      fake.on('GET', '/diary/calendar/cycle-trainings', { data: cyclesOf(saved !== null) });
+    }
+    function Layout() {
+      return (
+        <QueryClientProvider client={client}>
+          <Slot />
+        </QueryClientProvider>
+      );
+    }
+    await renderRouter({ appDir: APP_DIR, overrides: { _layout: Layout } }, { initialUrl: `/diario/${DATE}` });
+    await screen.findByText('Treino Livre', { includeHiddenElements: true });
+  }
+
+  it('shows what was done and offers no removal', async () => {
+    await openDiary({ ...record, note: 'leve' as never });
+
+    expect(screen.getByLabelText('Atividades: Corrida, Alongamento')).toBeTruthy();
+    expect(screen.getByLabelText('Duração: 40 minutos')).toBeTruthy();
+    expect(screen.getByLabelText('Esforço: 5 de 10, Forte')).toBeTruthy();
+    expect(screen.getByLabelText('Observação: leve')).toBeTruthy();
+    await waitFor(() => expect(screen.getByText('Este treino já foi registrado. Não pode ser desagendado.')).toBeTruthy());
+    expect(screen.queryByRole('button', { name: 'Remover agendamento' })).toBeNull();
+    expect(screen.queryByText('Pendente de envio')).toBeNull();
+  });
+
+  it('without a record says so and can be removed', async () => {
+    await openDiary(null);
+
+    expect(screen.getByText('Nada registrado ainda.')).toBeTruthy();
+    await waitFor(() => expect(button('Remover agendamento')).toBeTruthy());
+    expect(button('Abrir treino')).toBeTruthy();
+  });
+
+  it('a record waiting to be sent shows as pending and blocks the removal', async () => {
+    await setConnection(false);
+    await mockDb.run(
+      `INSERT INTO drafts (user_id, schedule_id, exercise_id, workout_date, loads, checked, concluded_version, saved_version, dirty, updated_at)
+       VALUES ('7', 10, 0, ?, ?, '[]', 1, 0, 0, ?)`,
+      [DATE, JSON.stringify(record), Date.now()],
+    );
+
+    await openDiary(null);
+
+    expect(screen.getByText('Pendente de envio')).toBeTruthy();
+    expect(screen.getByLabelText('Duração: 40 minutos')).toBeTruthy();
+    expect(screen.queryByRole('button', { name: 'Remover agendamento' })).toBeNull();
+  });
+});

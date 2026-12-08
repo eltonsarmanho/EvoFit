@@ -1,4 +1,4 @@
-import type { FreeRecord } from '@/services/endpoints/diary';
+import { freeRecordSchema, type FreeRecord } from '@/services/endpoints/diary';
 
 /** The free workout waits in the drafts and the queue as one item under this id, which no exercise has. */
 export const FREE_ITEM_ID = 0;
@@ -116,4 +116,22 @@ export function readForm(form: FreeForm): { record: FreeRecord } | { missing: st
   return {
     record: { activities: form.activities, duration_minutes: minutes, effort: form.effort, note: form.note.trim() || null },
   };
+}
+
+/** What this device holds: the record typed here, when, and whether it still waits for the server. */
+export type LocalRecord = { record: FreeRecord | null; updatedAt: number; waiting: boolean };
+
+/** What waits to be sent wins, then what was confirmed after the day was read, then the server. */
+export function shownRecord(server: FreeRecord | null, readAt: number, local: LocalRecord): FreeRecord | null {
+  if (local.waiting || (local.record && local.updatedAt > readAt)) return local.record;
+  return server ?? local.record;
+}
+
+/** A stored record that cannot be read counts as none. */
+export function parseRecord(text: string | undefined): FreeRecord | null {
+  try {
+    return text === undefined ? null : freeRecordSchema.parse(JSON.parse(text));
+  } catch {
+    return null;
+  }
 }

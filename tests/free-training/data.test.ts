@@ -1,3 +1,5 @@
+import { doneDates } from '@/features/diary/domain/done-dates';
+import { weekSummary } from '@/features/home/domain/week';
 import { sendQueued } from '@/features/training/outbox';
 import { apiClient } from '@/services/api/client';
 import { cycleTrainingsSchema, dayExercisesSchema } from '@/services/endpoints/diary';
@@ -60,5 +62,23 @@ describe('FREE-10: the queue sends each item to its own route', () => {
 
     expect(post).toHaveBeenCalledWith('/diary/exercise-executions', expect.objectContaining({ exercise_id: 3 }));
     expect(put).not.toHaveBeenCalled();
+  });
+});
+
+describe('FREE-13: the free workout counts like any training', () => {
+  const days = ['2026-12-06', '2026-12-07', '2026-12-08', '2026-12-09', '2026-12-10', '2026-12-11', '2026-12-12'];
+  const parsed = (completed: boolean) =>
+    cycleTrainingsSchema.parse([
+      { ...cycle, trainings: [], free_training: { ...free, scheduled_dates: [{ date: '2026-12-07', has_executions: completed, completed }] } },
+    ]);
+  const week = (done: ReadonlySet<string> | null) =>
+    weekSummary({ days, today: '2026-12-09', scheduled: new Set(['2026-12-07']), done });
+
+  it.each([
+    ['recorded on the server', true, new Map<string, number>(), 'done'],
+    ['waiting on the device', false, new Map([['2026-12-07', 1]]), 'done'],
+    ['scheduled and not done, in the past', false, new Map<string, number>(), 'missed'],
+  ])('%s', (_, completed, local, state) => {
+    expect(week(doneDates(parsed(completed), local)).days[1].state).toBe(state);
   });
 });

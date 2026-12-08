@@ -6,9 +6,10 @@ import { describeLoad } from '@/features/diary/domain/loads';
 import { useCalendarMonth, useExecutions } from '@/features/diary/queries';
 import { buildPayload } from '@/features/training/domain/payload';
 import { getLocalDb, getOutbox } from '@/features/training/outbox';
+import { FREE_ITEM_ID, parseRecord, shownRecord } from '@/features/free-training/domain';
 import { isValidIsoDate, useDayExercises } from '@/features/training/queries';
 import { AppApiError } from '@/services/api/errors';
-import type { CalendarDay, DayExercise } from '@/services/endpoints/diary';
+import type { FreeRecord, CalendarDay, DayExercise } from '@/services/endpoints/diary';
 import { getDrafts } from '@/services/local-store/drafts-repo';
 import type { DraftRow } from '@/services/local-store/local-db';
 
@@ -37,6 +38,8 @@ export type DayDetail =
       scheduleId: number;
       trainingType: string;
       rows: DayRow[];
+      /** Only on a free workout, which has no exercises. */
+      free?: { record: FreeRecord | null; pending: boolean };
       loadsFailed: boolean;
       source: 'network' | 'cache';
       /** Where the executions came from; `null` when they failed or are missing (no network proof, DUNS-20). */
@@ -119,7 +122,26 @@ export function useDayDetail(date: string): DayDetail {
     return invalidBody ? { status: 'none', ...base } : { status: 'error', ...base };
   }
   if (!day.data || (workout && (executions.isPending || drafts.isPending))) return { status: 'loading' };
-  if (!workout || workout.data.exercises.length === 0) return { status: 'none', ...base };
+  if (!workout || (workout.data.exercises.length === 0 && !workout.data.free)) return { status: 'none', ...base };
+
+  if (workout.data.free) {
+    const draft = (drafts.data ?? []).find((row) => row.exercise_id === FREE_ITEM_ID);
+    const pending = draft !== undefined && draft.concluded_version > draft.saved_version;
+    const local = { record: parseRecord(draft?.loads), updatedAt: draft?.updated_at ?? 0, waiting: pending };
+    return {
+      status: 'ready',
+      scheduleId: workout.data.schedule_id,
+      trainingType: workout.data.training_type,
+      rows: [],
+      free: { record: shownRecord(workout.data.free.record, workout.fetchedAt, local), pending },
+      loadsFailed: false,
+      source: workout.source,
+      // It has no executions: the read of the day is the proof of what was recorded (DUNS-20).
+      executionsSource: workout.source,
+      fetchedAt: workout.fetchedAt,
+      ...base,
+    };
+  }
 
   const loadsFailed = executions.isError;
   const byExercise = new Map((executions.data?.data ?? []).map((execution) => [execution.exercise_id, execution]));

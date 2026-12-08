@@ -2,12 +2,12 @@ import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { useCallback, useEffect } from 'react';
 
 import { useSession } from '@/features/auth/session';
-import { FREE_ITEM_ID } from '@/features/free-training/domain';
+import { FREE_ITEM_ID, parseRecord, shownRecord } from '@/features/free-training/domain';
 import type { ExerciseStatus } from '@/features/training/domain/exercise-status';
 import { getLocalDb, getOutbox } from '@/features/training/outbox';
 import { trainingKeys } from '@/features/training/queries';
 import { LOCAL_CONCLUDED_KEY } from '@/features/training/use-local-concluded-dates';
-import { freeRecordSchema, type FreeRecord } from '@/services/endpoints/diary';
+import type { FreeRecord } from '@/services/endpoints/diary';
 import { deleteDraft, getDrafts, upsertDraft } from '@/services/local-store/drafts-repo';
 import { enqueue, getOutboxItem, remove, requeue } from '@/services/local-store/outbox-repo';
 
@@ -18,13 +18,12 @@ async function readLocal(userId: string, scheduleId: number) {
   const db = getLocalDb();
   const draft = (await getDrafts(db, userId, scheduleId)).find((row) => row.exercise_id === FREE_ITEM_ID);
   const queued = await getOutboxItem(db, userId, scheduleId, FREE_ITEM_ID);
-  let record: FreeRecord | null = null;
-  try {
-    record = draft ? freeRecordSchema.parse(JSON.parse(draft.loads)) : null;
-  } catch {
-    record = null;
-  }
-  return { record, updatedAt: draft?.updated_at ?? 0, outbox: queued?.status ?? null };
+  return {
+    record: parseRecord(draft?.loads),
+    updatedAt: draft?.updated_at ?? 0,
+    waiting: queued !== null,
+    outbox: queued?.status ?? null,
+  };
 }
 
 /**
@@ -52,12 +51,7 @@ export function useFreeWorkout(date: string, day: FreeDay) {
   useEffect(() => getOutbox().subscribe(() => void reload()), [reload]);
 
   const local = query.data;
-  // What waits to be sent wins, then what was confirmed after the day was read, then the server.
-  const record = !local
-    ? day.record
-    : local.outbox || (local.record && local.updatedAt > readAt)
-      ? local.record
-      : (day.record ?? local.record);
+  const record = local ? shownRecord(day.record, readAt, local) : day.record;
   const status: ExerciseStatus = local?.outbox ?? (record ? 'saved' : 'not_done');
 
   // The server's conclusion of the date takes over once it has the record.
