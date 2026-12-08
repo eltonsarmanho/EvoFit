@@ -285,13 +285,17 @@ describe('CONF-03, CONF-10: choosing during a load', () => {
     let release = () => {};
     write.mockClear();
     write.mockImplementationOnce(() => new Promise<void>((resolve) => (release = resolve)));
-    read.mockResolvedValue({ appearance: 'light', rest_timer_enabled: true });
+    // The server answers only after the new choice was sent, with what it had before it.
+    let answer: (value: AppSettings) => void = () => {};
+    read.mockImplementation(() => new Promise((resolve) => (answer = resolve)));
     const loading = loadSettings('7');
     await until(() => write.mock.calls.length === 1);
 
     const choosing = changeSettings({ appearance: 'dark' });
     release();
-    await Promise.all([loading, choosing]);
+    await choosing;
+    answer({ appearance: 'light', rest_timer_enabled: true });
+    await loading;
 
     expect(values()).toEqual(dark);
   });
