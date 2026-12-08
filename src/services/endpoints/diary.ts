@@ -20,12 +20,24 @@ const exerciseSchema = z.object({
   order: z.number().int(),
 });
 
+/** What the student did in a free workout. */
+export const freeRecordSchema = z.object({
+  activities: z.array(z.string()),
+  duration_minutes: z.number().int(),
+  effort: z.number().int(),
+  note: z.string().nullable(),
+});
+
+export type FreeRecord = z.infer<typeof freeRecordSchema>;
+
 /** `GET /diary/exercises/{date}`; fields beyond these are ignored. */
 export const dayExercisesSchema = z.object({
   schedule_id: z.number().int(),
   training_type: z.string(),
   date: z.string(),
   exercises: z.array(exerciseSchema),
+  /** Only on a free workout. */
+  free: z.object({ record: freeRecordSchema.nullable() }).optional(),
 });
 
 export type DayExercises = z.infer<typeof dayExercisesSchema>;
@@ -62,6 +74,14 @@ export async function postExecution(payload: ExecutionRequest): Promise<void> {
   });
 }
 
+/** Creates or corrects the record of a free workout. One per schedule, so a repeat is harmless. */
+export async function putFreeWorkout(scheduleId: number, record: FreeRecord): Promise<void> {
+  const { activities, duration_minutes, effort, note } = record;
+  await apiClient.put(`/diary/free-workouts/${scheduleId}`, { activities, duration_minutes, effort, note });
+}
+
+const scheduledDatesSchema = z.array(z.object({ date: z.string(), has_executions: z.boolean(), completed: z.boolean().optional() }));
+
 const cycleTrainingSchema = z.object({
   template_id: z.number().int(),
   name: z.string(),
@@ -70,9 +90,9 @@ const cycleTrainingSchema = z.object({
   exercise_count: z.number().int(),
   scheduled_count: z.number().int(),
   /** Absent on a backend without UNSCH-02; the UI then hides the dates (UNSCH-14). */
-  scheduled_dates: z
-    .array(z.object({ date: z.string(), has_executions: z.boolean(), completed: z.boolean().optional() }))
-    .optional(),
+  scheduled_dates: scheduledDatesSchema.optional(),
+  /** The free workout of the cycle, which has no level and counts as one item. */
+  free: z.boolean().optional(),
 });
 
 const cycleSchema = z.object({
@@ -83,8 +103,27 @@ const cycleSchema = z.object({
   trainings: z.array(cycleTrainingSchema),
 });
 
+const freeTrainingSchema = z.object({
+  template_id: z.number().int(),
+  name: z.string(),
+  scheduled_count: z.number().int(),
+  scheduled_dates: scheduledDatesSchema,
+});
+
+/**
+ * The free workout joins the trainings of its cycle, so occupied dates, conclusions and removal need no path of
+ * their own. A server without it, or an older stored copy, simply has none (FREE-04).
+ */
+const cycleWithFreeSchema = cycleSchema
+  .extend({ free_training: freeTrainingSchema.nullable().optional() })
+  .transform(({ free_training: free, ...cycle }) =>
+    free
+      ? { ...cycle, trainings: [...cycle.trainings, { ...free, level: 0, frequency: null, exercise_count: 1, free: true }] }
+      : cycle,
+  );
+
 /** `GET /diary/calendar/cycle-trainings`: active cycles with their trainings; an empty list is valid (TRAIN-52, TRAIN-54). */
-export const cycleTrainingsSchema = z.array(cycleSchema);
+export const cycleTrainingsSchema = z.array(cycleWithFreeSchema);
 
 export type CycleTrainings = z.infer<typeof cycleTrainingsSchema>;
 export type Cycle = CycleTrainings[number];

@@ -2,7 +2,8 @@ import { sessionManager } from '@/features/auth/session';
 import { localIsoDate } from '@/features/training/domain/dates';
 import { isOnline, startConnectivity } from '@/features/training/connectivity';
 import { createOutbox, type Outbox } from '@/features/training/outbox/engine';
-import { postExecution } from '@/services/endpoints/diary';
+import { FREE_ITEM_ID } from '@/features/free-training/domain';
+import { postExecution, putFreeWorkout, type FreeRecord } from '@/services/endpoints/diary';
 import { openLocalDb } from '@/services/local-store/expo-sqlite-db';
 import type { LocalDb } from '@/services/local-store/local-db';
 import { purgeConfirmedDraftsOlderThan } from '@/services/local-store/drafts-repo';
@@ -85,11 +86,18 @@ export function getLocalDb(): LocalDb {
 
 let outbox: Outbox | null = null;
 
+/** The free workout shares the queue: same retries, same sign-out warning (FREE-10, FREE-19). */
+export function sendQueued(payload: Parameters<typeof postExecution>[0]): Promise<void> {
+  return payload.exercise_id === FREE_ITEM_ID
+    ? putFreeWorkout(payload.schedule_id, payload as unknown as FreeRecord)
+    : postExecution(payload);
+}
+
 /** The app's single outbox: real SQLite, the real endpoint, the device clock and the connectivity state. */
 export function getOutbox(): Outbox {
   outbox ??= createOutbox({
     db: lazyDb,
-    send: postExecution,
+    send: sendQueued,
     now: Date.now,
     setTimer: (callback, ms) => setTimeout(callback, ms),
     clearTimer: (handle) => clearTimeout(handle as ReturnType<typeof setTimeout>),
