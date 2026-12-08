@@ -17,11 +17,12 @@ import { PolarCard } from '@/features/profile/components/polar-card';
 import { PASSWORD_COPY, PROFILE_COPY } from '@/features/profile/domain';
 import { polarKeys } from '@/features/profile/polar';
 import { useProfile } from '@/features/profile/queries';
+import { SettingsSection } from '@/features/settings/settings-section';
 import { OfflineBanner } from '@/features/training/components/offline-banner';
 import { useSignOut } from '@/features/training/use-sign-out';
 import { useTheme } from '@/theme/use-theme';
 
-/** The Perfil tab: the student's data, the password, the watches and the way out of the account. */
+/** The Perfil tab: the student's data, the password, the watches, the settings and the way out of the account. */
 export function ProfileScreen() {
   const { colors, spacing, typography } = useTheme();
   const client = useQueryClient();
@@ -111,6 +112,7 @@ export function ProfileScreen() {
               </Text>
               <GarminCard />
               <PolarCard />
+              <SettingsSection />
               <Button label="Sair" variant="destructive" onPress={() => void requestSignOut()} />
             </>
           )}

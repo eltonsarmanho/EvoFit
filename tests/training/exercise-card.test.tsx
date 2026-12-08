@@ -1,6 +1,7 @@
 import fs from 'fs';
 import path from 'path';
 
+import { DEFAULT_SETTINGS, useSettings } from '@/features/settings/store';
 import { palette } from '@/theme/tokens';
 import { act, fireEvent, render, screen } from '@testing-library/react-native';
 import { AccessibilityInfo, Alert } from 'react-native';
@@ -169,6 +170,9 @@ describe('TRAIN-05: entries and checks', () => {
 });
 
 describe('TRAIN-45, TRAIN-48: rest after a set', () => {
+  beforeEach(() => useSettings.setState({ values: { appearance: 'system', rest_timer_enabled: true } }));
+  afterEach(() => useSettings.setState({ values: DEFAULT_SETTINGS }));
+
   it('ticking a set that is not the last starts the rest from details', async () => {
     await render(<ExerciseCard exercise={exercise} />);
 
@@ -202,6 +206,17 @@ describe('TRAIN-45, TRAIN-48: rest after a set', () => {
     await fireEvent.press(screen.getByRole('checkbox', { name: 'Série 1' }));
 
     expect(screen.queryByText(/Descanso: /)).toBeNull();
+  });
+});
+
+describe('CONF-06: the rest timer is off by default', () => {
+  it('ticking a set starts no rest', async () => {
+    await render(<ExerciseCard exercise={exercise} />);
+
+    await fireEvent.press(screen.getByRole('checkbox', { name: 'Série 1' }));
+
+    expect(screen.queryByText(/Descanso: /)).toBeNull();
+    expect(actions.toggleSet).toHaveBeenCalledWith(0);
   });
 });
 

@@ -8,6 +8,7 @@ import { RestTimer } from '@/features/training/components/rest-timer';
 import { SetCheck } from '@/features/training/components/set-check';
 import { StatusBadge, STATUS_LABELS } from '@/features/training/components/status-badge';
 import { VideoLinks } from '@/features/training/components/video-links';
+import { useSettings } from '@/features/settings/store';
 import { useExerciseDraft } from '@/features/training/draft-store';
 import { isPyramid, setCount, validateLoad } from '@/features/training/domain/loads';
 import { parseRestSeconds } from '@/features/training/domain/rest';
@@ -39,7 +40,9 @@ function formatDate(value: string): string {
 export function ExerciseCard({ exercise, onUnmarked, active = true }: ExerciseCardProps) {
   const { colors, spacing, radius, typography } = useTheme();
   const draft = useExerciseDraft(exercise.id);
-  const restSeconds = parseRestSeconds(exercise.details);
+  // Off by default: without the choice there is no countdown, vibration or screen kept on (CONF-06).
+  const restEnabled = useSettings((state) => state.values.rest_timer_enabled);
+  const restSeconds = restEnabled ? parseRestSeconds(exercise.details) : null;
   const timer = useRestTimer(restSeconds);
   const [notice, setNotice] = useState<string | null>(null);
 

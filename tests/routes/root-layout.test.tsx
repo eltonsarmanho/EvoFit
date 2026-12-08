@@ -130,9 +130,9 @@ describe('initial route by stored session (AUTH-15, AUTH-16, AUTH-20)', () => {
       `GET http://api.test/api${ME}`,
     ]);
     // every other call is a read of the Início: the month calendar, the cycles, the watch state and the
-    // profile (the trainer's name, HOME-20), never a workout (HOME-19)
+    // profile (the trainer's name, HOME-20), never a workout (HOME-19), and of the student's settings (CONF-10)
     const others = fake.calls.map((call) => call.url).filter((url) => !url.includes('/auth/'));
-    expect(others.every((url) => /\/diary\/calendar\/(month|cycle-trainings)|\/devices\/garmin\/credentials|\/users\/profile/.test(url))).toBe(true);
+    expect(others.every((url) => /\/diary\/calendar\/(month|cycle-trainings)|\/devices\/garmin\/credentials|\/users\/(profile|settings)/.test(url))).toBe(true);
     gate.resolve();
   });
 

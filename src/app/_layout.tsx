@@ -3,9 +3,11 @@ import { Stack } from 'expo-router';
 import * as SplashScreen from 'expo-splash-screen';
 import { StatusBar } from 'expo-status-bar';
 import { useEffect } from 'react';
+import { AppState } from 'react-native';
 
 import { startSession } from '@/features/auth/bootstrap';
 import { useSession } from '@/features/auth/session'; // composition root: installs the interceptors on import
+import { loadSettings, resetSettings } from '@/features/settings/store';
 import { queryClient } from '@/services/query/query-client';
 
 SplashScreen.preventAutoHideAsync();
@@ -16,10 +18,24 @@ export { ErrorScreen as ErrorBoundary } from '@/components/errors/error-screen';
 export default function RootLayout() {
   const status = useSession((state) => state.status);
   const ready = status !== 'restoring';
+  const userId = useSession((state) => (state.status === 'authenticated' ? String(state.session.user.id) : null));
 
   useEffect(() => {
     void startSession(); // memoized: runs once per launch even under StrictMode
   }, []);
+
+  // The student's choices follow the session, and are read again when the app comes back (CONF-09, CONF-10).
+  useEffect(() => {
+    if (userId === null) {
+      resetSettings();
+      return undefined;
+    }
+    void loadSettings(userId);
+    const subscription = AppState.addEventListener('change', (state) => {
+      if (state === 'active') void loadSettings(userId);
+    });
+    return () => subscription.remove();
+  }, [userId]);
 
   useEffect(() => {
     if (ready) SplashScreen.hide();
