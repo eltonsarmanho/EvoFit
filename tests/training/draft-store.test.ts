@@ -953,7 +953,11 @@ describe('TOG-09: the wait after a discard ends', () => {
   it('says why only on the card that waits, and stops once the day is read', async () => {
     await discarded();
     expect(selectSaveError(draftStore.getState(), 2)).toBe(UNREAD_ERROR);
-    expect(selectSaveError(draftStore.getState(), 1)).toBeNull();
+    // Through the hook the cards use.
+    const waiting = await renderHook(() => useExerciseDraft(2));
+    const other = await renderHook(() => useExerciseDraft(1));
+    expect(waiting.result.current.saveError).toBe(UNREAD_ERROR);
+    expect(other.result.current.saveError).toBeNull();
 
     await open({ ...squat, recorded: { actual_weight: '60', sets_completed: 1 } }, Date.now() + 1000);
 
