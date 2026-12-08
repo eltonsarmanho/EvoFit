@@ -74,27 +74,26 @@ beforeEach(() => {
 afterEach(() => jest.useRealTimers());
 
 describe('TRAIN-04: what the card shows', () => {
-  it('shows name, category, details, the suggested load exactly as weight, and the last session with its date', async () => {
+  it('shows name, category, details and the last session with its date, without a suggested load', async () => {
     await render(<ExerciseCard exercise={exercise} />);
 
     expect(screen.getByText('Supino reto')).toBeTruthy();
     expect(screen.getByText('Peito')).toBeTruthy();
     expect(screen.getByText('3x12 60seg')).toBeTruthy();
-    expect(screen.getByText('Sugerido: 40kg')).toBeTruthy();
+    expect(screen.queryByText(/Sugerido/)).toBeNull();
     expect(screen.getByText('Última sessão: 37.5kg em 27/11/2026')).toBeTruthy();
   });
 
-  it('shows a pyramid suggestion untouched', async () => {
+  it('shows no suggested load for a pyramid either', async () => {
     draft({ loads: ['10', '20', '30'] });
     await render(<ExerciseCard exercise={pyramid} />);
 
-    expect(screen.getByText('Sugerido: 10-20-30kg')).toBeTruthy();
+    expect(screen.queryByText(/Sugerido/)).toBeNull();
   });
 
-  it('omits the suggestion and the last session when the server sent none', async () => {
+  it('omits the last session when the server sent none', async () => {
     await render(<ExerciseCard exercise={{ ...exercise, weight: null, last_session_weight: null, last_session_date: null, category: null, details: null }} />);
 
-    expect(screen.queryByText(/Sugerido/)).toBeNull();
     expect(screen.queryByText(/Última sessão/)).toBeNull();
   });
 

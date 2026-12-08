@@ -84,7 +84,7 @@ O backend não muda. O app usa as rotas de `diary` já existentes; o envio é um
 1. WHEN o aluno abre a rota `training/[date]` com `date` no formato `YYYY-MM-DD` e há conexão THEN the system SHALL chamar `GET /diary/exercises/{date}` e exibir `training_type` e os exercícios na ordem de `order`.  <!-- TRAIN-01 -->
 2. IF `date` não é uma data válida no formato `YYYY-MM-DD` THEN the system SHALL exibir "Data inválida." sem chamar a API.  <!-- TRAIN-02 -->
 3. IF a resposta é 404 THEN the system SHALL exibir "Nenhum treino agendado para este dia." e nenhum botão de executar.  <!-- TRAIN-03 -->
-4. The system SHALL exibir um exercício por vez em cartão, com nome, categoria, `details`, a carga sugerida exatamente como `weight` veio do servidor e, quando existirem, `last_session_weight` com `last_session_date`.  <!-- TRAIN-04 -->
+4. The system SHALL exibir um exercício por vez em cartão, com nome, categoria, `details` e, quando existirem, `last_session_weight` com `last_session_date`, sem exibir a carga sugerida (pedido do responsável em 2026-12-07).  <!-- TRAIN-04 -->
 5. WHERE `planned_reps` tem 2 ou mais valores separados por `-` THEN the system SHALL exibir uma entrada de carga por série, na quantidade de valores; caso contrário SHALL exibir uma única entrada de carga para o exercício.  <!-- TRAIN-05 -->
 6. WHEN o cartão é montado THEN the system SHALL pré-preencher as entradas de carga a partir de `weight` pelo algoritmo descrito em Assumptions.  <!-- TRAIN-06 -->
 7. WHEN o aluno toca em "+" ou "−" de uma entrada THEN the system SHALL somar ou subtrair 2,5 kg, sem passar de 999 nem ficar abaixo de 0.  <!-- TRAIN-07 -->

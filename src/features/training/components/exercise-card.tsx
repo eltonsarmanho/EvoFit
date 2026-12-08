@@ -92,7 +92,6 @@ export function ExerciseCard({ exercise, onConcluded, active = true, takeFocus =
         </Text>
         {exercise.category ? <Text style={[typography.caption, { color: colors.textMuted }]}>{exercise.category}</Text> : null}
         {exercise.details ? <Text style={[typography.body, { color: colors.text }]}>{exercise.details}</Text> : null}
-        {exercise.weight ? <Text style={[typography.body, { color: colors.text }]}>{`Sugerido: ${exercise.weight}`}</Text> : null}
         {last ? <Text style={[typography.caption, { color: colors.textMuted }]}>{last}</Text> : null}
       </View>
 
