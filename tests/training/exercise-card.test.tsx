@@ -78,6 +78,7 @@ beforeEach(() => {
   Object.values(actions).forEach((fn) => fn.mockReset());
   actions.conclude.mockResolvedValue({ ok: true });
   actions.toggleSet.mockResolvedValue(undefined);
+  actions.discard.mockResolvedValue(true);
   draft();
 });
 afterEach(() => jest.useRealTimers());
@@ -384,7 +385,8 @@ describe('TOG-04 to TOG-06: the result of unmarking', () => {
 describe('TRAIN-29 to TRAIN-31: needs attention', () => {
   it('shows the message with "Tentar de novo" and "Descartar" wired to the draft actions', async () => {
     draft({ status: 'attention' });
-    await render(<ExerciseCard exercise={exercise} />);
+    const onUnmarked = jest.fn();
+    await render(<ExerciseCard exercise={exercise} onUnmarked={onUnmarked} />);
 
     expect(screen.getByText('Este exercício não pôde ser salvo. Toque para tentar de novo.')).toBeTruthy();
     await fireEvent.press(screen.getByRole('button', { name: 'Tentar de novo' }));
@@ -396,6 +398,7 @@ describe('TRAIN-29 to TRAIN-31: needs attention', () => {
 
     expect(actions.retry).toHaveBeenCalledTimes(1);
     expect(actions.discard).toHaveBeenCalledTimes(1);
+    expect(onUnmarked).toHaveBeenCalledTimes(1); // TOG-09: the day is read again
   });
 
   it.each<ExerciseStatus>(['not_done', 'pending', 'sending', 'saved'])('%s shows neither', async (status) => {

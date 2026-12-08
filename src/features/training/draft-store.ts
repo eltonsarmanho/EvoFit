@@ -89,12 +89,15 @@ function initialItem(exercise: DayExercise): ExerciseDraft {
 /** Concluded on this device or recorded on the server: waiting to be sent counts. */
 const marked = (item: ExerciseDraft) => item.outbox !== null || item.concludedVersion > 0;
 
+/** A draft whose values the device does not know keeps `updated_at` negated: the first read newer than that replaces them. */
+const awaitsRead = (row: DraftRow | undefined): boolean => row !== undefined && row.updated_at < 0;
+
 /**
  * Whether a read of the day says the server holds a record, null when it cannot tell: a server without `recorded`, or a
  * read that is not newer than the last change on this device (TOG-09).
  */
 function serverSays(exercise: DayExercise, row: DraftRow | undefined, readAt: number): boolean | null {
-  if (exercise.recorded === undefined || (row && readAt <= row.updated_at)) return null;
+  if (exercise.recorded === undefined || (row && readAt <= Math.abs(row.updated_at))) return null;
   return exercise.recorded !== null;
 }
 
@@ -111,7 +114,7 @@ function recordedItem(exercise: DayExercise): ExerciseDraft {
  */
 function restoredItem(exercise: DayExercise, row: DraftRow | undefined, outbox: OutboxStatus | null, says: boolean | null): ExerciseDraft {
   const base = initialItem(exercise);
-  if (says === true && (!row || row.concluded_version === 0)) return recordedItem(exercise);
+  if (says === true && (!row || row.concluded_version === 0 || awaitsRead(row))) return recordedItem(exercise);
   if (!row) return { ...base, outbox };
   const loads = parseArray(row.loads, isText);
   const checked = parseArray(row.checked, isFlag);
@@ -144,8 +147,9 @@ export function openWorkout(input: {
     let queued: Awaited<ReturnType<typeof listBySchedule>> = [];
     try {
       const db = getLocalDb();
-      rows = await getDrafts(db, userId, scheduleId);
+      // The queue first: a send confirmed between the two reads is then already in the drafts.
       queued = await listBySchedule(db, userId, scheduleId);
+      rows = await getDrafts(db, userId, scheduleId);
     } catch {
       // unreadable database: the workout opens from the server data; writes report their own failure
     }
@@ -158,8 +162,9 @@ export function openWorkout(input: {
       const outbox = queued.find((candidate) => candidate.exercise_id === exercise.id)?.status ?? null;
       const says = outbox === null ? serverSays(exercise, row, readAt) : null;
       const held = items[exercise.id];
-      // What is in memory is newer than anything stored: only a newer read that disagrees corrects it.
-      if (held && (says === null || says === marked(held))) continue;
+      // What is in memory is newer than anything stored: only a newer read that disagrees corrects it, or the first one
+      // after a discard.
+      if (held && (says === null || (says === marked(held) && !awaitsRead(row)))) continue;
       items[exercise.id] = restoredItem(exercise, row, outbox, says);
       if (says === false && row && row.concluded_version > 0) {
         try {
@@ -408,14 +413,20 @@ export function discardExercise(exerciseId: number): Promise<boolean> {
     const { userId, scheduleId } = before;
     // A refused change does not remove an older record: the server still holds the exercise.
     const held = (before.items[exerciseId]?.savedVersion ?? 0) > 0;
-    const next = held ? recordedItem(exercise) : initialItem(exercise);
+    // What the server holds is only known from a read: without one the fields stay empty, never a guess.
+    const blank = initialItem(exercise);
+    const next = !held
+      ? blank
+      : exercise.recorded
+        ? recordedItem(exercise)
+        : { ...blank, loads: blank.loads.map(() => ''), concludedVersion: 1, savedVersion: 1 };
     try {
       const done = await getLocalDb().transaction(async (tx) => {
         const row = await getOutboxItem(tx, userId, scheduleId, exerciseId);
         if (row?.status !== 'attention') return false;
         await remove(tx, userId, scheduleId, exerciseId, row.version);
         await deleteDraft(tx, userId, scheduleId, exerciseId);
-        if (held) await upsertDraft(tx, userId, toRow(before, exerciseId, next));
+        if (held) await upsertDraft(tx, userId, { ...toRow(before, exerciseId, next), updated_at: -Date.now() });
         return true;
       });
       if (!done) return false;

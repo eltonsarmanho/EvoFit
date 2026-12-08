@@ -24,7 +24,7 @@ const UNMARK_MESSAGES = {
 
 type ExerciseCardProps = {
   exercise: DayExercise;
-  /** Called after the exercise was unmarked: what was read from the server about it is old. */
+  /** Called after an unmark or a discard: what was read from the server about the exercise is old. */
   onUnmarked?: () => void;
   /** False when the card is not the page in view: an open video is closed (VID-04). */
   active?: boolean;
@@ -52,7 +52,7 @@ export function ExerciseCard({ exercise, onUnmarked, active = true }: ExerciseCa
       `As cargas digitadas de ${exercise.exercise_name} serão apagadas.`,
       [
         { text: 'Cancelar', style: 'cancel' },
-        { text: 'Descartar', style: 'destructive', onPress: () => void draft.discard() },
+        { text: 'Descartar', style: 'destructive', onPress: () => void draft.discard().then((done) => done && onUnmarked?.()) },
       ],
       { cancelable: true },
     );

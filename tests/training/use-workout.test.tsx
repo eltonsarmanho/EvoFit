@@ -161,6 +161,18 @@ describe('TRAIN-01, TRAIN-10: ready', () => {
     expect(result.current.progress.done).toBe(0);
   });
 
+  it('TOG-09: passes when the day was read, so a newer record beats an older untouched draft', async () => {
+    await upsertDraft(mockDb, '7', draftRow(1, { updated_at: 1 }));
+    getDay.mockResolvedValue({
+      ...day,
+      exercises: day.exercises.map((item) => ({ ...item, recorded: item.id === 1 ? { actual_weight: '40', sets_completed: 1 } : null })),
+    });
+
+    const { result } = await renderHook(() => useWorkout('2026-12-04'), { wrapper });
+
+    await waitFor(() => expect(result.current.progress.done).toBe(1));
+  });
+
   it('TRAIN-14: exposes when every exercise is saved', async () => {
     for (const id of [1, 2, 3]) await upsertDraft(mockDb, '7', draftRow(id, { concluded_version: 1, saved_version: 1 }));
     getDay.mockResolvedValue(day);

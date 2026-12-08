@@ -1033,3 +1033,16 @@ describe('TOG-04: nothing is sent while a record is being removed', () => {
     expect(current).toEqual([true, false]);
   });
 });
+
+describe('TOG-09: the confirmation is dated', () => {
+  it('moves the draft to the time the server confirmed it', async () => {
+    await conclude('7', 1, '40');
+    clock += 5000;
+    answerNext();
+    build();
+    await outbox.start('7');
+    await idle();
+
+    expect(await db.first('SELECT updated_at FROM drafts WHERE exercise_id = 1')).toEqual({ updated_at: clock });
+  });
+});

@@ -817,3 +817,60 @@ describe('TOG-09, TOG-10: what the server has, even over an older local draft', 
     expect(selectWorkoutConcluded(draftStore.getState())).toBe(false);
   });
 });
+
+describe('TOG-09: what a read may not change', () => {
+  const gone = { ...squat, recorded: null };
+  const later = () => Date.now() + 1000;
+  const open = (second: DayExercise, readAt: number) => openWorkout({ ...workout(), exercises: [exercise(), second], readAt });
+
+  it('never unmarks an exercise still waiting to be sent', async () => {
+    await open(gone, 0);
+    await concludeExercise(2);
+
+    await open(gone, later());
+    closeWorkout();
+    await open(gone, later());
+
+    expect(selectConcluded(draftStore.getState(), 2)).toBe(true);
+    expect(await getOutboxItem(mockDb, '7', 10, 2)).not.toBeNull();
+  });
+
+  it('after a discard, a stored copy read before it does not unmark', async () => {
+    const readAt = Date.now() - 1000;
+    await open(gone, 0);
+    await concludeExercise(2);
+    await markDraftSaved(mockDb, '7', 10, 2, 1, Date.now());
+    await remove(mockDb, '7', 10, 2, 1);
+    await setLoad(2, 0, '70');
+    await concludeExercise(2);
+    await markAttention(mockDb, '7', 10, 2, 422);
+    await refreshWorkout();
+    await discardExercise(2);
+
+    await open(gone, readAt);
+
+    expect(selectConcluded(draftStore.getState(), 2)).toBe(true);
+    expect(await concludeExercise(1)).toEqual({ ok: false, reason: 'confirm', total: 2 });
+  });
+
+  it('after a discard shows no guessed values, and the next read brings the ones of the server', async () => {
+    await open({ ...gone, last_session_weight: '45' }, 0);
+    await concludeExercise(2);
+    await markDraftSaved(mockDb, '7', 10, 2, 1, Date.now());
+    await remove(mockDb, '7', 10, 2, 1);
+    await setLoad(2, 0, '70');
+    await concludeExercise(2);
+    await markAttention(mockDb, '7', 10, 2, 422);
+    await refreshWorkout();
+
+    await discardExercise(2);
+
+    expect(selectConcluded(draftStore.getState(), 2)).toBe(true);
+    expect(item(2).loads).toEqual(['']);
+
+    await open({ ...squat, recorded: { actual_weight: '60', sets_completed: 1 } }, later());
+
+    expect(item(2).loads).toEqual(['60']);
+    expect(item(2).checked).toEqual([true, false]);
+  });
+});

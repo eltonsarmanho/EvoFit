@@ -74,9 +74,10 @@ export async function readThrough<T>(
   signal?: AbortSignal,
 ): Promise<Sourced<T>> {
   const userId = currentUserId();
+  // Dated when asked: an answer that arrives late tells nothing about what happened meanwhile (TOG-09).
+  const fetchedAt = Date.now();
   try {
     const data = await fetcher();
-    const fetchedAt = Date.now();
     if (userId !== null && !signal?.aborted) {
       try {
         await putResponse(getLocalDb(), userId, key, data, fetchedAt);
