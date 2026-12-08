@@ -74,11 +74,24 @@ export function ExerciseCard({ exercise, onConcluded, active = true, takeFocus =
     });
   }, [draft.status, exercise.exercise_name]);
 
-  const conclude = async () => {
+  const conclude = async (confirmed = false) => {
     sent.current = true;
-    const result = await draft.conclude();
+    const result = await draft.conclude(confirmed);
     if (result.ok) onConcluded?.();
+    else if (result.reason === 'confirm') askFinish(result.total);
   };
+
+  // Nothing is written until the student confirms; "Voltar", back and a tap outside change nothing (TOG-12).
+  const askFinish = (total: number) =>
+    Alert.alert(
+      'Concluir o treino?',
+      `${total === 1 ? 'Você marcou o único exercício.' : `Você marcou os ${total} exercícios.`} Depois de confirmar, não dá para desmarcar. As cargas ainda podem ser corrigidas.`,
+      [
+        { text: 'Voltar', style: 'cancel' },
+        { text: 'Concluir treino', onPress: () => void conclude(true) },
+      ],
+      { cancelable: true },
+    );
 
   const last = exercise.last_session_weight
     ? `Última sessão: ${exercise.last_session_weight}${exercise.last_session_date ? ` em ${formatDate(exercise.last_session_date)}` : ''}`

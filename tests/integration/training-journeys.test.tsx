@@ -115,7 +115,7 @@ async function conclude(position: number) {
 /** Opens the workout in the store as the screen would and concludes the given exercises, in that order. */
 async function concludeInStore(userId: string, ids: number[], scheduleDay: DayExercises = day) {
   await openWorkout({ userId, scheduleId: scheduleDay.schedule_id, workoutDate: DATE, exercises: scheduleDay.exercises });
-  for (const id of ids) expect(await concludeExercise(id)).toEqual({ ok: true });
+  for (const id of ids) expect(await concludeExercise(id, true)).toEqual({ ok: true });
   await flush();
 }
 

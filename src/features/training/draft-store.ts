@@ -250,14 +250,19 @@ export function selectAllSaved(state: DraftState): boolean {
   return ids.length > 0 && ids.every((id) => selectStatus(state, id) === 'saved');
 }
 
-export type ConcludeResult = { ok: true } | { ok: false; reason: 'invalid'; invalid: number[] } | { ok: false; reason: 'save' };
+export type ConcludeResult =
+  | { ok: true }
+  | { ok: false; reason: 'invalid'; invalid: number[] }
+  | { ok: false; reason: 'save' }
+  /** This conclusion would end the workout of `total` exercises: ask first and call again with `confirmed`. */
+  | { ok: false; reason: 'confirm'; total: number };
 
 /**
  * "Concluir exercício": validates the loads (TRAIN-08), then writes the draft and the queue item in one
  * transaction (TRAIN-12, TRAIN-24) and wakes the outbox. A failed write leaves nothing queued and raises
  * `saveError` (TRAIN-19).
  */
-export function concludeExercise(exerciseId: number): Promise<ConcludeResult> {
+export function concludeExercise(exerciseId: number, confirmed = false): Promise<ConcludeResult> {
   return serial(async () => {
     const before = get();
     const item = before.items[exerciseId];
@@ -269,6 +274,11 @@ export function concludeExercise(exerciseId: number): Promise<ConcludeResult> {
     const invalid = checks.flatMap((check, index) => (check.ok ? [] : [index]));
     if (invalid.length > 0) return { ok: false, reason: 'invalid', invalid };
     const loads = checks.map((check) => (check.ok ? check.value : ''));
+    // Decided inside the serial chain, so two quick taps cannot both think another exercise is still missing (TOG-10).
+    const others = Object.keys(before.plan).map(Number).filter((id) => id !== exerciseId);
+    if (!confirmed && !marked(item) && others.every((id) => selectConcluded(before, id) && !before.removing.includes(id))) {
+      return { ok: false, reason: 'confirm', total: others.length + 1 };
+    }
     const payload = buildPayload(scheduleId, exercise, loads, item.checked);
 
     let saved: { version: number; status: OutboxStatus };
@@ -445,7 +455,7 @@ export function useExerciseDraft(exerciseId: number) {
       setLoad: (index: number, text: string) => setLoad(exerciseId, index, text),
       stepLoad: (index: number, delta: 2.5 | -2.5) => stepLoad(exerciseId, index, delta),
       toggleSet: (index: number) => toggleSet(exerciseId, index),
-      conclude: () => concludeExercise(exerciseId),
+      conclude: (confirmed?: boolean) => concludeExercise(exerciseId, confirmed),
       retry: () => retryExercise(exerciseId),
       discard: () => discardExercise(exerciseId),
     }),

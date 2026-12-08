@@ -501,7 +501,7 @@ describe('TRAIN-14: allSaved', () => {
     await openWorkout(workout());
     expect(selectAllSaved(draftStore.getState())).toBe(false);
     await concludeExercise(1);
-    await concludeExercise(2);
+    await concludeExercise(2, true);
     await serverConfirms(1);
     await refreshWorkout();
     expect(selectAllSaved(draftStore.getState())).toBe(false);
@@ -657,10 +657,56 @@ describe('TOG-03 to TOG-06: unmarking', () => {
   it('TOG-13: with every exercise concluded nothing is unmarked', async () => {
     await openWorkout(workout());
     await concludeExercise(1);
-    await concludeExercise(2);
+    await concludeExercise(2, true);
 
     expect(selectWorkoutConcluded(draftStore.getState())).toBe(true);
     expect(await unmarkExercise(2)).toEqual({ ok: false, reason: 'ignored' });
     expect(await getOutboxItem(mockDb, '7', 10, 2)).not.toBeNull();
+  });
+});
+
+describe('TOG-10 to TOG-12: the last exercise asks first', () => {
+  it('writes and queues nothing until it is confirmed', async () => {
+    await openWorkout(workout());
+    await concludeExercise(1);
+
+    expect(await concludeExercise(2)).toEqual({ ok: false, reason: 'confirm', total: 2 });
+
+    expect(await getOutboxItem(mockDb, '7', 10, 2)).toBeNull();
+    expect(selectConcluded(draftStore.getState(), 2)).toBe(false);
+    expect((await getDrafts(mockDb, '7', 10)).find((row) => row.exercise_id === 2)).toBeUndefined();
+  });
+
+  it('TOG-11: confirmed, it is concluded and queued', async () => {
+    await openWorkout(workout());
+    await concludeExercise(1);
+
+    expect(await concludeExercise(2, true)).toEqual({ ok: true });
+
+    expect(await getOutboxItem(mockDb, '7', 10, 2)).not.toBeNull();
+    expect(selectWorkoutConcluded(draftStore.getState())).toBe(true);
+  });
+
+  it('asks for a workout of one exercise', async () => {
+    await openWorkout({ ...workout(), exercises: [squat] });
+
+    expect(await concludeExercise(2)).toEqual({ ok: false, reason: 'confirm', total: 1 });
+  });
+
+  it('two quick taps on the last two still ask once', async () => {
+    await openWorkout(workout());
+
+    const results = await Promise.all([concludeExercise(1), concludeExercise(2)]);
+
+    expect(results).toEqual([{ ok: true }, { ok: false, reason: 'confirm', total: 2 }]);
+  });
+
+  it('saving a change of a concluded exercise does not ask', async () => {
+    await openWorkout(workout());
+    await concludeExercise(1);
+    await concludeExercise(2, true);
+    await setLoad(2, 0, '70');
+
+    expect(await concludeExercise(2)).toEqual({ ok: true });
   });
 });

@@ -247,6 +247,50 @@ describe('TRAIN-08, TRAIN-12: concluding', () => {
   });
 });
 
+describe('TOG-10 to TOG-12: asking before the workout ends', () => {
+  afterEach(() => jest.mocked(Alert.alert).mockRestore?.());
+
+  const ask = async (total: number) => {
+    actions.conclude.mockResolvedValueOnce({ ok: false, reason: 'confirm', total }).mockResolvedValue({ ok: true });
+    const alert = jest.spyOn(Alert, 'alert').mockImplementation(() => undefined);
+    await render(<ExerciseCard exercise={exercise} />);
+    await fireEvent.press(screen.getByRole('button', { name: 'Concluir exercício' }));
+    return alert;
+  };
+
+  it('asks with the exact title, text and buttons', async () => {
+    const alert = await ask(8);
+
+    const [title, text, buttons, options] = alert.mock.calls[0];
+    expect(title).toBe('Concluir o treino?');
+    expect(text).toBe('Você marcou os 8 exercícios. Depois de confirmar, não dá para desmarcar. As cargas ainda podem ser corrigidas.');
+    expect(buttons?.map((button) => button.text)).toEqual(['Voltar', 'Concluir treino']);
+    expect(options).toEqual({ cancelable: true });
+    expect(actions.conclude).toHaveBeenCalledTimes(1);
+  });
+
+  it('"Concluir treino" concludes as confirmed', async () => {
+    const alert = await ask(8);
+
+    await act(async () => alert.mock.calls[0][2]?.[1].onPress?.());
+
+    expect(actions.conclude).toHaveBeenLastCalledWith(true);
+  });
+
+  it('"Voltar" does nothing', async () => {
+    const alert = await ask(8);
+
+    expect(alert.mock.calls[0][2]?.[0].onPress).toBeUndefined();
+    expect(actions.conclude).toHaveBeenCalledTimes(1);
+  });
+
+  it('words a workout of one exercise', async () => {
+    const alert = await ask(1);
+
+    expect(alert.mock.calls[0][1]).toMatch(/^Você marcou o único exercício\./);
+  });
+});
+
 describe('TRAIN-15: changed after saving', () => {
   it('a changed exercise shows "Alterado: toque em Concluir"', async () => {
     draft({ dirty: true, status: 'saved' });
