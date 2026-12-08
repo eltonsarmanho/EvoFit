@@ -2,6 +2,7 @@ import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { useCallback, useEffect } from 'react';
 
 import { useSession } from '@/features/auth/session';
+import { SCHEDULE_DRAFTS_KEY } from '@/features/diary/use-day-detail';
 import { FREE_ITEM_ID, parseRecord, shownRecord } from '@/features/free-training/domain';
 import type { ExerciseStatus } from '@/features/training/domain/exercise-status';
 import { getLocalDb, getOutbox } from '@/features/training/outbox';
@@ -46,6 +47,7 @@ export function useFreeWorkout(date: string, day: FreeDay) {
   const reload = useCallback(async () => {
     await client.invalidateQueries({ queryKey: ['free-record', userId, scheduleId] });
     await client.invalidateQueries({ queryKey: LOCAL_CONCLUDED_KEY });
+    await client.invalidateQueries({ queryKey: SCHEDULE_DRAFTS_KEY });
   }, [client, userId, scheduleId]);
 
   useEffect(() => getOutbox().subscribe(() => void reload()), [reload]);
@@ -71,6 +73,8 @@ export function useFreeWorkout(date: string, day: FreeDay) {
           payload: JSON.stringify(payload),
           now,
         });
+        // The queue counts from 1 again after a send: the old confirmation must not cover the new values.
+        await deleteDraft(tx, userId, scheduleId, FREE_ITEM_ID);
         await upsertDraft(tx, userId, {
           schedule_id: scheduleId,
           exercise_id: FREE_ITEM_ID,
@@ -86,8 +90,9 @@ export function useFreeWorkout(date: string, day: FreeDay) {
     } catch {
       return false;
     }
-    await reload();
+    // Sending does not wait for the screen to read again.
     getOutbox().kick();
+    await reload();
     return true;
   }
 
@@ -108,6 +113,8 @@ export function useFreeWorkout(date: string, day: FreeDay) {
       await deleteDraft(tx, userId, scheduleId, FREE_ITEM_ID);
     });
     await reload();
+    // The day may have been read before the first send: ask the server what it holds.
+    await client.invalidateQueries({ queryKey: trainingKeys.exercises(date) });
   }
 
   return { ready: local !== undefined || query.isError, record, status, save, retry, discard };

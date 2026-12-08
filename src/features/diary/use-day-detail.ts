@@ -74,6 +74,8 @@ function currentUserId(): string | null {
 }
 
 /** Drafts of the current user for one schedule; a read failure is no drafts. */
+export const SCHEDULE_DRAFTS_KEY = ['diary-drafts'] as const;
+
 function useScheduleDrafts(scheduleId: number | undefined) {
   const client = useQueryClient();
   const userId = currentUserId();

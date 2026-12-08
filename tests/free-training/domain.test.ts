@@ -1,4 +1,4 @@
-import { ACTIVITY_GROUPS, activityLabel, effortText, EMPTY_FORM, formOf, readForm } from '@/features/free-training/domain';
+import { ACTIVITY_GROUPS, activityLabel, effortText, EMPTY_FORM, formOf, readForm, shownRecord } from '@/features/free-training/domain';
 
 const full = { activities: ['corrida'], minutes: '40', effort: 5, note: '  leve  ' };
 
@@ -50,5 +50,21 @@ describe('FREE-06, FREE-07: reading the form', () => {
     });
     expect(effortText(0)).toBe('0 de 10, Repouso');
     expect(effortText(10)).toBe('10 de 10, Máximo');
+  });
+});
+
+describe('FREE-10: which record is shown', () => {
+  const server = { activities: ['yoga'], duration_minutes: 10, effort: 1, note: null };
+  const typed = { ...server, effort: 9 };
+  const local = (updatedAt: number, waiting: boolean) => ({ record: typed, updatedAt, waiting });
+
+  it('what waits to be sent wins even over a newer read', () => {
+    expect(shownRecord(server, 200, local(100, true))).toBe(typed);
+  });
+
+  it('a confirmed one wins only over an older read', () => {
+    expect(shownRecord(server, 200, local(300, false))).toBe(typed);
+    expect(shownRecord(server, 200, local(100, false))).toBe(server);
+    expect(shownRecord(null, 200, local(100, false))).toBe(typed);
   });
 });

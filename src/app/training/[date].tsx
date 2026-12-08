@@ -94,7 +94,19 @@ export default function TrainingRoute() {
     );
   }
 
-  if (workout.free) return shell(<FreeWorkout date={date} day={workout.free} />);
+  const stale =
+    workout.source === 'cache' && workout.fetchedAt !== null ? (
+      <Text style={[typography.caption, { color: colors.textMuted }]}>{`Dados de ${formatDateTime(workout.fetchedAt)}`}</Text>
+    ) : null;
+
+  if (workout.free) {
+    return shell(
+      <>
+        {stale ? <View style={side}>{stale}</View> : null}
+        <FreeWorkout date={date} day={workout.free} />
+      </>,
+    );
+  }
 
   if (workout.status !== 'ready') {
     const canRetry = workout.status === 'error' || workout.status === 'offline-empty';
@@ -141,9 +153,7 @@ export default function TrainingRoute() {
     <>
       <View style={[side, { gap: spacing.md }]}>
         <OfflineBanner />
-        {workout.source === 'cache' && workout.fetchedAt !== null ? (
-          <Text style={[typography.caption, { color: colors.textMuted }]}>{`Dados de ${formatDateTime(workout.fetchedAt)}`}</Text>
-        ) : null}
+        {stale}
         {large ? null : status}
       </View>
 

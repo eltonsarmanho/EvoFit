@@ -98,7 +98,8 @@ export function getOutbox(): Outbox {
   outbox ??= createOutbox({
     db: lazyDb,
     send: sendQueued,
-    now: Date.now,
+    // Read on each use: a test that replaces the clock must not leave the queue on the old one.
+    now: () => Date.now(),
     setTimer: (callback, ms) => setTimeout(callback, ms),
     clearTimer: (handle) => clearTimeout(handle as ReturnType<typeof setTimeout>),
     isOnline,

@@ -57,8 +57,11 @@ export function useDayRemoval(date: string, detail: DayDetail): DayRemoval | und
     ? { status: 'ok', data: cycles.data.data, source: cycles.isError ? 'cache' : cycles.data.source }
     : { status: cycles.isError ? 'error' : 'loading' };
   const state =
-    detail.status === 'ready'
-      ? removalState(date, detail.rows, input, localConcluded, detail.source, detail.executionsSource)
-      : 'none';
+    detail.status !== 'ready'
+      ? 'none'
+      : // A free record concludes the date even when no active cycle or draft of this device tells it (FREE-15).
+        detail.free?.record
+        ? 'concluded'
+        : removalState(date, detail.rows, input, localConcluded, detail.source, detail.executionsSource);
   return { state, online, busy: pendingDate === date, message, onRemove: ask, onRetry: () => void cycles.refetch() };
 }

@@ -7,7 +7,9 @@ import { Alert, type AlertButton } from 'react-native';
 import { sessionManager } from '@/features/auth/session';
 import { closeWorkout } from '@/features/training/draft-store';
 import { getOutbox, startOutboxSession } from '@/features/training/outbox';
+import { trainingKeys } from '@/features/training/queries';
 import { inspectBeforeSignOut } from '@/features/training/sign-out';
+import { concludedDraftCounts, concludedDraftDates } from '@/services/local-store/drafts-repo';
 import { apiClient } from '@/services/api/client';
 import { migrate } from '@/services/local-store/migrations';
 
@@ -59,8 +61,8 @@ async function flush(rounds = 300) {
 }
 const puts = () => fake.callsTo('PUT', PUT_PATH).map((call) => call.json);
 
-async function open(saved: typeof record | null = null) {
-  fake.on('GET', DAY_PATH, { data: dayOf(saved) }, { data: dayOf(saved) }, { data: dayOf(saved) });
+async function open(saved: typeof record | null = null, later = saved) {
+  fake.on('GET', DAY_PATH, { data: dayOf(saved) }, { data: dayOf(later) }, { data: dayOf(later) });
   function Layout() {
     return (
       <QueryClientProvider client={client}>
@@ -196,6 +198,9 @@ describe('FREE-10, FREE-19: without internet', () => {
     await waitFor(() => expect(screen.getByText('Pendente de envio')).toBeTruthy());
     expect(puts()).toHaveLength(0);
     expect(await inspectBeforeSignOut('7')).toEqual({ unsent: 1 });
+    // Concluded on the device: it blocks the removal and counts as done while it waits.
+    expect(await concludedDraftDates(mockDb, '7')).toEqual([DATE]);
+    expect(await concludedDraftCounts(mockDb, '7')).toEqual(new Map([[DATE, 1]]));
 
     fake.on('PUT', PUT_PATH, { data: record });
     await setConnection(true);
@@ -313,6 +318,100 @@ describe('FREE-14, FREE-15: the day in the diary', () => {
 
     expect(screen.getByText('Pendente de envio')).toBeTruthy();
     expect(screen.getByLabelText('Duração: 40 minutos')).toBeTruthy();
+    expect(screen.queryByRole('button', { name: 'Remover agendamento' })).toBeNull();
+  });
+});
+
+describe('FREE-10, FREE-11: after a first confirmed send', () => {
+  const waiting = async () => (await concludedDraftCounts(mockDb, '7')).get(DATE) ?? 0;
+  const pendingDraft = () =>
+    mockDb.first<{ concluded_version: number; saved_version: number }>('SELECT concluded_version, saved_version FROM drafts');
+
+  async function concludeOnline() {
+    const invalidate = jest.spyOn(client, 'invalidateQueries');
+    fake.on('PUT', PUT_PATH, { data: record });
+    // The day was read before the first send. A later read has the record.
+    await open(null, record);
+    await fill();
+    await fireEvent.press(button('Concluir treino'));
+    await answer('Concluir');
+    await waitFor(() => expect(screen.getByText('Salvo no servidor')).toBeTruthy());
+    await waitFor(() => expect(invalidate).toHaveBeenCalledWith({ queryKey: trainingKeys.cycleTrainings }));
+  }
+
+  it('an offline correction is pending again, on the screen and in the draft', async () => {
+    await concludeOnline();
+    await setConnection(false);
+
+    await fireEvent.press(screen.getByRole('radio', { name: '8 de 10, Muito forte' }));
+    await fireEvent.press(button('Salvar correção'));
+    await flush();
+
+    await waitFor(() => expect(screen.getByText('Pendente de envio')).toBeTruthy());
+    const draft = await pendingDraft();
+    expect(draft!.concluded_version).toBeGreaterThan(draft!.saved_version);
+    expect(await waiting()).toBe(1);
+  });
+
+  it('a refused correction tried again is sent again', async () => {
+    await concludeOnline();
+    fake.on('PUT', PUT_PATH, { status: 422, data: {} }, { data: record });
+
+    await fireEvent.press(screen.getByRole('radio', { name: '8 de 10, Muito forte' }));
+    await fireEvent.press(button('Salvar correção'));
+    await waitFor(() => expect(screen.getByText('O servidor recusou este registro.')).toBeTruthy());
+    await fireEvent.press(button('Tentar de novo'));
+
+    await waitFor(() => expect(screen.getByText('Salvo no servidor')).toBeTruthy());
+    expect(puts()).toHaveLength(3);
+  });
+
+  it('a dropped correction shows again what the server holds', async () => {
+    await concludeOnline();
+    fake.on('PUT', PUT_PATH, { status: 422, data: {} });
+
+    await fireEvent.press(screen.getByRole('radio', { name: '8 de 10, Muito forte' }));
+    await fireEvent.press(button('Salvar correção'));
+    await waitFor(() => expect(screen.getByText('O servidor recusou este registro.')).toBeTruthy());
+    await fireEvent.press(button('Descartar'));
+    await flush();
+
+    await waitFor(() =>
+      expect(screen.getByRole('radio', { name: '5 de 10, Forte' }).props.accessibilityState).toMatchObject({ checked: true }),
+    );
+    expect(button('Salvar correção')).toBeTruthy();
+    expect(fake.callsTo('GET', DAY_PATH)).toHaveLength(2);
+  });
+
+  it('limits the note to 500 characters (FREE-06)', async () => {
+    await open();
+
+    expect(screen.getByLabelText('Observação (opcional)').props.maxLength).toBe(500);
+  });
+});
+
+describe('FREE-15: a record the cycles do not tell about', () => {
+  it('still blocks the removal in the diary', async () => {
+    fake.on('GET', DAY_PATH, { data: dayOf(record) }, { data: dayOf(record) });
+    for (const reply of [0, 1, 2]) {
+      void reply;
+      fake.on('GET', '/diary/exercise-executions', { data: [] });
+      fake.on('GET', '/diary/calendar/month', { data: { days: [] } });
+      // An ended cycle: the server still tells which dates are taken in others, not in this one.
+      fake.on('GET', '/diary/calendar/cycle-trainings', {
+        data: [{ cycle_id: 4, cycle_name: 'Outro', start_date: '2026-12-01', end_date: '2026-12-31', trainings: [{ template_id: 5, name: 'A', level: 1, frequency: null, exercise_count: 2, scheduled_count: 0, scheduled_dates: [] }] }],
+      });
+    }
+    function Layout() {
+      return (
+        <QueryClientProvider client={client}>
+          <Slot />
+        </QueryClientProvider>
+      );
+    }
+    await renderRouter({ appDir: APP_DIR, overrides: { _layout: Layout } }, { initialUrl: `/diario/${DATE}` });
+
+    await waitFor(() => expect(screen.getByText('Este treino já foi registrado. Não pode ser desagendado.')).toBeTruthy());
     expect(screen.queryByRole('button', { name: 'Remover agendamento' })).toBeNull();
   });
 });
