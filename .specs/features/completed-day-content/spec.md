@@ -82,13 +82,13 @@ A marca de concluído já é permanente, mas o conteúdo do dia não. Se o profe
 
 | Requirement ID | Story | Phase | Status |
 | -------------- | ----- | ----- | ------ |
-| DAY-01 | P1: Congelado | Execute | Verified (não publicado) |
-| DAY-02 | P1: Congelado | Execute | Verified (não publicado) |
-| DAY-03 | P1: Congelado | Execute | Verified (não publicado) |
-| DAY-04 | P1: Congelado | Execute | Verified (não publicado) |
-| DAY-05 | P1: Congelado | Execute | Verified (não publicado) |
-| DAY-06 | P1: Congelado | Execute | Verified (não publicado) |
-| DAY-07 | P1: Congelado | Execute | Verified (não publicado) |
+| DAY-01 | P1: Congelado | Execute | Verified (servidor publicado em 2026-12-07) |
+| DAY-02 | P1: Congelado | Execute | Verified (servidor publicado em 2026-12-07) |
+| DAY-03 | P1: Congelado | Execute | Verified (servidor publicado em 2026-12-07) |
+| DAY-04 | P1: Congelado | Execute | Verified (servidor publicado em 2026-12-07) |
+| DAY-05 | P1: Congelado | Execute | Verified (servidor publicado em 2026-12-07) |
+| DAY-06 | P1: Congelado | Execute | Verified (servidor publicado em 2026-12-07) |
+| DAY-07 | P1: Congelado | Execute | Verified (servidor publicado em 2026-12-07) |
 
 **Coverage:** 7 total, 7 mapped to tasks, 0 unmapped
 
