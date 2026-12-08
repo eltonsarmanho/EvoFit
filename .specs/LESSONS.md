@@ -660,6 +660,12 @@ Seen once or not yet corroborated. Tracked, not trusted.
 - evidence: FREE-03 (spec)
 - last seen: 2026-12-08T14:15:42Z
 
+### L-109 - Give each fix of a verification gap a test that fails without it before reporting the gap closed
+- signal: `surviving_mutant` · recurrence: 1 feature(s) · scope: `tests` · harmful: 0
+- features: free-training
+- evidence: R3 R5 round 2 free-training (tests)
+- last seen: 2026-12-08T14:31:43Z
+
 ## Quarantined (failed when applied - ignore)
 
 A confirmed lesson that recurred alongside failure. Kept for the maintainer to review.

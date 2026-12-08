@@ -122,26 +122,26 @@ O aluno só registra os treinos que o professor prescreveu. Num dia em que quer 
 
 | Requirement ID | Story | Phase | Status |
 | -------------- | ----- | ----- | ------ |
-| FREE-01 | P1: Agendar | Execute | Implementado |
-| FREE-02 | P1: Agendar | Execute | Implementado |
-| FREE-03 | P1: Agendar | Execute | Implementado |
-| FREE-04 | P1: Agendar | Execute | Implementado |
-| FREE-05 | P1: Registrar | Execute | Implementado |
-| FREE-06 | P1: Registrar | Execute | Implementado |
-| FREE-07 | P1: Registrar | Execute | Implementado |
-| FREE-08 | P1: Registrar | Execute | Implementado |
-| FREE-09 | P1: Registrar | Execute | Implementado |
-| FREE-10 | P1: Registrar | Execute | Implementado |
-| FREE-11 | P1: Registrar | Execute | Implementado |
-| FREE-12 | P1: Registrar | Execute | Implementado |
-| FREE-13 | P1: Ver | Execute | Implementado |
-| FREE-14 | P1: Ver | Execute | Implementado |
-| FREE-15 | P1: Ver | Execute | Implementado |
-| FREE-16 | P1: Ver | Execute | Implementado |
-| FREE-17 | Casos de borda | Execute | Implementado |
-| FREE-18 | Casos de borda | Execute | Implementado |
-| FREE-19 | Casos de borda | Execute | Implementado |
-| FREE-20 | Casos de borda | Execute | Implementado |
+| FREE-01 | P1: Agendar | Execute | Verificado |
+| FREE-02 | P1: Agendar | Execute | Verificado |
+| FREE-03 | P1: Agendar | Execute | Verificado |
+| FREE-04 | P1: Agendar | Execute | Verificado |
+| FREE-05 | P1: Registrar | Execute | Verificado |
+| FREE-06 | P1: Registrar | Execute | Verificado |
+| FREE-07 | P1: Registrar | Execute | Verificado |
+| FREE-08 | P1: Registrar | Execute | Verificado |
+| FREE-09 | P1: Registrar | Execute | Verificado |
+| FREE-10 | P1: Registrar | Execute | Verificado |
+| FREE-11 | P1: Registrar | Execute | Verificado |
+| FREE-12 | P1: Registrar | Execute | Verificado |
+| FREE-13 | P1: Ver | Execute | Verificado |
+| FREE-14 | P1: Ver | Execute | Verificado |
+| FREE-15 | P1: Ver | Execute | Verificado |
+| FREE-16 | P1: Ver | Execute | Verificado |
+| FREE-17 | Casos de borda | Execute | Verificado |
+| FREE-18 | Casos de borda | Execute | Verificado |
+| FREE-19 | Casos de borda | Execute | Verificado |
+| FREE-20 | Casos de borda | Execute | Verificado |
 
 **Coverage:** 20 total, 7 tarefas
 

@@ -1,20 +1,61 @@
 # free-training Validation
 
-## Validation: free-training - FAIL
+## Validation: free-training - PASS
 
-**Verdict**: FAIL (rodada 1 de no máximo 3)
+**Verdict**: PASS (rodada 3 de no máximo 3)
 **Data**: 2026-12-08
-**Spec**: `.specs/features/free-training/spec.md` (FREE-01..20)
-**Faixa do diff**: `d850ee1..eb7e8af`, mais as duas entregas da feature no repositório privado do servidor
+**Spec**: `.specs/features/free-training/spec.md` (FREE-01..20, FREE-03 reescrito para o que a Início mostra)
+**Faixa do diff**: `d850ee1..d93dd18`, mais as entregas da feature no repositório privado do servidor
 **Verifier**: sub-agente independente (autor != verificador). Sensor e reproduções em cópias temporárias, sem `git stash` e sem alterar as árvores reais. Nenhum servidor remoto acessado.
 
-Veredito em uma linha: o caminho feliz funciona e o servidor protege os dados, mas o app oferece remover um Treino Livre já registrado (FREE-15) e o Diário deixa de dizer "Pendente de envio" em correções e logo após concluir sem internet (FREE-10).
+Veredito em uma linha: os 20 critérios têm o comportamento esperado, e as duas correções que estavam sem teste agora têm.
 
-**Gate**: `npm run typecheck && npm run lint && npm test` verde, 177 suítes, 3027 testes, nenhum pulado. Antes da feature: 2994 (+33). Servidor: 545 testes verdes. Nenhum teste removido nem enfraquecido.
-**ACs**: 17 com resultado igual ao do spec, 1 com lacuna de precisão (FREE-03), 2 falham (FREE-10, FREE-15). FREE-11 passa no caminho principal e tem a ressalva G4.
-**Sensor**: 26 mutantes, 17 mortos, 9 sobreviventes.
+**ACs**: 20 de 20.
+**Gate**: `npm run typecheck && npm run lint && npm test` verde, 177 suítes, 3036 testes, nenhum pulado. Servidor: 549 testes verdes (rodada 2, sem mudança desde então).
+**Sensor**: os dois sobreviventes da rodada 2 (R3 e R5) morrem. Resta só o M15, defensivo.
 
 ---
+
+## Rodada 3
+
+| Item | Evidência (arquivo:linha e asserção) | Situação |
+| ---- | ------------------------------------ | -------- |
+| G3 / R3 (FREE-10) | `tests/integration/free-training.test.tsx:448-450` ao voltar ao Diário, "Pendente de envio" e sem "Nada registrado ainda.". R3 morto | Fechada |
+| G5 / R5 | `free-training.test.tsx:468` `/^Dados de /`. R5 morto | Fechada |
+| Chave dos rascunhos | `SCHEDULE_DRAFTS_KEY` usada na consulta, no aviso da fila e na remoção, com o mesmo valor de antes. Única mudança de código da rodada, sem mudança de comportamento | Fechada |
+
+Os testes da feature passaram cinco vezes seguidas, sem instabilidade.
+
+## Resíduos aceitos
+
+- Descartar sem internet uma correção recusada, num dia lido antes do primeiro envio, mostra o formulário vazio com "Concluir treino" (rotulado como cópia). Com internet o registro volta.
+- Um registro recusado aparece no Diário como "Pendente de envio" (padrão herdado dos exercícios).
+- Não testado em aparelho Android nem iOS (fonte grande e leitor de tela).
+
+---
+
+# Rodada 2 (histórico)
+
+Resultado da rodada 2: reprovada só por dois testes ausentes (R3 e R5). 3034 testes, 18 mutantes (15 mortos, 3 sobreviventes).
+
+## Rodada 2: lacunas da rodada 1
+
+| Lacuna | Evidência (arquivo:linha e asserção) | Situação |
+| ------ | ------------------------------------ | -------- |
+| G1. Remoção oferecida com registro (FREE-15) | `src/features/diary/use-day-removal.ts` trata `detail.free.record` como concluído. `tests/integration/free-training.test.tsx:414` frase de bloqueio com a data fora dos ciclos. R1 morto | Fechada |
+| G2. Correção pendente sem aviso no Diário (FREE-10) | O rascunho é recriado a cada gravação. `free-training.test.tsx:352` `concluded_version > saved_version`. Reproduzido: o Diário diz "Pendente de envio" com os valores novos. R2 morto | Fechada |
+| G3. "Nada registrado ainda." ao voltar sem internet (FREE-10) | Reproduzido: mostra "Pendente de envio". Sem a linha que invalida os rascunhos em `reload`, o defeito volta e todos os testes passam (R3) | Corrigida, **sem teste** |
+| G4. Descarte de correção recusada (FREE-11) | `free-training.test.tsx:383` o dia é lido de novo e o registro do servidor volta. R4 morto | Fechada com internet. Ver resíduo |
+| G5. Cópia guardada sem rótulo | "Dados de ..." na tela do registro, visto numa reprodução. Retirar o rótulo não quebra nenhum teste (R5) | Corrigida, **sem teste** |
+| FREE-03. Texto na Início | Spec ajustado. `tests/home/today-card.test.tsx:20-29` "Treino de hoje", o nome e a abertura de `training/<hoje>` | Fechada |
+
+Mutantes que sobreviveram na rodada 1: M02 (`tests/free-training/domain.test.ts:62`), M07 (`free-training.test.tsx:366`), M08 (`:202`), M10, M11 (`:389`), M17 (`domain.test.ts:67`), S07 e S08 agora morrem. Os quatro filtros novos do servidor (S09 a S12) também morrem. M15 continua vivo e é defensivo.
+
+---
+
+# Rodada 1 (histórico)
+
+Veredito da rodada 1: FAIL. 3027 testes, 26 mutantes (17 mortos, 9 sobreviventes). FREE-10 e FREE-15 falhavam e o FREE-03 tinha lacuna de precisão. A tabela e as lacunas abaixo descrevem o estado em `eb7e8af`.
 
 ## Tarefas
 
@@ -120,4 +161,4 @@ Mudança pequena e no padrão do projeto: reaproveita fila, rascunhos, agendamen
 
 ## Rastreabilidade
 
-FREE-10 e FREE-15: precisam de correção. FREE-03: ajustar o texto do spec ou da Início. Os demais: verificados.
+FREE-01 a FREE-20: verificados.

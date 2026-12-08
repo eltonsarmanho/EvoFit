@@ -3,7 +3,7 @@
   "promote_threshold": 2,
   "window_days": 45,
   "quarantine_threshold": 2,
-  "next_id": 109,
+  "next_id": 110,
   "lessons": [
     {
       "id": "L-001",
@@ -1950,6 +1950,24 @@
       ],
       "created": "2026-12-08T14:15:42Z",
       "last_seen": "2026-12-08T14:15:42Z"
+    },
+    {
+      "id": "L-109",
+      "key": "surviving_mutant::give each fix of a verification gap a test that fails without it before reporting the gap closed",
+      "text": "Give each fix of a verification gap a test that fails without it before reporting the gap closed",
+      "signal": "surviving_mutant",
+      "scope": "tests",
+      "status": "candidate",
+      "features": [
+        "free-training"
+      ],
+      "recurrence": 1,
+      "harmful": 0,
+      "evidence": [
+        "R3 R5 round 2 free-training (tests)"
+      ],
+      "created": "2026-12-08T14:31:43Z",
+      "last_seen": "2026-12-08T14:31:43Z"
     }
   ]
 }
