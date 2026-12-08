@@ -66,6 +66,14 @@
 - **Date**: 2026-12-07
 - **Status**: active
 
+### AD-009
+- **Decision**: Preferências do aluno ficam numa tabela do servidor, uma linha por aluno, com cópia no aparelho (`response_cache`). A escolha vale na hora e é reenviada depois se o envio falhar.
+- **Reason**: Decisão do responsável: as configurações acompanham o aluno.
+- **Trade-off**: Sem login o app segue o aparelho, e sair com um envio pendente o descarta.
+- **Scope**: `src/features/settings` e toda preferência futura do aluno.
+- **Date**: 2026-12-07
+- **Status**: active
+
 ## Handoff
 
 - **Feature**: `.specs/features/polar-connection` (e `polar-mobile-connect` no repositório privado)

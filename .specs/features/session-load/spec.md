@@ -73,11 +73,11 @@ O campo de carga vinha com o peso do professor como se fosse do aluno, e a "Últ
 
 | Requirement ID | Story | Phase | Status |
 | -------------- | ----- | ----- | ------ |
-| LOAD-01 | P1: Pesos | - | Pending |
-| LOAD-02 | P1: Pesos | - | Pending |
-| LOAD-03 | P1: Pesos | - | Pending |
+| LOAD-01 | P1: Pesos | Execute | Implementado |
+| LOAD-02 | P1: Pesos | Execute | Implementado |
+| LOAD-03 | P1: Pesos | Execute | Implementado |
 
-**Coverage:** 3 total, 0 mapped to tasks
+**Coverage:** 3 total, tarefas implícitas, uma por commit
 
 ---
 

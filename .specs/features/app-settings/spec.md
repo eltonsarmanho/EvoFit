@@ -107,19 +107,19 @@ O aluno não escolhe a aparência do app, que segue a do aparelho. E o timer de 
 
 | Requirement ID | Story | Phase | Status |
 | -------------- | ----- | ----- | ------ |
-| CONF-01 | P1: Aparência | - | Pending |
-| CONF-02 | P1: Aparência | - | Pending |
-| CONF-03 | P1: Aparência | - | Pending |
-| CONF-04 | P1: Aparência | - | Pending |
-| CONF-05 | P1: Tempo | - | Pending |
-| CONF-06 | P1: Tempo | - | Pending |
-| CONF-07 | P1: Tempo | - | Pending |
-| CONF-08 | P1: Por aluno | - | Pending |
-| CONF-09 | P1: Por aluno | - | Pending |
-| CONF-10 | P1: Por aluno | - | Pending |
-| CONF-11 | P1: Por aluno | - | Pending |
+| CONF-01 | P1: Aparência | Execute | Implementado |
+| CONF-02 | P1: Aparência | Execute | Implementado |
+| CONF-03 | P1: Aparência | Execute | Implementado |
+| CONF-04 | P1: Aparência | Execute | Implementado |
+| CONF-05 | P1: Tempo | Execute | Implementado |
+| CONF-06 | P1: Tempo | Execute | Implementado |
+| CONF-07 | P1: Tempo | Execute | Implementado |
+| CONF-08 | P1: Por aluno | Execute | Implementado |
+| CONF-09 | P1: Por aluno | Execute | Implementado |
+| CONF-10 | P1: Por aluno | Execute | Implementado |
+| CONF-11 | P1: Por aluno | Execute | Implementado |
 
-**Coverage:** 11 total, 0 mapped to tasks
+**Coverage:** 11 total, tarefas implícitas, uma por commit
 
 ---
 
