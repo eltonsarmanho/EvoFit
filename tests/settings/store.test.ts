@@ -215,3 +215,41 @@ describe('CONF-08 to CONF-10: order, students and late answers', () => {
     expect(values().appearance).toBe('dark');
   });
 });
+
+describe('CONF-09, CONF-10: unsent choices and late reads', () => {
+  beforeEach(async () => {
+    await loadSettings('7');
+    write.mockRejectedValue(offline);
+  });
+
+  it('a second choice made offline keeps the first one to send', async () => {
+    await changeSettings({ appearance: 'dark' });
+    await changeSettings({ rest_timer_enabled: true });
+
+    expect(await copy()).toMatchObject({ unsent: { appearance: 'dark', rest_timer_enabled: true } });
+  });
+
+  it('the answer of the server does not override a choice still unsent', async () => {
+    await changeSettings({ appearance: 'dark' });
+    read.mockResolvedValue({ appearance: 'light', rest_timer_enabled: true });
+
+    await loadSettings('7');
+
+    expect(values()).toEqual({ appearance: 'dark', rest_timer_enabled: true });
+  });
+
+  it('choosing while the answer is on its way still shows the other stored field', async () => {
+    write.mockResolvedValue(undefined);
+    let release: (value: AppSettings) => void = () => {};
+    read.mockClear();
+    read.mockImplementationOnce(() => new Promise((resolve) => (release = resolve)));
+    const loading = loadSettings('7');
+    while (read.mock.calls.length === 0) await new Promise((resolve) => setTimeout(resolve, 0));
+
+    await changeSettings({ appearance: 'dark' });
+    release({ appearance: 'light', rest_timer_enabled: true });
+    await loading;
+
+    expect(values()).toEqual({ appearance: 'dark', rest_timer_enabled: true });
+  });
+});

@@ -17,6 +17,8 @@ export const useSettings = create<{ values: AppSettings; saveError: string | nul
 /** The student the choices in memory belong to, the choices not yet confirmed, and a counter of loads. */
 let owner: string | null = null;
 let unsent: Partial<AppSettings> = {};
+/** The fields chosen since the last read of the server was asked. */
+let chosen: Partial<AppSettings> = {};
 let generation = 0;
 let sending: Promise<void> = Promise.resolve();
 
@@ -78,12 +80,12 @@ export async function loadSettings(userId: string): Promise<void> {
   if (copy) apply({ ...copy.values, ...unsent });
   await send();
   if (mine !== generation) return;
-  const before = useSettings.getState().values;
+  chosen = {};
   try {
     const server = await getSettings();
-    // A choice made while the answer was on its way is newer than the answer.
-    if (mine !== generation || useSettings.getState().values !== before) return;
-    apply({ ...server, ...unsent });
+    if (mine !== generation) return;
+    // A choice made while the answer was on its way is newer than the answer, for that field only.
+    apply({ ...server, ...unsent, ...chosen });
     await keep(userId, useSettings.getState().values);
   } catch {
     // offline or an older server: the copy, or the defaults, stay
@@ -97,6 +99,7 @@ export async function changeSettings(patch: Partial<AppSettings>): Promise<void>
   useSettings.setState({ saveError: null });
   if (owner === null) return;
   unsent = { ...unsent, ...patch };
+  chosen = { ...chosen, ...patch };
   try {
     await keep(owner, values);
   } catch {

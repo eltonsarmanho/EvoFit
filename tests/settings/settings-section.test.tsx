@@ -43,3 +43,11 @@ it('shows the save error', async () => {
 
   expect(screen.getByText('Não foi possível guardar a escolha.')).toBeTruthy();
 });
+
+it('CONF-05: flipping the switch itself saves the choice', async () => {
+  await render(<SettingsSection />);
+
+  await fireEvent(screen.getByTestId('rest-timer-switch'), 'valueChange', true);
+
+  expect(change).toHaveBeenCalledWith({ rest_timer_enabled: true });
+});
