@@ -30,6 +30,7 @@ A pirâmide (por exemplo "12-10-10-8") usa a mesma tabela do treino normal, com 
 | O que é pirâmide | O que `isPyramid(planned_reps)` já decide (valores separados por `-`) | Mesma regra do envio e de TRAIN-06 | y |
 | "Anterior" na pirâmide | Texto pequeno à direita do rótulo de cada campo, "Anterior: 30 kg" ou "Anterior: —" | Não perder o que o cartão mostra hoje | y |
 | Reps na pirâmide | Não há coluna nem texto por série. A prescrição está na linha de detalhes do cartão | Pedido do responsável | y |
+| Dica sob os campos da pirâmide | Uma linha "Toque no número ao terminar a série" acima dos botões, em texto pequeno e centralizado | Diz ao aluno para que servem os números, sem ele precisar descobrir ([Apple HIG, Writing](https://developer.apple.com/design/human-interface-guidelines/writing)) | y |
 | Marca concluída na pirâmide | Fundo verde, número visível e uma marca de confirmação no canto | A cor não pode ser a única pista ([Apple HIG, Color](https://developer.apple.com/design/human-interface-guidelines/color) e [WCAG 1.4.1](https://www.w3.org/WAI/WCAG21/Understanding/use-of-color.html)) | y |
 | Botões numerados | Fileira centralizada na horizontal, quebrando em outra linha quando não cabe | Pedido do responsável e texto grande (HARD-*) | y |
 | "Obs:" | Remove só o rótulo no começo de um trecho da linha de detalhes (`Obs: Referencia...` vira `Referencia...`). Os outros trechos e o resto do texto ficam como o servidor mandou | Pedido do responsável em 2026-12-10 | y |

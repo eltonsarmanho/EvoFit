@@ -229,6 +229,15 @@ describe('TRAIN-45, TRAIN-48: rest after a set', () => {
     expect(screen.queryByText('01:00')).toBeNull();
   });
 
+  it('SETLAY-12: tapping the number of a pyramid toggles that set and starts the rest', async () => {
+    await render(<ExerciseCard exercise={{ ...pyramid, details: 'Series: 3 | Reps: 15-12-10 | 90seg' }} />);
+
+    await fireEvent.press(screen.getByRole('checkbox', { name: 'Série 2' }));
+
+    expect(actions.toggleSet).toHaveBeenCalledWith(1);
+    expect(screen.getByText('01:30')).toBeTruthy();
+  });
+
   it('SETLAY-21: the rest is still read when the details carry an observation', async () => {
     await render(<ExerciseCard exercise={{ ...exercise, details: 'Series: 3 | 90seg | Obs: leve' }} />);
 

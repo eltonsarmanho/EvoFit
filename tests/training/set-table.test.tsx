@@ -71,6 +71,13 @@ describe('SETROW-05: the hint of an empty entry', () => {
     expect(screen.getByLabelText('Carga da série 3 (kg)').props.placeholder).toBe('Corpo');
   });
 
+  it('the hint is the nearest typed load, not the first one', async () => {
+    await render(<SetTable {...props} loads={['40', '45', '', '']} />);
+
+    expect(screen.getByLabelText('Carga da série 3 (kg)').props.placeholder).toBe('45');
+    expect(screen.getByLabelText('Carga da série 4 (kg)').props.placeholder).toBe('45');
+  });
+
   it('an empty set shows the nearest load typed above it', async () => {
     await render(<SetTable {...props} loads={['40', '', '']} />);
 

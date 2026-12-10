@@ -29,6 +29,18 @@ const ticks = () => {
   return walk(screen.toJSON());
 };
 
+/** The tick badges: absolute boxes pinned to the top right corner of a button. */
+const corners = () => {
+  const walk = (node: unknown): number => {
+    if (!node || typeof node !== 'object') return 0;
+    if (Array.isArray(node)) return node.reduce((sum: number, child) => sum + walk(child), 0);
+    const element = node as { props?: { style?: unknown }; children?: unknown };
+    const style = StyleSheet.flatten(element.props?.style as object) as { position?: string; top?: number; right?: number } | undefined;
+    return (style?.position === 'absolute' && (style.top ?? 0) < 0 && (style.right ?? 0) < 0 ? 1 : 0) + walk(element.children);
+  };
+  return walk(screen.toJSON());
+};
+
 beforeEach(() => jest.clearAllMocks());
 afterEach(() => {
   (globalThis as { testFontScale?: number }).testFontScale = undefined;
@@ -51,6 +63,14 @@ describe('SETLAY-10: one field per repetition', () => {
     expect(screen.queryByText('Série', { exact: true, includeHiddenElements: true })).toBeNull();
     expect(screen.queryByText('KG', { includeHiddenElements: true })).toBeNull();
     expect(screen.queryByLabelText(/^Carga da série/)).toBeNull();
+  });
+
+  it('"Anterior" sits on the label row, after the label, pushed to the right', async () => {
+    await render(<SetTable {...props} />);
+
+    const row = screen.getByText('Carga da repetição 1 (kg)').parent as unknown as { props: { style?: unknown }; children: { props: { children?: unknown } }[] };
+    expect(flat(row)).toMatchObject({ flexDirection: 'row', justifyContent: 'space-between' });
+    expect(row.children.map((child) => child.props.children)).toEqual(['Carga da repetição 1 (kg)', 'Anterior: 15 kg']);
   });
 
   it('has as many fields as the pyramid has values', async () => {
@@ -100,13 +120,22 @@ describe('SETLAY-13: a concluded set', () => {
     expect(open.props.accessibilityState).toMatchObject({ checked: false });
     expect(flat(done).backgroundColor).toBe(palette.light.success);
     expect(flat(open).backgroundColor).toBe(palette.light.surface);
-    expect(screen.getByText('1')).toBeTruthy();
+    expect(flat(screen.getByText('1')).color).toBe(palette.light.onPrimary); // the number stays readable on the green
+    expect(flat(screen.getByText('3')).color).toBe(palette.light.text);
+    expect(corners()).toBe(2);
     expect(ticks()).toBe(2); // one tick on the corner of each concluded button, none on the open ones
     expect(screen.getByLabelText('Carga da repetição 1 (kg)').props.editable).not.toBe(false);
   });
 });
 
 describe('SETLAY-14: an empty field', () => {
+  it('the hint is the nearest typed load, not the first one', async () => {
+    await render(<SetTable {...props} loads={['10', '20', '', '']} />);
+
+    expect(screen.getByLabelText('Carga da repetição 3 (kg)').props.placeholder).toBe('20');
+    expect(screen.getByLabelText('Carga da repetição 4 (kg)').props.placeholder).toBe('20');
+  });
+
   it('shows the nearest typed load above as a hint, or "Corpo" without one', async () => {
     await render(<SetTable {...props} loads={['', '', '30', '']} />);
 
