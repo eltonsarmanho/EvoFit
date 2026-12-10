@@ -1,14 +1,13 @@
 import { StyleSheet, Text, TextInput, View } from 'react-native';
 
 import { SetCheck } from '@/features/training/components/set-check';
-import { loadText, validateLoad, type PlannedVolume } from '@/features/training/domain/loads';
+import { PyramidSets } from '@/features/training/components/pyramid-sets';
+import { INVALID_LOAD_MESSAGE, isPyramid, loadText, validateLoad, type PlannedVolume } from '@/features/training/domain/loads';
 import { largeText, minTouch } from '@/theme/tokens';
 import { useFontScale } from '@/theme/use-font-scale';
 import { useTheme } from '@/theme/use-theme';
 
-export const INVALID_LOAD_MESSAGE = 'informe uma carga válida (0 a 999 kg).';
-
-type SetTableProps = {
+export type SetTableProps = {
   exercise: PlannedVolume;
   /** What the entries show: one text per set; an empty text takes the load above it (SETROW-05). */
   loads: string[];
@@ -19,8 +18,13 @@ type SetTableProps = {
   onToggle: (index: number) => void;
 };
 
+/** The sets of an exercise: a pyramid has its own layout (SETLAY-10), the others a table (SETLAY-01). */
+export function SetTable(props: SetTableProps) {
+  return isPyramid(props.exercise.planned_reps) ? <PyramidSets {...props} /> : <SetRows {...props} />;
+}
+
 /** One row per set: Série, Anterior, KG and the tick (SETROW-01 to SETROW-14, SETLAY-01, SETLAY-02). */
-export function SetTable({ exercise, loads, checked, previous, onLoadChange, onToggle }: SetTableProps) {
+function SetRows({ exercise, loads, checked, previous, onLoadChange, onToggle }: SetTableProps) {
   const { colors, spacing, radius, typography } = useTheme();
   const large = useFontScale() >= largeText;
   const firstOpen = checked.findIndex((flag) => !flag);

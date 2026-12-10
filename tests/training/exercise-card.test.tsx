@@ -143,9 +143,10 @@ describe('TRAIN-05: entries and checks', () => {
     draft({ loads: ['10', '20', '30'], checked: [false, false, false] });
     await render(<ExerciseCard exercise={pyramid} />);
 
-    expect(screen.getByLabelText('Carga da série 1 (kg)')).toBeTruthy();
-    expect(screen.getByLabelText('Carga da série 2 (kg)')).toBeTruthy();
-    expect(screen.getByLabelText('Carga da série 3 (kg)')).toBeTruthy();
+    expect(screen.getByLabelText('Carga da repetição 1 (kg)')).toBeTruthy();
+    expect(screen.getByLabelText('Carga da repetição 2 (kg)')).toBeTruthy();
+    expect(screen.getByLabelText('Carga da repetição 3 (kg)')).toBeTruthy();
+    expect(screen.queryByLabelText(/^Carga da série/)).toBeNull();
     expect(screen.getAllByRole('checkbox')).toHaveLength(3);
   });
 
@@ -153,7 +154,7 @@ describe('TRAIN-05: entries and checks', () => {
     draft({ loads: ['10', '20', '30'] });
     await render(<ExerciseCard exercise={pyramid} />);
 
-    await fireEvent.changeText(screen.getByLabelText('Carga da série 2 (kg)'), '22');
+    await fireEvent.changeText(screen.getByLabelText('Carga da repetição 2 (kg)'), '22');
 
     expect(actions.setLoad).toHaveBeenCalledTimes(1);
     expect(actions.setLoad).toHaveBeenCalledWith(1, '22');

@@ -70,6 +70,9 @@ export function startingWeight(exercise: {
 
 export const MAX_LOAD = 999;
 
+/** What follows "Série N:" or "Repetição N:" when a load is refused (SETROW-04, SETLAY-15). */
+export const INVALID_LOAD_MESSAGE = 'informe uma carga válida (0 a 999 kg).';
+
 const LOAD_PATTERN = /^\d{1,3}(?:[.,]\d)?$/;
 
 /** 0 to 999 kg, at most 1 decimal, comma accepted and turned into a dot, empty is bodyweight (TRAIN-08). */
