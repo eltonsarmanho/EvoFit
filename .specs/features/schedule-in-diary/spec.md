@@ -113,23 +113,23 @@ O aluno agenda na aba Treinos, escolhendo o treino e depois a data. O Diário é
 
 | Requirement ID | Story | Phase | Status |
 | -------------- | ----- | ----- | ------ |
-| SCHD-01 | P1: Treinos só mostra | Specify | Pending |
-| SCHD-02 | P1: Treinos só mostra | Specify | Pending |
-| SCHD-03 | P1: Treinos só mostra | Specify | Pending |
-| SCHD-04 | P1: Treinos só mostra | Specify | Pending |
-| SCHD-05 | P1: Treinos só mostra | Specify | Pending |
-| SCHD-06 | P1: Treinos só mostra | Specify | Pending |
-| SCHD-10 | P1: Agendar no Diário | Specify | Pending |
-| SCHD-11 | P1: Agendar no Diário | Specify | Pending |
-| SCHD-12 | P1: Agendar no Diário | Specify | Pending |
-| SCHD-13 | P1: Agendar no Diário | Specify | Pending |
-| SCHD-14 | P1: Agendar no Diário | Specify | Pending |
-| SCHD-15 | P1: Agendar no Diário | Specify | Pending |
-| SCHD-16 | P1: Agendar no Diário | Specify | Pending |
-| SCHD-17 | P1: Agendar no Diário | Specify | Pending |
-| SCHD-18 | P1: Agendar no Diário | Specify | Pending |
-| SCHD-19 | P1: Agendar no Diário | Specify | Pending |
-| SCHD-20 | P1: Agendar no Diário | Specify | Pending |
+| SCHD-01 | P1: Treinos só mostra | Specify | Implemented |
+| SCHD-02 | P1: Treinos só mostra | Specify | Implemented |
+| SCHD-03 | P1: Treinos só mostra | Specify | Implemented |
+| SCHD-04 | P1: Treinos só mostra | Specify | Implemented |
+| SCHD-05 | P1: Treinos só mostra | Specify | Implemented |
+| SCHD-06 | P1: Treinos só mostra | Specify | Implemented |
+| SCHD-10 | P1: Agendar no Diário | Specify | Implemented |
+| SCHD-11 | P1: Agendar no Diário | Specify | Implemented |
+| SCHD-12 | P1: Agendar no Diário | Specify | Implemented |
+| SCHD-13 | P1: Agendar no Diário | Specify | Implemented |
+| SCHD-14 | P1: Agendar no Diário | Specify | Implemented |
+| SCHD-15 | P1: Agendar no Diário | Specify | Implemented |
+| SCHD-16 | P1: Agendar no Diário | Specify | Implemented |
+| SCHD-17 | P1: Agendar no Diário | Specify | Implemented |
+| SCHD-18 | P1: Agendar no Diário | Specify | Implemented |
+| SCHD-19 | P1: Agendar no Diário | Specify | Implemented |
+| SCHD-20 | P1: Agendar no Diário | Specify | Implemented |
 
 **Coverage:** 17 total
 
