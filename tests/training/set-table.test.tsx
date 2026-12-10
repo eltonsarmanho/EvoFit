@@ -92,20 +92,22 @@ describe('SETROW-09: Reps', () => {
   it('shows the step of each set of a pyramid', async () => {
     await render(<SetTable {...props} exercise={{ planned_sets: 3, planned_reps: '15-12-10' }} />);
 
-    expect(screen.getAllByLabelText(/repetições$/).map((node) => node.props.accessibilityLabel)).toEqual(['15 repetições', '12 repetições', '10 repetições']);
+    expect(screen.getAllByLabelText(/^Repetições: /).map((node) => node.props.accessibilityLabel)).toEqual(['Repetições: 15', 'Repetições: 12', 'Repetições: 10']);
   });
 
   it('is plain text, not an input', async () => {
     await render(<SetTable {...props} />);
 
-    expect(screen.getAllByLabelText('12 repetições')).toHaveLength(3);
-    expect(screen.getAllByLabelText('12 repetições')[0].props.editable).toBeUndefined();
+    expect(screen.getAllByLabelText('Repetições: 12')).toHaveLength(3);
+    expect(screen.getAllByLabelText('Repetições: 12')[0].props.editable).toBeUndefined();
   });
 
   it('shows "—" when the exercise has no repetitions', async () => {
     await render(<SetTable {...props} exercise={{ planned_sets: 3, planned_reps: null }} />);
 
-    expect(screen.getAllByLabelText('Sem repetições prescritas')).toHaveLength(3);
+    expect(screen.getAllByLabelText('Repetições: sem prescrição')).toHaveLength(3);
+    // the eye sees a dash in the Reps column, like in "Anterior" without a record
+    expect(screen.getAllByLabelText('Repetições: sem prescrição').map((node) => node.props.children)).toEqual(['—', '—', '—']);
   });
 });
 
@@ -148,8 +150,31 @@ describe('SETROW-13: large text', () => {
     expect(screen.getAllByText('Anterior: sem registro')).toHaveLength(2);
     expect(screen.getAllByText('Reps: 12')).toHaveLength(3);
     expect(screen.getAllByText('KG')).toHaveLength(3);
-    expect(screen.queryByText('Série', { exact: true })).toBeNull();
+    expect(screen.queryByText('Série', { exact: true, includeHiddenElements: true })).toBeNull();
+    expect(screen.queryByText('Reps', { exact: true, includeHiddenElements: true })).toBeNull();
     expect(screen.getAllByRole('checkbox')).toHaveLength(3);
+  });
+
+  it('stacks from the large-text boundary (1.5) and not below it', async () => {
+    (globalThis as { testFontScale?: number }).testFontScale = 1.49;
+    const view = await render(<SetTable {...props} />);
+    expect(screen.queryByText('Série 1')).toBeNull();
+    expect(screen.getByText('Reps', { includeHiddenElements: true })).toBeTruthy();
+
+    (globalThis as { testFontScale?: number }).testFontScale = 1.5;
+    await view.rerender(<SetTable {...props} previous={['30', '30', '30']} />);
+
+    expect(screen.getByText('Série 1')).toBeTruthy();
+  });
+});
+
+describe('SETROW-01: one set', () => {
+  it('shows a single row, whose empty entry has no load above it', async () => {
+    await render(<SetTable {...props} exercise={{ planned_sets: 1, planned_reps: '12' }} loads={['']} checked={[false]} previous={['']} />);
+
+    expect(screen.getAllByRole('checkbox')).toHaveLength(1);
+    expect(screen.getByLabelText('Carga da série 1 (kg)').props.placeholder).toBe('Corpo');
+    expect(screen.getByLabelText('Anterior: sem registro').props.children).toBe('—');
   });
 });
 

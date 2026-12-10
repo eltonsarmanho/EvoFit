@@ -178,7 +178,7 @@ export default function TrainingRoute() {
             style={{ width }}
             accessibilityElementsHidden={position !== current}
             importantForAccessibility={position === current ? 'auto' : 'no-hide-descendants'}>
-            <ScrollView keyboardShouldPersistTaps="handled" contentContainerStyle={[side, { gap: spacing.md }]}>
+            <ScrollView keyboardShouldPersistTaps="handled" automaticallyAdjustKeyboardInsets contentContainerStyle={[side, { gap: spacing.md }]}>
               {large ? status : null}
               <ExerciseCard
                 exercise={item}

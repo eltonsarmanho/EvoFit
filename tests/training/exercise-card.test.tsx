@@ -170,6 +170,43 @@ describe('TRAIN-05: entries and checks', () => {
   });
 });
 
+describe('SETROW-08: Anterior in the card', () => {
+  it('shows the load of the last session in every set, split by set when it has one per set', async () => {
+    await render(<ExerciseCard exercise={{ ...exercise, last_session_weight: '30-32.5-35kg' }} />);
+
+    expect(screen.getByLabelText('Anterior: 30 kg')).toBeTruthy();
+    expect(screen.getByLabelText('Anterior: 32,5 kg')).toBeTruthy();
+    expect(screen.getByLabelText('Anterior: 35 kg')).toBeTruthy();
+  });
+
+  it('repeats a single load and shows a dash for an exercise never done', async () => {
+    const view = await render(<ExerciseCard exercise={exercise} />);
+    expect(screen.getAllByLabelText('Anterior: 37,5 kg')).toHaveLength(3);
+
+    await view.rerender(<ExerciseCard exercise={{ ...exercise, last_session_weight: null, last_session_date: null }} />);
+
+    expect(screen.getAllByLabelText('Anterior: sem registro')).toHaveLength(3);
+  });
+
+  it('shows a dash when the count of the last session does not match the sets', async () => {
+    await render(<ExerciseCard exercise={{ ...exercise, last_session_weight: '30-32.5kg' }} />);
+
+    expect(screen.getAllByLabelText('Anterior: sem registro')).toHaveLength(3);
+  });
+});
+
+describe('SETROW-04: an invalid load blocks the correction too', () => {
+  it('"Salvar alteração" is disabled while a load is invalid', async () => {
+    draft({ status: 'saved', dirty: true, loads: ['40', 'abc', '40'] });
+    await render(<ExerciseCard exercise={exercise} />);
+
+    const save = screen.getByRole('button', { name: 'Salvar alteração' });
+    expect(save.props.accessibilityState).toMatchObject({ disabled: true });
+    await fireEvent.press(save);
+    expect(actions.conclude).not.toHaveBeenCalled();
+  });
+});
+
 describe('TRAIN-45, TRAIN-48: rest after a set', () => {
   beforeEach(() => useSettings.setState({ values: { appearance: 'system', rest_timer_enabled: true } }));
   afterEach(() => useSettings.setState({ values: DEFAULT_SETTINGS }));

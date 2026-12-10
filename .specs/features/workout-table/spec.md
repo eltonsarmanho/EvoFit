@@ -132,30 +132,30 @@ O cartão do exercício mostra uma carga só (ou uma por degrau, na pirâmide), 
 
 | Requirement ID | Story | Phase | Status |
 | -------------- | ----- | ----- | ------ |
-| SETROW-01 | P1: Séries em linhas | Specify | Pending |
-| SETROW-02 | P1: Séries em linhas | Specify | Pending |
-| SETROW-03 | P1: Séries em linhas | Specify | Pending |
-| SETROW-04 | P1: Séries em linhas | Specify | Pending |
-| SETROW-05 | P1: Séries em linhas | Specify | Pending |
-| SETROW-06 | P1: Séries em linhas | Specify | Pending |
-| SETROW-07 | P1: Séries em linhas | Specify | Pending |
-| SETROW-08 | P1: Séries em linhas | Specify | Pending |
-| SETROW-09 | P1: Séries em linhas | Specify | Pending |
-| SETROW-10 | P1: Séries em linhas | Specify | Pending |
-| SETROW-11 | P1: Séries em linhas | Specify | Pending |
-| SETROW-12 | P1: Séries em linhas | Specify | Pending |
-| SETROW-13 | P1: Séries em linhas | Specify | Pending |
-| SETROW-14 | P1: Séries em linhas | Specify | Pending |
-| SETROW-20 | P1: Vídeo no topo | Specify | Pending |
-| SETROW-21 | P1: Vídeo no topo | Specify | Pending |
-| SETROW-22 | P1: Vídeo no topo | Specify | Pending |
-| SETROW-23 | P1: Vídeo no topo | Specify | Pending |
-| SETROW-30 | P1: Descanso | Specify | Pending |
-| SETROW-31 | P1: Descanso | Specify | Pending |
-| SETROW-32 | P1: Descanso | Specify | Pending |
-| SETROW-33 | P1: Descanso | Specify | Pending |
-| SETROW-34 | P1: Descanso | Specify | Pending |
-| SETROW-35 | P1: Descanso | Specify | Pending |
+| SETROW-01 | P1: Séries em linhas | Specify | Verified |
+| SETROW-02 | P1: Séries em linhas | Specify | Verified |
+| SETROW-03 | P1: Séries em linhas | Specify | Verified |
+| SETROW-04 | P1: Séries em linhas | Specify | Verified |
+| SETROW-05 | P1: Séries em linhas | Specify | Verified |
+| SETROW-06 | P1: Séries em linhas | Specify | Verified |
+| SETROW-07 | P1: Séries em linhas | Specify | Verified |
+| SETROW-08 | P1: Séries em linhas | Specify | Verified |
+| SETROW-09 | P1: Séries em linhas | Specify | Verified |
+| SETROW-10 | P1: Séries em linhas | Specify | Verified |
+| SETROW-11 | P1: Séries em linhas | Specify | Verified |
+| SETROW-12 | P1: Séries em linhas | Specify | Verified |
+| SETROW-13 | P1: Séries em linhas | Specify | Verified |
+| SETROW-14 | P1: Séries em linhas | Specify | Verified |
+| SETROW-20 | P1: Vídeo no topo | Specify | Verified |
+| SETROW-21 | P1: Vídeo no topo | Specify | Verified |
+| SETROW-22 | P1: Vídeo no topo | Specify | Verified |
+| SETROW-23 | P1: Vídeo no topo | Specify | Verified |
+| SETROW-30 | P1: Descanso | Specify | Verified |
+| SETROW-31 | P1: Descanso | Specify | Verified |
+| SETROW-32 | P1: Descanso | Specify | Verified |
+| SETROW-33 | P1: Descanso | Specify | Verified |
+| SETROW-34 | P1: Descanso | Specify | Verified |
+| SETROW-35 | P1: Descanso | Specify | Verified |
 
 **Coverage:** 24 total
 

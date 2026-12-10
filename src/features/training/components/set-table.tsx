@@ -104,7 +104,7 @@ export function SetTable({ exercise, loads, checked, previous, onLoadChange, onT
               {before ?? '—'}
             </Text>
             <View style={styles.load}>{input}</View>
-            <Text accessibilityLabel={reps ? `${reps} repetições` : 'Sem repetições prescritas'} style={[typography.body, styles.reps, { color: colors.text }]}>
+            <Text accessibilityLabel={`Repetições: ${reps ?? 'sem prescrição'}`} style={[typography.body, styles.reps, { color: colors.text }]}>
               {reps ?? '—'}
             </Text>
             <View style={styles.tick}>{check}</View>
@@ -124,10 +124,10 @@ const styles = StyleSheet.create({
   row: { flexDirection: 'row', alignItems: 'center' },
   rowBox: {},
   between: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
-  number: { width: 28, textAlign: 'center' },
+  number: { width: 40, textAlign: 'center' },
   previous: { flex: 1 },
   load: { flex: 1.2 },
-  reps: { width: 40, textAlign: 'center' },
+  reps: { width: 52, textAlign: 'center' },
   tick: { width: minTouch },
   input: { minHeight: minTouch, borderWidth: 1, textAlign: 'center' },
 });
