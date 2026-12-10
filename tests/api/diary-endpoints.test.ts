@@ -229,6 +229,31 @@ const cycle = {
   trainings: [training],
 };
 
+describe('getCycleTrainings: exercises of each training (SCHD-03, SCHD-05)', () => {
+  it('keeps the exercises as the server sends them, accepting null for category, sets and repetitions', async () => {
+    const exercises = [
+      { exercise_name: 'Supino reto', category: 'Peito', planned_sets: 4, planned_reps: '10-12' },
+      { exercise_name: 'Prancha', category: null, planned_sets: null, planned_reps: null },
+    ];
+    fake.on('GET', '/diary/calendar/cycle-trainings', { data: [{ ...cycle, trainings: [{ ...training, exercises }] }] });
+
+    const result = await getCycleTrainings();
+
+    expect(result[0].trainings[0].exercises).toEqual(exercises);
+  });
+
+  it('accepts an exercise without the optional fields and a training without the list', async () => {
+    fake.on('GET', '/diary/calendar/cycle-trainings', {
+      data: [{ ...cycle, trainings: [{ ...training, exercises: [{ exercise_name: 'Prancha' }] }, { ...training, template_id: 22 }] }],
+    });
+
+    const result = await getCycleTrainings();
+
+    expect(result[0].trainings[0].exercises).toEqual([{ exercise_name: 'Prancha' }]);
+    expect(result[0].trainings[1].exercises).toBeUndefined();
+  });
+});
+
 describe('getCycleTrainings (TRAIN-52)', () => {
   it('GETs /diary/calendar/cycle-trainings without google_id and returns the validated list', async () => {
     fake.on('GET', '/diary/calendar/cycle-trainings', { data: [cycle] });

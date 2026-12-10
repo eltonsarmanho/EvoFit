@@ -210,6 +210,23 @@ describe('SCHD-10, SCHD-11, SCHD-20: offering the choice on an empty day', () =>
   });
 });
 
+describe('SCHD-10, SCHD-17: the first and the last day of the cycle', () => {
+  beforeEach(() => getCycles.mockResolvedValue(cycles([trainingA], { start_date: '2026-12-10', end_date: '2026-12-12' })));
+
+  it.each(['2026-12-10', '2026-12-12'])('offers %s, an edge of the cycle', async (date) => {
+    await open(date);
+
+    expect(await screen.findByText('Agendar treino')).toBeTruthy();
+  });
+
+  it.each(['2026-12-09', '2026-12-13'])('does not offer %s, just outside the cycle', async (date) => {
+    await open(date);
+
+    expect(await screen.findByText('Nenhum ciclo ativo neste dia.')).toBeTruthy();
+    expect(screen.queryByText('Agendar treino')).toBeNull();
+  });
+});
+
 describe('SCHD-12, SCHD-13: scheduling', () => {
   it('sends the chosen training for the day, then shows the day with the training and "Treino agendado."', async () => {
     schedule.mockResolvedValue({ schedule_id: 10, training_date: FUTURE });
@@ -370,7 +387,92 @@ describe('SCHD-19: the list of cycles is not fresh', () => {
   });
 });
 
+describe('edge cases of the choice', () => {
+  it('a cycle with a single training still waits for the student to choose', async () => {
+    getCycles.mockResolvedValue(cycles([trainingA]));
+    await open(FUTURE);
+
+    expect(await screen.findByRole('radio', OPTION_A)).toBeTruthy();
+    expect(screen.getByRole('radio', OPTION_A).props.accessibilityState).toMatchObject({ checked: false });
+    expect(screen.getByRole('button', { name: 'Agendar' }).props.accessibilityState).toMatchObject({ disabled: true });
+  });
+
+  it('the options form one radio group, and only the chosen one shows a mark besides the color', async () => {
+    await open(FUTURE);
+    await screen.findByText('Agendar treino');
+    const count = (match: (node: { type: string; props: Record<string, unknown> }) => boolean) => {
+      const walk = (node: unknown): number => {
+        if (!node || typeof node !== 'object') return 0;
+        if (Array.isArray(node)) return node.reduce((sum: number, child) => sum + walk(child), 0);
+        const element = node as { type: string; props: Record<string, unknown>; children?: unknown };
+        return (match(element) ? 1 : 0) + walk(element.children);
+      };
+      return walk(screen.toJSON());
+    };
+    const svgCount = () => count((node) => node.type.includes('RNSVGSvgView'));
+    expect(count((node) => node.props.accessibilityRole === 'radiogroup')).toBeGreaterThan(0);
+    const before = svgCount();
+
+    await fireEvent.press(screen.getByRole('radio', OPTION_A));
+
+    expect(svgCount()).toBe(before + 1);
+    await fireEvent.press(screen.getByRole('radio', { name: 'Treino B, nível 2' }));
+    expect(svgCount()).toBe(before + 1); // moved, not added
+  });
+
+  it('while the request runs the options are disabled and "Agendar" shows its loading state', async () => {
+    let finish!: () => void;
+    schedule.mockReturnValue(new Promise((resolve) => (finish = () => resolve({ schedule_id: 10, training_date: FUTURE }))));
+    await open(FUTURE);
+    await fireEvent.press(await screen.findByRole('radio', OPTION_A));
+    await fireEvent.press(screen.getByRole('button', { name: 'Agendar' }));
+
+    await waitFor(() => expect(screen.getByRole('radio', OPTION_A).props.accessibilityState).toMatchObject({ disabled: true }));
+    await fireEvent.press(screen.getByRole('radio', { name: 'Treino B, nível 2' }));
+    expect(screen.getByRole('radio', OPTION_A).props.accessibilityState).toMatchObject({ checked: true }); // a press in flight changes nothing
+    expect(screen.getByRole('button', { name: 'Agendar' }).props.accessibilityState).toMatchObject({ busy: true });
+    finish();
+    await waitFor(() => expect(screen.getByText('Treino agendado.')).toBeTruthy());
+  });
+
+  it('after a success the choice is cleared, even if the server day is not there yet', async () => {
+    schedule.mockResolvedValue({ schedule_id: 10, training_date: FUTURE });
+    await open(FUTURE);
+    await fireEvent.press(await screen.findByRole('radio', OPTION_A));
+
+    await fireEvent.press(screen.getByRole('button', { name: 'Agendar' }));
+
+    expect(await screen.findByText('Treino agendado.')).toBeTruthy();
+    expect(screen.getByRole('radio', OPTION_A).props.accessibilityState).toMatchObject({ checked: false });
+    expect(screen.getByRole('button', { name: 'Agendar' }).props.accessibilityState).toMatchObject({ disabled: true });
+  });
+
+  it('a success whose list reload fails keeps the old list marked as outdated', async () => {
+    schedule.mockResolvedValue({ schedule_id: 10, training_date: FUTURE });
+    await open(FUTURE);
+    await fireEvent.press(await screen.findByRole('radio', OPTION_A));
+    getCycles.mockRejectedValue(new AppApiError('http', { status: 400 }));
+
+    await fireEvent.press(screen.getByRole('button', { name: 'Agendar' }));
+
+    expect(await screen.findByText('A lista de treinos está desatualizada. Atualize para agendar.')).toBeTruthy();
+  });
+});
+
 describe('the choice belongs to one day', () => {
+  it('the same screen opened on another date drops the choice and the message', async () => {
+    schedule.mockRejectedValue(new AppApiError('http', { status: 500 }));
+    await open(FUTURE);
+    await fireEvent.press(await screen.findByRole('radio', OPTION_A));
+    await fireEvent.press(screen.getByRole('button', { name: 'Agendar' }));
+    expect(await screen.findByText('Não foi possível agendar o treino. Tente de novo.')).toBeTruthy();
+
+    await act(async () => router.setParams({ date: '2026-12-11' }));
+
+    await waitFor(() => expect(screen.getByRole('radio', OPTION_A).props.accessibilityState).toMatchObject({ checked: false }));
+    expect(screen.queryByText('Não foi possível agendar o treino. Tente de novo.')).toBeNull();
+  });
+
   it('another day starts without a choice', async () => {
     await open(FUTURE);
     await fireEvent.press(await screen.findByRole('radio', OPTION_A));

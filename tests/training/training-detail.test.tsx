@@ -51,6 +51,11 @@ describe('SCHD-01: nothing to schedule here', () => {
     expect(screen.queryByRole('button', { name: 'Executar agora' })).toBeNull();
     expect(screen.queryByText(/Agendado/)).toBeNull();
     expect(screen.queryByText(/Remover agendamento/)).toBeNull();
+    // the training has a scheduled date, and none of it shows up as text
+    expect(screen.queryByText(/Ver agendamentos/)).toBeNull();
+    expect(screen.queryByText(/Executar agora/)).toBeNull();
+    expect(screen.queryByText(/10\/12\/2026|2026-12-10/)).toBeNull();
+    expect(screen.queryByText(/agendad/i)).toBeNull();
     expect(screen.queryByRole('radiogroup')).toBeNull();
     expect(screen.queryByRole('button')).toBeNull();
   });
