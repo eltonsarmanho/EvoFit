@@ -295,12 +295,12 @@ describe('TRAIN-10, TRAIN-11, TRAIN-12: one exercise at a time', () => {
   it('a typed load survives going to another exercise and back', async () => {
     await openReady();
 
-    await fireEvent.changeText(screen.getAllByLabelText('Carga (kg)')[0], '55');
+    await fireEvent.changeText(screen.getAllByLabelText('Carga da série 1 (kg)')[0], '55');
     await fireEvent.press(screen.getByRole('button', { name: 'Próximo' }));
     await fireEvent.press(screen.getByRole('button', { name: 'Anterior' }));
     await settle();
 
-    expect(screen.getAllByLabelText('Carga (kg)')[0].props.value).toBe('55');
+    expect(screen.getAllByLabelText('Carga da série 1 (kg)')[0].props.value).toBe('55');
   });
 
   it('hides the pages out of view from the screen reader (HARD-07)', async () => {

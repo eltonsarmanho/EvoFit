@@ -1,4 +1,4 @@
-import { isPyramid, type PlannedVolume } from '@/features/training/domain/loads';
+import { isPyramid, resolveLoads, type PlannedVolume } from '@/features/training/domain/loads';
 
 export type ExecutionPayload = {
   schedule_id: number;
@@ -16,11 +16,13 @@ export function buildPayload(
   loads: string[],
   checked: boolean[],
 ): ExecutionPayload {
-  // Same convention as the web: empty entries are dropped, and nothing left means bodyweight.
-  const filled = loads.map((load) => load.trim()).filter(Boolean);
+  // Same convention as the web: nothing filled means bodyweight, a pyramid joins its steps with `-`. A set left empty
+  // takes the load above it, and a bodyweight set among loads is sent as 0 (SETROW-06).
+  const resolved = resolveLoads(loads);
   let actualWeight = '';
-  if (filled.length > 0) {
-    actualWeight = isPyramid(exercise.planned_reps) ? `${filled.join('-')}kg` : filled[0];
+  if (resolved.some(Boolean)) {
+    const same = resolved.every((load) => load === resolved[0]);
+    actualWeight = !isPyramid(exercise.planned_reps) && same ? resolved[0] : `${resolved.map((load) => load || '0').join('-')}kg`;
   }
   return {
     schedule_id: scheduleId,

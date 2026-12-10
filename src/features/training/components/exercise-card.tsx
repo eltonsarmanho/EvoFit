@@ -3,14 +3,13 @@ import { AccessibilityInfo, Alert, StyleSheet, Text, View } from 'react-native';
 
 import { StatusMessage } from '@/components/ui/status-message';
 import { Button } from '@/components/ui/button';
-import { LoadEntry } from '@/features/training/components/load-entry';
 import { RestTimer } from '@/features/training/components/rest-timer';
-import { SetCheck } from '@/features/training/components/set-check';
+import { SetTable } from '@/features/training/components/set-table';
 import { StatusBadge, STATUS_LABELS } from '@/features/training/components/status-badge';
 import { VideoLinks } from '@/features/training/components/video-links';
 import { useSettings } from '@/features/settings/store';
 import { useExerciseDraft } from '@/features/training/draft-store';
-import { isPyramid, setCount, validateLoad } from '@/features/training/domain/loads';
+import { prefillLoads, setCount, validateLoad } from '@/features/training/domain/loads';
 import { parseRestSeconds } from '@/features/training/domain/rest';
 import { useRestTimer } from '@/features/training/use-rest-timer';
 import type { DayExercise } from '@/services/endpoints/diary';
@@ -57,7 +56,6 @@ export function ExerciseCard({ exercise, onUnmarked, active = true }: ExerciseCa
       { cancelable: true },
     );
 
-  const pyramid = isPyramid(exercise.planned_reps);
   const sets = setCount(exercise);
   const hasInvalidLoad = draft.loads.some((load) => !validateLoad(load).ok);
 
@@ -128,22 +126,14 @@ export function ExerciseCard({ exercise, onUnmarked, active = true }: ExerciseCa
 
       <VideoLinks urls={exercise.urls} active={active} />
 
-      <View style={{ gap: spacing.sm }}>
-        {draft.loads.map((load, index) => (
-          <LoadEntry
-            key={index}
-            label={pyramid ? `Carga da série ${index + 1} (kg)` : 'Carga (kg)'}
-            value={load}
-            onChange={(text) => void draft.setLoad(index, text)}
-          />
-        ))}
-      </View>
-
-      <View style={[styles.checks, { gap: spacing.xs }]}>
-        {Array.from({ length: sets }, (_, index) => (
-          <SetCheck key={index} index={index} checked={draft.checked[index] ?? false} onToggle={() => toggle(index)} />
-        ))}
-      </View>
+      <SetTable
+        exercise={exercise}
+        loads={draft.loads}
+        checked={draft.checked}
+        previous={prefillLoads(exercise.last_session_weight, exercise)}
+        onLoadChange={(index, text) => void draft.setLoad(index, text)}
+        onToggle={toggle}
+      />
 
       <RestTimer seconds={restSeconds} timer={timer} />
 
@@ -175,5 +165,4 @@ export function ExerciseCard({ exercise, onUnmarked, active = true }: ExerciseCa
 
 const styles = StyleSheet.create({
   card: { borderWidth: 1 },
-  checks: { flexDirection: 'row', flexWrap: 'wrap' },
 });

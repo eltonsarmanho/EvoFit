@@ -20,14 +20,16 @@ describe('TRAIN-09: SetCheck', () => {
     expect(screen.getByRole('checkbox', { name: 'Série 1' }).props.accessibilityState).toMatchObject({ checked });
   });
 
-  it('an empty box shows its set number, with an outline of 3:1, and a ticked one shows the mark (HARD-08)', async () => {
+  it('an empty box has an outline of 3:1 and a muted mark, and a ticked one is filled with the success color (HARD-08)', async () => {
     const view = await render(<SetCheck index={2} checked={false} onToggle={jest.fn()} />);
-    expect(screen.getByText('3')).toBeTruthy();
-    expect(StyleSheet.flatten(screen.getByRole('checkbox').props.style).borderColor).toBe(palette.light.borderStrong);
+    const empty = StyleSheet.flatten(screen.getByRole('checkbox').props.style);
+    expect(empty.borderColor).toBe(palette.light.borderStrong);
+    expect(empty.backgroundColor).toBe(palette.light.surface);
 
     await view.rerender(<SetCheck index={2} checked onToggle={jest.fn()} />);
 
-    expect(screen.queryByText('3')).toBeNull();
+    const ticked = StyleSheet.flatten(screen.getByRole('checkbox').props.style);
+    expect(ticked.backgroundColor).toBe(palette.light.success);
   });
 
   it('a tap calls onToggle exactly once', async () => {

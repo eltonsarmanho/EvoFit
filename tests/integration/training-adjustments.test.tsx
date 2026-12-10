@@ -457,12 +457,12 @@ describe('VID-02, VID-03, VID-08, VID-09, VID-11: the video in the exercise card
     await openWorkoutWithVideos();
 
     await fireEvent.press(screen.getAllByRole('button', { name: 'Ver vídeo', includeHiddenElements: true })[0]);
-    await fireEvent.changeText(screen.getAllByLabelText('Carga (kg)')[0], '55');
-    expect(screen.getAllByLabelText('Carga (kg)')[0].props.value).toBe('55');
+    await fireEvent.changeText(screen.getAllByLabelText('Carga da série 1 (kg)')[0], '55');
+    expect(screen.getAllByLabelText('Carga da série 1 (kg)')[0].props.value).toBe('55');
     await fireEvent.press(screen.getByRole('button', { name: 'Fechar vídeo' }));
 
     expect(screen.queryByTestId('youtube-player')).toBeNull();
-    expect(screen.getAllByLabelText('Carga (kg)')[0].props.value).toBe('55');
+    expect(screen.getAllByLabelText('Carga da série 1 (kg)')[0].props.value).toBe('55');
     expectCleanConsole();
   });
 

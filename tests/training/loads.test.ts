@@ -1,4 +1,4 @@
-import { isPyramid, prefillLoads, setCount, stepLoad, validateLoad, startingWeight } from '@/features/training/domain/loads';
+import { isPyramid, loadEntryCount, loadText, prefillLoads, repsOfSet, resolveLoads, setCount, validateLoad, startingWeight } from '@/features/training/domain/loads';
 
 const ex = (planned_reps: string | null, planned_sets: number | null = null) => ({ planned_reps, planned_sets });
 
@@ -51,10 +51,16 @@ describe('prefillLoads (TRAIN-06)', () => {
     expect(prefillLoads(null, ex('15-12-10', 3))).toEqual(['', '', '']);
   });
 
-  it('gives a single entry for a non-pyramid exercise (TRAIN-05)', () => {
-    expect(prefillLoads('40kg', ex('12', 4))).toEqual(['40']);
-    expect(prefillLoads(null, ex('12', 4))).toEqual(['']);
-    expect(prefillLoads('10-20-30kg', ex('12', 4))).toEqual(['']);
+  it('gives one entry per set for a non-pyramid exercise (SETROW-01)', () => {
+    expect(prefillLoads('40kg', ex('12', 4))).toEqual(['40', '40', '40', '40']);
+    expect(prefillLoads(null, ex('12', 4))).toEqual(['', '', '', '']);
+    expect(prefillLoads('10-20-30kg', ex('12', 4))).toEqual(['', '', '', '']);
+  });
+
+  it('SETROW-07: one value per set when the count matches the sets of a non-pyramid exercise', () => {
+    expect(prefillLoads('30-32.5-32.5-32.5kg', ex('12', 4))).toEqual(['30', '32.5', '32.5', '32.5']);
+    expect(loadEntryCount(ex('12', 4))).toBe(4);
+    expect(loadEntryCount(ex(null, null))).toBe(1);
   });
 });
 
@@ -74,26 +80,30 @@ describe('validateLoad (TRAIN-08)', () => {
   });
 });
 
-describe('stepLoad (TRAIN-07)', () => {
-  it('adds and subtracts 2.5', () => {
-    expect(stepLoad('40', 2.5)).toBe('42.5');
-    expect(stepLoad('42.5', -2.5)).toBe('40');
-    expect(stepLoad('42,5', 2.5)).toBe('45');
+describe('SETROW-09: repsOfSet', () => {
+  it('gives the step of a pyramid, the plan of the others and null without a plan', () => {
+    expect(repsOfSet(ex('15-12-10', 3), 1)).toBe('12');
+    expect(repsOfSet(ex('15-12-10', 3), 5)).toBeNull();
+    expect(repsOfSet(ex('12', 4), 3)).toBe('12');
+    expect(repsOfSet(ex(null, 4), 0)).toBeNull();
+    expect(repsOfSet(ex('  ', 4), 0)).toBeNull();
   });
+});
 
-  it('never goes below 0', () => {
-    expect(stepLoad('0', -2.5)).toBe('0');
-    expect(stepLoad('1', -2.5)).toBe('0');
+describe('SETROW-05: resolveLoads', () => {
+  it('an empty entry takes the load above it and the first stays empty', () => {
+    expect(resolveLoads(['40', '', '45', ''])).toEqual(['40', '40', '45', '45']);
+    expect(resolveLoads(['', '', '30'])).toEqual(['', '', '30']);
+    expect(resolveLoads([' 20 ', ' '])).toEqual(['20', '20']);
+    expect(resolveLoads([])).toEqual([]);
   });
+});
 
-  it('never goes above 999', () => {
-    expect(stepLoad('998', 2.5)).toBe('999');
-    expect(stepLoad('999', 2.5)).toBe('999');
-  });
-
-  it('starts from 0 when the entry is empty', () => {
-    expect(stepLoad('', 2.5)).toBe('2.5');
-    expect(stepLoad('', -2.5)).toBe('0');
+describe('SETROW-08: loadText', () => {
+  it('writes the load in kg with a comma, and nothing for an empty one', () => {
+    expect(loadText('37.5')).toBe('37,5 kg');
+    expect(loadText('30')).toBe('30 kg');
+    expect(loadText('')).toBeNull();
   });
 });
 

@@ -60,7 +60,7 @@ const actions = {
 };
 function draft(overrides: Partial<Draft> = {}) {
   jest.mocked(useExerciseDraft).mockReturnValue({
-    loads: ['40'],
+    loads: ['40', '40', '40'],
     checked: [false, false, false],
     dirty: false,
     status: 'not_done',
@@ -123,10 +123,12 @@ describe('TRAIN-04: what the card shows', () => {
 });
 
 describe('TRAIN-05: entries and checks', () => {
-  it('without a pyramid: one load entry and as many checks as planned sets', async () => {
+  it('SETROW-01: without a pyramid there is one load entry and one check per planned set', async () => {
     await render(<ExerciseCard exercise={exercise} />);
 
-    expect(screen.getAllByLabelText(/^Carga/, { exact: false }).filter((node) => node.props.value !== undefined)).toHaveLength(1);
+    expect(screen.getByLabelText('Carga da série 1 (kg)')).toBeTruthy();
+    expect(screen.getByLabelText('Carga da série 2 (kg)')).toBeTruthy();
+    expect(screen.getByLabelText('Carga da série 3 (kg)')).toBeTruthy();
     expect(screen.getAllByRole('checkbox')).toHaveLength(3);
   });
 
@@ -140,17 +142,15 @@ describe('TRAIN-05: entries and checks', () => {
     expect(screen.getAllByRole('checkbox')).toHaveLength(3);
   });
 
-  it('typing and the + and - buttons reach setLoad with the entry index', async () => {
+  it('SETROW-02, SETROW-03: typing reaches setLoad with the entry index and there are no + and - buttons', async () => {
     draft({ loads: ['10', '20', '30'] });
     await render(<ExerciseCard exercise={pyramid} />);
 
     await fireEvent.changeText(screen.getByLabelText('Carga da série 2 (kg)'), '22');
-    await fireEvent.press(screen.getByRole('button', { name: 'Carga da série 3 (kg): aumentar 2,5 kg' }));
-    await fireEvent.press(screen.getByRole('button', { name: 'Carga da série 1 (kg): diminuir 2,5 kg' }));
 
+    expect(actions.setLoad).toHaveBeenCalledTimes(1);
     expect(actions.setLoad).toHaveBeenCalledWith(1, '22');
-    expect(actions.setLoad).toHaveBeenCalledWith(2, '32.5');
-    expect(actions.setLoad).toHaveBeenCalledWith(0, '7.5');
+    expect(screen.queryByLabelText(/aumentar|diminuir/)).toBeNull();
   });
 
   it('TRAIN-09: tapping a check toggles that set', async () => {
@@ -223,12 +223,12 @@ describe('CONF-06: the rest timer is off by default', () => {
 
 describe('TRAIN-08, TRAIN-12: concluding', () => {
   it('"Concluir exercício" is disabled while a load is invalid and does not conclude', async () => {
-    draft({ loads: ['abc'] });
+    draft({ loads: ['abc', '40', '40'] });
     await render(<ExerciseCard exercise={exercise} />);
 
     const button = screen.getByRole('button', { name: 'Concluir exercício' });
     expect(button.props.accessibilityState).toMatchObject({ disabled: true });
-    expect(screen.getByText('Informe uma carga válida (0 a 999 kg).')).toBeTruthy();
+    expect(screen.getByText('Série 1: informe uma carga válida (0 a 999 kg).')).toBeTruthy();
     await fireEvent.press(button);
 
     expect(actions.conclude).not.toHaveBeenCalled();
@@ -242,7 +242,7 @@ describe('TRAIN-08, TRAIN-12: concluding', () => {
   });
 
   it('with valid loads (empty is bodyweight) it calls conclude without asking to confirm it', async () => {
-    draft({ loads: [''] });
+    draft({ loads: ['', '', ''] });
     await render(<ExerciseCard exercise={exercise} />);
 
     await fireEvent.press(screen.getByRole('button', { name: 'Concluir exercício' }));
@@ -433,7 +433,7 @@ describe('VID-02, VID-04, VID-11: the video inside the card', () => {
     await fireEvent.press(screen.getByRole('button', { name: 'Ver vídeo' }));
 
     const video = position((props) => props.testID === 'youtube-player');
-    const load = position((props) => props.accessibilityLabel === 'Carga (kg)');
+    const load = position((props) => props.accessibilityLabel === 'Carga da série 1 (kg)');
     expect(video).toBeGreaterThanOrEqual(0);
     expect(load).toBeGreaterThanOrEqual(0);
     expect(video).toBeLessThan(load);
@@ -443,7 +443,7 @@ describe('VID-02, VID-04, VID-11: the video inside the card', () => {
     await render(<ExerciseCard exercise={withVideo} />);
 
     const button = position((props) => props.accessibilityLabel === 'Ver vídeo');
-    const load = position((props) => props.accessibilityLabel === 'Carga (kg)');
+    const load = position((props) => props.accessibilityLabel === 'Carga da série 1 (kg)');
     expect(button).toBeGreaterThanOrEqual(0);
     expect(button).toBeLessThan(load);
   });
@@ -451,13 +451,13 @@ describe('VID-02, VID-04, VID-11: the video inside the card', () => {
   it('VID-11: opening and closing the video keeps the loads and the checked sets as they were', async () => {
     draft({ loads: ['42,5'], checked: [true, false, false] });
     await render(<ExerciseCard exercise={withVideo} />);
-    const loadBefore = screen.getByLabelText('Carga (kg)').props.value;
+    const loadBefore = screen.getByLabelText('Carga da série 1 (kg)').props.value;
     const checksBefore = screen.getAllByRole('checkbox').map((box) => box.props.accessibilityState?.checked);
 
     await fireEvent.press(screen.getByRole('button', { name: 'Ver vídeo' }));
     await fireEvent.press(screen.getByRole('button', { name: 'Fechar vídeo' }));
 
-    expect(screen.getByLabelText('Carga (kg)').props.value).toBe(loadBefore);
+    expect(screen.getByLabelText('Carga da série 1 (kg)').props.value).toBe(loadBefore);
     expect(loadBefore).toBe('42,5');
     expect(screen.getAllByRole('checkbox').map((box) => box.props.accessibilityState?.checked)).toEqual(checksBefore);
     expect(actions.setLoad).not.toHaveBeenCalled();

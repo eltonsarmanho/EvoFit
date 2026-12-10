@@ -4,7 +4,7 @@ import { useStore } from 'zustand';
 import { createStore, type StoreApi } from 'zustand/vanilla';
 
 import { exerciseStatus, type ExerciseStatus } from '@/features/training/domain/exercise-status';
-import { loadEntryCount, prefillLoads, setCount, startingWeight, stepLoad as stepLoadText, validateLoad } from '@/features/training/domain/loads';
+import { isPyramid, loadEntryCount, prefillLoads, setCount, startingWeight, validateLoad } from '@/features/training/domain/loads';
 import { buildPayload } from '@/features/training/domain/payload';
 import { getLocalDb, getOutbox } from '@/features/training/outbox';
 import { AppApiError } from '@/services/api/errors';
@@ -111,6 +111,13 @@ function recordedItem(exercise: DayExercise): ExerciseDraft {
   return { ...base, checked: base.checked.map((_, index) => index < done), concludedVersion: 1, savedVersion: 1 };
 }
 
+/** A draft stored before one load per set had a single load for an exercise that is not a pyramid: every set gets it (SETROW-12). */
+function restoredLoads(loads: string[] | null, exercise: DayExercise): string[] | null {
+  const count = loadEntryCount(exercise);
+  if (loads?.length === count) return loads;
+  return loads?.length === 1 && !isPyramid(exercise.planned_reps) ? Array<string>(count).fill(loads[0]) : null;
+}
+
 /**
  * Stored values win over the server's (TRAIN-17), unless a newer read says otherwise (`says`). A stored shape that does
  * not fit the exercise is not trusted.
@@ -122,7 +129,7 @@ function restoredItem(exercise: DayExercise, row: DraftRow | undefined, outbox: 
   const loads = parseArray(row.loads, isText);
   const checked = parseArray(row.checked, isFlag);
   const item: ExerciseDraft = {
-    loads: loads && loads.length === loadEntryCount(exercise) ? loads : base.loads,
+    loads: restoredLoads(loads, exercise) ?? base.loads,
     checked: checked && checked.length === setCount(exercise) ? checked : base.checked,
     concludedVersion: row.concluded_version,
     savedVersion: row.saved_version,
@@ -235,15 +242,6 @@ function edit(exerciseId: number, change: (item: ExerciseDraft) => Pick<Exercise
 export function setLoad(exerciseId: number, index: number, text: string): Promise<void> {
   return edit(exerciseId, (item) =>
     index < 0 || index >= item.loads.length ? null : { loads: item.loads.map((load, i) => (i === index ? text : load)), checked: item.checked },
-  );
-}
-
-/** "+" / "−" of an entry: 2.5 kg within 0..999 (TRAIN-07). */
-export function stepLoad(exerciseId: number, index: number, delta: 2.5 | -2.5): Promise<void> {
-  return edit(exerciseId, (item) =>
-    index < 0 || index >= item.loads.length
-      ? null
-      : { loads: item.loads.map((load, i) => (i === index ? stepLoadText(load, delta) : load)), checked: item.checked },
   );
 }
 
@@ -511,7 +509,6 @@ export function useExerciseDraft(exerciseId: number) {
   const actions = useMemo(
     () => ({
       setLoad: (index: number, text: string) => setLoad(exerciseId, index, text),
-      stepLoad: (index: number, delta: 2.5 | -2.5) => stepLoad(exerciseId, index, delta),
       toggleSet: (index: number) => toggleSet(exerciseId, index),
       conclude: (confirmed?: boolean) => concludeExercise(exerciseId, confirmed),
       unmark: () => unmarkExercise(exerciseId),

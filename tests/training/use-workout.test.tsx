@@ -191,8 +191,8 @@ describe('TRAIN-01, TRAIN-10: ready', () => {
     const { result } = await renderHook(() => useWorkout('2026-12-04'), { wrapper });
 
     await waitFor(() => expect(result.current.status).toBe('ready'));
-    expect(draftStore.getState().items[1]).toMatchObject({ loads: ['77'], checked: [true, false, false] });
-    expect(draftStore.getState().items[2].loads).toEqual(['40']);
+    expect(draftStore.getState().items[1]).toMatchObject({ loads: ['77', '77', '77'], checked: [true, false, false] });
+    expect(draftStore.getState().items[2].loads).toEqual(['40', '40', '40']);
   });
 
   it('what the student typed after the load is not overwritten when the data is fetched again', async () => {

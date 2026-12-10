@@ -13,7 +13,6 @@ import { UNREAD_ERROR, selectSaveError,
   selectAllSaved,
   selectStatus,
   setLoad,
-  stepLoad,
   toggleSet,
   unmarkExercise,
   selectConcluded,
@@ -99,14 +98,14 @@ describe('open: prefill (TRAIN-06) and sets (TRAIN-05)', () => {
   it('LOAD-03: an exercise never done starts empty, whatever the trainer default', async () => {
     await openWorkout({ ...workout(), exercises: [{ ...squat, recorded: null }] });
 
-    expect(item(2).loads).toEqual(['']);
+    expect(item(2).loads).toEqual(['', '']);
   });
 
   it('starts every exercise from the server weight with unchecked sets', async () => {
     await openWorkout(workout());
 
     expect(item(1)).toMatchObject({ loads: ['40', '42.5', '45'], checked: [false, false, false] });
-    expect(item(2)).toMatchObject({ loads: ['60'], checked: [false, false] });
+    expect(item(2)).toMatchObject({ loads: ['60', '60'], checked: [false, false] });
     expect(selectStatus(draftStore.getState(), 1)).toBe('not_done');
   });
 });
@@ -114,7 +113,6 @@ describe('open: prefill (TRAIN-06) and sets (TRAIN-05)', () => {
 describe('TRAIN-16: every change reaches SQLite before the in-memory state changes', () => {
   it.each([
     ['setLoad', () => setLoad(1, 0, '50'), (loads: string[]) => loads[0] === '50'],
-    ['stepLoad', () => stepLoad(1, 0, 2.5), (loads: string[]) => loads[0] === '42.5'],
   ])('%s', async (_name, act, changed) => {
     await openWorkout(workout());
     let memoryAtWrite: string[] | null = null;
@@ -157,16 +155,6 @@ describe('TRAIN-16: every change reaches SQLite before the in-memory state chang
     const [row] = await getDrafts(mockDb, '7', 10);
     expect(JSON.parse(row.checked)).toEqual([true, false, true]);
   });
-
-  it('stepLoad stays within 0 and 999 (TRAIN-07)', async () => {
-    await openWorkout(workout());
-    await setLoad(1, 0, '998');
-    await stepLoad(1, 0, 2.5);
-    expect(item(1).loads[0]).toBe('999');
-    await setLoad(1, 0, '1');
-    await stepLoad(1, 0, -2.5);
-    expect(item(1).loads[0]).toBe('0');
-  });
 });
 
 describe('TRAIN-17: restore from the database over the server data', () => {
@@ -193,7 +181,7 @@ describe('TRAIN-17: restore from the database over the server data', () => {
       dirty: false,
     });
     expect(selectStatus(draftStore.getState(), 1)).toBe('saved');
-    expect(item(2).loads).toEqual(['60']);
+    expect(item(2).loads).toEqual(['60', '60']);
   });
 
   it('shows a queued conclusion as pending', async () => {
@@ -241,6 +229,24 @@ describe('TRAIN-17: restore from the database over the server data', () => {
     await openWorkout(workout());
 
     expect(item(1)).toMatchObject({ loads: ['40', '42.5', '45'], checked: [false, false, false] });
+  });
+
+  it('SETROW-12: a stored draft with one load of an exercise that is not a pyramid shows it in every set', async () => {
+    await upsertDraft(mockDb, '7', {
+      schedule_id: 10,
+      exercise_id: 2,
+      workout_date: '2026-12-04',
+      loads: '["70"]',
+      checked: '[true,false]',
+      concluded_version: 0,
+      saved_version: 0,
+      dirty: 0,
+      updated_at: 1,
+    });
+
+    await openWorkout(workout());
+
+    expect(item(2)).toMatchObject({ loads: ['70', '70'], checked: [true, false] });
   });
 
   it('opening the same workout again keeps what the student already changed', async () => {
@@ -520,7 +526,7 @@ describe('useExerciseDraft', () => {
   it('exposes the exercise state and actions bound to its id', async () => {
     await openWorkout(workout());
     const { result } = await renderHook(() => useExerciseDraft(2));
-    expect(result.current).toMatchObject({ loads: ['60'], checked: [false, false], status: 'not_done', saveError: null });
+    expect(result.current).toMatchObject({ loads: ['60', '60'], checked: [false, false], status: 'not_done', saveError: null });
 
     await act(async () => {
       await result.current.toggleSet(1);
@@ -543,7 +549,7 @@ describe('TOG-09: exercises recorded on the server', () => {
     await openWorkout({ ...workout(), exercises: [exercise(), recorded] });
 
     expect(selectStatus(draftStore.getState(), 2)).toBe('saved');
-    expect(item(2).loads).toEqual(['55']);
+    expect(item(2).loads).toEqual(['55', '55']);
     expect(item(2).checked).toEqual([true, false]);
     expect(selectConcluded(draftStore.getState(), 1)).toBe(false);
   });
@@ -569,6 +575,7 @@ describe('TOG-03 to TOG-06: unmarking', () => {
   it('TOG-03: a record never sent only leaves the queue, loads kept, without asking the server', async () => {
     await openWorkout(workout());
     await setLoad(2, 0, '62');
+    await setLoad(2, 1, '62');
     await concludeExercise(2);
 
     expect(await unmarkExercise(2)).toEqual({ ok: true });
@@ -576,7 +583,7 @@ describe('TOG-03 to TOG-06: unmarking', () => {
     expect(mockDelete).not.toHaveBeenCalled();
     expect(await getOutboxItem(mockDb, '7', 10, 2)).toBeNull();
     expect(selectConcluded(draftStore.getState(), 2)).toBe(false);
-    expect(item(2).loads).toEqual(['62']);
+    expect(item(2).loads).toEqual(['62', '62']);
   });
 
   it('TOG-04: a sent record is removed on the server first', async () => {
@@ -725,7 +732,7 @@ describe('TOG-09, TOG-10: what the server has, even over an older local draft', 
     await open(recorded, later());
 
     expect(selectConcluded(draftStore.getState(), 2)).toBe(true);
-    expect(item(2).loads).toEqual(['55']);
+    expect(item(2).loads).toEqual(['55', '55']);
     expect(await concludeExercise(1)).toEqual({ ok: false, reason: 'confirm', total: 2 });
   });
 
@@ -796,7 +803,7 @@ describe('TOG-09, TOG-10: what the server has, even over an older local draft', 
     await discardExercise(2);
 
     expect(selectConcluded(draftStore.getState(), 2)).toBe(true);
-    expect(item(2).loads).toEqual(['55']);
+    expect(item(2).loads).toEqual(['55', '55']);
     expect(await concludeExercise(1)).toEqual({ ok: false, reason: 'confirm', total: 2 });
   });
 
@@ -908,7 +915,7 @@ describe('TOG-09: what a read may not change', () => {
 
     await open({ ...squat, recorded: { actual_weight: '60', sets_completed: 1 } }, readAt);
 
-    expect(item(2).loads).toEqual(['60']);
+    expect(item(2).loads).toEqual(['60', '60']);
     expect(await concludeExercise(2)).toEqual({ ok: true });
   });
 
@@ -925,11 +932,11 @@ describe('TOG-09: what a read may not change', () => {
     await discardExercise(2);
 
     expect(selectConcluded(draftStore.getState(), 2)).toBe(true);
-    expect(item(2).loads).toEqual(['']);
+    expect(item(2).loads).toEqual(['', '']);
 
     await open({ ...squat, recorded: { actual_weight: '60', sets_completed: 1 } }, later());
 
-    expect(item(2).loads).toEqual(['60']);
+    expect(item(2).loads).toEqual(['60', '60']);
     expect(item(2).checked).toEqual([true, false]);
   });
 });
