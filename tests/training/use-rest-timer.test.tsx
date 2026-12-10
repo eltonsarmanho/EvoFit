@@ -53,6 +53,52 @@ beforeEach(() => {
 });
 afterEach(() => jest.useRealTimers());
 
+describe('SETROW-31: extend', () => {
+  it('adds 15 seconds to the end of a rest that is counting', async () => {
+    const hook = await setup(45);
+    await start(hook);
+    await advance(10000);
+
+    await act(async () => hook.result.current.extend());
+
+    expect(hook.result.current.remaining).toBe(50);
+  });
+
+  it('does nothing before a rest starts and after it ends', async () => {
+    const hook = await setup(45);
+    await act(async () => hook.result.current.extend());
+    expect(hook.result.current).toMatchObject({ remaining: 0, running: false, finished: false });
+
+    await start(hook);
+    await advance(46000);
+    await act(async () => hook.result.current.extend());
+    expect(hook.result.current).toMatchObject({ remaining: 0, running: false, finished: true });
+  });
+
+  it('never leaves more than 10 minutes', async () => {
+    const hook = await setup(590);
+    await start(hook);
+
+    await act(async () => hook.result.current.extend());
+    expect(hook.result.current.remaining).toBe(600);
+    await act(async () => hook.result.current.extend());
+    expect(hook.result.current.remaining).toBe(600);
+  });
+
+  it('vibrates once, at the new end', async () => {
+    const hook = await setup(45);
+    await start(hook);
+    await advance(40000);
+    await act(async () => hook.result.current.extend());
+    await advance(5000);
+    expect(notify).not.toHaveBeenCalled();
+
+    await advance(15000);
+
+    expect(notify).toHaveBeenCalledTimes(1);
+  });
+});
+
 describe('TRAIN-45, TRAIN-46: counting', () => {
   it('is idle until start()', async () => {
     const hook = await setup(45);

@@ -3,6 +3,7 @@ import * as Haptics from 'expo-haptics';
 import { activateKeepAwakeAsync, deactivateKeepAwake } from 'expo-keep-awake';
 import { useCallback, useEffect, useRef, useState } from 'react';
 
+import { EXTRA_REST_SECONDS, MAX_REST_SECONDS } from '@/features/training/domain/rest';
 import { useCountdown } from '@/hooks/use-countdown';
 
 const KEEP_AWAKE_TAG = 'rest';
@@ -24,6 +25,15 @@ export function useRestTimer(seconds: number | null) {
     if (seconds !== null) setEndsAt(Date.now() + seconds * 1000);
   }, [seconds]);
   const skip = useCallback(() => setEndsAt(null), []);
+  // Only a rest that is still counting grows, up to the limit (SETROW-31).
+  const extend = useCallback(
+    () =>
+      setEndsAt((current) => {
+        const now = Date.now();
+        return current === null || current <= now ? current : Math.min(current + EXTRA_REST_SECONDS * 1000, Math.max(current, now + MAX_REST_SECONDS * 1000));
+      }),
+    [],
+  );
 
   // One vibration per rest, and only when the end is noticed on time (TRAIN-47, TRAIN-50).
   const vibratedFor = useRef<number | null>(null);
@@ -48,5 +58,5 @@ export function useRestTimer(seconds: number | null) {
     };
   }, [held]);
 
-  return { remaining, running, finished, start, skip };
+  return { remaining, running, finished, start, skip, extend };
 }

@@ -179,9 +179,9 @@ describe('TRAIN-45, TRAIN-48: rest after a set', () => {
 
     await fireEvent.press(screen.getByRole('checkbox', { name: 'Série 1' }));
 
-    expect(screen.getByText('Descanso: 60 s')).toBeTruthy();
-    await fireEvent.press(screen.getByRole('button', { name: 'Pular descanso' }));
-    expect(screen.queryByText(/Descanso: /)).toBeNull();
+    expect(screen.getByText('01:00')).toBeTruthy();
+    await fireEvent.press(screen.getByRole('button', { name: 'Pular' }));
+    expect(screen.queryByText('01:00')).toBeNull();
   });
 
   it('ticking the last set starts no rest', async () => {
@@ -189,7 +189,7 @@ describe('TRAIN-45, TRAIN-48: rest after a set', () => {
 
     await fireEvent.press(screen.getByRole('checkbox', { name: 'Série 3' }));
 
-    expect(screen.queryByText(/Descanso: /)).toBeNull();
+    expect(screen.queryByRole('button', { name: 'Pular' })).toBeNull();
   });
 
   it('unticking a set starts no rest', async () => {
@@ -198,7 +198,7 @@ describe('TRAIN-45, TRAIN-48: rest after a set', () => {
 
     await fireEvent.press(screen.getByRole('checkbox', { name: 'Série 1' }));
 
-    expect(screen.queryByText(/Descanso: /)).toBeNull();
+    expect(screen.queryByRole('button', { name: 'Pular' })).toBeNull();
   });
 
   it('an exercise without rest in details starts no rest', async () => {
@@ -206,7 +206,7 @@ describe('TRAIN-45, TRAIN-48: rest after a set', () => {
 
     await fireEvent.press(screen.getByRole('checkbox', { name: 'Série 1' }));
 
-    expect(screen.queryByText(/Descanso: /)).toBeNull();
+    expect(screen.queryByRole('button', { name: 'Pular' })).toBeNull();
   });
 });
 
@@ -216,7 +216,7 @@ describe('CONF-06: the rest timer is off by default', () => {
 
     await fireEvent.press(screen.getByRole('checkbox', { name: 'Série 1' }));
 
-    expect(screen.queryByText(/Descanso: /)).toBeNull();
+    expect(screen.queryByRole('button', { name: 'Pular' })).toBeNull();
     expect(actions.toggleSet).toHaveBeenCalledWith(0);
   });
 });
