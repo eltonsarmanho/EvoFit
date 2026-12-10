@@ -5,7 +5,7 @@
 **Diff range**: `2106b16^..d9f5f14` (2106b16, 7e98014, 1ec56a5, d9f5f14), verified in an isolated worktree at d9f5f14
 **Verifier**: independent sub-agent (author != verifier)
 
-**Verdict: PASS (round 2).** Round 1 was FAIL on test strength only. Fixes F1 to F4 plus a one-set test were added, and the five surviving mutants (M17, M24, M25, M34, M43) were re-injected by the author in place and are now killed (each fails at least one test, files restored after each run). The Reps label was changed to "Repetições: N" (F6), the Série and Reps columns were widened (40 and 52 pt) and the scroll view adjusts for the keyboard (device ideas). Round 1 note: No product defect was found, and every AC has a test with a `file:line` citation. The discrimination sensor left 5 effective mutants alive (46 of 52 killed, plus 1 equivalent mutant). They are cheap test fixes (F1 to F4 below). After them, re-verify.
+**Verdict: PASS (round 2).** Round 1 found gaps in test strength only. Fixes F1 to F4 plus a one-set test were added, and the five surviving mutants (M17, M24, M25, M34, M43) were re-injected by the author in place and are now killed (each fails at least one test, files restored after each run). The Reps label was changed to "Repetições: N" (F6), the Série and Reps columns were widened (40 and 52 pt) and the scroll view adjusts for the keyboard (device ideas). Round 1 note: No product defect was found, and every AC has a test with a `file:line` citation. The discrimination sensor left 5 effective mutants alive (46 of 52 killed, plus 1 equivalent mutant). They are cheap test fixes (F1 to F4 below). After them, re-verify.
 
 ---
 
@@ -136,7 +136,7 @@ Depth: lightweight, widened to 52 mutants. The scratch was `/tmp/claude-1000/s/1
 | M51 | `video-links.tsx` | non-YouTube opens in the area | Killed (4) |
 | M52 | `domain/loads.ts` | `loadEntryCount` is 1 for a non-pyramid | Killed (14) |
 
-**Result**: 46 of 52 killed, 5 effective survivors (M17, M24, M25, M34, M43), 1 equivalent (M38). **FAIL** until F1 to F4.
+**Result**: round 1: 46 of 52 killed, 5 effective survivors (M17, M24, M25, M34, M43), 1 equivalent (M38). Round 2: all five killed after F1 to F4. **PASS**.
 
 ---
 
