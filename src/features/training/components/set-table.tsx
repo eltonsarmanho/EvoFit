@@ -1,7 +1,7 @@
 import { StyleSheet, Text, TextInput, View } from 'react-native';
 
 import { SetCheck } from '@/features/training/components/set-check';
-import { loadText, repsOfSet, validateLoad, type PlannedVolume } from '@/features/training/domain/loads';
+import { loadText, validateLoad, type PlannedVolume } from '@/features/training/domain/loads';
 import { largeText, minTouch } from '@/theme/tokens';
 import { useFontScale } from '@/theme/use-font-scale';
 import { useTheme } from '@/theme/use-theme';
@@ -19,7 +19,7 @@ type SetTableProps = {
   onToggle: (index: number) => void;
 };
 
-/** One row per set: Série, Anterior, KG, Reps and the tick (SETROW-01 to SETROW-14). */
+/** One row per set: Série, Anterior, KG and the tick (SETROW-01 to SETROW-14, SETLAY-01, SETLAY-02). */
 export function SetTable({ exercise, loads, checked, previous, onLoadChange, onToggle }: SetTableProps) {
   const { colors, spacing, radius, typography } = useTheme();
   const large = useFontScale() >= largeText;
@@ -39,7 +39,6 @@ export function SetTable({ exercise, loads, checked, previous, onLoadChange, onT
           {header('Série', styles.number)}
           {header('Anterior', styles.previous)}
           {header('KG', styles.load)}
-          {header('Reps', styles.reps)}
           <View style={styles.tick} />
         </View>
       )}
@@ -48,7 +47,6 @@ export function SetTable({ exercise, loads, checked, previous, onLoadChange, onT
         const bad = invalid.includes(index);
         const placeholder = index === 0 ? 'Corpo' : (loads.slice(0, index).reverse().find((value) => value.trim()) ?? 'Corpo');
         const before = loadText(previous[index] ?? '');
-        const reps = repsOfSet(exercise, index);
         const input = (
           <TextInput
             accessibilityLabel={`Carga da série ${index + 1} (kg)`}
@@ -91,7 +89,6 @@ export function SetTable({ exercise, loads, checked, previous, onLoadChange, onT
                 {check}
               </View>
               <Text style={muted}>{`Anterior: ${before ?? 'sem registro'}`}</Text>
-              <Text style={muted}>{`Reps: ${reps ?? 'sem prescrição'}`}</Text>
               <Text style={muted}>KG</Text>
               {input}
             </View>
@@ -104,9 +101,6 @@ export function SetTable({ exercise, loads, checked, previous, onLoadChange, onT
               {before ?? '—'}
             </Text>
             <View style={styles.load}>{input}</View>
-            <Text accessibilityLabel={`Repetições: ${reps ?? 'sem prescrição'}`} style={[typography.body, styles.reps, { color: colors.text }]}>
-              {reps ?? '—'}
-            </Text>
             <View style={styles.tick}>{check}</View>
           </View>
         );
@@ -127,7 +121,6 @@ const styles = StyleSheet.create({
   number: { width: 40, textAlign: 'center' },
   previous: { flex: 1 },
   load: { flex: 1.2 },
-  reps: { width: 52, textAlign: 'center' },
   tick: { width: minTouch },
   input: { minHeight: minTouch, borderWidth: 1, textAlign: 'center' },
 });

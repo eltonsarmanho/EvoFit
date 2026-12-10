@@ -17,11 +17,12 @@ const style = (node: { props: { style?: unknown } }) => StyleSheet.flatten(node.
 
 beforeEach(() => jest.clearAllMocks());
 
-describe('SETROW-01: the header and one row per set', () => {
-  it('shows the four column names and one row of cells per set', async () => {
+describe('SETROW-01, SETLAY-01: the header and one row per set', () => {
+  it('shows the four column names (no Reps) and one row of cells per set', async () => {
     await render(<SetTable {...props} />);
 
-    ['Série', 'Anterior', 'KG', 'Reps'].forEach((name) => expect(screen.getByText(name, { includeHiddenElements: true })).toBeTruthy());
+    expect(screen.queryByText('Reps', { includeHiddenElements: true })).toBeNull();
+    ['Série', 'Anterior', 'KG'].forEach((name) => expect(screen.getByText(name, { includeHiddenElements: true })).toBeTruthy());
     expect(screen.getAllByRole('checkbox')).toHaveLength(3);
     expect(screen.getAllByLabelText(/^Carga da série/)).toHaveLength(3);
     expect(screen.getAllByLabelText('Anterior: 30 kg')).toHaveLength(3);
@@ -88,26 +89,12 @@ describe('SETROW-08: Anterior', () => {
   });
 });
 
-describe('SETROW-09: Reps', () => {
-  it('shows the step of each set of a pyramid', async () => {
-    await render(<SetTable {...props} exercise={{ planned_sets: 3, planned_reps: '15-12-10' }} />);
+describe('SETLAY-01: no Reps column', () => {
+  it.each([['12'], ['10 a 12'], [null]])('writes no repetitions in a row, whatever the prescription (%p)', async (reps) => {
+    await render(<SetTable {...props} exercise={{ planned_sets: 3, planned_reps: reps }} />);
 
-    expect(screen.getAllByLabelText(/^Repetições: /).map((node) => node.props.accessibilityLabel)).toEqual(['Repetições: 15', 'Repetições: 12', 'Repetições: 10']);
-  });
-
-  it('is plain text, not an input', async () => {
-    await render(<SetTable {...props} />);
-
-    expect(screen.getAllByLabelText('Repetições: 12')).toHaveLength(3);
-    expect(screen.getAllByLabelText('Repetições: 12')[0].props.editable).toBeUndefined();
-  });
-
-  it('shows "—" when the exercise has no repetitions', async () => {
-    await render(<SetTable {...props} exercise={{ planned_sets: 3, planned_reps: null }} />);
-
-    expect(screen.getAllByLabelText('Repetições: sem prescrição')).toHaveLength(3);
-    // the eye sees a dash in the Reps column, like in "Anterior" without a record
-    expect(screen.getAllByLabelText('Repetições: sem prescrição').map((node) => node.props.children)).toEqual(['—', '—', '—']);
+    expect(screen.queryByLabelText(/^Repetições/)).toBeNull();
+    expect(screen.queryByText('—', { exact: true })).toBeNull(); // "Anterior" has a value, so no dash is left over
   });
 });
 
@@ -148,10 +135,9 @@ describe('SETROW-13: large text', () => {
     expect(screen.getByText('Série 1')).toBeTruthy();
     expect(screen.getByText('Anterior: 30 kg')).toBeTruthy();
     expect(screen.getAllByText('Anterior: sem registro')).toHaveLength(2);
-    expect(screen.getAllByText('Reps: 12')).toHaveLength(3);
+    expect(screen.queryByText(/^Reps/, { includeHiddenElements: true })).toBeNull();
     expect(screen.getAllByText('KG')).toHaveLength(3);
     expect(screen.queryByText('Série', { exact: true, includeHiddenElements: true })).toBeNull();
-    expect(screen.queryByText('Reps', { exact: true, includeHiddenElements: true })).toBeNull();
     expect(screen.getAllByRole('checkbox')).toHaveLength(3);
   });
 
@@ -159,7 +145,7 @@ describe('SETROW-13: large text', () => {
     (globalThis as { testFontScale?: number }).testFontScale = 1.49;
     const view = await render(<SetTable {...props} />);
     expect(screen.queryByText('Série 1')).toBeNull();
-    expect(screen.getByText('Reps', { includeHiddenElements: true })).toBeTruthy();
+    expect(screen.getByText('KG', { includeHiddenElements: true })).toBeTruthy(); // the header is still there
 
     (globalThis as { testFontScale?: number }).testFontScale = 1.5;
     await view.rerender(<SetTable {...props} previous={['30', '30', '30']} />);

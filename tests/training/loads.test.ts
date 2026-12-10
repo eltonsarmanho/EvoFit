@@ -1,4 +1,4 @@
-import { isPyramid, loadEntryCount, loadText, prefillLoads, repsOfSet, resolveLoads, setCount, validateLoad, startingWeight } from '@/features/training/domain/loads';
+import { isPyramid, loadEntryCount, loadText, prefillLoads, resolveLoads, setCount, validateLoad, startingWeight } from '@/features/training/domain/loads';
 
 const ex = (planned_reps: string | null, planned_sets: number | null = null) => ({ planned_reps, planned_sets });
 
@@ -77,16 +77,6 @@ describe('validateLoad (TRAIN-08)', () => {
 
   it.each(['-1', '1000', '42.55', 'abc', '1e3'])('rejects %p', (text) => {
     expect(validateLoad(text)).toEqual({ ok: false });
-  });
-});
-
-describe('SETROW-09: repsOfSet', () => {
-  it('gives the step of a pyramid, the plan of the others and null without a plan', () => {
-    expect(repsOfSet(ex('15-12-10', 3), 1)).toBe('12');
-    expect(repsOfSet(ex('15-12-10', 3), 5)).toBeNull();
-    expect(repsOfSet(ex('12', 4), 3)).toBe('12');
-    expect(repsOfSet(ex(null, 4), 0)).toBeNull();
-    expect(repsOfSet(ex('  ', 4), 0)).toBeNull();
   });
 });
 

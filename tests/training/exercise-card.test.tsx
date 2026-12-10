@@ -94,6 +94,13 @@ describe('TRAIN-04: what the card shows', () => {
     expect(screen.getByText('Última sessão: 37.5kg em 27/11/2026')).toBeTruthy();
   });
 
+  it('SETLAY-20: writes the prescription without the "Obs:" label', async () => {
+    await render(<ExerciseCard exercise={{ ...exercise, details: 'Series: 3 | Reps: 12 | Descanso: 60s | Obs: Referencia ciclo anterior: 45kg' }} />);
+
+    expect(screen.getByText('Series: 3 | Reps: 12 | Descanso: 60s | Referencia ciclo anterior: 45kg')).toBeTruthy();
+    expect(screen.queryByText(/Obs/)).toBeNull();
+  });
+
   it('shows no suggested load for a pyramid either', async () => {
     draft({ loads: ['10', '20', '30'] });
     await render(<ExerciseCard exercise={pyramid} />);
@@ -219,6 +226,14 @@ describe('TRAIN-45, TRAIN-48: rest after a set', () => {
     expect(screen.getByText('01:00')).toBeTruthy();
     await fireEvent.press(screen.getByRole('button', { name: 'Pular' }));
     expect(screen.queryByText('01:00')).toBeNull();
+  });
+
+  it('SETLAY-21: the rest is still read when the details carry an observation', async () => {
+    await render(<ExerciseCard exercise={{ ...exercise, details: 'Series: 3 | 90seg | Obs: leve' }} />);
+
+    await fireEvent.press(screen.getByRole('checkbox', { name: 'Série 1' }));
+
+    expect(screen.getByText('01:30')).toBeTruthy();
   });
 
   it('ticking the last set starts no rest', async () => {

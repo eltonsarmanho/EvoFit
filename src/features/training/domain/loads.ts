@@ -27,13 +27,6 @@ export function loadEntryCount(exercise: PlannedVolume): number {
   return setCount(exercise);
 }
 
-/** The prescribed repetitions of set `index`: the step of a pyramid, else `planned_reps`, null when there are none (SETROW-09). */
-export function repsOfSet(exercise: PlannedVolume, index: number): string | null {
-  if (isPyramid(exercise.planned_reps)) return repValues(exercise.planned_reps)[index] ?? null;
-  const reps = exercise.planned_reps?.trim();
-  return reps ? reps : null;
-}
-
 /** An empty entry takes the load above it, and the first one stays empty, which is bodyweight (SETROW-05). */
 export function resolveLoads(loads: string[]): string[] {
   const resolved: string[] = [];

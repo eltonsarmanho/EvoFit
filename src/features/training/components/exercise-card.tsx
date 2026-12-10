@@ -9,6 +9,7 @@ import { StatusBadge, STATUS_LABELS } from '@/features/training/components/statu
 import { VideoLinks } from '@/features/training/components/video-links';
 import { useSettings } from '@/features/settings/store';
 import { useExerciseDraft } from '@/features/training/draft-store';
+import { describeDetails } from '@/features/training/domain/details';
 import { prefillLoads, setCount, validateLoad } from '@/features/training/domain/loads';
 import { parseRestSeconds } from '@/features/training/domain/rest';
 import { useRestTimer } from '@/features/training/use-rest-timer';
@@ -104,6 +105,7 @@ export function ExerciseCard({ exercise, onUnmarked, active = true }: ExerciseCa
       { cancelable: true },
     );
 
+  const details = exercise.details ? describeDetails(exercise.details) : '';
   const last = exercise.last_session_weight
     ? `Última sessão: ${exercise.last_session_weight}${exercise.last_session_date ? ` em ${formatDate(exercise.last_session_date)}` : ''}`
     : null;
@@ -117,7 +119,7 @@ export function ExerciseCard({ exercise, onUnmarked, active = true }: ExerciseCa
           {exercise.exercise_name}
         </Text>
         {exercise.category ? <Text style={[typography.caption, { color: colors.textMuted }]}>{exercise.category}</Text> : null}
-        {exercise.details ? <Text style={[typography.body, { color: colors.text }]}>{exercise.details}</Text> : null}
+        {details ? <Text style={[typography.body, { color: colors.text }]}>{details}</Text> : null}
         {last ? <Text style={[typography.caption, { color: colors.textMuted }]}>{last}</Text> : null}
       </View>
 
