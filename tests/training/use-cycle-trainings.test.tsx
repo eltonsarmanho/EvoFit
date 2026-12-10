@@ -2,13 +2,11 @@ import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { renderHook, waitFor } from '@testing-library/react-native';
 import type { ReactNode } from 'react';
 
-import { prefetchToday, useAvailableTrainings, useCycleTrainings } from '@/features/training/queries';
+import { prefetchToday, useCycleTrainings } from '@/features/training/queries';
 import { AppApiError } from '@/services/api/errors';
 import {
-  getAvailableTrainings,
   getCycleTrainings,
   getDayExercises,
-  type AvailableTrainings,
   type CycleTrainings,
   type DayExercises,
 } from '@/services/endpoints/diary';
@@ -32,12 +30,10 @@ jest.mock('@/services/endpoints/diary', () => ({
   ...jest.requireActual('@/services/endpoints/diary'),
   getDayExercises: jest.fn(),
   getCycleTrainings: jest.fn(),
-  getAvailableTrainings: jest.fn(),
 }));
 
 const getDay = jest.mocked(getDayExercises);
 const getCycles = jest.mocked(getCycleTrainings);
-const getAvailable = jest.mocked(getAvailableTrainings);
 // Local noon, so the local calendar date is 2026-12-04 in any time zone.
 const T0 = new Date(2026, 11, 4, 12, 0, 0).getTime();
 
@@ -50,13 +46,6 @@ const cycles: CycleTrainings = [
     trainings: [{ template_id: 5, name: 'Treino A', level: 1, frequency: '3x', exercise_count: 8, scheduled_count: 2 }],
   },
 ];
-
-const available: AvailableTrainings = {
-  date: '2026-12-04',
-  templates: [{ template_id: 5, name: 'Treino A', level: 1, cycle_id: 3, cycle_name: 'Ciclo 1', order: 1, frequency: '3x' }],
-  scheduled_template_id: null,
-  scheduled_cycle_id: null,
-};
 
 const day: DayExercises = {
   schedule_id: 10,
@@ -80,7 +69,6 @@ beforeEach(async () => {
   mockUserId = 7;
   getDay.mockReset();
   getCycles.mockReset();
-  getAvailable.mockReset();
 });
 afterEach(() => {
   jest.useRealTimers();
@@ -185,28 +173,5 @@ describe('TRAIN-54: empty list', () => {
 
     await waitFor(() => expect(result.current.data).toBeDefined());
     expect(result.current.data).toEqual({ status: 'empty', data: [], source: 'network', fetchedAt: T0 });
-  });
-});
-
-describe('TRAIN-57: useAvailableTrainings', () => {
-  it('reads the day, stores it under available:<date> and falls back to it without network', async () => {
-    getAvailable.mockResolvedValueOnce(available);
-    const first = await renderHook(() => useAvailableTrainings('2026-12-04'), { wrapper: wrapper() });
-    await waitFor(() => expect(first.result.current.data).toBeDefined());
-    expect(first.result.current.data).toEqual({ data: available, source: 'network', fetchedAt: T0 });
-    expect(getAvailable).toHaveBeenCalledWith('2026-12-04');
-    expect(await getResponse(mockDb, '7', 'available:2026-12-04')).toEqual({ body: available, fetchedAt: T0 });
-
-    getAvailable.mockRejectedValue(new AppApiError('network'));
-    const second = await renderHook(() => useAvailableTrainings('2026-12-04'), { wrapper: wrapper() });
-    await waitFor(() => expect(second.result.current.data).toBeDefined());
-    expect(second.result.current.data).toEqual({ data: available, source: 'cache', fetchedAt: T0 });
-  });
-
-  it('TRAIN-02: an invalid date never calls the API', async () => {
-    const { result } = await renderHook(() => useAvailableTrainings('2026-02-30'), { wrapper: wrapper() });
-
-    expect(result.current.fetchStatus).toBe('idle');
-    expect(getAvailable).not.toHaveBeenCalled();
   });
 });

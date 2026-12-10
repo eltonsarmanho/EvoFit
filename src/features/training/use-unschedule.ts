@@ -95,7 +95,6 @@ export function useUnscheduleTraining() {
           reloadCycles(),
           client.invalidateQueries({ queryKey: diaryKeys.calendar(year, month), refetchType: 'all' }),
           client.invalidateQueries({ queryKey: SCHEDULE_DRAFTS_KEY }),
-          client.invalidateQueries({ queryKey: ['available'], refetchType: 'all' }),
           client.invalidateQueries({ queryKey: LOCAL_CONCLUDED_KEY }),
         ]);
         return { ok: true };

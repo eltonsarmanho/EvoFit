@@ -7,9 +7,7 @@ import { Text } from 'react-native';
 
 import { sessionManager } from '@/features/auth/session';
 import {
-  getAvailableTrainings,
   getCycleTrainings,
-  type AvailableTrainings,
   type CycleTrainings,
 } from '@/services/endpoints/diary';
 import { migrate } from '@/services/local-store/migrations';
@@ -35,11 +33,9 @@ jest.mock('@/features/training/connectivity', () => ({ useIsOnline: () => mockOn
 jest.mock('@/services/endpoints/diary', () => ({
   ...jest.requireActual('@/services/endpoints/diary'),
   getCycleTrainings: jest.fn(),
-  getAvailableTrainings: jest.fn(),
 }));
 
 const getCycles = jest.mocked(getCycleTrainings);
-const getAvailable = jest.mocked(getAvailableTrainings);
 
 const cycles: CycleTrainings = [
   {
@@ -53,10 +49,6 @@ const cycles: CycleTrainings = [
     ],
   },
 ];
-
-function availability(templateId: number | null, cycleId: number | null): AvailableTrainings {
-  return { date: '2026-12-04', templates: [], scheduled_template_id: templateId, scheduled_cycle_id: cycleId };
-}
 
 // Stands in for the detail screen (its own tests are in treinos-detail.test.tsx): shows the params it receives.
 function DetailStub() {
@@ -91,9 +83,7 @@ beforeEach(async () => {
   await migrate(mockDb);
   mockOnline = true;
   getCycles.mockReset();
-  getAvailable.mockReset();
   getCycles.mockResolvedValue(cycles);
-  getAvailable.mockResolvedValue(availability(null, null));
   client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
 });
 afterEach(() => {
@@ -128,20 +118,12 @@ describe('TRAIN-52: workouts list route', () => {
   });
 });
 
-describe('TRAIN-57: the training of today', () => {
-  it('opens training/<today>', async () => {
-    getAvailable.mockResolvedValue(availability(5, 3));
-    await open();
-    await fireEvent.press(await screen.findByRole('button', { name: /agendado para hoje/ }));
-
-    expect(getAvailable).toHaveBeenCalledWith('2026-12-04');
-    expect(screen).toHavePathname('/training/2026-12-04');
-  });
-
-  it('marks nothing when nothing is scheduled today', async () => {
+describe('SCHD-01: the list does not open the workout of today', () => {
+  it('shows no "Agendado para hoje" and reads nothing but the cycles', async () => {
     await open();
     await screen.findByText('Ciclo Força');
 
-    expect(screen.queryByRole('button', { name: /agendado para hoje/ })).toBeNull();
+    expect(screen.queryByText('Agendado para hoje')).toBeNull();
+    expect(screen.queryByText('Ver agendamentos')).toBeNull();
   });
 });

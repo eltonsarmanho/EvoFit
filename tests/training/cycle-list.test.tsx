@@ -1,19 +1,15 @@
 import fs from 'fs';
 import path from 'path';
 
-import { fireEvent, render, screen, within } from '@testing-library/react-native';
+import { fireEvent, render, screen } from '@testing-library/react-native';
 
 import { CycleList } from '@/features/training/components/cycle-list';
 import * as queries from '@/features/training/queries';
-import type { AvailableTrainings, CycleTrainings } from '@/services/endpoints/diary';
+import type { CycleTrainings } from '@/services/endpoints/diary';
 
-jest.mock('@/features/training/queries', () => ({
-  useCycleTrainings: jest.fn(),
-  useAvailableTrainings: jest.fn(),
-}));
+jest.mock('@/features/training/queries', () => ({ useCycleTrainings: jest.fn() }));
 
 const useCycles = jest.mocked(queries.useCycleTrainings);
-const useAvailable = jest.mocked(queries.useAvailableTrainings);
 
 // Local noon, so the local calendar date is 2026-12-04 in any time zone.
 const NOW = new Date(2026, 11, 4, 12, 0, 0).getTime();
@@ -47,19 +43,12 @@ function cyclesState(overrides: Record<string, unknown>): Cycles {
 function ok(data: CycleTrainings, source: 'network' | 'cache' = 'network', fetchedAt = NOW) {
   return cyclesState({ data: { status: data.length === 0 ? 'empty' : 'ok', data, source, fetchedAt } });
 }
-function available(scheduledTemplate: number | null, scheduledCycle: number | null) {
-  const data: AvailableTrainings = { date: '2026-12-04', templates: [], scheduled_template_id: scheduledTemplate, scheduled_cycle_id: scheduledCycle };
-  useAvailable.mockReturnValue({ data: { data, source: 'network', fetchedAt: NOW } } as unknown as ReturnType<typeof queries.useAvailableTrainings>);
-}
-
 const onSelect = jest.fn();
-const onExecute = jest.fn();
-const renderList = () => render(<CycleList onSelect={onSelect} onExecute={onExecute} />);
+const renderList = () => render(<CycleList onSelect={onSelect} />);
 
 beforeEach(() => {
   jest.useFakeTimers({ now: NOW, doNotFake: ['nextTick', 'setImmediate', 'queueMicrotask'] });
   jest.clearAllMocks();
-  available(null, null);
 });
 afterEach(() => jest.useRealTimers());
 
@@ -139,66 +128,15 @@ describe('TRAIN-56: failed load with nothing stored', () => {
   });
 });
 
-describe('TRAIN-57: the training scheduled today opens the workout', () => {
-  const todays = () => screen.queryByRole('button', { name: /agendado para hoje/ });
-
-  it('asks the availability of today (local date)', async () => {
+describe('SCHD-01, SCHD-02: the list only opens the structure', () => {
+  it('has no "Agendado para hoje" and no "Ver agendamentos", and every card opens its structure', async () => {
     useCycles.mockReturnValue(ok(cycles));
     await renderList();
 
-    expect(useAvailable).toHaveBeenCalledWith('2026-12-04');
-  });
-
-  it('marks only the card whose template and cycle both match, and tapping it reports today', async () => {
-    useCycles.mockReturnValue(ok(cycles));
-    available(5, 4);
-    await renderList();
-
-    expect(screen.getAllByText('Agendado para hoje')).toHaveLength(1);
-    expect(screen.queryByText('Executar')).toBeNull();
-    await fireEvent.press(within(screen.getByTestId('cycle-4')).getByRole('button', { name: /agendado para hoje/ }));
-    expect(onExecute).toHaveBeenCalledWith('2026-12-04');
-    expect(onSelect).not.toHaveBeenCalled();
-  });
-
-  it('ONE-07: only the card of today has "Ver agendamentos", which opens the detail', async () => {
-    useCycles.mockReturnValue(ok(cycles));
-    available(5, 4);
-    await renderList();
-
-    expect(screen.getAllByText('Ver agendamentos')).toHaveLength(1);
-    const link = within(screen.getByTestId('cycle-4')).getByRole('button', { name: 'Ver agendamentos de Treino A' });
-    expect(link).toHaveStyle({ minHeight: 44 });
-    await fireEvent.press(link);
-    expect(onSelect).toHaveBeenCalledWith(4, 5);
-    expect(onExecute).not.toHaveBeenCalled();
-  });
-
-  it('the other cycle with the same template still opens the detail', async () => {
-    useCycles.mockReturnValue(ok(cycles));
-    available(5, 4);
-    await renderList();
-
-    await fireEvent.press(within(screen.getByTestId('cycle-3')).getByRole('button', { name: /^Treino A/ }));
-    expect(onSelect).toHaveBeenCalledWith(3, 5);
-    expect(onExecute).not.toHaveBeenCalled();
-  });
-
-  it('marks nothing when nothing is scheduled today', async () => {
-    useCycles.mockReturnValue(ok(cycles));
-    available(null, null);
-    await renderList();
-
-    expect(todays()).toBeNull();
     expect(screen.queryByText('Agendado para hoje')).toBeNull();
-  });
-
-  it('marks nothing when only the template matches', async () => {
-    useCycles.mockReturnValue(ok(cycles));
-    available(6, 4);
-    await renderList();
-
-    expect(todays()).toBeNull();
+    expect(screen.queryByText('Ver agendamentos')).toBeNull();
+    await fireEvent.press(screen.getAllByRole('button', { name: /^Treino A/ })[1]);
+    expect(onSelect).toHaveBeenCalledWith(4, 5);
   });
 });
 

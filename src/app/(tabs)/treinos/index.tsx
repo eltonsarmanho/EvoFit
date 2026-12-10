@@ -18,10 +18,7 @@ export default function WorkoutsRoute() {
           </Text>
           <OfflineBanner />
         </View>
-        <CycleList
-          onSelect={(cycleId, templateId) => router.push(`/treinos/${cycleId}/${templateId}` as Href)}
-          onExecute={(date) => router.push(`/training/${date}`)}
-        />
+        <CycleList onSelect={(cycleId, templateId) => router.push(`/treinos/${cycleId}/${templateId}` as Href)} />
       </View>
     </SafeAreaView>
   );

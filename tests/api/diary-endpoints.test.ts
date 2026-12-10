@@ -3,7 +3,6 @@ import { apiClient } from '@/services/api/client';
 import { AppApiError } from '@/services/api/errors';
 import {
   deleteExecution,
-  getAvailableTrainings,
   getCycleTrainings,
   getDayExercises,
   postExecution,
@@ -309,55 +308,6 @@ describe('cycle trainings scheduled_dates (UNSCH-02, UNSCH-14)', () => {
       data: [{ ...cycle, trainings: [{ ...training, scheduled_dates: bad }] }],
     });
     await expect(getCycleTrainings()).rejects.toMatchObject({ kind: 'invalid_response' });
-  });
-});
-
-describe('getAvailableTrainings (TRAIN-57)', () => {
-  const availableBody = {
-    date: '2026-12-04',
-    templates: [
-      { id: 21, template_id: 21, name: 'Inferior A', level: 2, cycle_id: 7, cycle_name: 'Ciclo Dezembro', cycle_template_id: 3, order: 1, frequency: null },
-    ],
-    scheduled_template_id: 21,
-    scheduled_cycle_id: 7,
-    scheduled_training: 'Inferior A',
-    scheduled_has_executions: false, completed: false,
-  };
-
-  it('GETs /diary/calendar/available-trainings sending only the date as a parameter', async () => {
-    fake.on('GET', '/diary/calendar/available-trainings', { data: availableBody });
-    const result = await getAvailableTrainings('2026-12-04');
-
-    expect(fake.calls).toHaveLength(1);
-    const call = fake.calls[0];
-    expect(call.method).toBe('GET');
-    expect(call.url).toBe('http://api.test/api/diary/calendar/available-trainings');
-    expect(call.params).toEqual({ date: '2026-12-04' });
-    expect(result.scheduled_template_id).toBe(21);
-    expect(result.scheduled_cycle_id).toBe(7);
-    expect(result.templates[0]).toMatchObject({ template_id: 21, cycle_id: 7, order: 1, frequency: null });
-  });
-
-  it('accepts null scheduled_template_id and scheduled_cycle_id when nothing is scheduled', async () => {
-    fake.on('GET', '/diary/calendar/available-trainings', {
-      data: { ...availableBody, scheduled_template_id: null, scheduled_cycle_id: null, scheduled_training: null },
-    });
-    const result = await getAvailableTrainings('2026-12-04');
-    expect(result.scheduled_template_id).toBeNull();
-    expect(result.scheduled_cycle_id).toBeNull();
-  });
-
-  it.each([
-    ['a string scheduled_template_id', { ...availableBody, scheduled_template_id: '21' }],
-    ['a missing scheduled_cycle_id', { ...availableBody, scheduled_cycle_id: undefined }],
-    ['templates that is not a list', { ...availableBody, templates: {} }],
-    ['a template without cycle_id', { ...availableBody, templates: [{ ...availableBody.templates[0], cycle_id: undefined }] }],
-    ['a missing date', { ...availableBody, date: undefined }],
-  ])('rejects a 200 with %s as invalid_response', async (_label, body) => {
-    fake.on('GET', '/diary/calendar/available-trainings', { data: body });
-    const error = await rejection(getAvailableTrainings('2026-12-04'));
-    expect(error).toBeInstanceOf(AppApiError);
-    expect(error).toMatchObject({ kind: 'invalid_response' });
   });
 });
 

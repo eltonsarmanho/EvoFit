@@ -5,10 +5,8 @@ import { sessionManager } from '@/features/auth/session';
 import { getLocalDb } from '@/features/training/outbox';
 import { AppApiError } from '@/services/api/errors';
 import {
-  availableTrainingsSchema,
   cycleTrainingsSchema,
   dayExercisesSchema,
-  getAvailableTrainings,
   getCycleTrainings,
   getDayExercises,
   type CycleTrainings,
@@ -23,7 +21,6 @@ export type Sourced<T> = { data: T; source: 'network' | 'cache'; fetchedAt: numb
 export const trainingKeys = {
   exercises: (date: string) => ['exercises', date] as const,
   cycleTrainings: ['cycle-trainings'] as const,
-  available: (date: string) => ['available', date] as const,
 };
 
 /** Key of the stored copy in `response_cache` (design: Data Models). */
@@ -32,10 +29,6 @@ export function exercisesCacheKey(date: string): string {
 }
 
 export const CYCLE_TRAININGS_CACHE_KEY = 'cycle-trainings';
-
-export function availableCacheKey(date: string): string {
-  return `available:${date}`;
-}
 
 /** A real calendar date written `YYYY-MM-DD` (TRAIN-02). */
 export function isValidIsoDate(value: string): boolean {
@@ -138,17 +131,6 @@ export function useCycleTrainings() {
       const read = await readThrough(CYCLE_TRAININGS_CACHE_KEY, cycleTrainingsSchema, getCycleTrainings);
       return { status: read.data.length === 0 ? 'empty' : 'ok', ...read };
     },
-    networkMode: 'always',
-    retry: shouldRetry,
-  });
-}
-
-/** Trainings that can be scheduled on `date` and the one already scheduled (TRAIN-57). */
-export function useAvailableTrainings(date: string) {
-  return useQuery({
-    queryKey: trainingKeys.available(date),
-    queryFn: () => readThrough(availableCacheKey(date), availableTrainingsSchema, () => getAvailableTrainings(date)),
-    enabled: isValidIsoDate(date),
     networkMode: 'always',
     retry: shouldRetry,
   });

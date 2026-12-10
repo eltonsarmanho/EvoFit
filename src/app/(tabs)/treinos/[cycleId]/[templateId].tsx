@@ -1,4 +1,4 @@
-import { router, useLocalSearchParams, type Href } from 'expo-router';
+import { useLocalSearchParams } from 'expo-router';
 import type { ReactNode } from 'react';
 import { ActivityIndicator, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
@@ -55,14 +55,7 @@ export default function TrainingDetailRoute() {
   if (!cycle || !training) return notice('Treino não encontrado.', false);
 
   return shell(
-    <TrainingDetail
-      key={`${cycleId}/${templateId}`}
-      cycle={cycle}
-      training={training}
-      cycles={cycles.data.data}
-      onOpenTraining={(otherCycle, otherTemplate) => router.push(`/treinos/${otherCycle}/${otherTemplate}` as Href)}
-      onExecute={(date) => router.push(`/training/${date}`)}
-    />,
+    <TrainingDetail key={`${cycleId}/${templateId}`} cycle={cycle} training={training} />,
   );
 }
 

@@ -3,14 +3,12 @@ import { act, renderHook, waitFor } from '@testing-library/react-native';
 import type { ReactNode } from 'react';
 
 import { isOnline } from '@/features/training/connectivity';
-import { useAvailableTrainings, useCycleTrainings } from '@/features/training/queries';
+import { useCycleTrainings } from '@/features/training/queries';
 import { useScheduleTraining } from '@/features/training/use-schedule';
 import { AppApiError } from '@/services/api/errors';
 import {
-  getAvailableTrainings,
   getCycleTrainings,
   scheduleTraining,
-  type AvailableTrainings,
   type CycleTrainings,
 } from '@/services/endpoints/diary';
 import { migrate } from '@/services/local-store/migrations';
@@ -29,12 +27,10 @@ jest.mock('@/services/endpoints/diary', () => ({
   ...jest.requireActual('@/services/endpoints/diary'),
   scheduleTraining: jest.fn(),
   getCycleTrainings: jest.fn(),
-  getAvailableTrainings: jest.fn(),
 }));
 
 const schedule = jest.mocked(scheduleTraining);
 const getCycles = jest.mocked(getCycleTrainings);
-const getAvailable = jest.mocked(getAvailableTrainings);
 const online = jest.mocked(isOnline);
 
 const request = { training_date: '2026-12-04', template_id: 5, cycle_id: 3 };
@@ -51,8 +47,6 @@ const cyclesBefore: CycleTrainings = [
 const cyclesAfter: CycleTrainings = [
   { ...cyclesBefore[0], trainings: [{ ...cyclesBefore[0].trainings[0], scheduled_count: 1 }] },
 ];
-const availableBefore: AvailableTrainings = { date: '2026-12-04', templates: [], scheduled_template_id: null, scheduled_cycle_id: null };
-const availableAfter: AvailableTrainings = { ...availableBefore, scheduled_template_id: 5, scheduled_cycle_id: 3 };
 
 let client: QueryClient;
 function wrapper({ children }: { children: ReactNode }) {
@@ -76,7 +70,6 @@ beforeEach(async () => {
   online.mockReturnValue(true);
   schedule.mockReset();
   getCycles.mockReset();
-  getAvailable.mockReset();
 });
 afterEach(() => {
   jest.useRealTimers();
@@ -157,14 +150,10 @@ describe('TRAIN-60, TRAIN-61: messages by status', () => {
 describe('TRAIN-58, TRAIN-62: success', () => {
   it('posts the chosen training, returns the date and refreshes the lists and their stored copies', async () => {
     getCycles.mockResolvedValueOnce(cyclesBefore);
-    getAvailable.mockResolvedValueOnce(availableBefore);
     const cycles = await renderHook(() => useCycleTrainings(), { wrapper });
-    const available = await renderHook(() => useAvailableTrainings('2026-12-04'), { wrapper });
     await waitFor(() => expect(cycles.result.current.data).toBeDefined());
-    await waitFor(() => expect(available.result.current.data).toBeDefined());
     schedule.mockResolvedValue({ schedule_id: 99, training_date: '2026-12-04' });
     getCycles.mockResolvedValue(cyclesAfter);
-    getAvailable.mockResolvedValue(availableAfter);
     const hook = await renderHook(() => useScheduleTraining(), { wrapper });
 
     const outcome = await run(hook);
@@ -172,9 +161,7 @@ describe('TRAIN-58, TRAIN-62: success', () => {
     expect(outcome).toEqual({ ok: true, date: '2026-12-04' });
     expect(schedule).toHaveBeenCalledWith(request);
     await waitFor(() => expect(cycles.result.current.data).toMatchObject({ data: cyclesAfter }));
-    await waitFor(() => expect(available.result.current.data).toMatchObject({ data: availableAfter }));
     expect(await getResponse(mockDb, '7', 'cycle-trainings')).toMatchObject({ body: cyclesAfter });
-    expect(await getResponse(mockDb, '7', 'available:2026-12-04')).toMatchObject({ body: availableAfter });
   });
 });
 

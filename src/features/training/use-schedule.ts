@@ -39,7 +39,6 @@ export function useScheduleTraining() {
   const reload = () =>
     Promise.all([
       client.invalidateQueries({ queryKey: trainingKeys.cycleTrainings, refetchType: 'all' }),
-      client.invalidateQueries({ queryKey: ['available'], refetchType: 'all' }),
     ]);
   const mutation = useMutation({
     mutationFn: (request: ScheduleRequest) => scheduleTraining(request),

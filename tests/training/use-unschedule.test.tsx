@@ -242,7 +242,6 @@ describe('UNSCH-07, UNSCH-08: success', () => {
     expect(client.getQueryData(['exercises', DATE])).toBeUndefined();
     expect(client.getQueryData(['exercises', '2026-12-08'])).toBeDefined();
     expect(invalidate).toHaveBeenCalledWith(expect.objectContaining({ queryKey: ['cycle-trainings'] }));
-    expect(invalidate).toHaveBeenCalledWith(expect.objectContaining({ queryKey: ['available'] }));
     expect(invalidate).toHaveBeenCalledWith(expect.objectContaining({ queryKey: ['local-concluded'] }));
     await waitFor(() => expect(getCycles).toHaveBeenCalledTimes(2));
   });
