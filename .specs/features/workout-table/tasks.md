@@ -98,8 +98,8 @@ T1 → T2 → T3 → T4
 
 **Done when**:
 
-- [ ] CLAUDE.md descreve o cartão novo
-- [ ] Gate (full) verde e commit atômico, sem push
+- [x] CLAUDE.md descreve o cartão novo
+- [x] Gate (full) verde e commit atômico, sem push
 
 **Tests**: none
 **Gate**: full
