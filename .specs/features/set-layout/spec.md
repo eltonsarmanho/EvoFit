@@ -112,15 +112,15 @@ A pirâmide (por exemplo "12-10-10-8") usa a mesma tabela do treino normal, com 
 
 | Requirement ID | Story | Phase | Status |
 | -------------- | ----- | ----- | ------ |
-| SETLAY-01 | P1: Treino normal sem a coluna Reps | Specify | Pending |
-| SETLAY-02 | P1: Treino normal sem a coluna Reps | Specify | Pending |
-| SETLAY-10 | P1: Pirâmide em lista de cargas | Specify | Pending |
-| SETLAY-11 | P1: Pirâmide em lista de cargas | Specify | Pending |
-| SETLAY-12 | P1: Pirâmide em lista de cargas | Specify | Pending |
-| SETLAY-13 | P1: Pirâmide em lista de cargas | Specify | Pending |
-| SETLAY-14 | P1: Pirâmide em lista de cargas | Specify | Pending |
-| SETLAY-15 | P1: Pirâmide em lista de cargas | Specify | Pending |
-| SETLAY-16 | P1: Pirâmide em lista de cargas | Specify | Pending |
-| SETLAY-17 | P1: Pirâmide em lista de cargas | Specify | Pending |
-| SETLAY-20 | P1: Prescrição sem "Obs:" | Specify | Pending |
-| SETLAY-21 | P1: Prescrição sem "Obs:" | Specify | Pending |
+| SETLAY-01 | P1: Treino normal sem a coluna Reps | Specify | Implemented |
+| SETLAY-02 | P1: Treino normal sem a coluna Reps | Specify | Implemented |
+| SETLAY-10 | P1: Pirâmide em lista de cargas | Specify | Implemented |
+| SETLAY-11 | P1: Pirâmide em lista de cargas | Specify | Implemented |
+| SETLAY-12 | P1: Pirâmide em lista de cargas | Specify | Implemented |
+| SETLAY-13 | P1: Pirâmide em lista de cargas | Specify | Implemented |
+| SETLAY-14 | P1: Pirâmide em lista de cargas | Specify | Implemented |
+| SETLAY-15 | P1: Pirâmide em lista de cargas | Specify | Implemented |
+| SETLAY-16 | P1: Pirâmide em lista de cargas | Specify | Implemented |
+| SETLAY-17 | P1: Pirâmide em lista de cargas | Specify | Implemented |
+| SETLAY-20 | P1: Prescrição sem "Obs:" | Specify | Implemented |
+| SETLAY-21 | P1: Prescrição sem "Obs:" | Specify | Implemented |

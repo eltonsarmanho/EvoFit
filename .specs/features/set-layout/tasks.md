@@ -83,8 +83,8 @@ T1 → T2 → T3
 
 **Done when**:
 
-- [ ] CLAUDE.md descreve os dois layouts e o texto sem "Obs:"
-- [ ] Gate (full) verde e commit atômico, sem push
+- [x] CLAUDE.md descreve os dois layouts e o texto sem "Obs:"
+- [x] Gate (full) verde e commit atômico, sem push
 
 **Tests**: none
 **Gate**: full
