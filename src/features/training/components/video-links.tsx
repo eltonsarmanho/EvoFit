@@ -1,12 +1,14 @@
+import { Play } from 'lucide-react-native';
 import * as WebBrowser from 'expo-web-browser';
 import { useState } from 'react';
-import { View } from 'react-native';
+import { Pressable, StyleSheet, Text, View } from 'react-native';
 
 import { StatusMessage } from '@/components/ui/status-message';
 import { Button } from '@/components/ui/button';
 import { VideoPlayer } from '@/features/training/components/video-player';
 import { isOnline } from '@/features/training/connectivity';
 import { classifyVideoUrl, failureMessage, type PlayerFailure } from '@/features/training/domain/video';
+import { minTouch } from '@/theme/tokens';
 import { useTheme } from '@/theme/use-theme';
 
 async function openInBrowser(url: string) {
@@ -24,11 +26,11 @@ type VideoLinksProps = {
 };
 
 /**
- * One button per video address (VID-01, VID-08, VID-09): YouTube plays in the card (VID-02 to VID-07),
- * any other `https` address opens in the system browser.
+ * The first element of the card (SETROW-20): one 16:9 area per video address (VID-01, VID-08, VID-09). YouTube
+ * plays in the area (VID-02 to VID-07, SETROW-21), any other `https` address opens in the system browser (SETROW-22).
  */
 export function VideoLinks({ urls, active = true }: VideoLinksProps) {
-  const { spacing } = useTheme();
+  const { colors, spacing, radius, typography } = useTheme();
   const [openIndex, setOpenIndex] = useState<number | null>(null);
   const [failure, setFailure] = useState<PlayerFailure | null>(null);
   const failed = failure !== null;
@@ -77,23 +79,30 @@ export function VideoLinks({ urls, active = true }: VideoLinksProps) {
         </View>
       ) : null}
       <StatusMessage message={offline ? 'Vídeo precisa de internet.' : null} tone="warning" variant="caption" />
-      {entries.map(({ index, url, source }) =>
-        source.kind === 'youtube' ? (
-          <Button
+      {entries.map(({ index, url, source }) => {
+        const youtube = source.kind === 'youtube';
+        const isOpen = youtube && opened?.index === index && !failed;
+        const label = youtube ? 'Ver vídeo' : 'Abrir vídeo';
+        // The playing area is the player itself, shown above. What is left is the way to close it.
+        if (isOpen) return <Button key={`${index}:${url}`} label="Fechar vídeo" onPress={() => toggle(index)} hint={entries.length > 1 ? `Vídeo ${index + 1}` : undefined} />;
+        return (
+          <Pressable
             key={`${index}:${url}`}
-            label={opened?.index === index && !failed ? 'Fechar vídeo' : 'Ver vídeo'}
-            onPress={() => toggle(index)}
-            hint={entries.length > 1 ? `Vídeo ${index + 1}` : undefined}
-          />
-        ) : (
-          <Button
-            key={`${index}:${url}`}
-            label="Abrir vídeo"
-            onPress={() => void openInBrowser(source.url)}
-            hint={entries.length > 1 ? `Vídeo ${index + 1}` : undefined}
-          />
-        ),
-      )}
+            accessibilityRole="button"
+            accessibilityLabel={label}
+            accessibilityHint={entries.length > 1 ? `Vídeo ${index + 1}` : undefined}
+            onPress={() => (youtube ? toggle(index) : void openInBrowser(source.url))}
+            style={[styles.area, { backgroundColor: colors.surfaceMuted, borderColor: colors.border, borderRadius: radius.md, gap: spacing.sm, minHeight: minTouch }]}>
+            <Play size={32} color={colors.primary} />
+            <Text style={[typography.body, styles.label, { color: colors.text }]}>{label}</Text>
+          </Pressable>
+        );
+      })}
     </View>
   );
 }
+
+const styles = StyleSheet.create({
+  area: { width: '100%', aspectRatio: 16 / 9, borderWidth: 1, alignItems: 'center', justifyContent: 'center' },
+  label: { fontWeight: '600' },
+});

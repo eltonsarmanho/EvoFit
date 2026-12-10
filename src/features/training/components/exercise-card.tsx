@@ -110,6 +110,8 @@ export function ExerciseCard({ exercise, onUnmarked, active = true }: ExerciseCa
 
   return (
     <View style={[styles.card, { backgroundColor: colors.surface, borderColor: colors.border, borderRadius: radius.lg, padding: spacing.lg, gap: spacing.md }]}>
+      <VideoLinks urls={exercise.urls} active={active} />
+
       <View style={{ gap: spacing.xs }}>
         <Text accessibilityRole="header" style={[typography.heading, { color: colors.text }]}>
           {exercise.exercise_name}
@@ -123,8 +125,6 @@ export function ExerciseCard({ exercise, onUnmarked, active = true }: ExerciseCa
       {draft.concluded && draft.dirty ? (
         <Text style={[typography.caption, { color: colors.warning }]}>Alterado: toque em Salvar alteração</Text>
       ) : null}
-
-      <VideoLinks urls={exercise.urls} active={active} />
 
       <SetTable
         exercise={exercise}
