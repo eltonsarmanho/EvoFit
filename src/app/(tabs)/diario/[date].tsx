@@ -6,6 +6,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { StackHeader } from '@/components/navigation/stack-header';
 import { DayDetail } from '@/features/diary/components/day-detail';
 import { useDayRemoval } from '@/features/diary/use-day-removal';
+import { useDayScheduling } from '@/features/diary/use-day-scheduling';
 import { useDayDetail } from '@/features/diary/use-day-detail';
 import { OfflineBanner } from '@/features/training/components/offline-banner';
 import { useTheme } from '@/theme/use-theme';
@@ -15,6 +16,7 @@ export default function DayRoute() {
   const date = (Array.isArray(params.date) ? params.date[0] : params.date) ?? '';
   const detail = useDayDetail(date);
   const removal = useDayRemoval(date, detail);
+  const scheduling = useDayScheduling(date, detail);
   const { colors, spacing, typography } = useTheme();
 
   // Coming back from `training/<date>` reloads the day; the first focus is the mount, which already loads it.
@@ -49,6 +51,7 @@ export default function DayRoute() {
         date={date}
         detail={detail}
         removal={removal}
+        scheduling={scheduling}
         onOpenTraining={(value) => router.push(`/training/${value}`)}
       />
     );

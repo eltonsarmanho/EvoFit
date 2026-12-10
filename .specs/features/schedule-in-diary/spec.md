@@ -32,7 +32,7 @@ O aluno agenda na aba Treinos, escolhendo o treino e depois a data. O Diário é
 | Treino Livre na estrutura | Mostra "Você escolhe as atividades" (FREE_HINT), sem lista | Não tem exercícios fixos | y |
 | Cartão "Agendado para hoje" em Treinos | Some. Todo cartão abre a estrutura. Abrir o treino de hoje fica no Início e no Diário | "Somente ver a estrutura do treino" | y |
 | Dia sem treino, de hoje em diante e dentro de algum ciclo ativo | O Diário oferece "Agendar treino" com a lista de treinos desses ciclos (incluindo "Treino Livre"), escolha de um treino e o botão "Agendar" | Pedido do responsável | y |
-| Dia sem treino fora de qualquer ciclo ativo, ou no passado | O texto atual, sem agendar. Fora do ciclo: "Nenhum ciclo ativo neste dia." | O servidor recusa fora do ciclo (400) | y |
+| Dia sem treino no passado, ou de hoje em diante fora de qualquer ciclo ativo | No passado, o texto atual, sem agendar. Fora do ciclo: "Nenhum ciclo ativo neste dia." | O servidor recusa fora do ciclo (400) | y |
 | Dois ciclos cobrem o dia | A lista agrupa os treinos pelo nome do ciclo | O pedido de agendamento leva `cycle_id` | y |
 | Depois de agendar | O dia recarrega, mostra o treino com "Abrir treino" e "Remover agendamento", e a mensagem "Treino agendado." | Mantém o fluxo e o texto de hoje | y |
 | Treino escolhido que já tem registro em outra data | Não importa: o mesmo treino pode ser agendado em várias datas, como hoje | Comportamento atual | y |
@@ -73,7 +73,7 @@ O aluno agenda na aba Treinos, escolhendo o treino e depois a data. O Diário é
 5. IF falta internet THEN the system SHALL exibir "Agendar precisa de internet." e desabilitar "Agendar".  <!-- SCHD-14 -->
 6. IF o servidor recusa por data ocupada (409) ou treino indisponível (400) THEN the system SHALL exibir a mensagem de TRAIN-59 ou TRAIN-61, SHALL recarregar o dia e SHALL manter o treino escolhido.  <!-- SCHD-15 -->
 7. IF o servidor falha de outro modo THEN the system SHALL exibir "Não foi possível agendar o treino. Tente de novo." e manter a escolha.  <!-- SCHD-16 -->
-8. WHERE o dia é passado ou fora de qualquer ciclo ativo THEN the system SHALL NOT oferecer o agendamento e SHALL exibir "Nenhum treino agendado para este dia." (dentro de um ciclo passado) ou "Nenhum ciclo ativo neste dia." (fora dos ciclos).  <!-- SCHD-17 -->
+8. WHERE o dia é passado THEN the system SHALL NOT oferecer o agendamento e SHALL exibir "Nenhum treino agendado para este dia.". WHERE o dia é hoje ou futuro e nenhum ciclo ativo o cobre THEN the system SHALL exibir "Nenhum ciclo ativo neste dia." sem o agendamento.  <!-- SCHD-17 -->
 9. WHERE o dia tem um treino THEN the system SHALL manter o dia como está hoje: o treino, as cargas, "Abrir treino" e "Remover agendamento" quando DUNS-* permitir.  <!-- SCHD-18 -->
 10. WHILE a lista de ciclos vem da cópia guardada THEN the system SHALL exibir o agendamento com o rótulo de dados antigos e "Agendar" só depois de a lista ser lida da rede.  <!-- SCHD-19 -->
 11. The system SHALL dar a cada treino da lista o rótulo "<nome>, nível <n>" (Treino Livre sem nível) com o estado escolhido, e SHALL NOT mostrar a escolha só pela cor.  <!-- SCHD-20 -->
@@ -87,6 +87,7 @@ O aluno agenda na aba Treinos, escolhendo o treino e depois a data. O Diário é
 - WHEN o aluno troca de dia no Diário THEN the system SHALL limpar a escolha e as mensagens do dia anterior.
 - WHEN a data de hoje muda com o app aberto THEN the system SHALL recalcular o que é "passado" ao voltar ao primeiro plano.
 - IF outro aluno entra antes da resposta THEN the system SHALL descartar o resultado (como em TRAIN-63).
+- IF a lista de ciclos nunca foi lida THEN the system SHALL exibir "Não foi possível carregar os treinos para agendar." com "Tentar de novo".
 - WHEN há um só treino no ciclo THEN the system SHALL listá-lo sem escolhê-lo de antemão.
 - WHEN o ciclo não tem treinos THEN the system SHALL exibir "Nenhum treino neste ciclo. Fale com seu treinador.".
 

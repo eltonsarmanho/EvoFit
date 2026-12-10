@@ -3,14 +3,14 @@ import { inspect } from 'util';
 import NetInfo from '@react-native-community/netinfo';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { AxiosError, AxiosHeaders, type AxiosResponse, type InternalAxiosRequestConfig } from 'axios';
-import { router, Slot } from 'expo-router';
+import { Slot } from 'expo-router';
 import { act, fireEvent, renderRouter, screen, waitFor } from 'expo-router/testing-library';
 import * as WebBrowser from 'expo-web-browser';
 import { Alert, type AlertButton } from 'react-native';
 
 import { sessionManager } from '@/features/auth/session';
-import { formatBrDate, localIsoDate } from '@/features/training/domain/dates';
-import { closeWorkout, concludeExercise, openWorkout } from '@/features/training/draft-store';
+import { localIsoDate } from '@/features/training/domain/dates';
+import { closeWorkout } from '@/features/training/draft-store';
 import { getOutbox, startOutboxSession } from '@/features/training/outbox';
 import { apiClient } from '@/services/api/client';
 import type { DayExercise, DayExercises } from '@/services/endpoints/diary';
@@ -47,13 +47,10 @@ const isoOn = (offsetDays: number) => {
   return localIsoDate(new Date(now.getFullYear(), now.getMonth(), now.getDate() + offsetDays));
 };
 const TODAY = isoOn(0);
-const TODAY_BR = formatBrDate(TODAY);
 const OTHER = isoOn(3);
-const OTHER_BR = formatBrDate(OTHER);
 const ELSEWHERE = isoOn(-2);
 const CYCLE_START = isoOn(-3);
 const CYCLE_END = isoOn(30);
-const EXECUTE = '/diary/exercise-executions';
 const DAY_PATH = `/diary/exercises/${TODAY}`;
 
 const YOUTUBE_URL = 'https://www.youtube.com/watch?v=dQw4w9WgXcQ';
@@ -100,6 +97,8 @@ const server = {
   scheduled: [] as Scheduled[],
   deleteMode: 'ok' as 'ok' | 'conflict',
   holdDelete: null as Promise<void> | null,
+  /** Serves `exercises/<date>` for the dates scheduled here, and a 404 for the others (the diary journey). */
+  serveDay: false,
   calls: [] as string[],
 };
 const serverCalls = (call: string) => server.calls.filter((entry) => entry === call);
@@ -114,6 +113,7 @@ function installServer() {
   server.scheduled = [];
   server.deleteMode = 'ok';
   server.holdDelete = null;
+  server.serveDay = false;
   server.calls = [];
   apiClient.defaults.adapter = async (config) => {
     const method = (config.method ?? 'get').toUpperCase();
@@ -151,6 +151,15 @@ function installServer() {
         scheduled_cycle_id: scheduled ? 3 : null,
       });
     }
+    const dayOfPath = /^\/diary\/exercises\/(\d{4}-\d{2}-\d{2})$/.exec(path);
+    if (server.serveDay && method === 'GET' && dayOfPath) {
+      server.calls.push('GET day');
+      return server.scheduled.some((entry) => entry.date === dayOfPath[1])
+        ? respond(config, 200, dayOf(dayOfPath[1]))
+        : respond(config, 404, { detail: 'none' });
+    }
+    if (server.serveDay && method === 'GET' && path === '/diary/exercise-executions') return respond(config, 200, []);
+    if (server.serveDay && method === 'GET' && path === '/diary/calendar/month') return respond(config, 200, { days: [] });
     if (method === 'POST' && path === '/diary/calendar/schedule') {
       server.calls.push('POST schedule');
       const body = JSON.parse(String(config.data)) as { training_date: string };
@@ -238,26 +247,6 @@ async function openRoute(url: string) {
   return renderRouter({ appDir: APP_DIR, overrides: { _layout: Layout } }, { initialUrl: url });
 }
 
-/** Taps "Remover agendamento" of `brDate` and returns what the confirmation dialog offered. */
-async function askRemoval(brDate: string) {
-  alertSpy.mockClear();
-  await fireEvent.press(await screen.findByRole('button', { name: `Remover agendamento de ${brDate}` }));
-  const [title, message, buttons] = alertSpy.mock.calls.at(-1) as [string, string, AlertButton[]];
-  const confirm = async () => {
-    await act(async () => {
-      await buttons.find((button) => button.text === 'Remover')?.onPress?.();
-    });
-    await flush();
-  };
-  /** Taps "Remover" without waiting for the removal to end. */
-  const tapConfirm = async () => {
-    await act(async () => {
-      void buttons.find((button) => button.text === 'Remover')?.onPress?.();
-    });
-  };
-  return { title, message, labels: buttons.map((button) => button.text), confirm, tapConfirm };
-}
-
 beforeEach(async () => {
   resetFakeSecureStore();
   await resetAppForTest();
@@ -300,6 +289,68 @@ describe('console capture', () => {
 
     expect(logged).toHaveLength(LOG_METHODS.length);
     expect(leaked(logged.join('\n'))).toEqual([REFRESH, OTHER_URL]);
+  });
+});
+
+describe('SCHD-12, SCHD-13, UNSCH-08: schedule and remove from the diary, and the local copy goes only after the server confirms', () => {
+  it('scheduling an empty day shows its training, removing it brings the choice back and erases only that day on the device', async () => {
+    server.serveDay = true;
+    await seedLocalData(OTHER);
+    await openRoute(`/diario/${OTHER}`);
+    await fireEvent.press(await screen.findByRole('radio', { name: 'Treino A, nível 2' }));
+
+    await fireEvent.press(screen.getByRole('button', { name: 'Agendar' }));
+
+    expect(await screen.findByRole('button', { name: 'Abrir treino' })).toBeTruthy();
+    expect(screen.getByText('Treino agendado.')).toBeTruthy();
+    expect(serverCalls('POST schedule')).toHaveLength(1);
+
+    const hold = Promise.withResolvers<void>();
+    server.holdDelete = hold.promise;
+    alertSpy.mockClear();
+    await fireEvent.press(await screen.findByRole('button', { name: 'Remover agendamento' }));
+    const [title, , buttons] = alertSpy.mock.calls.at(-1) as [string, string, AlertButton[]];
+    expect(title).toBe('Remover agendamento?');
+    await act(async () => {
+      void buttons.find((button) => button.text === 'Remover')?.onPress?.();
+    });
+    await waitFor(() => expect(serverCalls('DELETE schedule')).toHaveLength(1));
+    expect(await draftsOn('7', OTHER)).toBe(1);
+    expect(await cacheRows('7', `exercises:${OTHER}`)).toBe(1);
+
+    hold.resolve();
+    await flush();
+
+    expect(await screen.findByText('Agendar treino')).toBeTruthy();
+    expect(await draftsOn('7', OTHER)).toBe(0);
+    expect(await cacheRows('7', `exercises:${OTHER}`)).toBe(0);
+    expect(await draftsOn('7', ELSEWHERE)).toBe(1); // concluded, another date
+    expect(await draftsOn('8', OTHER)).toBe(1); // another user
+    expectCleanConsole();
+  });
+
+  it('the server refuses the removal with 409: the message shows, the training stays and nothing local is erased', async () => {
+    server.serveDay = true;
+    server.deleteMode = 'conflict';
+    server.scheduled = [{ date: OTHER, has_executions: false, completed: false }];
+    await seedLocalData(OTHER);
+    await openRoute(`/diario/${OTHER}`);
+    alertSpy.mockClear();
+    await fireEvent.press(await screen.findByRole('button', { name: 'Remover agendamento' }));
+    const buttons = (alertSpy.mock.calls.at(-1) as [string, string, AlertButton[]])[2];
+
+    await act(async () => {
+      await buttons.find((button) => button.text === 'Remover')?.onPress?.();
+    });
+    await flush();
+
+    expect(serverCalls('DELETE schedule')).toHaveLength(1);
+    expect(await screen.findByText('Este treino já tem cargas registradas e não pode ser desagendado.')).toBeTruthy();
+    expect(screen.getByRole('button', { name: 'Abrir treino' })).toBeTruthy();
+    expect(await draftsOn('7', OTHER)).toBe(1);
+    expect(await cacheRows('7', `exercises:${OTHER}`)).toBe(1);
+    expect(await draftsOn('8', OTHER)).toBe(1);
+    expectCleanConsole();
   });
 });
 

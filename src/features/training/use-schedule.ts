@@ -1,8 +1,11 @@
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { useCallback, useRef } from 'react';
 
+import { diaryKeys } from '@/features/diary/queries';
+import { SCHEDULE_DRAFTS_KEY } from '@/features/diary/use-day-detail';
 import { isOnline } from '@/features/training/connectivity';
 import { trainingKeys } from '@/features/training/queries';
+import { LOCAL_CONCLUDED_KEY } from '@/features/training/use-local-concluded-dates';
 import { AppApiError } from '@/services/api/errors';
 import { scheduleTraining, type ScheduleRequest } from '@/services/endpoints/diary';
 
@@ -15,37 +18,45 @@ export const SCHEDULE_MESSAGES = {
 
 export type ScheduleOutcome =
   | { ok: true; date: string }
-  | { ok: false; reason: 'offline' | 'error'; message: string }
+  | { ok: false; reason: 'offline'; message: string }
+  | { ok: false; reason: 'error'; code: 'conflict' | 'unavailable' | 'generic'; message: string }
   | { ok: false; reason: 'busy' };
 
-/** Message of a failed scheduling by what the backend answered (TRAIN-59..61). */
-function messageFor(error: unknown): string {
+/** What a failed scheduling is, by what the backend answered (SCHD-14 to SCHD-16). */
+function failureOf(error: unknown): { code: 'offline' | 'conflict' | 'unavailable' | 'generic'; message: string } {
   if (error instanceof AppApiError) {
-    if (error.kind === 'network') return SCHEDULE_MESSAGES.offline;
-    if (error.kind === 'http' && error.status === 409) return SCHEDULE_MESSAGES.conflict;
-    if (error.kind === 'http' && error.status === 400) return SCHEDULE_MESSAGES.unavailable;
+    if (error.kind === 'network') return { code: 'offline', message: SCHEDULE_MESSAGES.offline };
+    if (error.kind === 'http' && error.status === 409) return { code: 'conflict', message: SCHEDULE_MESSAGES.conflict };
+    if (error.kind === 'http' && error.status === 400) return { code: 'unavailable', message: SCHEDULE_MESSAGES.unavailable };
   }
-  return SCHEDULE_MESSAGES.generic;
+  return { code: 'generic', message: SCHEDULE_MESSAGES.generic };
 }
 
 /**
- * Schedules a training for a date (TRAIN-58..63). It needs the connection and never queues. A tap while a
- * request is in flight is ignored. On success, and on a taken date, the cycle and availability lists are
- * fetched again, which also refreshes their stored copies.
+ * Schedules a training for a date (TRAIN-58..63, SCHD-12). It needs the connection and never queues. A tap while a
+ * request is in flight is ignored. On success the cycles, the day and its month are fetched again, which also
+ * refreshes their stored copies, and on a taken date the cycles are (ONE-06).
  */
 export function useScheduleTraining() {
   const client = useQueryClient();
   const inFlight = useRef(false);
-  const reload = () =>
-    Promise.all([
-      client.invalidateQueries({ queryKey: trainingKeys.cycleTrainings, refetchType: 'all' }),
+  const reloadCycles = () => client.invalidateQueries({ queryKey: trainingKeys.cycleTrainings, refetchType: 'all' });
+  // The day was empty: its read, its month and what the device concluded are old now (SCHD-13).
+  const reloadDay = (date: string) => {
+    return Promise.all([
+      reloadCycles(),
+      client.invalidateQueries({ queryKey: trainingKeys.exercises(date), refetchType: 'all' }),
+      client.invalidateQueries({ queryKey: diaryKeys.calendar(Number(date.slice(0, 4)), Number(date.slice(5, 7))), refetchType: 'all' }),
+      client.invalidateQueries({ queryKey: SCHEDULE_DRAFTS_KEY }),
+      client.invalidateQueries({ queryKey: LOCAL_CONCLUDED_KEY }),
     ]);
+  };
   const mutation = useMutation({
     mutationFn: (request: ScheduleRequest) => scheduleTraining(request),
     networkMode: 'always',
-    onSuccess: reload,
+    onSuccess: (_data, request) => reloadDay(request.training_date),
     // A date taken meanwhile: the lists were behind (ONE-06).
-    onError: (error) => (error instanceof AppApiError && error.status === 409 ? reload() : undefined),
+    onError: (error) => (error instanceof AppApiError && error.status === 409 ? reloadCycles() : undefined),
   });
   const { mutateAsync } = mutation;
 
@@ -58,7 +69,10 @@ export function useScheduleTraining() {
         await mutateAsync(request);
         return { ok: true, date: request.training_date };
       } catch (error) {
-        return { ok: false, reason: 'error', message: messageFor(error) };
+        const failure = failureOf(error);
+        return failure.code === 'offline'
+          ? { ok: false, reason: 'offline', message: failure.message }
+          : { ok: false, reason: 'error', code: failure.code, message: failure.message };
       } finally {
         inFlight.current = false;
       }

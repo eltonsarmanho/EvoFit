@@ -100,7 +100,7 @@ describe('TRAIN-59: no connection', () => {
     schedule.mockRejectedValue(new AppApiError('network'));
     const hook = await renderHook(() => useScheduleTraining(), { wrapper });
 
-    expect(await run(hook)).toEqual({ ok: false, reason: 'error', message: 'Agendar precisa de internet.' });
+    expect(await run(hook)).toEqual({ ok: false, reason: 'offline', message: 'Agendar precisa de internet.' });
   });
 });
 
@@ -117,6 +117,7 @@ describe('TRAIN-60, TRAIN-61: messages by status', () => {
     expect(outcome).toEqual({
       ok: false,
       reason: 'error',
+      code: 'conflict',
       message: 'Já há um treino nesta data. Veja o dia no Diário.',
     });
     expect(getCycles).toHaveBeenCalledTimes(2);
@@ -131,6 +132,7 @@ describe('TRAIN-60, TRAIN-61: messages by status', () => {
     expect(await run(hook)).toEqual({
       ok: false,
       reason: 'error',
+      code: 'unavailable',
       message: 'Este treino não está disponível nesta data.',
     });
   });
@@ -142,6 +144,7 @@ describe('TRAIN-60, TRAIN-61: messages by status', () => {
     expect(await run(hook)).toEqual({
       ok: false,
       reason: 'error',
+      code: 'generic',
       message: 'Não foi possível agendar o treino. Tente de novo.',
     });
   });
@@ -162,6 +165,37 @@ describe('TRAIN-58, TRAIN-62: success', () => {
     expect(schedule).toHaveBeenCalledWith(request);
     await waitFor(() => expect(cycles.result.current.data).toMatchObject({ data: cyclesAfter }));
     expect(await getResponse(mockDb, '7', 'cycle-trainings')).toMatchObject({ body: cyclesAfter });
+  });
+});
+
+describe('SCHD-13: what is read again after a success', () => {
+  it('the cycles, the day, its month and what the device concluded', async () => {
+    const invalidate = jest.spyOn(client, 'invalidateQueries');
+    schedule.mockResolvedValue({ schedule_id: 99, training_date: '2026-12-04' });
+    getCycles.mockResolvedValue(cyclesBefore);
+    const hook = await renderHook(() => useScheduleTraining(), { wrapper });
+
+    await run(hook);
+
+    const keys = invalidate.mock.calls.map(([filters]) => JSON.stringify(filters?.queryKey));
+    expect(keys).toEqual(
+      expect.arrayContaining([
+        JSON.stringify(['cycle-trainings']),
+        JSON.stringify(['exercises', '2026-12-04']),
+        JSON.stringify(['calendar', 2026, 12]),
+        JSON.stringify(['local-concluded']),
+      ]),
+    );
+  });
+
+  it('a refusal reads nothing of the day', async () => {
+    const invalidate = jest.spyOn(client, 'invalidateQueries');
+    schedule.mockRejectedValue(new AppApiError('http', { status: 500 }));
+    const hook = await renderHook(() => useScheduleTraining(), { wrapper });
+
+    await run(hook);
+
+    expect(invalidate).not.toHaveBeenCalled();
   });
 });
 

@@ -3,12 +3,14 @@ import { StyleSheet, Text, View } from 'react-native';
 import { StatusMessage } from '@/components/ui/status-message';
 import { Button } from '@/components/ui/button';
 import { FreeSummary } from '@/features/free-training/components/free-summary';
+import { ScheduleDay } from '@/features/diary/components/schedule-day';
 import { ExerciseLoadRow } from '@/features/diary/components/exercise-load-row';
 import { HeartRateBlock } from '@/features/diary/components/heart-rate-block';
 import { StaleLabel } from '@/features/diary/components/stale-label';
 import { longDate } from '@/features/diary/domain/calendar';
 import type { RemovalState } from '@/features/diary/domain/removal';
 import type { DayDetail as DayDetailState } from '@/features/diary/use-day-detail';
+import type { DayScheduling } from '@/features/diary/use-day-scheduling';
 import { useTheme } from '@/theme/use-theme';
 
 type DayDetailProps = {
@@ -18,6 +20,8 @@ type DayDetailProps = {
   onOpenTraining: (date: string) => void;
   /** Removing the schedule of the day (DUNS-02..14); absent means the day offers no removal. */
   removal?: DayRemoval;
+  /** Scheduling an empty day (SCHD-10 to SCHD-20); absent means the day offers none. */
+  scheduling?: DayScheduling;
 };
 
 export type DayRemoval = {
@@ -42,7 +46,7 @@ const REMOVAL_NOTICES: Partial<Record<DayRemoval['state'], string>> = {
 const FREE_CONCLUDED = 'Este treino já foi registrado. Não pode ser desagendado.';
 
 /** The day of the diary: workout with registered loads, heart-rate block and "Abrir treino" (DIARY-15..25). */
-export function DayDetail({ date, detail, onOpenTraining, removal }: DayDetailProps) {
+export function DayDetail({ date, detail, onOpenTraining, removal, scheduling }: DayDetailProps) {
   const { colors, spacing, typography } = useTheme();
   const header = (
     <Text accessibilityRole="header" style={[typography.heading, { color: colors.text }]}>
@@ -70,7 +74,11 @@ export function DayDetail({ date, detail, onOpenTraining, removal }: DayDetailPr
       <View style={{ gap: spacing.lg }}>
         {header}
         {message}
-        <Text style={[typography.body, { color: colors.textMuted }]}>Nenhum treino agendado para este dia.</Text>
+        {scheduling ? (
+          <ScheduleDay scheduling={scheduling} />
+        ) : (
+          <Text style={[typography.body, { color: colors.textMuted }]}>Nenhum treino agendado para este dia.</Text>
+        )}
         <HeartRateBlock day={detail.heartRate} />
       </View>
     );
@@ -129,6 +137,7 @@ export function DayDetail({ date, detail, onOpenTraining, removal }: DayDetailPr
         </Text>
       ) : null}
       {unconfirmed && !stale && !detail.loadsFailed ? <Button label="Tentar de novo" onPress={retry} /> : null}
+      <StatusMessage message={scheduling?.message?.text} tone="success" />
       {message}
     </View>
   );
