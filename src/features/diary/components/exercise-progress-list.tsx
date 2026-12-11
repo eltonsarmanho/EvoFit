@@ -62,7 +62,7 @@ function Point({ point, testID }: { point: ProgressPoint; testID: string }) {
       {point.share !== null ? (
         <View
           testID={testID}
-          style={{ width: `${point.share * 100}%`, height: spacing.sm, borderRadius: radius.sm, backgroundColor: colors.primary }}
+          style={{ width: `${point.share * 100}%`, height: spacing.sm, borderRadius: radius.sm, backgroundColor: colors.link }}
         />
       ) : null}
     </View>

@@ -66,7 +66,7 @@ export function ScheduleDay({ scheduling }: { scheduling: DayScheduling }) {
                     style={[
                       styles.option,
                       {
-                        borderColor: checked ? colors.primary : colors.border,
+                        borderColor: checked ? colors.link : colors.border,
                         borderWidth: checked ? 2 : 1,
                         borderRadius: radius.md,
                         backgroundColor: colors.surface,

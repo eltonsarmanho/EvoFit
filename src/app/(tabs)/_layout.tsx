@@ -5,6 +5,7 @@ import { useGarminAutoSync } from '@/features/garmin/use-garmin-auto-sync';
 import { usePolarAutoSync } from '@/features/profile/use-polar-auto-sync';
 import { useOfflineAnnouncement } from '@/features/training/use-offline-announcement';
 import { useTrainingSync } from '@/features/training/use-training-sync';
+import { fonts } from '@/theme/tokens';
 import { useTheme } from '@/theme/use-theme';
 
 export default function TabsLayout() {
@@ -18,7 +19,8 @@ export default function TabsLayout() {
     <Tabs
       screenOptions={{
         headerShown: false,
-        tabBarActiveTintColor: colors.primary,
+        tabBarActiveTintColor: colors.link,
+        tabBarLabelStyle: { fontFamily: fonts.textMedium },
         tabBarInactiveTintColor: colors.textMuted,
         tabBarStyle: { backgroundColor: colors.surface, borderTopColor: colors.border },
       }}>

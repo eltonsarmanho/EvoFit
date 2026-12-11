@@ -91,6 +91,15 @@ afterEach(() => {
 });
 
 describe('content (AUTH-39)', () => {
+  it('BRAND-04: the Início starts with the EVOFIT lettering, above the greeting', async () => {
+    signedIn();
+    await render(<HomeScreen />);
+
+    const logo = screen.getByLabelText('EvoFit');
+    expect(JSON.stringify(logo.props.source)).toContain('evofit-logo-');
+    expect(JSON.stringify(logo.props.source)).not.toContain('nexus');
+  });
+
   it('shows the whole first-name greeting, and no Sair button (PROF-07)', async () => {
     signedIn();
 

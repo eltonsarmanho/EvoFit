@@ -62,7 +62,7 @@ export function SingleLoad({ loads, checked, previous, onLoadAllChange, onToggle
               {
                 color: colors.text,
                 backgroundColor: colors.surface,
-                borderColor: !valid.ok ? colors.danger : open ? colors.primary : colors.borderStrong,
+                borderColor: !valid.ok ? colors.danger : open ? colors.link : colors.borderStrong,
                 borderWidth: valid.ok && open ? 2 : 1,
                 borderRadius: radius.md,
                 paddingHorizontal: spacing.sm,

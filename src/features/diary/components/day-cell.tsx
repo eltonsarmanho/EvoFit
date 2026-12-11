@@ -40,7 +40,7 @@ export function DayCell({ date, data, done = false, today = false, row = false, 
         row ? styles.row : styles.cell,
         {
           backgroundColor: today ? colors.surfaceMuted : colors.surface,
-          borderColor: today ? colors.primary : colors.border,
+          borderColor: today ? colors.link : colors.border,
           borderRadius: radius.sm,
           padding: spacing.xs,
           gap: spacing.xs,
@@ -52,7 +52,7 @@ export function DayCell({ date, data, done = false, today = false, row = false, 
         <>
           <Text style={[typography.caption, { color: colors.text, fontFamily: today ? fonts.textSemibold : fonts.text }]}>{Number(date.slice(8, 10))}</Text>
           <View style={[styles.marks, { gap: spacing.xs }]}>
-            {training ? <View testID="day-dot" style={[styles.dot, { backgroundColor: colors.primary }]} /> : null}
+            {training ? <View testID="day-dot" style={[styles.dot, { backgroundColor: colors.link }]} /> : null}
             {done ? <Check testID="day-check" size={14} color={colors.success} /> : null}
           </View>
           <ZoneChip zone={zone} />

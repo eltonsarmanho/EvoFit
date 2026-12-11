@@ -62,6 +62,41 @@ describe('BRAND-02, BRAND-03: Exo 2 for titles and Inter for the text (section 7
   });
 });
 
+describe('BRAND-06: primary is a fill, link is the foreground', () => {
+  // The dark `primary` is 2,9:1 on a card, so a border, a dot, an icon, a text or a bar on a card uses `link`. `primary`
+  // stays for fills, buttons, the selected segment and the spinners, which sit on the plain background (3,4:1).
+  // A spinner of the multi-line kind has the color on a line of its own.
+  const allowed = [/backgroundColor/, /ActivityIndicator/, /tintColor/, /trackColor/, /^\s*color=\{colors\.primary\}$/];
+  const byFile: Record<string, RegExp> = {
+    'choice.tsx': /borderColor: checked \? colors\.primary/,
+    'segmented-control.tsx': /borderColor: selected \? colors\.primary/,
+  };
+
+  it('every `colors.primary` in src is one of those uses', () => {
+    const offenders = sources(path.join(__dirname, '../../src'), ['.tsx']).flatMap((file) =>
+      readFileSync(file, 'utf8')
+        .split('\n')
+        .filter((line) => line.includes('colors.primary'))
+        .filter((line) => !allowed.some((rule) => rule.test(line)) && !byFile[path.basename(file)]?.test(line))
+        .map((line) => `${path.basename(file)}: ${line.trim()}`),
+    );
+    expect(offenders).toEqual([]);
+  });
+
+  it.each(['dark', 'light'] as const)('the %s theme has a `link` that reads on a card (3:1 for marks, 4.5:1 for text on the surface)', (theme) => {
+    const luminance = (hex: string) => {
+      const [r, g, b] = [1, 3, 5].map((at) => {
+        const channel = parseInt(hex.slice(at, at + 2), 16) / 255;
+        return channel <= 0.03928 ? channel / 12.92 : ((channel + 0.055) / 1.055) ** 2.4;
+      });
+      return 0.2126 * r + 0.7152 * g + 0.0722 * b;
+    };
+    const ratio = (a: string, b: string) => (Math.max(luminance(a), luminance(b)) + 0.05) / (Math.min(luminance(a), luminance(b)) + 0.05);
+    expect(ratio(palette[theme].link, palette[theme].surface)).toBeGreaterThanOrEqual(4.5);
+    expect(ratio(palette[theme].link, palette[theme].surfaceMuted)).toBeGreaterThanOrEqual(3);
+  });
+});
+
 describe('BRAND-04: the logo follows the theme', () => {
   let spy: jest.SpyInstance | undefined;
   afterEach(() => spy?.mockRestore());
@@ -77,6 +112,31 @@ describe('BRAND-04: the logo follows the theme', () => {
 
     expect(screen.getByLabelText('EvoFit').props.accessibilityRole).toBe('image');
     expect(ReactNative.StyleSheet.flatten(screen.getByLabelText('EvoFit').props.style)).toMatchObject({ width: 112, height: 24 });
+  });
+
+  it('uses the file of the variant and the theme', async () => {
+    const name = () => JSON.stringify(source());
+    for (const [variant, theme, file] of [
+      ['wordmark', 'dark', 'evofit-logo-dark.png'],
+      ['wordmark', 'light', 'evofit-logo-light.png'],
+      ['nexus', 'dark', 'evofit-nexus-dark.png'],
+      ['nexus', 'light', 'evofit-nexus-light.png'],
+    ] as const) {
+      scheme(theme);
+      const view = await render(<AppLogo variant={variant} />);
+      expect(name()).toContain(file);
+      await view.unmount();
+    }
+  });
+
+  it('the wordmark is left aligned and the nexus is centered', async () => {
+    scheme('dark');
+    const view = await render(<AppLogo />);
+    expect(screen.getByLabelText('EvoFit').props.contentPosition).toEqual({ top: '50%', left: 0 });
+    await view.unmount();
+
+    await render(<AppLogo variant="nexus" />);
+    expect(screen.getByLabelText('EvoFit').props.contentPosition).toEqual({ top: '50%', left: '50%' });
   });
 
   it('shows another file in the dark and in the light theme, for both variants', async () => {

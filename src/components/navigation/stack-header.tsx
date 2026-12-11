@@ -30,6 +30,7 @@ export function StackHeader({ title, parent, backTitle }: StackHeaderProps) {
       headerTintColor: colors.link,
       headerStyle: { backgroundColor: colors.surface },
       headerTitleStyle: { color: colors.text, fontFamily: typography.heading.fontFamily },
+      headerBackTitleStyle: { fontFamily: typography.body.fontFamily },
       // Edge swipe only: the workout pager uses horizontal swipes on the rest of the screen (NAV-21).
       fullScreenGestureEnabled: false,
       headerLeft: ({ canGoBack }: { canGoBack?: boolean }) => (canGoBack ? null : <UpButton parent={parent} />),
@@ -50,8 +51,8 @@ function UpButton({ parent }: { parent: Href }) {
       accessibilityLabel="Voltar"
       onPress={() => router.replace(parent)}
       style={[styles.target, { gap: spacing.xs }]}>
-      <Icon color={colors.primary} />
-      {ios ? <Text style={[typography.body, { color: colors.primary }]}>Voltar</Text> : null}
+      <Icon color={colors.link} />
+      {ios ? <Text style={[typography.body, { color: colors.link }]}>Voltar</Text> : null}
     </Pressable>
   );
 }

@@ -88,7 +88,7 @@ export function StackedBars({ columns, formatValue, unit, axisCaption, selectedI
                 maxFontSizeMultiplier={MAX_FONT_SCALE}
                 style={[
                   typography.caption,
-                  { color: colors.textMuted, position: 'absolute', right: 0, top: y(tick) - (typography.caption.fontSize * fontScale) / 2 - 2 },
+                  { color: colors.textMuted, position: 'absolute', right: 0, top: y(tick) - (typography.caption.lineHeight * fontScale) / 2 },
                 ]}
               >
                 {formatValue(tick)}

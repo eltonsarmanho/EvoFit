@@ -12,6 +12,7 @@ describe('BRAND-05: icon and splash', () => {
   it('the splash is the logo on the background of each theme', () => {
     expect(splash.backgroundColor).toBe(palette.light.background);
     expect(splash.dark.backgroundColor).toBe(palette.dark.background);
+    expect(splash.imageWidth).toBe(180);
     expect(splash.image).toBe('./assets/images/splash-icon-light.png');
     expect(splash.dark.image).toBe('./assets/images/splash-icon.png');
   });

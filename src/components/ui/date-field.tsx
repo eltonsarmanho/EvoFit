@@ -32,7 +32,7 @@ export function DateField({
   const picker = {
     value: toDate(value),
     maximumDate: new Date(),
-    accentColor: colors.primary,
+    accentColor: colors.link,
     onValueChange: (_event: unknown, date: Date) => {
       setOpen(false);
       onChange(localIsoDate(date));

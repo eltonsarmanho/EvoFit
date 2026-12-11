@@ -88,7 +88,7 @@ describe('content (AUTH-01, AUTH-44)', () => {
   it('shows the logo, the E-mail and Senha fields, the Entrar button and the help text', async () => {
     await render(<LoginForm />);
 
-    expect(screen.getByLabelText('EvoFit')).toBeTruthy();
+    expect(JSON.stringify(screen.getByLabelText('EvoFit').props.source)).toContain('evofit-nexus-');
     expect(emailInput()).toBeTruthy();
     expect(passwordInput()).toBeTruthy();
     expect(screen.getByRole('button', { name: 'Entrar' })).toBeTruthy();

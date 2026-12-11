@@ -41,7 +41,7 @@ export function PyramidSets({ loads, checked, previous, onLoadChange, onToggle }
                 {
                   color: colors.text,
                   backgroundColor: colors.surface,
-                  borderColor: bad ? colors.danger : open ? colors.primary : colors.borderStrong,
+                  borderColor: bad ? colors.danger : open ? colors.link : colors.borderStrong,
                   borderWidth: open && !bad ? 2 : 1,
                   borderRadius: radius.md,
                   paddingHorizontal: spacing.md,

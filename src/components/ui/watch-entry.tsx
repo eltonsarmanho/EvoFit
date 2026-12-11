@@ -17,7 +17,7 @@ export function WatchEntry({ title, line, onPress }: { title: string; line: stri
         styles.card,
         { backgroundColor: colors.surface, borderColor: colors.border, borderRadius: radius.lg, padding: spacing.lg, gap: spacing.md },
       ]}>
-      <Watch size={24} color={colors.primary} />
+      <Watch size={24} color={colors.link} />
       <View style={styles.text}>
         <Text style={[typography.body, styles.title, { color: colors.text }]}>{title}</Text>
         <Text style={[typography.caption, { color: colors.textMuted }]}>{line}</Text>

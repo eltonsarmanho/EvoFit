@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { View, Text, type LayoutChangeEvent } from 'react-native';
 import Svg, { Circle, G, Line, Polyline, Text as SvgText } from 'react-native-svg';
 
-import type { ThemeColors } from '@/theme/tokens';
+import { fonts, type ThemeColors } from '@/theme/tokens';
 import { useFontScale } from '@/theme/use-font-scale';
 import { useTheme } from '@/theme/use-theme';
 
@@ -87,23 +87,23 @@ export function LineChart({
     >
       <Svg width={width} height={height}>
         {unit ? (
-          <SvgText testID="y-unit" x={0} y={labelSize} fontSize={labelSize} fill={colors.textMuted} textAnchor="start">
+          <SvgText testID="y-unit" x={0} y={labelSize} fontSize={labelSize} fontFamily={fonts.textMedium} fill={colors.textMuted} textAnchor="start">
             {unit}
           </SvgText>
         ) : null}
         {axis.ticks.map((tick) => (
           <G key={`tick-${tick}`}>
             <Line x1={left} x2={right} y1={y(tick)} y2={y(tick)} stroke={colors.border} strokeWidth={1} />
-            <SvgText testID="y-label" x={left - 6} y={y(tick) + labelSize / 3} fontSize={labelSize} fill={colors.textMuted} textAnchor="end">
+            <SvgText testID="y-label" x={left - 6} y={y(tick) + labelSize / 3} fontSize={labelSize} fontFamily={fonts.textMedium} fill={colors.textMuted} textAnchor="end">
               {formatValue(tick)}
             </SvgText>
           </G>
         ))}
-        <SvgText testID="x-label" x={left} y={height - 8} fontSize={labelSize} fill={colors.textMuted} textAnchor="start">
+        <SvgText testID="x-label" x={left} y={height - 8} fontSize={labelSize} fontFamily={fonts.textMedium} fill={colors.textMuted} textAnchor="start">
           {formatDate(first)}
         </SvgText>
         {lastDay !== firstDay && (
-          <SvgText testID="x-label" x={right} y={height - 8} fontSize={labelSize} fill={colors.textMuted} textAnchor="end">
+          <SvgText testID="x-label" x={right} y={height - 8} fontSize={labelSize} fontFamily={fonts.textMedium} fill={colors.textMuted} textAnchor="end">
             {formatDate(last)}
           </SvgText>
         )}

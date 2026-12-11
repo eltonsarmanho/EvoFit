@@ -27,7 +27,7 @@ const TEXT = [
 ];
 // `primary` is a fill and a spinner on the plain screen (design system 6.3: 2,9:1 on `surface` in the dark theme, so it
 // is never the only sign there). Marks that sit on a card use `link`.
-const MARKS = on(['borderStrong', 'link', 'primaryAccent', 'zone0', 'zone1', 'zone2', 'zone3', 'zone4', 'zone5'], SURFACES);
+const MARKS = [...on(['borderStrong', 'link', 'primaryAccent', 'zone0', 'zone1', 'zone2', 'zone3', 'zone4', 'zone5'], SURFACES), ...on(['link'], ['surfaceMuted'])];
 
 describe.each(['light', 'dark'] as const)('HARD-08: contrast in the %s theme', (theme) => {
   const colors = palette[theme];

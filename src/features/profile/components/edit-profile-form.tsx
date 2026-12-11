@@ -113,7 +113,7 @@ export function EditProfileForm({ profile, onSaved, onCancel, onBusyChange }: Ed
               onPress={() => set('gender')(id)}
               style={[styles.option, { gap: spacing.sm }]}>
               {/* The mark, not only the weight of the text, tells which one is chosen. */}
-              <View style={[styles.mark, { borderColor: checked ? colors.primary : colors.textMuted }]}>
+              <View style={[styles.mark, { borderColor: checked ? colors.link : colors.textMuted }]}>
                 {checked ? <Check size={16} color={colors.link} /> : null}
               </View>
               <Text style={[typography.body, styles.fill, { color: colors.text }]}>{label}</Text>
