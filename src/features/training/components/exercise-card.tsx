@@ -134,6 +134,7 @@ export function ExerciseCard({ exercise, onUnmarked, active = true }: ExerciseCa
         checked={draft.checked}
         previous={prefillLoads(exercise.last_session_weight, exercise)}
         onLoadChange={(index, text) => void draft.setLoad(index, text)}
+        onLoadAllChange={(text) => void draft.setAllLoads(text)}
         onToggle={toggle}
       />
 

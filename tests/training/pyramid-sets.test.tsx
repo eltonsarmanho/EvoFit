@@ -14,6 +14,7 @@ const props = {
   checked: [false, false, false, false],
   previous: ['15', '', '30', '35'],
   onLoadChange: jest.fn(),
+  onLoadAllChange: jest.fn(),
   onToggle: jest.fn(),
 };
 const flat = (node: { props: { style?: unknown } }) => StyleSheet.flatten(node.props.style as object) as Record<string, unknown>;
@@ -194,12 +195,11 @@ describe('large text and tokens', () => {
   });
 });
 
-describe('SETLAY-10: the others keep the table', () => {
-  it('an exercise that is not a pyramid still shows the column header and "Carga da série"', async () => {
+describe('SETLAY-10, SINGLE-01: only a pyramid has a field per repetition', () => {
+  it('an exercise that is not a pyramid has one load field and no "Carga da repetição"', async () => {
     await render(<SetTable {...props} exercise={{ planned_sets: 3, planned_reps: '10 a 12' }} loads={['20', '20', '20']} checked={[false, false, false]} previous={['', '', '']} />);
 
-    expect(screen.getAllByLabelText(/^Carga da série/)).toHaveLength(3);
+    expect(screen.getAllByLabelText('Carga (kg)')).toHaveLength(1);
     expect(screen.queryByLabelText(/^Carga da repetição/)).toBeNull();
-    expect(screen.getByText('Anterior', { includeHiddenElements: true })).toBeTruthy();
   });
 });

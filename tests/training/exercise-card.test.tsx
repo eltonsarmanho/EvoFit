@@ -130,13 +130,24 @@ describe('TRAIN-04: what the card shows', () => {
 });
 
 describe('TRAIN-05: entries and checks', () => {
-  it('SETROW-01: without a pyramid there is one load entry and one check per planned set', async () => {
+  it('SINGLE-01: without a pyramid there is one load entry and one check per planned set', async () => {
     await render(<ExerciseCard exercise={exercise} />);
 
-    expect(screen.getByLabelText('Carga da série 1 (kg)')).toBeTruthy();
-    expect(screen.getByLabelText('Carga da série 2 (kg)')).toBeTruthy();
-    expect(screen.getByLabelText('Carga da série 3 (kg)')).toBeTruthy();
+    expect(screen.getAllByLabelText('Carga (kg)')).toHaveLength(1);
+    expect(screen.queryByLabelText(/^Carga da série/)).toBeNull();
     expect(screen.getAllByRole('checkbox')).toHaveLength(3);
+  });
+
+  it('SINGLE-03: typing and the − and + buttons reach setAllLoads, never setLoad', async () => {
+    draft({ loads: ['40', '40', '40'] });
+    await render(<ExerciseCard exercise={exercise} />);
+
+    await fireEvent.changeText(screen.getByLabelText('Carga (kg)'), '42');
+    await fireEvent.press(screen.getByRole('button', { name: 'Aumentar carga em 2,5 kg' }));
+    await fireEvent.press(screen.getByRole('button', { name: 'Diminuir carga em 2,5 kg' }));
+
+    expect(actions.setAllLoads.mock.calls).toEqual([['42'], ['42,5'], ['37,5']]);
+    expect(actions.setLoad).not.toHaveBeenCalled();
   });
 
   it('with a pyramid: one load entry per set and one check per value', async () => {
@@ -150,7 +161,7 @@ describe('TRAIN-05: entries and checks', () => {
     expect(screen.getAllByRole('checkbox')).toHaveLength(3);
   });
 
-  it('SETROW-02, SETROW-03: typing reaches setLoad with the entry index and there are no + and - buttons', async () => {
+  it('SETROW-03: a pyramid types into one entry by index and has no + and - buttons', async () => {
     draft({ loads: ['10', '20', '30'] });
     await render(<ExerciseCard exercise={pyramid} />);
 
@@ -179,8 +190,15 @@ describe('TRAIN-05: entries and checks', () => {
 });
 
 describe('SETROW-08: Anterior in the card', () => {
-  it('shows the load of the last session in every set, split by set when it has one per set', async () => {
+  it('SINGLE-01: shows the load of the last session once, and all of them in order when they differ', async () => {
     await render(<ExerciseCard exercise={{ ...exercise, last_session_weight: '30-32.5-35kg' }} />);
+
+    expect(screen.getByLabelText('Anterior: 30-32,5-35 kg')).toBeTruthy();
+  });
+
+  it('SETROW-08: a pyramid shows the load of the last session beside each field', async () => {
+    draft({ loads: ['10', '20', '30'] });
+    await render(<ExerciseCard exercise={{ ...pyramid, last_session_weight: '30-32.5-35kg' }} />);
 
     expect(screen.getByLabelText('Anterior: 30 kg')).toBeTruthy();
     expect(screen.getByLabelText('Anterior: 32,5 kg')).toBeTruthy();
@@ -189,17 +207,17 @@ describe('SETROW-08: Anterior in the card', () => {
 
   it('repeats a single load and shows a dash for an exercise never done', async () => {
     const view = await render(<ExerciseCard exercise={exercise} />);
-    expect(screen.getAllByLabelText('Anterior: 37,5 kg')).toHaveLength(3);
+    expect(screen.getAllByLabelText('Anterior: 37,5 kg')).toHaveLength(1);
 
     await view.rerender(<ExerciseCard exercise={{ ...exercise, last_session_weight: null, last_session_date: null }} />);
 
-    expect(screen.getAllByLabelText('Anterior: sem registro')).toHaveLength(3);
+    expect(screen.getAllByLabelText('Anterior: sem registro')).toHaveLength(1);
   });
 
   it('shows a dash when the count of the last session does not match the sets', async () => {
     await render(<ExerciseCard exercise={{ ...exercise, last_session_weight: '30-32.5kg' }} />);
 
-    expect(screen.getAllByLabelText('Anterior: sem registro')).toHaveLength(3);
+    expect(screen.getAllByLabelText('Anterior: sem registro')).toHaveLength(1);
   });
 });
 
@@ -290,7 +308,7 @@ describe('TRAIN-08, TRAIN-12: concluding', () => {
 
     const button = screen.getByRole('button', { name: 'Concluir exercício' });
     expect(button.props.accessibilityState).toMatchObject({ disabled: true });
-    expect(screen.getByText('Série 1: informe uma carga válida (0 a 999 kg).')).toBeTruthy();
+    expect(screen.getByText('Carga: informe uma carga válida (0 a 999 kg).')).toBeTruthy();
     await fireEvent.press(button);
 
     expect(actions.conclude).not.toHaveBeenCalled();
@@ -536,7 +554,7 @@ describe('VID-02, VID-04, VID-11: the video inside the card', () => {
     await fireEvent.press(screen.getByRole('button', { name: 'Ver vídeo' }));
 
     const video = position((props) => props.testID === 'youtube-player');
-    const load = position((props) => props.accessibilityLabel === 'Carga da série 1 (kg)');
+    const load = position((props) => props.accessibilityLabel === 'Carga (kg)');
     expect(video).toBeGreaterThanOrEqual(0);
     expect(load).toBeGreaterThanOrEqual(0);
     expect(video).toBeLessThan(load);
@@ -546,7 +564,7 @@ describe('VID-02, VID-04, VID-11: the video inside the card', () => {
     await render(<ExerciseCard exercise={withVideo} />);
 
     const button = position((props) => props.accessibilityLabel === 'Ver vídeo');
-    const load = position((props) => props.accessibilityLabel === 'Carga da série 1 (kg)');
+    const load = position((props) => props.accessibilityLabel === 'Carga (kg)');
     expect(button).toBeGreaterThanOrEqual(0);
     expect(button).toBeLessThan(load);
   });
@@ -554,13 +572,13 @@ describe('VID-02, VID-04, VID-11: the video inside the card', () => {
   it('VID-11: opening and closing the video keeps the loads and the checked sets as they were', async () => {
     draft({ loads: ['42,5'], checked: [true, false, false] });
     await render(<ExerciseCard exercise={withVideo} />);
-    const loadBefore = screen.getByLabelText('Carga da série 1 (kg)').props.value;
+    const loadBefore = screen.getByLabelText('Carga (kg)').props.value;
     const checksBefore = screen.getAllByRole('checkbox').map((box) => box.props.accessibilityState?.checked);
 
     await fireEvent.press(screen.getByRole('button', { name: 'Ver vídeo' }));
     await fireEvent.press(screen.getByRole('button', { name: 'Fechar vídeo' }));
 
-    expect(screen.getByLabelText('Carga da série 1 (kg)').props.value).toBe(loadBefore);
+    expect(screen.getByLabelText('Carga (kg)').props.value).toBe(loadBefore);
     expect(loadBefore).toBe('42,5');
     expect(screen.getAllByRole('checkbox').map((box) => box.props.accessibilityState?.checked)).toEqual(checksBefore);
     expect(actions.setLoad).not.toHaveBeenCalled();

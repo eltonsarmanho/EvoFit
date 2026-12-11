@@ -7,182 +7,261 @@ import { palette } from '@/theme/tokens';
 const single = { planned_sets: 3, planned_reps: '12' };
 const props = {
   exercise: single,
-  loads: ['32.5', '32.5', '32.5'],
+  loads: ['32,5', '32,5', '32,5'],
   checked: [false, false, false],
   previous: ['30', '30', '30'],
   onLoadChange: jest.fn(),
+  onLoadAllChange: jest.fn(),
   onToggle: jest.fn(),
 };
 const style = (node: { props: { style?: unknown } }) => StyleSheet.flatten(node.props.style as object) as Record<string, unknown>;
+const field = () => screen.getByLabelText('Carga (kg)');
+const less = () => screen.getByRole('button', { name: 'Diminuir carga em 2,5 kg' });
+const more = () => screen.getByRole('button', { name: 'Aumentar carga em 2,5 kg' });
 
 beforeEach(() => jest.clearAllMocks());
+afterEach(() => {
+  (globalThis as { testFontScale?: number }).testFontScale = undefined;
+});
 
-describe('SETROW-01, SETLAY-01: the header and one row per set', () => {
-  it('shows the four column names (no Reps) and one row of cells per set', async () => {
+describe('SINGLE-01: one load, then the numbers', () => {
+  it('shows the label, "Anterior", one field between − and +, the line and one button per set', async () => {
     await render(<SetTable {...props} />);
 
-    expect(screen.queryByText('Reps', { includeHiddenElements: true })).toBeNull();
-    ['Série', 'Anterior', 'KG'].forEach((name) => expect(screen.getByText(name, { includeHiddenElements: true })).toBeTruthy());
-    expect(screen.getAllByRole('checkbox')).toHaveLength(3);
-    expect(screen.getAllByLabelText(/^Carga da série/)).toHaveLength(3);
-    expect(screen.getAllByLabelText('Anterior: 30 kg')).toHaveLength(3);
-  });
-});
-
-describe('SETROW-03: typing', () => {
-  it('reports the index and the text of the entry that changed', async () => {
-    await render(<SetTable {...props} />);
-
-    await fireEvent.changeText(screen.getByLabelText('Carga da série 2 (kg)'), '35');
-
-    expect(props.onLoadChange).toHaveBeenCalledTimes(1);
-    expect(props.onLoadChange).toHaveBeenCalledWith(1, '35');
-  });
-
-  it('opens the decimal keyboard', async () => {
-    await render(<SetTable {...props} />);
-
-    expect(screen.getByLabelText('Carga da série 1 (kg)').props.keyboardType).toBe('decimal-pad');
-  });
-});
-
-describe('SETROW-04: an invalid load', () => {
-  it('says which set and highlights only that field', async () => {
-    await render(<SetTable {...props} loads={['32.5', '1000', 'abc']} />);
-
-    expect(screen.getByText('Série 2: informe uma carga válida (0 a 999 kg).')).toBeTruthy();
-    expect(screen.getByText('Série 3: informe uma carga válida (0 a 999 kg).')).toBeTruthy();
-    expect(style(screen.getByLabelText('Carga da série 2 (kg)')).borderColor).toBe(palette.light.danger);
-    expect(style(screen.getByLabelText('Carga da série 1 (kg)')).borderColor).toBe(palette.light.borderStrong);
-  });
-
-  it('shows no message while every load is valid, empty included', async () => {
-    await render(<SetTable {...props} loads={['', '42,5', '40']} />);
-
-    expect(screen.queryByText(/informe uma carga válida/)).toBeNull();
-  });
-});
-
-describe('SETROW-05: the hint of an empty entry', () => {
-  it('shows the load above, and "Corpo" in the first row or when nothing is typed above', async () => {
-    await render(<SetTable {...props} loads={['', '', '']} />);
-
-    expect(screen.getByLabelText('Carga da série 1 (kg)').props.placeholder).toBe('Corpo');
-    expect(screen.getByLabelText('Carga da série 3 (kg)').props.placeholder).toBe('Corpo');
-  });
-
-  it('the hint is the nearest typed load, not the first one', async () => {
-    await render(<SetTable {...props} loads={['40', '45', '', '']} />);
-
-    expect(screen.getByLabelText('Carga da série 3 (kg)').props.placeholder).toBe('45');
-    expect(screen.getByLabelText('Carga da série 4 (kg)').props.placeholder).toBe('45');
-  });
-
-  it('an empty set shows the nearest load typed above it', async () => {
-    await render(<SetTable {...props} loads={['40', '', '']} />);
-
-    expect(screen.getByLabelText('Carga da série 2 (kg)').props.placeholder).toBe('40');
-    expect(screen.getByLabelText('Carga da série 3 (kg)').props.placeholder).toBe('40');
-  });
-});
-
-describe('SETROW-08: Anterior', () => {
-  it('writes the load with a comma, "—" and a spoken "sem registro" where there is none', async () => {
-    await render(<SetTable {...props} previous={['37.5', '', '30']} />);
-
-    expect(screen.getByText('37,5 kg')).toBeTruthy();
-    expect(screen.getByLabelText('Anterior: sem registro').props.children).toBe('—');
-    expect(screen.getByLabelText('Anterior: 30 kg')).toBeTruthy();
-  });
-});
-
-describe('SETLAY-01: no Reps column', () => {
-  it.each([['12'], ['10 a 12'], [null]])('writes no repetitions in a row, whatever the prescription (%p)', async (reps) => {
-    await render(<SetTable {...props} exercise={{ planned_sets: 3, planned_reps: reps }} />);
-
-    expect(screen.queryByLabelText(/^Repetições/)).toBeNull();
-    expect(screen.queryByText('—', { exact: true })).toBeNull(); // "Anterior" has a value, so no dash is left over
-  });
-});
-
-describe('SETROW-10, SETROW-11: the tick and the look of a row', () => {
-  it('a tap on the tick reports the set', async () => {
-    await render(<SetTable {...props} />);
-
-    await fireEvent.press(screen.getByRole('checkbox', { name: 'Série 3' }));
-
-    expect(props.onToggle).toHaveBeenCalledWith(2);
-  });
-
-  it('a ticked row has the success border and the first set not ticked has the highlighted border', async () => {
-    await render(<SetTable {...props} checked={[true, false, false]} />);
-    const row = (index: number) => style(screen.getByTestId(`set-row-${index - 1}`));
-
-    expect(row(1).borderColor).toBe(palette.light.success);
-    expect(row(2)).toMatchObject({ borderColor: palette.light.primary, borderWidth: 2 });
-    expect(row(3).borderColor).toBe(palette.light.border);
-  });
-
-  it('nothing is highlighted once every set is ticked', async () => {
-    await render(<SetTable {...props} checked={[true, true, true]} />);
-
-    expect(style(screen.getByTestId('set-row-2')).borderWidth).toBe(1);
-  });
-});
-
-describe('SETROW-13: large text', () => {
-  afterEach(() => {
-    (globalThis as { testFontScale?: number }).testFontScale = undefined;
-  });
-
-  it('stacks every set in a block with the column names written out', async () => {
-    (globalThis as { testFontScale?: number }).testFontScale = 2;
-    await render(<SetTable {...props} previous={['30', '', '']} />);
-
-    expect(screen.getByText('Série 1')).toBeTruthy();
+    expect(screen.getByText('Carga (kg)')).toBeTruthy();
     expect(screen.getByText('Anterior: 30 kg')).toBeTruthy();
-    expect(screen.getAllByText('Anterior: sem registro')).toHaveLength(2);
-    expect(screen.queryByText(/^Reps/, { includeHiddenElements: true })).toBeNull();
-    expect(screen.getAllByText('KG')).toHaveLength(3);
-    expect(screen.queryByText('Série', { exact: true, includeHiddenElements: true })).toBeNull();
-    expect(screen.getAllByRole('checkbox')).toHaveLength(3);
+    expect(screen.getAllByLabelText('Carga (kg)')).toHaveLength(1);
+    expect(less()).toBeTruthy();
+    expect(more()).toBeTruthy();
+    expect(screen.getByText('Vale para todas as séries. Vazio é peso corporal.')).toBeTruthy();
+    expect(screen.getAllByRole('checkbox').map((node) => node.props.accessibilityLabel)).toEqual(['Série 1', 'Série 2', 'Série 3']);
   });
 
-  it('stacks from the large-text boundary (1.5) and not below it', async () => {
-    (globalThis as { testFontScale?: number }).testFontScale = 1.49;
-    const view = await render(<SetTable {...props} />);
-    expect(screen.queryByText('Série 1')).toBeNull();
-    expect(screen.getByText('KG', { includeHiddenElements: true })).toBeTruthy(); // the header is still there
+  it('has no table, header or field per set', async () => {
+    await render(<SetTable {...props} />);
 
-    (globalThis as { testFontScale?: number }).testFontScale = 1.5;
-    await view.rerender(<SetTable {...props} previous={['30', '30', '30']} />);
+    expect(screen.queryByLabelText(/^Carga da série/)).toBeNull();
+    expect(screen.queryByText('KG', { includeHiddenElements: true })).toBeNull();
+    expect(screen.queryByText('Série', { exact: true, includeHiddenElements: true })).toBeNull();
+    expect(screen.queryByText(/^Reps/, { includeHiddenElements: true })).toBeNull();
+    expect(screen.queryByTestId('set-row-0')).toBeNull();
+  });
 
-    expect(screen.getByText('Série 1')).toBeTruthy();
+  it('writes "Anterior" with a comma, "—" and a spoken "sem registro" where there is none', async () => {
+    await render(<SetTable {...props} previous={['17.5', '17.5', '17.5']} />);
+    expect(screen.getByText('Anterior: 17,5 kg')).toBeTruthy();
+
+    await render(<SetTable {...props} previous={['', '', '']} />);
+    expect(screen.getByLabelText('Anterior: sem registro').props.children).toBe('Anterior: —');
+  });
+
+  it('writes the previous loads in order when they differ', async () => {
+    await render(<SetTable {...props} previous={['10', '20', '30']} />);
+
+    expect(screen.getByText('Anterior: 10-20-30 kg')).toBeTruthy();
+  });
+
+  it('centers the label and "Anterior" above the field', async () => {
+    await render(<SetTable {...props} />);
+
+    const block = screen.getByText('Carga (kg)').parent as unknown as { props: { style?: unknown }; children: { props: { children?: unknown } }[] };
+    expect(style(block)).toMatchObject({ alignItems: 'center' });
+    expect(block.children.map((child) => child.props.children)).toEqual(['Carga (kg)', 'Anterior: 30 kg']);
+  });
+
+  it('puts − before the field and + after it, on one row', async () => {
+    await render(<SetTable {...props} />);
+
+    const row = field().parent as unknown as { props: { style?: unknown }; children: { props: { accessibilityLabel?: string } }[] };
+    expect(style(row)).toMatchObject({ flexDirection: 'row' });
+    expect(row.children.map((child) => child.props.accessibilityLabel)).toEqual(['Diminuir carga em 2,5 kg', 'Carga (kg)', 'Aumentar carga em 2,5 kg']);
   });
 });
 
-describe('SETROW-01: one set', () => {
-  it('shows a single row, whose empty entry has no load above it', async () => {
+describe('SINGLE-02: the numbered buttons', () => {
+  it('lists the hint and centers a wrapping row', async () => {
+    await render(<SetTable {...props} />);
+
+    expect(screen.getByText('Toque no número ao terminar a série')).toBeTruthy();
+    expect(style(screen.getByTestId('set-numbers'))).toMatchObject({ flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'center' });
+  });
+
+  it('a tap on the number reports the set', async () => {
+    await render(<SetTable {...props} />);
+
+    await fireEvent.press(screen.getByRole('checkbox', { name: 'Série 2' }));
+
+    expect(props.onToggle).toHaveBeenCalledWith(1);
+  });
+
+  it('a concluded set is a success button that keeps its number and carries the tick', async () => {
+    await render(<SetTable {...props} checked={[true, false, false]} />);
+
+    const done = screen.getByRole('checkbox', { name: 'Série 1' });
+    expect(done.props.accessibilityState).toMatchObject({ checked: true });
+    expect(style(done).backgroundColor).toBe(palette.light.success);
+    expect(screen.getByText('1')).toBeTruthy();
+    expect(screen.getByRole('checkbox', { name: 'Série 2' }).props.accessibilityState).toMatchObject({ checked: false });
+  });
+
+  it('shows one button for an exercise of one set', async () => {
     await render(<SetTable {...props} exercise={{ planned_sets: 1, planned_reps: '12' }} loads={['']} checked={[false]} previous={['']} />);
 
     expect(screen.getAllByRole('checkbox')).toHaveLength(1);
-    expect(screen.getByLabelText('Carga da série 1 (kg)').props.placeholder).toBe('Corpo');
-    expect(screen.getByLabelText('Anterior: sem registro').props.children).toBe('—');
   });
 });
 
-describe('SETROW-14: touch and speech', () => {
-  it('gives the field and the tick at least the minimum touch size', async () => {
+describe('SINGLE-03: typing', () => {
+  it('reports the text for every set', async () => {
     await render(<SetTable {...props} />);
 
-    expect(style(screen.getByLabelText('Carga da série 1 (kg)')).minHeight).toBeGreaterThanOrEqual(44);
-    expect(style(screen.getByRole('checkbox', { name: 'Série 1' })).minHeight).toBeGreaterThanOrEqual(44);
+    await fireEvent.changeText(field(), '40');
+
+    expect(props.onLoadAllChange).toHaveBeenCalledWith('40');
+    expect(props.onLoadChange).not.toHaveBeenCalled();
   });
 
-  it('tells what an empty field means', async () => {
+  it('shows the load of the first set and opens the decimal keyboard', async () => {
+    await render(<SetTable {...props} loads={['25', '30', '30']} />);
+
+    expect(field().props.value).toBe('25');
+    expect(field().props.keyboardType).toBe('decimal-pad');
+  });
+});
+
+describe('SINGLE-04: − and +', () => {
+  it('+ adds 2,5 kg and writes it with a comma', async () => {
+    await render(<SetTable {...props} loads={['17,5', '17,5', '17,5']} />);
+
+    await fireEvent.press(more());
+
+    expect(props.onLoadAllChange).toHaveBeenCalledWith('20');
+  });
+
+  it('− subtracts 2,5 kg', async () => {
     await render(<SetTable {...props} />);
 
-    expect(screen.getByLabelText('Carga da série 1 (kg)').props.accessibilityHint).toBe('Deixe vazio para peso corporal.');
-    expect(screen.getByLabelText('Carga da série 2 (kg)').props.accessibilityHint).toBe('Vazio vale a carga da série de cima.');
+    await fireEvent.press(less());
+
+    expect(props.onLoadAllChange).toHaveBeenCalledWith('30');
+  });
+
+  it('+ on an empty field starts from the previous load', async () => {
+    await render(<SetTable {...props} loads={['', '', '']} previous={['15', '15', '15']} />);
+
+    await fireEvent.press(more());
+
+    expect(props.onLoadAllChange).toHaveBeenCalledWith('17,5');
+  });
+
+  it('+ on an empty field without a previous load starts from 0', async () => {
+    await render(<SetTable {...props} loads={['', '', '']} previous={['', '', '']} />);
+
+    await fireEvent.press(more());
+
+    expect(props.onLoadAllChange).toHaveBeenCalledWith('2,5');
+  });
+
+  it('− stops at 0 and + at 999', async () => {
+    await render(<SetTable {...props} loads={['1']} checked={[false]} />);
+    await fireEvent.press(less());
+    expect(props.onLoadAllChange).toHaveBeenLastCalledWith('0');
+
+    await render(<SetTable {...props} loads={['998']} checked={[false]} />);
+    await fireEvent.press(more());
+    expect(props.onLoadAllChange).toHaveBeenLastCalledWith('999');
+  });
+});
+
+describe('SINGLE-05: when − and + are off', () => {
+  it('− is off for an empty field and for 0, + is on', async () => {
+    await render(<SetTable {...props} loads={['', '', '']} />);
+    expect(less().props.accessibilityState).toMatchObject({ disabled: true });
+    expect(more().props.accessibilityState).toMatchObject({ disabled: false });
+
+    await render(<SetTable {...props} loads={['0']} checked={[false]} />);
+    expect(less().props.accessibilityState).toMatchObject({ disabled: true });
+  });
+
+  it('+ is off at 999, − is on', async () => {
+    await render(<SetTable {...props} loads={['999']} checked={[false]} />);
+
+    expect(more().props.accessibilityState).toMatchObject({ disabled: true });
+    expect(less().props.accessibilityState).toMatchObject({ disabled: false });
+  });
+
+  it('both are off for an invalid text, and a tap changes nothing', async () => {
+    await render(<SetTable {...props} loads={['25a']} checked={[false]} />);
+
+    expect(less().props.accessibilityState).toMatchObject({ disabled: true });
+    expect(more().props.accessibilityState).toMatchObject({ disabled: true });
+    await fireEvent.press(more());
+    expect(props.onLoadAllChange).not.toHaveBeenCalled();
+  });
+
+  it('both are on for a valid load in the middle', async () => {
+    await render(<SetTable {...props} />);
+
+    expect(less().props.accessibilityState).toMatchObject({ disabled: false });
+    expect(more().props.accessibilityState).toMatchObject({ disabled: false });
+  });
+});
+
+describe('SINGLE-06: an invalid load', () => {
+  it('says so, highlights the field and shows no message while the load is valid', async () => {
+    await render(<SetTable {...props} loads={['25a', '25a', '25a']} />);
+
+    expect(screen.getByRole('alert').props.children).toBe('Carga: informe uma carga válida (0 a 999 kg).');
+    expect(style(field()).borderColor).toBe(palette.light.danger);
+  });
+
+  it('shows no message for a valid or empty load', async () => {
+    await render(<SetTable {...props} />);
+    expect(screen.queryByRole('alert')).toBeNull();
+
+    await render(<SetTable {...props} loads={['', '', '']} />);
+    expect(screen.queryByRole('alert')).toBeNull();
+  });
+});
+
+describe('SINGLE-07: speech and the empty field', () => {
+  it('names the field, tells what it means, and shows "Corpo" when empty', async () => {
+    await render(<SetTable {...props} loads={['', '', '']} />);
+
+    expect(field().props.accessibilityHint).toBe('Vale para todas as séries. Deixe vazio para peso corporal.');
+    expect(field().props.placeholder).toBe('Corpo');
+  });
+
+  it('gives − and + at least 52 points of width and the minimum touch height', async () => {
+    await render(<SetTable {...props} />);
+
+    for (const button of [less(), more()]) {
+      expect(style(button).width).toBeGreaterThanOrEqual(52);
+      expect(style(button).minHeight).toBeGreaterThanOrEqual(44);
+    }
+    expect(style(field()).minHeight).toBeGreaterThanOrEqual(44);
+  });
+
+  it('highlights the field only while it is empty and a set is still open', async () => {
+    await render(<SetTable {...props} loads={['', '', '']} />);
+    expect(style(field())).toMatchObject({ borderColor: palette.light.primary, borderWidth: 2 });
+
+    await render(<SetTable {...props} />);
+    expect(style(field()).borderWidth).toBe(1);
+
+    await render(<SetTable {...props} loads={['', '', '']} checked={[true, true, true]} />);
+    expect(style(field()).borderWidth).toBe(1);
+  });
+});
+
+describe('SINGLE-10: large text', () => {
+  it('keeps the field between − and + on one row and wraps the numbers', async () => {
+    (globalThis as { testFontScale?: number }).testFontScale = 2;
+    await render(<SetTable {...props} exercise={{ planned_sets: 6, planned_reps: '12' }} loads={Array(6).fill('20')} checked={Array(6).fill(false)} previous={Array(6).fill('')} />);
+
+    const row = field().parent as unknown as { props: { style?: unknown } };
+    expect(style(row)).toMatchObject({ flexDirection: 'row' });
+    expect(style(screen.getByTestId('set-numbers'))).toMatchObject({ flexWrap: 'wrap', justifyContent: 'center' });
+    expect(screen.getAllByRole('checkbox')).toHaveLength(6);
   });
 });

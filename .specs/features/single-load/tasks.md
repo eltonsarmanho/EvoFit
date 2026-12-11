@@ -69,9 +69,9 @@ T1 → T2 → T3
 
 **Done when**:
 
-- [ ] Os requisitos da tarefa têm teste que confere o resultado da spec
-- [ ] A tabela e `SetCheck` saem com seus testes
-- [ ] Gate (full) verde e commit atômico, sem push
+- [x] Os requisitos da tarefa têm teste que confere o resultado da spec
+- [x] A tabela e `SetCheck` saem com seus testes
+- [x] Gate (full) verde e commit atômico, sem push
 
 **Tests**: unit, integration
 **Gate**: full

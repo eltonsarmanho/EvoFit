@@ -1,6 +1,6 @@
 import { StyleSheet, Text, TextInput, View } from 'react-native';
 
-import { SetNumber } from '@/features/training/components/set-number';
+import { SetNumbers } from '@/features/training/components/set-numbers';
 import type { SetTableProps } from '@/features/training/components/set-table';
 import { INVALID_LOAD_MESSAGE, loadText, validateLoad } from '@/features/training/domain/loads';
 import { minTouch } from '@/theme/tokens';
@@ -51,14 +51,7 @@ export function PyramidSets({ loads, checked, previous, onLoadChange, onToggle }
           </View>
         );
       })}
-      <View style={[styles.center, { gap: spacing.sm }]}>
-        <Text style={[typography.caption, { color: colors.textMuted, textAlign: 'center' }]}>Toque no número ao terminar a série</Text>
-        <View testID="pyramid-numbers" style={[styles.numbers, { gap: spacing.md }]}>
-          {loads.map((_, index) => (
-            <SetNumber key={index} index={index} checked={checked[index] ?? false} onToggle={() => onToggle(index)} />
-          ))}
-        </View>
-      </View>
+      <SetNumbers testID="pyramid-numbers" checked={checked} onToggle={onToggle} />
       {invalid.map((index) => (
         <Text key={index} accessibilityRole="alert" style={[typography.caption, { color: colors.danger }]}>
           {`Repetição ${index + 1}: ${INVALID_LOAD_MESSAGE}`}
@@ -71,6 +64,4 @@ export function PyramidSets({ loads, checked, previous, onLoadChange, onToggle }
 const styles = StyleSheet.create({
   label: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'baseline', justifyContent: 'space-between' },
   input: { minHeight: minTouch, textAlign: 'left' },
-  center: { alignItems: 'center' },
-  numbers: { flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'center' },
 });
