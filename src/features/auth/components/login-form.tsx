@@ -1,9 +1,9 @@
-import { Image } from 'expo-image';
 import { Eye, EyeOff } from 'lucide-react-native';
 import { useEffect, useRef, useState } from 'react';
 import { AppState, KeyboardAvoidingView, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
+import { AppLogo } from '@/components/brand/app-logo';
 import { StatusMessage } from '@/components/ui/status-message';
 import { Button } from '@/components/ui/button';
 import { TextField, type TextFieldRef } from '@/components/ui/text-field';
@@ -39,12 +39,7 @@ export function LoginForm() {
         <ScrollView
           keyboardShouldPersistTaps="handled"
           contentContainerStyle={[styles.content, { padding: spacing.xl, gap: spacing.lg }]}>
-          <Image
-            source={require('@/../assets/images/logo.png')}
-            style={styles.logo}
-            contentFit="contain"
-            accessibilityLabel="Logo EvoFit"
-          />
+          <AppLogo variant="nexus" />
           <StatusMessage message={notice} tone="danger" />
           <TextField
             label="E-mail"
@@ -100,6 +95,5 @@ const styles = StyleSheet.create({
   eye: { minWidth: minTouch, minHeight: minTouch, alignItems: 'center', justifyContent: 'center' },
   fill: { flex: 1 },
   content: { flexGrow: 1, justifyContent: 'center' },
-  logo: { width: 96, height: 126, alignSelf: 'center' },
   help: { textAlign: 'center' },
 });
