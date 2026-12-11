@@ -91,13 +91,13 @@ O treino normal ("10 a 12", "12") usa uma tabela com uma linha por série, cada 
 
 | Requirement ID | Story | Phase | Status |
 | -------------- | ----- | ----- | ------ |
-| SINGLE-01 | P1: Treino normal com uma carga e séries embaixo | Specify | Pending |
-| SINGLE-02 | P1: Treino normal com uma carga e séries embaixo | Specify | Pending |
-| SINGLE-03 | P1: Treino normal com uma carga e séries embaixo | Specify | Pending |
-| SINGLE-04 | P1: Treino normal com uma carga e séries embaixo | Specify | Pending |
-| SINGLE-05 | P1: Treino normal com uma carga e séries embaixo | Specify | Pending |
-| SINGLE-06 | P1: Treino normal com uma carga e séries embaixo | Specify | Pending |
-| SINGLE-07 | P1: Treino normal com uma carga e séries embaixo | Specify | Pending |
-| SINGLE-08 | P1: Treino normal com uma carga e séries embaixo | Specify | Pending |
-| SINGLE-09 | P1: Treino normal com uma carga e séries embaixo | Specify | Pending |
-| SINGLE-10 | P1: Treino normal com uma carga e séries embaixo | Specify | Pending |
+| SINGLE-01 | P1: Treino normal com uma carga e séries embaixo | Specify | Implemented |
+| SINGLE-02 | P1: Treino normal com uma carga e séries embaixo | Specify | Implemented |
+| SINGLE-03 | P1: Treino normal com uma carga e séries embaixo | Specify | Implemented |
+| SINGLE-04 | P1: Treino normal com uma carga e séries embaixo | Specify | Implemented |
+| SINGLE-05 | P1: Treino normal com uma carga e séries embaixo | Specify | Implemented |
+| SINGLE-06 | P1: Treino normal com uma carga e séries embaixo | Specify | Implemented |
+| SINGLE-07 | P1: Treino normal com uma carga e séries embaixo | Specify | Implemented |
+| SINGLE-08 | P1: Treino normal com uma carga e séries embaixo | Specify | Implemented |
+| SINGLE-09 | P1: Treino normal com uma carga e séries embaixo | Specify | Implemented |
+| SINGLE-10 | P1: Treino normal com uma carga e séries embaixo | Specify | Implemented |

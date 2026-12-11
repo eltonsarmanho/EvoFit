@@ -85,8 +85,8 @@ T1 → T2 → T3
 
 **Done when**:
 
-- [ ] CLAUDE.md descreve o treino normal com uma carga
-- [ ] Gate (full) verde e commit atômico, sem push
+- [x] CLAUDE.md descreve o treino normal com uma carga
+- [x] Gate (full) verde e commit atômico, sem push
 
 **Tests**: none
 **Gate**: full
