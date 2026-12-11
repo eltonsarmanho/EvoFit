@@ -5,6 +5,7 @@ import { render, screen } from '@testing-library/react-native';
 import * as ReactNative from 'react-native';
 
 import { AppLogo } from '@/components/brand/app-logo';
+import { SetNumber } from '@/features/training/components/set-number';
 import { fontFiles } from '@/theme/fonts';
 import { fonts, palette, typography } from '@/theme/tokens';
 
@@ -94,6 +95,22 @@ describe('BRAND-06: primary is a fill, link is the foreground', () => {
     const ratio = (a: string, b: string) => (Math.max(luminance(a), luminance(b)) + 0.05) / (Math.min(luminance(a), luminance(b)) + 0.05);
     expect(ratio(palette[theme].link, palette[theme].surface)).toBeGreaterThanOrEqual(4.5);
     expect(ratio(palette[theme].link, palette[theme].surfaceMuted)).toBeGreaterThanOrEqual(3);
+  });
+});
+
+describe('BRAND-06: the text on the green is onSuccess', () => {
+  it('a concluded set number is dark on the dark theme green (white would be 1,9:1)', async () => {
+    const spy = jest.spyOn(ReactNative, 'useColorScheme').mockReturnValue('dark');
+    await render(<SetNumber index={0} checked onToggle={jest.fn()} />);
+
+    expect(ReactNative.StyleSheet.flatten(screen.getByText('1').props.style).color).toBe(palette.dark.onSuccess);
+    spy.mockRestore();
+  });
+
+  it('the week check mark on the green is onSuccess too', () => {
+    const source = readFileSync(path.join(__dirname, '../../src/features/home/components/week-card.tsx'), 'utf8');
+    expect(source).toContain('color={colors.onSuccess}');
+    expect(source).not.toContain('colors.onPrimary');
   });
 });
 
