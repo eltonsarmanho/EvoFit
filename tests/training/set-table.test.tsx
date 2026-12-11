@@ -121,6 +121,12 @@ describe('SINGLE-03: typing', () => {
     expect(props.onLoadChange).not.toHaveBeenCalled();
   });
 
+  it('centers the text of the field', async () => {
+    await render(<SetTable {...props} />);
+
+    expect(style(field()).textAlign).toBe('center');
+  });
+
   it('shows the load of the first set and opens the decimal keyboard', async () => {
     await render(<SetTable {...props} loads={['25', '30', '30']} />);
 
@@ -199,6 +205,17 @@ describe('SINGLE-05: when − and + are off', () => {
     expect(props.onLoadAllChange).not.toHaveBeenCalled();
   });
 
+  it('a tap on a button that is off changes nothing, on an empty field or at 0 or 999', async () => {
+    await render(<SetTable {...props} loads={['', '', '']} />);
+    await fireEvent.press(less());
+    await render(<SetTable {...props} loads={['0']} checked={[false]} />);
+    await fireEvent.press(less());
+    await render(<SetTable {...props} loads={['999']} checked={[false]} />);
+    await fireEvent.press(more());
+
+    expect(props.onLoadAllChange).not.toHaveBeenCalled();
+  });
+
   it('both are on for a valid load in the middle', async () => {
     await render(<SetTable {...props} />);
 
@@ -251,6 +268,9 @@ describe('SINGLE-07: speech and the empty field', () => {
 
     await render(<SetTable {...props} loads={['', '', '']} checked={[true, true, true]} />);
     expect(style(field()).borderWidth).toBe(1);
+
+    await render(<SetTable {...props} loads={['', '', '']} checked={[true, false, false]} />);
+    expect(style(field())).toMatchObject({ borderColor: palette.light.primary, borderWidth: 2 });
   });
 });
 

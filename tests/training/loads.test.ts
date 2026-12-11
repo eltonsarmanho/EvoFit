@@ -140,6 +140,10 @@ describe('SINGLE-04, SINGLE-05: stepLoad', () => {
     ['', -1, [], '0'],
     ['', -1, ['15'], '12,5'],
     ['7', 1, ['15'], '9,5'],
+    ['2,6', -1, [], '0,1'],
+    ['17,3', -1, [], '14,8'],
+    ['0,3', 1, [], '2,8'],
+    ['', 1, ['10', '20', '30'], '12,5'],
   ] as const)('stepLoad(%p, %p, %p) is %p', (text, direction, previous, expected) => {
     expect(stepLoad(text, direction, [...previous])).toBe(expected);
   });

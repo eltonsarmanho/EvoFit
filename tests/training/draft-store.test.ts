@@ -591,6 +591,17 @@ describe('useExerciseDraft', () => {
     expect(concluded).toEqual({ ok: true });
     expect(result.current.status).toBe('pending');
   });
+
+  it('SINGLE-03: setAllLoads of the hook writes the text in every set of the exercise', async () => {
+    await openWorkout(workout());
+    const { result } = await renderHook(() => useExerciseDraft(2));
+
+    await act(async () => {
+      await result.current.setAllLoads('70');
+    });
+
+    expect(result.current.loads).toEqual(['70', '70']);
+  });
 });
 
 describe('TOG-09: exercises recorded on the server', () => {
