@@ -8,7 +8,7 @@ describe('buildPayload (TRAIN-13)', () => {
     expect(buildPayload(5, pyramid, ['40', '42.5', '45'], [true, true, true]).actual_weight).toBe('40-42.5-45kg');
   });
 
-  it('sends a single value without unit when every set has the same load', () => {
+  it('SINGLE-08: sends a single value without unit when every set has the same load', () => {
     expect(buildPayload(5, single, ['40', '40', '40', '40'], [true, true, true, true]).actual_weight).toBe('40');
     expect(buildPayload(5, single, ['40'], [true]).actual_weight).toBe('40');
   });

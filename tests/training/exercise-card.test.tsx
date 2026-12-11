@@ -51,7 +51,7 @@ type Draft = {
 };
 const actions = {
   setLoad: jest.fn(),
-  stepLoad: jest.fn(),
+  setAllLoads: jest.fn(),
   toggleSet: jest.fn(),
   conclude: jest.fn(),
   unmark: jest.fn(),

@@ -78,9 +78,14 @@ function parseArray<T>(text: string, accept: (value: unknown) => value is T): T[
 const isText = (value: unknown): value is string => typeof value === 'string';
 const isFlag = (value: unknown): value is boolean => typeof value === 'boolean';
 
+/** An exercise that is not a pyramid has one load for every set: the first one (SINGLE-09). */
+function oneLoad(exercise: DayExercise, loads: string[]): string[] {
+  return isPyramid(exercise.planned_reps) ? loads : loads.map(() => loads[0] ?? '');
+}
+
 function initialItem(exercise: DayExercise): ExerciseDraft {
   return {
-    loads: prefillLoads(startingWeight(exercise), exercise),
+    loads: oneLoad(exercise, prefillLoads(startingWeight(exercise), exercise)),
     checked: Array<boolean>(setCount(exercise)).fill(false),
     concludedVersion: 0,
     savedVersion: 0,
@@ -111,10 +116,10 @@ function recordedItem(exercise: DayExercise): ExerciseDraft {
   return { ...base, checked: base.checked.map((_, index) => index < done), concludedVersion: 1, savedVersion: 1 };
 }
 
-/** A draft stored before one load per set had a single load for an exercise that is not a pyramid: every set gets it (SETROW-12). */
+/** A draft stored before one load per set had a single load for an exercise that is not a pyramid: every set gets it (SETROW-12, SINGLE-09). */
 function restoredLoads(loads: string[] | null, exercise: DayExercise): string[] | null {
   const count = loadEntryCount(exercise);
-  if (loads?.length === count) return loads;
+  if (loads?.length === count) return oneLoad(exercise, loads);
   return loads?.length === 1 && !isPyramid(exercise.planned_reps) ? Array<string>(count).fill(loads[0]) : null;
 }
 
@@ -243,6 +248,11 @@ export function setLoad(exerciseId: number, index: number, text: string): Promis
   return edit(exerciseId, (item) =>
     index < 0 || index >= item.loads.length ? null : { loads: item.loads.map((load, i) => (i === index ? text : load)), checked: item.checked },
   );
+}
+
+/** Types the same load into every set of an exercise that is not a pyramid (SINGLE-03). */
+export function setAllLoads(exerciseId: number, text: string): Promise<void> {
+  return edit(exerciseId, (item) => ({ loads: item.loads.map(() => text), checked: item.checked }));
 }
 
 /** Toggles a set check and gives a short vibration; a vibration failure never blocks the check (TRAIN-09). */
@@ -509,6 +519,7 @@ export function useExerciseDraft(exerciseId: number) {
   const actions = useMemo(
     () => ({
       setLoad: (index: number, text: string) => setLoad(exerciseId, index, text),
+      setAllLoads: (text: string) => setAllLoads(exerciseId, text),
       toggleSet: (index: number) => toggleSet(exerciseId, index),
       conclude: (confirmed?: boolean) => concludeExercise(exerciseId, confirmed),
       unmark: () => unmarkExercise(exerciseId),

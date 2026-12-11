@@ -1,4 +1,4 @@
-import { isPyramid, loadEntryCount, loadText, prefillLoads, resolveLoads, setCount, validateLoad, startingWeight } from '@/features/training/domain/loads';
+import { isPyramid, loadEntryCount, loadText, prefillLoads, previousText, resolveLoads, setCount, startingWeight, stepLoad, validateLoad } from '@/features/training/domain/loads';
 
 const ex = (planned_reps: string | null, planned_sets: number | null = null) => ({ planned_reps, planned_sets });
 
@@ -118,5 +118,51 @@ describe('LOAD-03: where the load field starts', () => {
 
   it('keeps the resolved weight with a server that does not tell the record', () => {
     expect(startingWeight(server)).toBe('20kg');
+  });
+});
+
+describe('SINGLE-04, SINGLE-05: stepLoad', () => {
+  it.each([
+    ['17,5', 1, [], '20'],
+    ['20', -1, [], '17,5'],
+    ['17.5', 1, [], '20'],
+    ['0', 1, [], '2,5'],
+    ['2,5', -1, [], '0'],
+    ['1', -1, [], '0'],
+    ['997', 1, [], '999'],
+    ['999', 1, [], '999'],
+    ['17,3', 1, [], '19,8'],
+    ['', 1, [], '2,5'],
+    ['  ', 1, [], '2,5'],
+    ['', 1, ['15'], '17,5'],
+    ['', 1, ['', '12.5'], '15'],
+    ['', 1, ['10-20-30kg'], '12,5'],
+    ['', -1, [], '0'],
+    ['', -1, ['15'], '12,5'],
+    ['7', 1, ['15'], '9,5'],
+  ] as const)('stepLoad(%p, %p, %p) is %p', (text, direction, previous, expected) => {
+    expect(stepLoad(text, direction, [...previous])).toBe(expected);
+  });
+
+  it.each(['25a', '1000', '-5', '12,55', 'abc'])('is null for the invalid text %p', (text) => {
+    expect(stepLoad(text, 1, ['15'])).toBeNull();
+    expect(stepLoad(text, -1, ['15'])).toBeNull();
+  });
+});
+
+describe('SINGLE-01: previousText', () => {
+  it('is null when nothing is known', () => {
+    expect(previousText([])).toBeNull();
+    expect(previousText(['', ''])).toBeNull();
+  });
+
+  it('is one load, with a comma, when they are all the same', () => {
+    expect(previousText(['15', '15', '15'])).toBe('15 kg');
+    expect(previousText(['17.5'])).toBe('17,5 kg');
+  });
+
+  it('writes the loads in order when they differ', () => {
+    expect(previousText(['10', '20', '30'])).toBe('10-20-30 kg');
+    expect(previousText(['10', '', '12.5'])).toBe('10-12,5 kg');
   });
 });

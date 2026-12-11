@@ -83,3 +83,33 @@ export function validateLoad(text: string): { ok: true; value: string } | { ok: 
   const value = trimmed.replace(',', '.');
   return Number(value) > MAX_LOAD ? { ok: false } : { ok: true, value };
 }
+
+/** Step of the "−" and "+" buttons (SINGLE-04). */
+export const LOAD_STEP = 2.5;
+
+function firstNumber(text: string): number | null {
+  const part = text.split('-')[0].replace(/\s*kg\s*/i, '').replace(',', '.').trim();
+  const value = Number(part);
+  return part !== '' && Number.isFinite(value) ? value : null;
+}
+
+/**
+ * The load after a tap on "+" (direction 1) or "−" (-1): 2.5 kg more or less, kept between 0 and 999, written with a
+ * comma. An empty field starts from the first previous load, else from 0. Null for text that is not a valid load
+ * (SINGLE-04, SINGLE-05).
+ */
+export function stepLoad(text: string, direction: 1 | -1, previous: string[]): string | null {
+  const checked = validateLoad(text);
+  if (!checked.ok) return null;
+  const base = checked.value === '' ? (firstNumber(previous.find(Boolean) ?? '') ?? 0) : Number(checked.value);
+  const next = Math.min(MAX_LOAD, Math.max(0, Math.round((base + direction * LOAD_STEP) * 10) / 10));
+  return String(next).replace('.', ',');
+}
+
+/** The previous loads as one text: a single load when they are all the same, else all of them in order (SINGLE-01). */
+export function previousText(previous: string[]): string | null {
+  const filled = previous.filter(Boolean);
+  if (filled.length === 0) return null;
+  if (filled.every((load) => load === filled[0])) return loadText(filled[0]);
+  return `${filled.map((load) => load.replace('.', ',')).join('-')} kg`;
+}

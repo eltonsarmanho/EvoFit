@@ -12,6 +12,7 @@ import { UNREAD_ERROR, selectSaveError,
   SAVE_ERROR,
   selectAllSaved,
   selectStatus,
+  setAllLoads,
   setLoad,
   toggleSet,
   unmarkExercise,
@@ -247,6 +248,56 @@ describe('TRAIN-17: restore from the database over the server data', () => {
     await openWorkout(workout());
 
     expect(item(2)).toMatchObject({ loads: ['70', '70'], checked: [true, false] });
+  });
+
+  it('SINGLE-09: a stored draft with different loads per set of an exercise that is not a pyramid shows the first in every set', async () => {
+    await upsertDraft(mockDb, '7', {
+      schedule_id: 10,
+      exercise_id: 2,
+      workout_date: '2026-12-04',
+      loads: '["70","80"]',
+      checked: '[false,false]',
+      concluded_version: 0,
+      saved_version: 0,
+      dirty: 0,
+      updated_at: 1,
+    });
+
+    await openWorkout(workout());
+
+    expect(item(2).loads).toEqual(['70', '70']);
+  });
+
+  it('SINGLE-09: a server weight with a load per set of an exercise that is not a pyramid starts from the first', async () => {
+    await openWorkout({ ...workout(), exercises: [exercise({ id: 3, planned_sets: 3, planned_reps: '10 a 12', weight: '10-20-30kg' })] });
+
+    expect(item(3).loads).toEqual(['10', '10', '10']);
+  });
+
+  it('SINGLE-09: a pyramid keeps its own load per set', async () => {
+    await openWorkout(workout());
+
+    expect(item(1).loads).toEqual(['40', '42.5', '45']);
+  });
+
+  it('SINGLE-03: setAllLoads writes the same text in every set and saves it', async () => {
+    await openWorkout(workout());
+
+    await setAllLoads(2, '72,5');
+
+    expect(item(2).loads).toEqual(['72,5', '72,5']);
+    expect((await getDrafts(mockDb, '7', 10)).find((row) => row.exercise_id === 2)?.loads).toBe('["72,5","72,5"]');
+  });
+
+  it('SINGLE-03: the text of a concluded exercise marks it as changed', async () => {
+    await openWorkout(workout());
+    await toggleSet(2, 0);
+    await concludeExercise(2);
+    expect(item(2).dirty).toBe(false);
+
+    await setAllLoads(2, '80');
+
+    expect(item(2).dirty).toBe(true);
   });
 
   it('opening the same workout again keeps what the student already changed', async () => {
