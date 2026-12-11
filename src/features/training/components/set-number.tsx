@@ -1,7 +1,7 @@
 import { Check } from 'lucide-react-native';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 
-import { minTouch } from '@/theme/tokens';
+import { fonts, minTouch } from '@/theme/tokens';
 import { useTheme } from '@/theme/use-theme';
 
 type SetNumberProps = {
@@ -29,7 +29,7 @@ export function SetNumber({ index, checked, onToggle }: SetNumberProps) {
           backgroundColor: checked ? colors.success : colors.surface,
         },
       ]}>
-      <Text style={[typography.body, { color: checked ? colors.onPrimary : colors.text, fontWeight: '600' }]}>{index + 1}</Text>
+      <Text style={[typography.body, { color: checked ? colors.onSuccess : colors.text, fontFamily: fonts.textSemibold }]}>{index + 1}</Text>
       {/* The color is not the only sign: a done button also carries a tick on its corner (HARD-08). */}
       {checked ? (
         <View style={[styles.badge, { backgroundColor: colors.surface, borderColor: colors.success }]}>

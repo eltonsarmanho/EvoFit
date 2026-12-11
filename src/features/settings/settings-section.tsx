@@ -4,7 +4,7 @@ import { SegmentedControl } from '@/components/ui/segmented-control';
 import { StatusMessage } from '@/components/ui/status-message';
 import { changeSettings, useSettings } from '@/features/settings/store';
 import type { AppSettings } from '@/services/endpoints/settings';
-import { minTouch } from '@/theme/tokens';
+import { fonts, minTouch } from '@/theme/tokens';
 import { useTheme } from '@/theme/use-theme';
 
 const APPEARANCES: readonly { id: AppSettings['appearance']; label: string }[] = [
@@ -58,6 +58,6 @@ export function SettingsSection() {
 
 const styles = StyleSheet.create({
   fill: { flex: 1 },
-  strong: { fontWeight: '600' },
+  strong: { fontFamily: fonts.textSemibold },
   row: { flexDirection: 'row', alignItems: 'center', minHeight: minTouch },
 });

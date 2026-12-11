@@ -6,6 +6,7 @@ import type { ReadStatus } from '@/features/home/domain/today';
 import { shortDate, type WeekDayState, type WeekSummary } from '@/features/home/domain/week';
 import { useFontScale } from '@/theme/use-font-scale';
 import { useTheme } from '@/theme/use-theme';
+import { fonts } from '@/theme/tokens';
 
 type WeekCardProps = {
   status: ReadStatus;
@@ -60,14 +61,14 @@ export function WeekCard({ status, week, onRetry }: WeekCardProps) {
             // Today is told only by bold text. The blue circle means a scheduled training.
             const isToday = state === 'today' || current === true;
             const bare = state === 'free' || (state === 'today' && !planned);
-            const tone = state === 'done' ? colors.success : state === 'missed' ? colors.danger : colors.primary;
+            const tone = state === 'done' ? colors.success : state === 'missed' ? colors.danger : colors.link;
             return (
               <View
                 key={date}
                 accessible
                 accessibilityLabel={`${shortDate(date)}: ${planned ? 'hoje, treino agendado' : `${current ? 'hoje, ' : ''}${STATE_LABEL[state]}`}`}
                 style={[styles.marker, { gap: spacing.xs }]}>
-                <Text style={[typography.caption, { color: isToday ? colors.text : colors.textMuted, fontWeight: isToday ? '700' : '400' }]}>
+                <Text style={[typography.caption, { color: isToday ? colors.text : colors.textMuted, fontFamily: isToday ? fonts.textSemibold : fonts.text }]}>
                   {INITIALS[index]}
                 </Text>
                 <View
@@ -83,7 +84,7 @@ export function WeekCard({ status, week, onRetry }: WeekCardProps) {
                     },
                   ]}>
                   {state === 'done' ? (
-                    <Check testID="week-check" size={16} color={colors.onPrimary} />
+                    <Check testID="week-check" size={16} color={colors.onSuccess} />
                   ) : state === 'incomplete' ? (
                     <Minus testID="week-partial" size={16} color={tone} />
                   ) : state === 'missed' ? (
@@ -92,7 +93,7 @@ export function WeekCard({ status, week, onRetry }: WeekCardProps) {
                     <Text
                       style={[
                         typography.caption,
-                        { color: state === 'free' ? colors.textMuted : colors.text, fontWeight: isToday ? '700' : '400' },
+                        { color: state === 'free' ? colors.textMuted : colors.text, fontFamily: isToday ? fonts.textSemibold : fonts.text },
                       ]}>
                       {Number(date.slice(8, 10))}
                     </Text>

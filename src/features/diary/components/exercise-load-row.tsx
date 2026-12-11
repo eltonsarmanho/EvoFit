@@ -3,6 +3,7 @@ import { StyleSheet, Text, View } from 'react-native';
 import type { DayLoad } from '@/features/diary/use-day-detail';
 import { StatusBadge } from '@/features/training/components/status-badge';
 import { useTheme } from '@/theme/use-theme';
+import { fonts } from '@/theme/tokens';
 
 type ExerciseLoadRowProps = { name: string; category: string | null; load: DayLoad };
 
@@ -44,5 +45,5 @@ export function ExerciseLoadRow({ name, category, load }: ExerciseLoadRowProps) 
 
 const styles = StyleSheet.create({
   row: { alignSelf: 'stretch' },
-  name: { fontWeight: '600' },
+  name: { fontFamily: fonts.textSemibold },
 });

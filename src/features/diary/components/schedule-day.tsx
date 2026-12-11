@@ -6,7 +6,7 @@ import { Button } from '@/components/ui/button';
 import { FREE_HINT } from '@/features/free-training/domain';
 import type { DayScheduling } from '@/features/diary/use-day-scheduling';
 import { SCHEDULE_MESSAGES } from '@/features/training/use-schedule';
-import { minTouch } from '@/theme/tokens';
+import { fonts, minTouch } from '@/theme/tokens';
 import { useTheme } from '@/theme/use-theme';
 
 const NO_TRAININGS_MESSAGE = 'Nenhum treino neste ciclo. Fale com seu treinador.';
@@ -75,10 +75,10 @@ export function ScheduleDay({ scheduling }: { scheduling: DayScheduling }) {
                       },
                     ]}>
                     <View style={[styles.text, { gap: spacing.xs }]}>
-                      <Text style={[typography.body, { color: colors.text, fontWeight: '600' }]}>{training.name}</Text>
+                      <Text style={[typography.body, { color: colors.text, fontFamily: fonts.textSemibold }]}>{training.name}</Text>
                       <Text style={[typography.caption, { color: colors.textMuted }]}>{detail}</Text>
                     </View>
-                    {checked ? <Check size={22} color={colors.primary} /> : null}
+                    {checked ? <Check size={22} color={colors.link} /> : null}
                   </Pressable>
                 );
               })}

@@ -1,4 +1,5 @@
 import { QueryClientProvider } from '@tanstack/react-query';
+import { useFonts } from 'expo-font';
 import { Stack } from 'expo-router';
 import * as SplashScreen from 'expo-splash-screen';
 import { StatusBar } from 'expo-status-bar';
@@ -9,6 +10,7 @@ import { startSession } from '@/features/auth/bootstrap';
 import { useSession } from '@/features/auth/session'; // composition root: installs the interceptors on import
 import { loadSettings, resetSettings } from '@/features/settings/store';
 import { queryClient } from '@/services/query/query-client';
+import { fontFiles } from '@/theme/fonts';
 
 SplashScreen.preventAutoHideAsync();
 
@@ -17,7 +19,9 @@ export { ErrorScreen as ErrorBoundary } from '@/components/errors/error-screen';
 
 export default function RootLayout() {
   const status = useSession((state) => state.status);
-  const ready = status !== 'restoring';
+  // The text waits for its fonts, so it never shows in the system font first. A font that fails to load is not waited for.
+  const [fontsLoaded, fontsError] = useFonts(fontFiles);
+  const ready = status !== 'restoring' && (fontsLoaded || fontsError !== null);
   const userId = useSession((state) => (state.status === 'authenticated' ? String(state.session.user.id) : null));
 
   useEffect(() => {

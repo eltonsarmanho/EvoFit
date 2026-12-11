@@ -2,6 +2,7 @@ import { StyleSheet, Text, View } from 'react-native';
 
 import type { ExerciseStatus } from '@/features/training/domain/exercise-status';
 import { useTheme } from '@/theme/use-theme';
+import { fonts } from '@/theme/tokens';
 
 export const STATUS_LABELS: Record<ExerciseStatus, string> = {
   not_done: 'Não concluído',
@@ -20,7 +21,7 @@ export function StatusBadge({ status, concluded }: { status: ExerciseStatus; con
   const tone: Record<ExerciseStatus, string> = {
     not_done: colors.textMuted,
     pending: colors.warning,
-    sending: colors.primary,
+    sending: colors.link,
     saved: colors.success,
     attention: colors.danger,
   };
@@ -47,5 +48,5 @@ export function StatusBadge({ status, concluded }: { status: ExerciseStatus; con
 
 const styles = StyleSheet.create({
   badge: { alignSelf: 'flex-start', borderWidth: 1 },
-  label: { fontWeight: '600' },
+  label: { fontFamily: fonts.textSemibold },
 });

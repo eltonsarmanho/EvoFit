@@ -26,7 +26,7 @@ import type {
   BodyHistory,
   Measurement,
 } from '@/services/endpoints/body-composition';
-import { minTouch } from '@/theme/tokens';
+import { fonts, minTouch } from '@/theme/tokens';
 import { useTheme } from '@/theme/use-theme';
 
 export const EMPTY_BODY_TEXT = 'Nenhuma medição registrada ainda.';
@@ -141,7 +141,7 @@ function History({
             series={[
               {
                 name: 'Peso (kg)',
-                color: 'primary',
+                color: 'link',
                 points: downsample(series).map((p) => ({
                   x: p.date,
                   y: p.value,
@@ -242,5 +242,5 @@ const styles = StyleSheet.create({
     justifyContent: 'space-between',
     alignItems: 'center',
   },
-  strong: { fontWeight: '600' },
+  strong: { fontFamily: fonts.textSemibold },
 });

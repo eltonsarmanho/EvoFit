@@ -20,14 +20,21 @@ const on = (colors: Name[], backgrounds: Name[]) => colors.flatMap((color) => ba
 
 /** The pairs the screens use. Text needs 4.5:1, icons, outlines and chart marks need 3:1 (HARD-08). */
 const TEXT = [
-  ...on(['text', 'textMuted', 'primary', 'success', 'warning', 'danger'], SURFACES),
+  ...on(['text', 'textMuted', 'link', 'success', 'warning', 'danger'], SURFACES),
   ...on(['text', 'textMuted'], ['surfaceMuted']),
-  ...on(['onPrimary'], ['primary', 'success']),
+  ...on(['onPrimary'], ['primary']),
+  ...on(['onSuccess'], ['success']),
 ];
-const MARKS = on(['borderStrong', 'primary', 'primaryAccent', 'zone0', 'zone1', 'zone2', 'zone3', 'zone4', 'zone5'], SURFACES);
+// `primary` is a fill and a spinner on the plain screen (design system 6.3: 2,9:1 on `surface` in the dark theme, so it
+// is never the only sign there). Marks that sit on a card use `link`.
+const MARKS = on(['borderStrong', 'link', 'primaryAccent', 'zone0', 'zone1', 'zone2', 'zone3', 'zone4', 'zone5'], SURFACES);
 
 describe.each(['light', 'dark'] as const)('HARD-08: contrast in the %s theme', (theme) => {
   const colors = palette[theme];
+
+  it('mark primary on background is at least 3:1', () => {
+    expect(contrast(colors.primary, colors.background)).toBeGreaterThanOrEqual(3);
+  });
 
   it.each(TEXT)('text %s on %s is at least 4.5:1', (color, background) => {
     expect(contrast(colors[color], colors[background])).toBeGreaterThanOrEqual(4.5);

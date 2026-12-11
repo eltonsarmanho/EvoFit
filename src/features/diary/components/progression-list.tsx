@@ -9,7 +9,7 @@ import { useProgression } from '@/features/diary/use-progression';
 import { formatBrDate } from '@/features/training/domain/dates';
 import { useLocalConcludedCounts, useLocalConcludedDates } from '@/features/training/use-local-concluded-dates';
 import type { CycleTraining, CycleTrainings } from '@/services/endpoints/diary';
-import { minTouch } from '@/theme/tokens';
+import { fonts, minTouch } from '@/theme/tokens';
 import { useTheme } from '@/theme/use-theme';
 
 type ProgressionListProps = { cycles: CycleTrainings };
@@ -125,6 +125,6 @@ function Sessions({ dates, onReload }: { dates: string[]; onReload: () => void }
 const styles = StyleSheet.create({
   centered: { textAlign: 'center' },
   card: { borderWidth: 1 },
-  title: { fontWeight: '600' },
+  title: { fontFamily: fonts.textSemibold },
   loading: { flexDirection: 'row', alignItems: 'center' },
 });

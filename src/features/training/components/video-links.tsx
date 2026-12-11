@@ -8,7 +8,7 @@ import { Button } from '@/components/ui/button';
 import { VideoPlayer } from '@/features/training/components/video-player';
 import { isOnline } from '@/features/training/connectivity';
 import { classifyVideoUrl, failureMessage, type PlayerFailure } from '@/features/training/domain/video';
-import { minTouch } from '@/theme/tokens';
+import { fonts, minTouch } from '@/theme/tokens';
 import { useTheme } from '@/theme/use-theme';
 
 async function openInBrowser(url: string) {
@@ -93,7 +93,7 @@ export function VideoLinks({ urls, active = true }: VideoLinksProps) {
             accessibilityHint={entries.length > 1 ? `Vídeo ${index + 1}` : undefined}
             onPress={() => (youtube ? toggle(index) : void openInBrowser(source.url))}
             style={[styles.area, { backgroundColor: colors.surfaceMuted, borderColor: colors.border, borderRadius: radius.md, gap: spacing.sm, minHeight: minTouch }]}>
-            <Play size={32} color={colors.primary} />
+            <Play size={32} color={colors.link} />
             <Text style={[typography.body, styles.label, { color: colors.text }]}>{label}</Text>
           </Pressable>
         );
@@ -104,5 +104,5 @@ export function VideoLinks({ urls, active = true }: VideoLinksProps) {
 
 const styles = StyleSheet.create({
   area: { width: '100%', aspectRatio: 16 / 9, borderWidth: 1, alignItems: 'center', justifyContent: 'center' },
-  label: { fontWeight: '600' },
+  label: { fontFamily: fonts.textSemibold },
 });

@@ -5,7 +5,7 @@ import { ZoneChip } from '@/features/diary/components/zone-chip';
 import { longDate } from '@/features/diary/domain/calendar';
 import { zoneChip } from '@/features/diary/domain/zones';
 import type { CalendarDay } from '@/services/endpoints/diary';
-import { minTouch } from '@/theme/tokens';
+import { fonts, minTouch } from '@/theme/tokens';
 import { useTheme } from '@/theme/use-theme';
 
 type DayCellProps = {
@@ -47,10 +47,10 @@ export function DayCell({ date, data, done = false, today = false, row = false, 
         },
       ]}>
       {row ? (
-        <Text style={[typography.body, { color: colors.text, fontWeight: today ? '700' : '400' }]}>{label}</Text>
+        <Text style={[typography.body, { color: colors.text, fontFamily: today ? fonts.textSemibold : fonts.text }]}>{label}</Text>
       ) : (
         <>
-          <Text style={[typography.caption, { color: colors.text, fontWeight: today ? '700' : '400' }]}>{Number(date.slice(8, 10))}</Text>
+          <Text style={[typography.caption, { color: colors.text, fontFamily: today ? fonts.textSemibold : fonts.text }]}>{Number(date.slice(8, 10))}</Text>
           <View style={[styles.marks, { gap: spacing.xs }]}>
             {training ? <View testID="day-dot" style={[styles.dot, { backgroundColor: colors.primary }]} /> : null}
             {done ? <Check testID="day-check" size={14} color={colors.success} /> : null}

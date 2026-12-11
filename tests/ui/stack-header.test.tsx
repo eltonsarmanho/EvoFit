@@ -89,14 +89,14 @@ describe('NAV-05: pushed over a previous screen', () => {
 });
 
 describe('NAV-20: theme tokens', () => {
-  it.each(['light', 'dark'] as const)('%s: surface background, primary tint and text title', async (scheme) => {
+  it.each(['light', 'dark'] as const)('%s: surface background, link tint and text title', async (scheme) => {
     jest.spyOn(ReactNative, 'useColorScheme').mockReturnValue(scheme);
     await open('/child');
     await screen.findByText('detalhe');
     const [header] = shownHeaders();
 
     expect(header.backgroundColor).toBe(palette[scheme].surface);
-    expect(header.color).toBe(palette[scheme].primary);
+    expect(header.color).toBe(palette[scheme].link);
     expect(header.titleColor).toBe(palette[scheme].text);
   });
 });

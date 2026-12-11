@@ -5,6 +5,7 @@ import { formatBrDate } from '@/features/training/domain/dates';
 import { describePlan, planLabel } from '@/features/training/domain/structure';
 import type { Cycle, CycleTraining } from '@/services/endpoints/diary';
 import { useTheme } from '@/theme/use-theme';
+import { fonts } from '@/theme/tokens';
 
 type TrainingDetailProps = {
   cycle: Cycle;
@@ -54,7 +55,7 @@ export function TrainingDetail({ cycle, training }: TrainingDetailProps) {
                     padding: spacing.md,
                     gap: spacing.xs,
                   }}>
-                  <Text style={[typography.body, { color: colors.text, fontWeight: '600' }]}>{exercise.exercise_name}</Text>
+                  <Text style={[typography.body, { color: colors.text, fontFamily: fonts.textSemibold }]}>{exercise.exercise_name}</Text>
                   {group ? <Text style={[typography.caption, { color: colors.textMuted }]}>{group}</Text> : null}
                   {plan ? <Text style={[typography.body, { color: colors.text }]}>{plan}</Text> : null}
                 </View>

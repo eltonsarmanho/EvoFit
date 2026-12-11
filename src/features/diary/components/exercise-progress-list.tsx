@@ -2,7 +2,7 @@ import { StyleSheet, Text, View } from 'react-native';
 
 import { compareProgress, spokenProgress, summarizeProgress, type ProgressPoint } from '@/features/diary/domain/progress';
 import type { ProgressionExercise } from '@/features/diary/use-progression';
-import { largeText } from '@/theme/tokens';
+import { fonts, largeText } from '@/theme/tokens';
 import { useFontScale } from '@/theme/use-font-scale';
 import { useTheme } from '@/theme/use-theme';
 
@@ -86,7 +86,7 @@ function Point({ point, testID }: { point: ProgressPoint; testID: string }) {
 }
 
 const styles = StyleSheet.create({
-  strong: { fontWeight: '600' },
+  strong: { fontFamily: fonts.textSemibold },
   item: { borderTopWidth: StyleSheet.hairlineWidth },
   row: { flexDirection: 'row', alignItems: 'center' },
   wrap: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'baseline' },

@@ -2,6 +2,7 @@ import { StyleSheet, Text, View } from 'react-native';
 
 import { zoneChip } from '@/features/diary/domain/zones';
 import { useTheme } from '@/theme/use-theme';
+import { fonts } from '@/theme/tokens';
 
 /** Chip of the heart-rate zone: text `Z0`..`Z5` or `S/FC`, zone-token border, neutral background (DIARY-07..09). */
 export function ZoneChip({ zone }: { zone: string | null | undefined }) {
@@ -30,5 +31,5 @@ export function ZoneChip({ zone }: { zone: string | null | undefined }) {
 
 const styles = StyleSheet.create({
   chip: { alignSelf: 'flex-start', borderWidth: 2 },
-  text: { fontWeight: '600' },
+  text: { fontFamily: fonts.textSemibold },
 });

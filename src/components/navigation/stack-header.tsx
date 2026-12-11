@@ -27,9 +27,9 @@ export function StackHeader({ title, parent, backTitle }: StackHeaderProps) {
       headerShown: true,
       title,
       headerBackTitle: backTitle,
-      headerTintColor: colors.primary,
+      headerTintColor: colors.link,
       headerStyle: { backgroundColor: colors.surface },
-      headerTitleStyle: { color: colors.text, fontWeight: typography.heading.fontWeight },
+      headerTitleStyle: { color: colors.text, fontFamily: typography.heading.fontFamily },
       // Edge swipe only: the workout pager uses horizontal swipes on the rest of the screen (NAV-21).
       fullScreenGestureEnabled: false,
       headerLeft: ({ canGoBack }: { canGoBack?: boolean }) => (canGoBack ? null : <UpButton parent={parent} />),

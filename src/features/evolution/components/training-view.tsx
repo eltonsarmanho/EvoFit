@@ -56,7 +56,7 @@ import { localIsoDate } from '@/features/training/domain/dates';
 import type { Sourced } from '@/features/training/queries';
 import type { LoadStatus } from '@/services/endpoints/charts';
 import type { ThemeColors } from '@/theme/tokens';
-import { minTouch } from '@/theme/tokens';
+import { fonts, minTouch } from '@/theme/tokens';
 import { useTheme } from '@/theme/use-theme';
 
 export const EMPTY_TEXT =
@@ -257,7 +257,7 @@ export function TrainingView({ days, onChangeDays, reads }: TrainingViewProps) {
                   series={[
                     {
                       name: 'Últimos 7 dias',
-                      color: 'primary',
+                      color: 'link',
                       points: sorted.map((p) => ({
                         x: p.date,
                         y: p.carga_aguda,
@@ -553,7 +553,7 @@ function WeekStep({
 
 const styles = StyleSheet.create({
   card: { borderWidth: 1 },
-  strong: { fontWeight: '600' },
+  strong: { fontFamily: fonts.textSemibold },
   fill: { flex: 1 },
   status: { borderLeftWidth: 4 },
   statusRow: { flexDirection: 'row', alignItems: 'center' },

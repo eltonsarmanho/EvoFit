@@ -1,6 +1,6 @@
 import { ActivityIndicator, Pressable, StyleSheet, Text } from 'react-native';
 
-import { minTouch } from '@/theme/tokens';
+import { fonts, minTouch } from '@/theme/tokens';
 import { useTheme } from '@/theme/use-theme';
 
 type ButtonProps = {
@@ -53,5 +53,5 @@ export function Button({ label, onPress, loading = false, disabled = false, vari
 const styles = StyleSheet.create({
   base: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', minHeight: minTouch },
   // A long label wraps instead of leaving the button (large font).
-  label: { fontWeight: '600', flexShrink: 1, textAlign: 'center' },
+  label: { fontFamily: fonts.textSemibold, flexShrink: 1, textAlign: 'center' },
 });

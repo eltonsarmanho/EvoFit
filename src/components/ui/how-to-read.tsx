@@ -2,7 +2,7 @@ import { ChevronDown, ChevronUp } from 'lucide-react-native';
 import { useState } from 'react';
 import { Pressable, Text, View } from 'react-native';
 
-import { minTouch } from '@/theme/tokens';
+import { fonts, minTouch } from '@/theme/tokens';
 import { useTheme } from '@/theme/use-theme';
 
 type HowToReadProps = {
@@ -27,8 +27,8 @@ export function HowToRead({ text, subject }: HowToReadProps) {
         onPress={() => setExpanded((open) => !open)}
         style={{ minHeight: minTouch, flexDirection: 'row', alignItems: 'center', alignSelf: 'flex-start', gap: spacing.xs }}
       >
-        <Text style={[typography.body, { color: colors.primary, fontWeight: '600' }]}>Como ler</Text>
-        <Chevron size={18} color={colors.primary} />
+        <Text style={[typography.body, { color: colors.link, fontFamily: fonts.textSemibold }]}>Como ler</Text>
+        <Chevron size={18} color={colors.link} />
       </Pressable>
       {expanded ? (
         <View style={{ backgroundColor: colors.surfaceMuted, borderRadius: radius.md, padding: spacing.md }}>

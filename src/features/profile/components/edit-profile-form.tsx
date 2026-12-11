@@ -114,7 +114,7 @@ export function EditProfileForm({ profile, onSaved, onCancel, onBusyChange }: Ed
               style={[styles.option, { gap: spacing.sm }]}>
               {/* The mark, not only the weight of the text, tells which one is chosen. */}
               <View style={[styles.mark, { borderColor: checked ? colors.primary : colors.textMuted }]}>
-                {checked ? <Check size={16} color={colors.primary} /> : null}
+                {checked ? <Check size={16} color={colors.link} /> : null}
               </View>
               <Text style={[typography.body, styles.fill, { color: colors.text }]}>{label}</Text>
             </Pressable>

@@ -21,6 +21,7 @@ import { SettingsSection } from '@/features/settings/settings-section';
 import { OfflineBanner } from '@/features/training/components/offline-banner';
 import { useSignOut } from '@/features/training/use-sign-out';
 import { useTheme } from '@/theme/use-theme';
+import { fonts } from '@/theme/tokens';
 
 /** The Perfil tab: the student's data, the password, the watches, the settings and the way out of the account. */
 export function ProfileScreen() {
@@ -124,5 +125,5 @@ export function ProfileScreen() {
 
 const styles = StyleSheet.create({
   fill: { flex: 1 },
-  section: { fontWeight: '600' },
+  section: { fontFamily: fonts.textSemibold },
 });

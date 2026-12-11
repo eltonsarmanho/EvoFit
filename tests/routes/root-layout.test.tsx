@@ -1,4 +1,5 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
+import { useFonts } from 'expo-font';
 import { router } from 'expo-router';
 import { act, fireEvent, renderRouter, screen, waitFor } from 'expo-router/testing-library';
 import * as SplashScreen from 'expo-splash-screen';
@@ -34,6 +35,7 @@ jest.mock('expo-splash-screen', () => ({
   hide: jest.fn(),
   hideAsync: jest.fn(() => Promise.resolve()),
 }));
+jest.mock('expo-font', () => ({ ...jest.requireActual('expo-font'), useFonts: jest.fn(() => [true, null]) }));
 jest.mock('expo-secure-store', () => jest.requireActual('../support/fake-secure-store'));
 
 const SESSION_KEY = 'evofit.session.v1';
@@ -106,6 +108,36 @@ describe('splash and restoring (AUTH-15)', () => {
     expect(hide).toHaveBeenCalledTimes(1);
     await settled();
     expect(hide).toHaveBeenCalledTimes(1);
+  });
+});
+
+describe('BRAND-03: the fonts', () => {
+  const fonts = jest.mocked(useFonts);
+  afterEach(() => fonts.mockImplementation(() => [true, null]));
+
+  it('keeps the splash and shows no screen while the fonts load', async () => {
+    fonts.mockImplementation(() => [false, null]);
+
+    await renderApp('/');
+    await settled();
+
+    expect(loginFormVisible()).toBe(false);
+    expect(hide).not.toHaveBeenCalled();
+  });
+
+  it('a font that fails to load does not hold the app: the login shows with the system font', async () => {
+    fonts.mockImplementation(() => [false, new Error('font')]);
+
+    await renderApp('/');
+
+    await waitFor(() => expect(loginFormVisible()).toBe(true));
+    expect(hide).toHaveBeenCalledTimes(1);
+  });
+
+  it('asks for the four font files of the tokens', async () => {
+    await renderApp('/');
+
+    expect(Object.keys(fonts.mock.calls[0][0] as object).sort()).toEqual(['Exo2_700Bold', 'Inter_400Regular', 'Inter_500Medium', 'Inter_600SemiBold']);
   });
 });
 

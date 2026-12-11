@@ -5,7 +5,7 @@ import { FREE_HINT } from '@/features/free-training/domain';
 import { Button } from '@/components/ui/button';
 import { formatAge } from '@/features/training/domain/dates';
 import { useCycleTrainings } from '@/features/training/queries';
-import { minTouch } from '@/theme/tokens';
+import { fonts, minTouch } from '@/theme/tokens';
 import { useTheme } from '@/theme/use-theme';
 
 type CycleListProps = {
@@ -93,5 +93,5 @@ const styles = StyleSheet.create({
   centered: { textAlign: 'center' },
   card: { borderWidth: 1 },
   main: { minHeight: minTouch, justifyContent: 'center' },
-  name: { fontWeight: '600' },
+  name: { fontFamily: fonts.textSemibold },
 });
