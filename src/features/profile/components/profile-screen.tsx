@@ -1,27 +1,30 @@
 import { useQueryClient } from '@tanstack/react-query';
 import { useFocusEffect } from 'expo-router';
+import * as WebBrowser from 'expo-web-browser';
 import { useCallback, useRef, useState, type ComponentRef } from 'react';
-import { BackHandler, KeyboardAvoidingView, RefreshControl, ScrollView, StyleSheet, Text } from 'react-native';
+import { BackHandler, KeyboardAvoidingView, Pressable, RefreshControl, ScrollView, StyleSheet, Text } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { ScreenTitle } from '@/components/ui/screen-title';
 import { StatusMessage } from '@/components/ui/status-message';
 import { Button } from '@/components/ui/button';
+import { env } from '@/config/env';
 import { StaleLabel } from '@/features/diary/components/stale-label';
 import { GarminCard } from '@/features/garmin/components/garmin-card';
 import { garminKeys } from '@/features/garmin/sync';
+import { DeleteAccountForm } from '@/features/profile/components/delete-account-form';
 import { EditProfileForm } from '@/features/profile/components/edit-profile-form';
 import { PasswordForm } from '@/features/profile/components/password-form';
 import { PersonalData } from '@/features/profile/components/personal-data';
 import { PolarCard } from '@/features/profile/components/polar-card';
-import { PASSWORD_COPY, PROFILE_COPY } from '@/features/profile/domain';
+import { PASSWORD_COPY, privacyUrl, PROFILE_COPY } from '@/features/profile/domain';
 import { polarKeys } from '@/features/profile/polar';
 import { useProfile } from '@/features/profile/queries';
 import { SettingsSection } from '@/features/settings/settings-section';
 import { OfflineBanner } from '@/features/training/components/offline-banner';
 import { useSignOut } from '@/features/training/use-sign-out';
 import { useTheme } from '@/theme/use-theme';
-import { fonts } from '@/theme/tokens';
+import { fonts, minTouch } from '@/theme/tokens';
 
 /** The Perfil tab: the student's data, the password, the watches, the settings and the way out of the account. */
 export function ProfileScreen() {
@@ -30,12 +33,12 @@ export function ProfileScreen() {
   const profile = useProfile();
   const { requestSignOut } = useSignOut();
   const scroll = useRef<ComponentRef<typeof ScrollView>>(null);
-  const [form, setForm] = useState<'data' | 'password' | null>(null);
+  const [form, setForm] = useState<'data' | 'password' | 'delete' | null>(null);
   const [busy, setBusy] = useState(false);
   const [notice, setNotice] = useState<string | null>(null);
   const [refreshing, setRefreshing] = useState(false);
 
-  const openForm = (which: 'data' | 'password') => {
+  const openForm = (which: 'data' | 'password' | 'delete') => {
     setNotice(null);
     setForm(which);
     scroll.current?.scrollTo({ y: 0, animated: false });
@@ -103,6 +106,8 @@ export function ProfileScreen() {
               onCancel={() => closeForm(null)}
               onBusyChange={setBusy}
             />
+          ) : form === 'delete' ? (
+            <DeleteAccountForm onCancel={() => closeForm(null)} onBusyChange={setBusy} />
           ) : (
             <>
               <StatusMessage message={notice} tone="success" />
@@ -115,6 +120,20 @@ export function ProfileScreen() {
               <PolarCard />
               <SettingsSection />
               <Button label="Sair" variant="destructive" onPress={() => void requestSignOut()} />
+              <Pressable
+                accessibilityRole="link"
+                accessibilityLabel="Política de privacidade"
+                onPress={() => void WebBrowser.openBrowserAsync(privacyUrl(env.apiUrl))}
+                style={styles.quiet}>
+                <Text style={[typography.body, { color: colors.textMuted }]}>Política de privacidade</Text>
+              </Pressable>
+              <Pressable
+                accessibilityRole="button"
+                accessibilityLabel="Excluir minha conta"
+                onPress={() => openForm('delete')}
+                style={styles.quiet}>
+                <Text style={[typography.body, { color: colors.danger }]}>Excluir minha conta</Text>
+              </Pressable>
             </>
           )}
         </ScrollView>
@@ -126,4 +145,5 @@ export function ProfileScreen() {
 const styles = StyleSheet.create({
   fill: { flex: 1 },
   section: { fontFamily: fonts.textSemibold },
+  quiet: { minHeight: minTouch, alignItems: 'center', justifyContent: 'center' },
 });

@@ -377,3 +377,15 @@ it('HARD-07: the load failure is spoken by the screen reader', async () => {
 
   await waitFor(() => expect(announce).toHaveBeenCalledWith('Não foi possível carregar o perfil.'));
 });
+
+it('offers the privacy policy and the account deletion (ACDEL-01)', async () => {
+  await render(
+    <QueryClientProvider client={queryClient}>
+      <ProfileScreen />
+    </QueryClientProvider>,
+  );
+
+  expect(screen.getByRole('link', { name: 'Política de privacidade' })).toBeTruthy();
+  await act(async () => void fireEvent.press(screen.getByRole('button', { name: 'Excluir minha conta' })));
+  expect(screen.getByLabelText('Sua senha')).toBeTruthy();
+});

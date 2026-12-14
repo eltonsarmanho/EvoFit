@@ -153,3 +153,21 @@ export function passwordProblem(current: string, next: string, repeat: string): 
   if (next !== repeat) return 'As senhas novas não são iguais.';
   return next === current ? 'A nova senha precisa ser diferente da atual.' : null;
 }
+
+export const DELETE_COPY = {
+  explanation:
+    'São apagados a sua conta, o perfil, os treinos, cargas, medidas, lesões, atividades e a conexão com o relógio. A exclusão não pode ser desfeita. Ficam só os registros descritos na política de privacidade.',
+  confirmTitle: 'Excluir a conta?',
+  confirmDetail: 'Todo o seu histórico será apagado agora. Não dá para desfazer.',
+  done: 'Conta excluída',
+  doneDetail: 'A sua conta e os seus dados foram apagados.',
+  wrongPassword: 'Senha incorreta.',
+  tooMany: 'Muitas tentativas. Espere um minuto e tente de novo.',
+  unconfirmed: 'Não foi possível confirmar a exclusão. Saia e tente entrar para conferir.',
+  failed: 'Não foi possível excluir a conta. Tente de novo.',
+} as const;
+
+/** The public page of the server the app talks to: the API lives under `/api` (local) or `/api/backend` (published). */
+export function privacyUrl(apiUrl: string): string {
+  return `${apiUrl.replace(/\/api(\/backend)?$/, '')}/privacidade`;
+}

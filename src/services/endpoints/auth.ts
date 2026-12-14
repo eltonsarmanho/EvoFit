@@ -31,3 +31,8 @@ export async function getMe(signal?: AbortSignal): Promise<SessionUser> {
   const { data } = await apiClient.get('/auth/mobile/me', { signal });
   return parse(sessionUserSchema, data);
 }
+
+/** Erases the student's account and data on the server. The password only travels in this body. */
+export async function deleteAccount(password: string): Promise<void> {
+  await apiClient.post('/auth/mobile/delete-account', { password });
+}
