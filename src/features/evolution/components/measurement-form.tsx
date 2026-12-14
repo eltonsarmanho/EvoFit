@@ -1,5 +1,6 @@
-import { useEffect, useRef, useState } from 'react';
-import { Alert, Text, View } from 'react-native';
+import { ChevronDown, ChevronUp } from 'lucide-react-native';
+import { createRef, useEffect, useRef, useState } from 'react';
+import { Alert, Pressable, Text, View } from 'react-native';
 
 import { StatusMessage, useAnnounce } from '@/components/ui/status-message';
 import { Button } from '@/components/ui/button';
@@ -8,6 +9,7 @@ import { DateField } from '@/components/ui/date-field';
 import { TextField, type TextFieldRef } from '@/components/ui/text-field';
 import { useFocusOnOpen } from '@/components/ui/use-focus-on-open';
 import {
+  BIO_FIELDS,
   editInitial,
   evaluateEdit,
   validateMeasurement,
@@ -29,8 +31,9 @@ import { useIsOnline } from '@/features/training/connectivity';
 import { formatBrDate, localIsoDate } from '@/features/training/domain/dates';
 import type { Measurement } from '@/services/endpoints/body-composition';
 import { useTheme } from '@/theme/use-theme';
+import { fonts, minTouch } from '@/theme/tokens';
 
-/** The four fields and their errors, shared by the new and the edit form; a typed field drops its error. */
+/** The fields and their errors, shared by the new and the edit form; a typed field drops its error. */
 function useFields(initial: () => MeasurementInput) {
   const [input, setInput] = useState<MeasurementInput>(initial);
   const [errors, setErrors] = useState<MeasurementErrors>({});
@@ -38,6 +41,8 @@ function useFields(initial: () => MeasurementInput) {
   const weight = useRef<TextFieldRef>(null);
   const bodyFat = useRef<TextFieldRef>(null);
   const waist = useRef<TextFieldRef>(null);
+  const [bioRefs] = useState(() => BIO_FIELDS.map(() => createRef<TextFieldRef>()));
+  const [bioOpen, setBioOpen] = useState(false);
   const change = (field: keyof MeasurementInput) => (text: string) => {
     setInput((previous) => ({ ...previous, [field]: text }));
     setErrors((previous) => ({ ...previous, [field]: undefined }));
@@ -48,11 +53,15 @@ function useFields(initial: () => MeasurementInput) {
   /** Shows the errors of a save and moves to the first refused field. The date is not typed. */
   const refuse = (found: MeasurementErrors) => {
     setErrors(found);
-    setRefused(found.date ?? found.weight ?? found.bodyFat ?? found.waist);
+    const bio = BIO_FIELDS.findIndex((field) => found[field.key]);
+    setRefused(found.date ?? found.weight ?? found.bodyFat ?? found.waist ?? (bio < 0 ? undefined : found[BIO_FIELDS[bio].key]));
+    if (bio >= 0) setBioOpen(true);
     const first = (['weight', 'bodyFat', 'waist'] as const).find((field) => found[field]);
     if (first) ({ weight, bodyFat, waist })[first].current?.focus();
+    else if (bio >= 0) bioRefs[bio].current?.focus();
   };
-  return { input, errors, refuse, weight, bodyFat, waist, change };
+  const toggleBio = () => setBioOpen((open) => !open);
+  return { input, errors, refuse, weight, bodyFat, waist, change, bioRefs, bioOpen, toggleBio };
 }
 
 function Fields({
@@ -62,7 +71,13 @@ function Fields({
   bodyFat,
   waist,
   change,
-}: Pick<ReturnType<typeof useFields>, 'input' | 'errors' | 'weight' | 'bodyFat' | 'waist' | 'change'>) {
+  bioRefs,
+  bioOpen,
+  toggleBio,
+}: Omit<ReturnType<typeof useFields>, 'refuse'>) {
+  const { colors, spacing, typography } = useTheme();
+  const Chevron = bioOpen ? ChevronUp : ChevronDown;
+
   return (
     <>
       <DateField label="Data da medição" value={input.date} onChange={change('date')} error={errors.date} />
@@ -90,6 +105,31 @@ function Fields({
         error={errors.waist}
         keyboardType="decimal-pad"
       />
+      <Pressable
+        accessibilityRole="button"
+        accessibilityLabel="Bioimpedância (opcional)"
+        accessibilityState={{ expanded: bioOpen }}
+        onPress={toggleBio}
+        style={{ minHeight: minTouch, flexDirection: 'row', alignItems: 'center', gap: spacing.xs }}
+      >
+        <Text style={[typography.body, { color: colors.link, fontFamily: fonts.textSemibold, flexShrink: 1 }]}>
+          Bioimpedância (opcional)
+        </Text>
+        <Chevron size={18} color={colors.link} />
+      </Pressable>
+      {bioOpen
+        ? BIO_FIELDS.map(({ key, label }, index) => (
+            <TextField
+              key={key}
+              ref={bioRefs[index]}
+              label={label}
+              value={input[key] ?? ''}
+              onChangeText={change(key)}
+              error={errors[key]}
+              keyboardType="decimal-pad"
+            />
+          ))
+        : null}
     </>
   );
 }

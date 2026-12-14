@@ -1,4 +1,5 @@
 import type {
+  BioApiField,
   BodyHistory,
   Measurement,
   MeasurementPatch,
@@ -85,7 +86,23 @@ export function applyChange(history: BodyHistory, id: number, patch: Measurement
   return { ...next, latest_weight: null, weight_change: null, weight_trend: null };
 }
 
-export type MeasurementInput = { date: string; weight: string; bodyFat: string; waist: string };
+/** The fields of "Bioimpedância", in the order of the form, with the limits of the server (BIOA-02, BIOA-03). */
+export const BIO_FIELDS = [
+  { key: 'fatMass', api: 'fat_mass', label: 'Massa de gordura (kg)', max: 500 },
+  { key: 'visceralFat', api: 'visceral_fat', label: 'Gordura visceral (nível)', max: 60 },
+  { key: 'metabolism', api: 'resting_metabolism_kcal', label: 'Metabolismo de repouso (kcal)', max: 10000 },
+  { key: 'skeletalPercent', api: 'skeletal_muscle_percentage', label: 'Músculo esquelético (%)', max: 100 },
+  { key: 'skeletalMass', api: 'skeletal_muscle_mass', label: 'Massa muscular esquelética (kg)', max: 500 },
+  { key: 'bmi', api: 'bmi', label: 'IMC (kg/m²)', max: 200 },
+  { key: 'fatFreeMass', api: 'fat_free_mass', label: 'Massa livre de gordura (kg)', max: 500 },
+  { key: 'boneMass', api: 'bone_mass', label: 'Massa óssea (kg)', max: 50 },
+  { key: 'water', api: 'body_water_percentage', label: 'Água corporal (%)', max: 100 },
+] as const satisfies readonly { key: string; api: BioApiField; label: string; max: number }[];
+
+export type BioKey = (typeof BIO_FIELDS)[number]['key'];
+export type MeasurementInput = { date: string; weight: string; bodyFat: string; waist: string } & Partial<
+  Record<BioKey, string>
+>;
 export type MeasurementErrors = Partial<Record<keyof MeasurementInput, string>>;
 
 const NUMBER = /^-?\d+(?:[.,]\d+)?$/;
@@ -133,8 +150,18 @@ export function validateMeasurement(
   if (waist !== undefined && Number.isNaN(waist)) errors.waist = 'Cintura inválida.';
   else if (waist !== undefined && (waist < 0 || waist > 300)) errors.waist = 'A cintura deve ficar entre 0 e 300 cm.';
 
+  const bio: Partial<Record<BioApiField, number>> = {};
+  for (const { key, api, max } of BIO_FIELDS) {
+    const text = (input[key] ?? '').trim();
+    if (text === '') continue;
+    const value = toNumber(text);
+    if (Number.isNaN(value)) errors[key] = 'Valor inválido.';
+    else if (value < 0 || value > max) errors[key] = `O valor deve ficar entre 0 e ${max}.`;
+    else bio[api] = value;
+  }
+
   if (Object.keys(errors).length > 0) return { errors, payload: null };
-  const payload: MeasurementRequest = { measurement_date: date, weight };
+  const payload: MeasurementRequest = { measurement_date: date, weight, ...bio };
   if (fat !== undefined) payload.body_fat_percentage = fat;
   if (waist !== undefined) payload.waist_circumference = waist;
   return { errors, payload };
@@ -144,9 +171,12 @@ export function validateMeasurement(
 const asText = (value: number | null | undefined) =>
   value == null ? '' : String(Math.round(value * 100) / 100).replace('.', ',');
 
-/** The edit form of a measurement, filled with its four fields (ECL-08). */
+/** The edit form of a measurement, filled with what is stored (ECL-08). */
 export function editInitial(measurement: Measurement): MeasurementInput {
+  const bio: Partial<Record<BioKey, string>> = {};
+  for (const { key, api } of BIO_FIELDS) if (measurement[api] != null) bio[key] = asText(measurement[api]);
   return {
+    ...bio,
     date: measurement.measurement_date,
     weight: asText(measurement.weight),
     bodyFat: asText(measurement.body_fat_percentage),
@@ -156,24 +186,21 @@ export function editInitial(measurement: Measurement): MeasurementInput {
 
 /**
  * Only the fields of a validated form that differ from the stored measurement, or `null` when nothing changed.
- * An optional field the student emptied goes as `null` (the server clears it); a changed weight also sends
- * `bmi: null` so the server recomputes the BMI instead of keeping a stale one (ECL-10).
+ * An optional field the student emptied goes as `null` (the server clears it). A changed weight with the BMI
+ * untouched sends `bmi: null` so the server recomputes it instead of keeping a stale one (ECL-10, BIOA-05).
  */
 export function measurementPatch(original: Measurement, payload: MeasurementRequest): MeasurementPatch | null {
   const patch: MeasurementPatch = {};
   if (payload.measurement_date !== original.measurement_date) patch.measurement_date = payload.measurement_date;
-  if (payload.weight !== original.weight) {
-    patch.weight = payload.weight;
-    patch.bmi = null;
-  }
-  const optional = [
-    ['body_fat_percentage', payload.body_fat_percentage, original.body_fat_percentage],
-    ['waist_circumference', payload.waist_circumference, original.waist_circumference],
-  ] as const;
-  for (const [field, next, previous] of optional) {
+  if (payload.weight !== original.weight) patch.weight = payload.weight;
+  const optional = ['body_fat_percentage', 'waist_circumference', ...BIO_FIELDS.map((field) => field.api)] as const;
+  for (const field of optional) {
+    const next = payload[field];
+    const previous = original[field];
     if (next !== undefined && next !== previous) patch[field] = next;
     else if (next === undefined && previous != null) patch[field] = null;
   }
+  if (patch.weight !== undefined && patch.bmi === undefined) patch.bmi = null;
   return Object.keys(patch).length > 0 ? patch : null;
 }
 
@@ -188,15 +215,20 @@ export function evaluateEdit(
   today: string,
 ): { errors: MeasurementErrors; patch: MeasurementPatch | null; changed: boolean } {
   const initial = editInitial(original);
-  const kept = (field: keyof MeasurementInput) => input[field].trim() === initial[field];
+  const kept = (field: keyof MeasurementInput) => (input[field] ?? '').trim() === (initial[field] ?? '');
   const { errors, payload } = validateMeasurement(input, today);
   if (payload === null) {
-    const changed = (Object.keys(initial) as (keyof MeasurementInput)[]).some((field) => !kept(field));
+    const fields = ['date', 'weight', 'bodyFat', 'waist', ...BIO_FIELDS.map((field) => field.key)] as const;
+    const changed = fields.some((field) => !kept(field));
     return { errors, patch: null, changed };
   }
   if (kept('weight') && original.weight != null) payload.weight = original.weight;
   if (kept('bodyFat') && original.body_fat_percentage != null) payload.body_fat_percentage = original.body_fat_percentage;
   if (kept('waist') && original.waist_circumference != null) payload.waist_circumference = original.waist_circumference;
+  for (const { key, api } of BIO_FIELDS) {
+    const stored = original[api];
+    if (kept(key) && stored != null) payload[api] = stored;
+  }
   const patch = measurementPatch(original, payload);
   return { errors, patch, changed: patch !== null };
 }

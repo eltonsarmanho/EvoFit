@@ -71,6 +71,7 @@ describe('getBodyHistory (EVO-08, EVO-09)', () => {
       body_fat_percentage: 18.2,
       muscle_mass: 33.1,
       waist_circumference: 80,
+      bmi: 22.4,
     });
     expect(result.measurements[1].weight).toBeNull();
     expect(result).toMatchObject({ total: 2, weight_trend: 'up', latest_weight: 72.5, weight_change: 1.5 });
