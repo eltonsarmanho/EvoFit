@@ -17,28 +17,32 @@ export function sortMeasurements(measurements: Measurement[]): Measurement[] {
   );
 }
 
-export type WeightPoint = { id: number; date: string; value: number };
+export type SeriesPoint = { id: number; date: string; value: number };
 
-/** Weight over time, oldest first; a measurement without weight stays out of the chart (EVO-11). */
-export function weightSeries(measurements: Measurement[]): WeightPoint[] {
+/** A value over time, oldest first; a measurement without it stays out of the chart (EVO-11). */
+function seriesOf(measurements: Measurement[], field: 'weight' | 'body_fat_percentage'): SeriesPoint[] {
   return sortMeasurements(measurements)
     .reverse()
-    .flatMap((m) =>
-      m.weight === null || m.weight === undefined ? [] : [{ id: m.id, date: m.measurement_date, value: m.weight }],
-    );
+    .flatMap((m) => {
+      const value = m[field];
+      return value === null || value === undefined ? [] : [{ id: m.id, date: m.measurement_date, value }];
+    });
 }
 
-/** Screen reader text of the weight chart: period, extremes and last value (EVO-07). `series` is oldest first. */
-export function weightSummary(series: WeightPoint[]): string {
-  if (series.length === 0) return 'Peso: sem medições.';
+export const weightSeries = (measurements: Measurement[]) => seriesOf(measurements, 'weight');
+export const fatSeries = (measurements: Measurement[]) => seriesOf(measurements, 'body_fat_percentage');
+
+/** Screen reader text of a chart: period, extremes and last value (EVO-07). `series` is oldest first. */
+export function seriesSummary(name: string, suffix: string, series: SeriesPoint[]): string {
+  if (series.length === 0) return `${name}: sem medições.`;
   const first = series[0];
   const last = series[series.length - 1];
-  const kg = (value: number) => `${formatNumber(value)} kg`;
-  if (series.length === 1) return `Peso em ${formatDate(first.date)}: ${kg(first.value)}.`;
+  const written = (value: number) => `${formatNumber(value)}${suffix}`;
+  if (series.length === 1) return `${name} em ${formatDate(first.date)}: ${written(first.value)}.`;
   const values = series.map((p) => p.value);
   return (
-    `Peso de ${formatDate(first.date)} a ${formatDate(last.date)}: mínimo ${kg(Math.min(...values))}, ` +
-    `máximo ${kg(Math.max(...values))}, último ${kg(last.value)}.`
+    `${name} de ${formatDate(first.date)} a ${formatDate(last.date)}: mínimo ${written(Math.min(...values))}, ` +
+    `máximo ${written(Math.max(...values))}, último ${written(last.value)}.`
   );
 }
 

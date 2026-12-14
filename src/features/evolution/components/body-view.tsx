@@ -1,5 +1,6 @@
 import type { UseQueryResult } from '@tanstack/react-query';
-import { Pencil } from 'lucide-react-native';
+import { router } from 'expo-router';
+import { ChevronRight, Pencil } from 'lucide-react-native';
 import {
   ActivityIndicator,
   Pressable,
@@ -8,25 +9,26 @@ import {
   View,
 } from 'react-native';
 
-import { LineChart } from '@/components/charts/line-chart';
 import { Button } from '@/components/ui/button';
+import { CompositionCard } from '@/features/evolution/components/composition-card';
 import {
   measurementLabel,
   sortMeasurements,
   trendText,
   weightChangeText,
   weightSeries,
-  weightSummary,
 } from '@/features/evolution/domain/body';
-import { downsample } from '@/features/evolution/domain/charts';
+import { latestComposition } from '@/features/evolution/domain/composition';
 import { formatDate, formatNumber } from '@/features/evolution/domain/format';
+import { useProfile } from '@/features/profile/queries';
 import { formatBrDate } from '@/features/training/domain/dates';
 import type { Sourced } from '@/features/training/queries';
 import type {
   BodyHistory,
   Measurement,
 } from '@/services/endpoints/body-composition';
-import { fonts, minTouch } from '@/theme/tokens';
+import { fonts, largeText, minTouch } from '@/theme/tokens';
+import { useFontScale } from '@/theme/use-font-scale';
 import { useTheme } from '@/theme/use-theme';
 
 export const EMPTY_BODY_TEXT = 'Nenhuma medição registrada ainda.';
@@ -38,7 +40,7 @@ type BodyViewProps = {
   onEdit: (measurement: Measurement) => void;
 };
 
-/** The Corpo view: current weight, change and trend, the weight chart and the list of measurements (EVO-08..11). */
+/** The Corpo view: current weight, change and trend, the way to their history and the measurements (EVO-08..11). */
 export function BodyView({ read, onRegister, onEdit }: BodyViewProps) {
   const { colors, spacing, typography } = useTheme();
 
@@ -89,8 +91,10 @@ function History({
   history: BodyHistory;
   onEdit: (measurement: Measurement) => void;
 }) {
-  const { colors, spacing, radius, typography } = useTheme();
+  const { colors, spacing, typography } = useTheme();
   const list = sortMeasurements(history.measurements);
+  const composition = latestComposition(list);
+  const profile = useProfile().data?.data;
   const series = weightSeries(history.measurements);
   // The server summarises the weight; with none given the client series stands in.
   const current =
@@ -98,62 +102,16 @@ function History({
   const change = weightChangeText(history.weight_change);
   const trend = trendText(history.weight_trend);
   const note = [change, trend].filter(Boolean).join(' · ');
-  const card = [
-    styles.card,
-    {
-      backgroundColor: colors.surface,
-      borderColor: colors.border,
-      borderRadius: radius.md,
-      padding: spacing.md,
-      gap: spacing.md,
-    },
-  ];
-
   return (
     <View style={{ gap: spacing.lg }}>
-      {current !== null ? (
-        <View style={card}>
-          <Text style={[typography.caption, { color: colors.textMuted }]}>
-            Peso atual
-          </Text>
-          <Text
-            accessibilityRole="header"
-            style={[typography.title, { color: colors.text }]}
-          >
-            {`${formatNumber(current)} kg`}
-          </Text>
-          {note ? (
-            <Text style={[typography.body, { color: colors.text }]}>
-              {note}
-            </Text>
-          ) : null}
-        </View>
-      ) : null}
-      {series.length > 0 ? (
-        <View style={card}>
-          <Text
-            accessibilityRole="header"
-            style={[typography.heading, { color: colors.text }]}
-          >
-            Peso
-          </Text>
-          <LineChart
-            series={[
-              {
-                name: 'Peso (kg)',
-                color: 'link',
-                points: downsample(series).map((p) => ({
-                  x: p.date,
-                  y: p.value,
-                })),
-              },
-            ]}
-            accessibilityLabel={weightSummary(series)}
-            formatValue={(value) => formatNumber(value)}
-            formatDate={formatDate}
-          />
-        </View>
-      ) : null}
+      <SummaryCard
+        weight={current}
+        note={note}
+        weighedOn={series[series.length - 1]?.date}
+        sorted={list}
+        onPress={() => router.push('/peso-gordura')}
+      />
+      {composition ? <CompositionCard measurement={composition} profile={profile} /> : null}
       <View style={{ gap: spacing.sm }}>
         <Text
           accessibilityRole="header"
@@ -170,6 +128,82 @@ function History({
         ))}
       </View>
     </View>
+  );
+}
+
+/**
+ * The current weight and the latest body fat in one card, which opens their history (BFIG-09). The fat says its date
+ * when it is not of the same day as the weight.
+ */
+function SummaryCard({
+  weight,
+  note,
+  weighedOn,
+  sorted,
+  onPress,
+}: {
+  weight: number | null;
+  /** Change since the first measurement and trend. */
+  note: string;
+  weighedOn: string | undefined;
+  /** Latest first. */
+  sorted: Measurement[];
+  onPress: () => void;
+}) {
+  const { colors, spacing, radius, typography } = useTheme();
+  // Side by side the two numbers would break in the middle with a large font.
+  const large = useFontScale() >= largeText;
+  const fatted = sorted.find((m) => m.body_fat_percentage != null);
+  const fat = fatted?.body_fat_percentage ?? null;
+  const when =
+    fatted && weighedOn && fatted.measurement_date !== weighedOn ? `em ${formatDate(fatted.measurement_date)}` : null;
+
+  const spoken = [
+    weight !== null && `Peso atual ${formatNumber(weight)} kg${note ? `, ${note}` : ''}.`,
+    fat !== null && `Gordura ${formatNumber(fat)}%${when ? ` ${when}` : ''}.`,
+  ].filter(Boolean);
+  const caption = [typography.caption, { color: colors.textMuted }];
+  const number = [typography.title, { color: colors.text }];
+
+  return (
+    <Pressable
+      accessibilityRole="button"
+      accessibilityLabel={spoken.length ? spoken.join(' ') : 'Peso e gordura'}
+      accessibilityHint="Abre o histórico em gráfico"
+      onPress={onPress}
+      style={({ pressed }) => [
+        styles.card,
+        styles.tappable,
+        {
+          backgroundColor: pressed ? colors.surfaceMuted : colors.surface,
+          borderColor: colors.border,
+          borderRadius: radius.lg,
+          padding: spacing.lg,
+          gap: spacing.md,
+        },
+      ]}
+    >
+      <View style={[styles.values, !large && styles.columns, { gap: spacing.lg }]}>
+        {weight !== null ? (
+          <View style={!large && styles.weight}>
+            <Text style={caption}>Peso atual</Text>
+            <Text style={number}>{`${formatNumber(weight)} kg`}</Text>
+            {note ? <Text style={caption}>{note}</Text> : null}
+          </View>
+        ) : null}
+        {fat !== null ? (
+          <View style={!large && styles.fat}>
+            <Text style={caption}>Gordura</Text>
+            <Text style={number}>{`${formatNumber(fat)}%`}</Text>
+            {when ? <Text style={caption}>{when}</Text> : null}
+          </View>
+        ) : null}
+        {spoken.length === 0 ? (
+          <Text style={[typography.body, { color: colors.text }]}>Peso e gordura</Text>
+        ) : null}
+      </View>
+      <ChevronRight size={20} color={colors.textMuted} />
+    </Pressable>
   );
 }
 
@@ -235,6 +269,9 @@ const styles = StyleSheet.create({
   card: { borderWidth: 1 },
   tappable: { flexDirection: 'row', alignItems: 'center', minHeight: minTouch },
   values: { flex: 1 },
+  columns: { flexDirection: 'row' },
+  weight: { flex: 3 },
+  fat: { flex: 2 },
   // Wraps instead of cutting the weight when the system font is large.
   row: {
     flexDirection: 'row',

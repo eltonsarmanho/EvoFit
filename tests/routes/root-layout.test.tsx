@@ -231,6 +231,32 @@ describe('initial route by stored session (AUTH-15, AUTH-16, AUTH-20)', () => {
     expect(shownTitles()).toEqual(['Relógio Garmin']);
   });
 
+  it('body-figure: the history of weight and fat needs a session', async () => {
+    await renderApp('/peso-gordura');
+
+    await waitFor(() => expect(screen).toHavePathname('/login'));
+    expect(screen.queryByText('Gordura corporal')).toBeNull();
+  });
+
+  it('body-figure: signed in, /peso-gordura shows the history with its bar', async () => {
+    await seedStoredSession();
+    fake.on('GET', ME, { data: user });
+    fake.on('GET', '/body-composition/history', {
+      data: {
+        total: 1,
+        measurements: [{ id: 1, measurement_date: '2026-12-01', weight: 70, body_fat_percentage: 20 }],
+        weight_trend: null,
+        latest_weight: 70,
+        weight_change: null,
+      },
+    });
+
+    await renderApp('/peso-gordura');
+
+    expect(await screen.findByText('Gordura corporal')).toBeTruthy();
+    expect(shownTitles()).toEqual(['Peso e gordura']);
+  });
+
   it('polar-connection: the Polar screen needs a session', async () => {
     await renderApp('/relogio-polar');
 

@@ -32,6 +32,8 @@ type LineChartProps = {
   /** What the axis measures, written above it (ECL-01). */
   unit?: string;
   height?: number;
+  /** First and last date of the axis, when it is shared with another chart; the data's own period without it. */
+  domain?: [string, string];
 };
 
 const DEFAULT_WIDTH = 320;
@@ -49,6 +51,7 @@ export function LineChart({
   integerAxis = false,
   unit,
   height = 200,
+  domain,
 }: LineChartProps) {
   const { colors, spacing, typography } = useTheme();
   const [width, setWidth] = useState(DEFAULT_WIDTH);
@@ -60,7 +63,7 @@ export function LineChart({
   const series = given.map((s) => ({ ...s, points: s.points.filter((p) => Number.isFinite(dayNumber(p.x))) }));
   const all = series.flatMap((s) => s.points);
   if (all.length === 0) return null;
-  const days = all.map((p) => dayNumber(p.x));
+  const days = (domain ?? all.map((p) => p.x)).map(dayNumber);
   const firstDay = Math.min(...days);
   const lastDay = Math.max(...days);
   const values = all.map((p) => p.y);
@@ -74,8 +77,9 @@ export function LineChart({
   const bottom = height - PAD.bottom * scale;
   const x = (iso: string) => scaleLinear(dayNumber(iso), firstDay, lastDay, left, right);
   const y = (value: number) => scaleLinear(value, axis.min, axis.max, bottom, top);
-  const first = all.find((p) => dayNumber(p.x) === firstDay)!.x;
-  const last = all.find((p) => dayNumber(p.x) === lastDay)!.x;
+  const dates = domain ?? all.map((p) => p.x);
+  const first = dates.find((date) => dayNumber(date) === firstDay)!;
+  const last = dates.find((date) => dayNumber(date) === lastDay)!;
 
   return (
     <View

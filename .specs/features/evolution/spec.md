@@ -1,6 +1,8 @@
 # Aba Evolução (evolution) — Specification
 
 > **Delta (feature `evolution-clarity`):** os textos e a leitura de EVO-02, EVO-03 e EVO-04 foram reescritos em linguagem simples (ECL-01..07), e "Editar e excluir medições" saiu de fora de escopo (ECL-08..15). Onde este spec e `.specs/features/evolution-clarity/spec.md` divergem, vale o segundo.
+>
+> **Delta (feature `body-figure`, pedido do dono em 2026-12-14):** o gráfico de peso de EVO-08 saiu da visão Corpo e está na tela "Peso e gordura" (BFIG-09, BFIG-10), onde EVO-11 e EVO-23 continuam valendo.
 
 ## Problem Statement
 

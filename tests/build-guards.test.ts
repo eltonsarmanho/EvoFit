@@ -44,7 +44,8 @@ describe('HARD-03: nothing secret in the package or the repository', () => {
   });
 
   it('writes no server address in the code', () => {
-    const allowed = /https?:\/\/(localhost|flow\.polar\.com|(www\.)?youtube(-nocookie)?\.com|youtu\.be)/;
+    // The last two are the published references of the body composition ranges (BFIG-07), not servers of the app.
+    const allowed = /https?:\/\/(localhost|flow\.polar\.com|(www\.)?youtube(-nocookie)?\.com|youtu\.be|omronhealthcare\.com\/|www\.who\.int\/)/;
     const addresses = matches(/['"`]https?:\/\/[a-z0-9]/i).filter((line) => !allowed.test(line));
     expect(addresses).toEqual([]);
   });

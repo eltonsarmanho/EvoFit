@@ -421,7 +421,7 @@ describe('ECL-08..14: editing and deleting from Corpo', () => {
     expect(tabsDisabled()).toEqual([false, false]);
   });
 
-  it('deletes after the confirmation: "Medição excluída." and the row and the chart are gone', async () => {
+  it('deletes after the confirmation: "Medição excluída." and the row is gone', async () => {
     deleteMock.mockResolvedValue(undefined);
     const alert = jest.spyOn(Alert, 'alert').mockImplementation(() => undefined);
     await openEdit();

@@ -49,8 +49,11 @@ export const bodyHistorySchema = z.object({
 export type BodyHistory = z.infer<typeof bodyHistorySchema>;
 export type Measurement = BodyHistory['measurements'][number];
 
+/** How many measurements a read asks for. The server's `total` counts only what it returns. */
+export const BODY_HISTORY_LIMIT = 50;
+
 /** Identity comes from the Bearer token, so no call sends a user id. */
-export async function getBodyHistory(limit = 50): Promise<BodyHistory> {
+export async function getBodyHistory(limit = BODY_HISTORY_LIMIT): Promise<BodyHistory> {
   const { data } = await apiClient.get('/body-composition/history', { params: { limit } });
   return parse(bodyHistorySchema, data);
 }

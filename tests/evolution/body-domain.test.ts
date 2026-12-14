@@ -5,7 +5,7 @@ import {
   validateMeasurement,
   weightChangeText,
   weightSeries,
-  weightSummary,
+  seriesSummary,
   type MeasurementInput,
 } from '@/features/evolution/domain/body';
 import type { Measurement } from '@/services/endpoints/body-composition';
@@ -168,6 +168,8 @@ describe('validateMeasurement (EVO-13)', () => {
     });
   });
 });
+
+const weightSummary = (series: Parameters<typeof seriesSummary>[2]) => seriesSummary('Peso', ' kg', series);
 
 describe('weightSummary (EVO-07)', () => {
   const point = (id: number, date: string, value: number) => ({ id, date, value });

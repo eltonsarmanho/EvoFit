@@ -2,12 +2,12 @@ import fs from 'fs';
 import path from 'path';
 
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
+import { router } from 'expo-router';
 import { fireEvent, render, screen } from '@testing-library/react-native';
 import type { ReactNode } from 'react';
 import { StyleSheet } from 'react-native';
 
 import { BodyView, EMPTY_BODY_TEXT } from '@/features/evolution/components/body-view';
-import { formatDate } from '@/features/evolution/domain/format';
 import { useBodyHistory } from '@/features/evolution/queries';
 import { AppApiError } from '@/services/api/errors';
 import { getBodyHistory, type BodyHistory, type Measurement } from '@/services/endpoints/body-composition';
@@ -28,6 +28,20 @@ jest.mock('@/services/endpoints/body-composition', () => ({
   ...jest.requireActual('@/services/endpoints/body-composition'),
   getBodyHistory: jest.fn(),
 }));
+
+jest.mock('@/services/endpoints/profile', () => ({
+  ...jest.requireActual('@/services/endpoints/profile'),
+  getProfile: jest.fn().mockResolvedValue({
+    name: 'Aluno',
+    email: 'aluno@exemplo.com',
+    birthdate: '1990-05-10',
+    gender: 'M',
+    height: 173,
+    weight: 71.5,
+  }),
+}));
+
+jest.mock('expo-router', () => ({ router: { push: jest.fn() } }));
 
 const history = jest.mocked(getBodyHistory);
 const onRegister = jest.fn();
@@ -92,6 +106,44 @@ describe('BodyView with data (EVO-08, EVO-09, EVO-11)', () => {
     expect(screen.getByText('+1,5 kg · subindo')).toBeTruthy();
   });
 
+  it('draws the figure from the newest measurement with composition, classified by the profile (BFIG-01)', async () => {
+    history.mockResolvedValue(three);
+    await render(<Harness />, { wrapper });
+
+    expect(await screen.findByText('Composição corporal')).toBeTruthy();
+    expect(screen.getByText('Medição de 01/12/2026, 71,5 kg')).toBeTruthy();
+    expect(
+      await screen.findByLabelText('Gordura corporal, 18,2%, Normal, faixa normal: 8,0% a 19,9%'),
+    ).toBeTruthy();
+  });
+
+  it('shows weight and fat in one card that opens their history, with no chart here (BFIG-09)', async () => {
+    history.mockResolvedValue(three);
+    await render(<Harness />, { wrapper });
+
+    const card = await screen.findByRole('button', {
+      name: 'Peso atual 71,5 kg, +1,5 kg · subindo. Gordura 18,2%.',
+    });
+    expect(card.props.accessibilityHint).toBe('Abre o histórico em gráfico');
+    expect(screen.queryByRole('image', { name: /^Peso / })).toBeNull();
+    await fireEvent.press(card);
+    expect(router.push).toHaveBeenCalledWith('/peso-gordura');
+  });
+
+  it('dates the fat on the card when it is not of the same day as the weight', async () => {
+    history.mockResolvedValue(body([m(1, '2026-10-05', 84, { body_fat_percentage: 23.8 }), m(2, '2026-12-14', 81.9)]));
+    await render(<Harness />, { wrapper });
+
+    expect(await screen.findByRole('button', { name: 'Peso atual 81,9 kg. Gordura 23,8% em 05/10.' })).toBeTruthy();
+  });
+
+  it('shows no figure when no measurement has composition', async () => {
+    history.mockResolvedValue(body([m(1, '2026-12-01', 70)]));
+    await render(<Harness />, { wrapper });
+    await screen.findByText('01/12/2026');
+    expect(screen.queryByText('Composição corporal')).toBeNull();
+  });
+
   it('shows a loss with the minus sign and a steady weight as stable', async () => {
     history.mockResolvedValue(body([m(1, '2026-12-01', 70)], { weight_trend: 'down', latest_weight: 70, weight_change: -2 }));
     await render(<Harness />, { wrapper });
@@ -108,16 +160,12 @@ describe('BodyView with data (EVO-08, EVO-09, EVO-11)', () => {
     expect(screen.getByText('Gordura 18,2% · Massa muscular 33,1 kg · Cintura 80,0 cm')).toBeTruthy();
   });
 
-  it('keeps a measurement without weight in the list but out of the chart', async () => {
+  it('keeps a measurement without weight in the list (EVO-11)', async () => {
     history.mockResolvedValue(three);
     await render(<Harness />, { wrapper });
     await screen.findByText('15/11/2026');
 
     expect(screen.getByText('Sem peso')).toBeTruthy();
-    expect(screen.getByRole('image').props.accessibilityLabel).toBe(
-      'Peso de 01/11 a 01/12: mínimo 70,0 kg, máximo 71,5 kg, último 71,5 kg.',
-    );
-    expect(screen.getAllByTestId('point-Peso (kg)')).toHaveLength(2);
   });
 
   it('makes every row a button "Editar medição de {data}" that still reads all its values (ECL-08)', async () => {
@@ -144,21 +192,14 @@ describe('BodyView with data (EVO-08, EVO-09, EVO-11)', () => {
     expect(onEdit).toHaveBeenCalledWith(three.measurements[0]);
   });
 
-  it('without any weight there is no summary and no chart, only the list', async () => {
+  it('without any weight there is no summary, only the list and the way to the history', async () => {
     history.mockResolvedValue(body([m(1, '2026-12-01', null, { waist_circumference: 80 })]));
     await render(<Harness />, { wrapper });
 
     expect(await screen.findByText('01/12/2026')).toBeTruthy();
     expect(screen.queryByText('Peso atual')).toBeNull();
     expect(screen.queryByRole('image')).toBeNull();
-  });
-
-  it('a single weight draws its point and the text', async () => {
-    history.mockResolvedValue(body([m(1, '2026-12-01', 72.5)], { latest_weight: 72.5 }));
-    await render(<Harness />, { wrapper });
-
-    expect(await screen.findByLabelText('Peso em 01/12: 72,5 kg.')).toBeTruthy();
-    expect(screen.queryByTestId('line-Peso (kg)')).toBeNull();
+    expect(screen.getByRole('button', { name: 'Peso e gordura' })).toBeTruthy();
   });
 
   it('without latest_weight the current weight is the latest weight of the list, whatever the order', async () => {
@@ -167,17 +208,6 @@ describe('BodyView with data (EVO-08, EVO-09, EVO-11)', () => {
 
     await screen.findByText('Peso atual');
     expect(screen.getAllByText('71,5 kg')).toHaveLength(2);
-  });
-
-  it('draws at most 120 points of the weight series and keeps the last measurement (EVO-23)', async () => {
-    const day = (i: number) => new Date(Date.UTC(2026, 0, 1 + i)).toISOString().slice(0, 10);
-    history.mockResolvedValue(body(Array.from({ length: 200 }, (_, i) => m(i + 1, day(i), 70 + i / 100))));
-    await render(<Harness />, { wrapper });
-
-    await screen.findByText('Peso atual');
-    expect(screen.getAllByTestId('point-Peso (kg)')).toHaveLength(120);
-    const labels = screen.getAllByTestId('x-label').map((node) => (node.children[0] as unknown as { props: { content: string } }).props.content);
-    expect(labels).toEqual([formatDate(day(0)), formatDate(day(199))]);
   });
 
   it('"Registrar medição" opens the form', async () => {
