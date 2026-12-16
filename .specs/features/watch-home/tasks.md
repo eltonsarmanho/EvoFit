@@ -99,8 +99,8 @@ T1 → T2 → T3 → T4
 
 **Done when**:
 
-- [ ] CLAUDE.md descreve os relógios no Início e a regra de um por vez
-- [ ] Gate (full) verde e commit atômico, sem push
+- [x] CLAUDE.md descreve os relógios no Início e a regra de um por vez
+- [x] Gate (full) verde e commit atômico, sem push
 
 **Tests**: none
 **Gate**: full

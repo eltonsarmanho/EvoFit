@@ -74,6 +74,14 @@
 - **Date**: 2026-12-07
 - **Status**: active
 
+### AD-010
+- **Decision**: Só um relógio fica conectado por vez e o último conectado é o principal. Ao conectar um, o app desconecta o outro depois da confirmação do servidor, e a Início mostra o relógio conectado ou o convite "Conecte seu relógio".
+- **Reason**: Decisão do responsável. Os dois relógios gravam em `activities` sem deduplicar entre fontes, então o mesmo treino registrado nos dois seria contado duas vezes nos gráficos.
+- **Trade-off**: Só o app aplica a regra, o servidor e o site continuam aceitando os dois (o app mostra os dois com um aviso). Regra no servidor e deduplicação entre fontes dependem de autorização.
+- **Scope**: `src/features/watches`, `src/features/garmin/sync.ts`, `src/features/profile/polar.ts` e telas dos relógios.
+- **Date**: 2026-12-16
+- **Status**: active
+
 ## Handoff
 
 - **Feature**: `.specs/features/polar-connection` (e `polar-mobile-connect` no repositório privado)
