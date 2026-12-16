@@ -1,5 +1,6 @@
 import { router, useLocalSearchParams } from 'expo-router';
 import { Mail, MailCheck } from 'lucide-react-native';
+import { Fragment } from 'react';
 import { KeyboardAvoidingView, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
@@ -38,7 +39,7 @@ export function ForgotPasswordForm() {
       <KeyboardAvoidingView behavior="padding" style={styles.fill}>
         <ScrollView keyboardShouldPersistTaps="handled" contentContainerStyle={{ padding: spacing.xl, gap: spacing.lg }}>
           {sent ? (
-            <>
+            <Fragment key="sent">
               {mark(MailCheck)}
               <FormTitle>{resetMessages.sentTitle}</FormTitle>
               <StatusMessage message={resetMessages.sent} tone="success" />
@@ -51,6 +52,7 @@ export function ForgotPasswordForm() {
                 ))}
               </View>
               <StatusMessage message={reset.message} tone="danger" />
+              {online ? null : <Text style={[typography.body, { color: colors.textMuted }]}>{resetMessages.needsInternet}</Text>}
               <Button label={resetMessages.backToLogin} onPress={() => router.dismissTo('/login')} />
               <TextAction
                 label={waiting ? formatResendWait(reset.remaining) : resetMessages.resend}
@@ -58,9 +60,9 @@ export function ForgotPasswordForm() {
                 onPress={() => void reset.send()}
               />
               <TextAction label={resetMessages.otherEmail} onPress={reset.editEmail} />
-            </>
+            </Fragment>
           ) : (
-            <>
+            <Fragment key="form">
               {mark(Mail)}
               <FormTitle>{resetMessages.title}</FormTitle>
               <Text style={[typography.body, { color: colors.textMuted }]}>{resetMessages.intro}</Text>
@@ -80,8 +82,8 @@ export function ForgotPasswordForm() {
               />
               <StatusMessage message={reset.message} tone="danger" />
               {online ? null : <Text style={[typography.body, { color: colors.textMuted }]}>{resetMessages.needsInternet}</Text>}
-              <Button label={resetMessages.send} onPress={() => void reset.send()} loading={reset.busy} disabled={!online || waiting} />
-            </>
+              <Button label={waiting ? formatResendWait(reset.remaining) : resetMessages.send} onPress={() => void reset.send()} loading={reset.busy} disabled={!online || waiting} />
+            </Fragment>
           )}
         </ScrollView>
       </KeyboardAvoidingView>
