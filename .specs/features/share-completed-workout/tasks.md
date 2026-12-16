@@ -103,9 +103,9 @@ T6 → T7 → T8
 
 **Done when**:
 
-- [ ] 1080 × 1920 or 1080 × 1080 asked on each platform
-- [ ] Failure, unavailable sharing and denied access have their own result
-- [ ] Gate check passes: quick
+- [x] 1080 × 1920 or 1080 × 1080 asked on each platform
+- [x] Failure, unavailable sharing and denied access have their own result
+- [x] Gate check passes: quick
 
 **Tests**: unit
 **Gate**: quick
