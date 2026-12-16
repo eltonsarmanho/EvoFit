@@ -41,7 +41,11 @@ jest.mock('@/services/local-store/response-cache-repo', () => ({
   getResponse: jest.fn(() => Promise.resolve(null)),
   putResponse: jest.fn(() => Promise.resolve()),
 }));
-jest.mock('@/features/garmin/sync', () => ({ refreshCharts: jest.fn(() => Promise.resolve()) }));
+jest.mock('@/features/garmin/sync', () => ({
+  refreshCharts: jest.fn(() => Promise.resolve()),
+  // No Garmin connected: connecting the Polar disconnects nothing (WATCH-08).
+  dropGarmin: jest.fn(() => Promise.resolve('none')),
+}));
 jest.mock('@/features/training/queries', () => ({ shouldRetry: () => false }));
 let mockOnline = true;
 jest.mock('@/features/training/connectivity', () => ({ useIsOnline: () => mockOnline, isOnline: () => mockOnline }));

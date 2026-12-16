@@ -8,7 +8,7 @@ import { connectionOf } from '@/features/garmin/domain';
 import { getLocalDb } from '@/features/training/outbox';
 import { shouldRetry } from '@/features/training/queries';
 import { AppApiError } from '@/services/api/errors';
-import { getGarminState, syncGarminActivities } from '@/services/endpoints/garmin';
+import { disconnectGarmin, getGarminState, syncGarminActivities, type GarminState } from '@/services/endpoints/garmin';
 import { deleteResponse, getResponse, putResponse } from '@/services/local-store/response-cache-repo';
 import { queryClient } from '@/services/query/query-client';
 
@@ -106,6 +106,29 @@ async function sync(userId: string): Promise<void> {
     // 404 with the watch still connected means the student has no profile.
     await settle('no_profile');
   }
+}
+
+export type DropResult = 'none' | 'dropped' | 'failed';
+
+/**
+ * Disconnects the Garmin when another watch was just connected (WATCH-08). The server is asked first, so a login it
+ * does not have is left alone (`none`). Anything that stops the check or the call is `failed` and never retried.
+ */
+export async function dropGarmin(): Promise<DropResult> {
+  const state = await queryClient
+    .fetchQuery({ queryKey: garminKeys.state, queryFn: getGarminState, staleTime: 0 })
+    .catch(() => null);
+  if (state === null) return 'failed';
+  if (connectionOf(state) === 'disconnected') return 'none';
+  try {
+    await disconnectGarmin();
+  } catch {
+    return 'failed';
+  }
+  resetGarminSync();
+  queryClient.setQueryData<GarminState>(garminKeys.state, (old) => old && { ...old, has_credentials: false });
+  void queryClient.invalidateQueries({ queryKey: garminKeys.state }).catch(() => undefined);
+  return 'dropped';
 }
 
 /** Progress of the signed-in student's sync, for the card and the screen. */
