@@ -666,6 +666,18 @@ Seen once or not yet corroborated. Tracked, not trusted.
 - evidence: R3 R5 round 2 free-training (tests)
 - last seen: 2026-12-08T14:31:43Z
 
+### L-110 - Assert the navigation stack state (router.canGoBack or router state), not only the pathname, when a spec action must pop a screen
+- signal: `surviving_mutant` · recurrence: 1 feature(s) · scope: `routes` · harmful: 0
+- features: password-reset
+- evidence: password-reset M24 M33 (routes)
+- last seen: 2026-12-16T16:45:11Z
+
+### L-111 - State in the spec what a resend wait blocks (same input or any input) and what the disabled button shows
+- signal: `spec_precision_gap` · recurrence: 1 feature(s) · scope: `forms` · harmful: 0
+- features: password-reset
+- evidence: password-reset PWRESET-06 (forms)
+- last seen: 2026-12-16T16:45:11Z
+
 ## Quarantined (failed when applied - ignore)
 
 A confirmed lesson that recurred alongside failure. Kept for the maintainer to review.

@@ -3,7 +3,7 @@
   "promote_threshold": 2,
   "window_days": 45,
   "quarantine_threshold": 2,
-  "next_id": 110,
+  "next_id": 112,
   "lessons": [
     {
       "id": "L-001",
@@ -1968,6 +1968,42 @@
       ],
       "created": "2026-12-08T14:31:43Z",
       "last_seen": "2026-12-08T14:31:43Z"
+    },
+    {
+      "id": "L-110",
+      "key": "surviving_mutant::assert the navigation stack state router cangoback or router state not only the pathname when a spec action must pop a screen",
+      "text": "Assert the navigation stack state (router.canGoBack or router state), not only the pathname, when a spec action must pop a screen",
+      "signal": "surviving_mutant",
+      "scope": "routes",
+      "status": "candidate",
+      "features": [
+        "password-reset"
+      ],
+      "recurrence": 1,
+      "harmful": 0,
+      "evidence": [
+        "password-reset M24 M33 (routes)"
+      ],
+      "created": "2026-12-16T16:45:11Z",
+      "last_seen": "2026-12-16T16:45:11Z"
+    },
+    {
+      "id": "L-111",
+      "key": "spec_precision_gap::state in the spec what a resend wait blocks same input or any input and what the disabled button shows",
+      "text": "State in the spec what a resend wait blocks (same input or any input) and what the disabled button shows",
+      "signal": "spec_precision_gap",
+      "scope": "forms",
+      "status": "candidate",
+      "features": [
+        "password-reset"
+      ],
+      "recurrence": 1,
+      "harmful": 0,
+      "evidence": [
+        "password-reset PWRESET-06 (forms)"
+      ],
+      "created": "2026-12-16T16:45:11Z",
+      "last_seen": "2026-12-16T16:45:11Z"
     }
   ]
 }

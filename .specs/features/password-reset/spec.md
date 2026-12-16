@@ -87,12 +87,12 @@ O login do app só diz para criar a senha no site, sem atalho. A web tem "Esquec
 
 | Requirement ID | Story | Phase | Status |
 | -------------- | ----- | ----- | ------ |
-| PWRESET-01 | P1: Pedir o link de nova senha | Execute | Implemented |
-| PWRESET-02 | P1: Pedir o link de nova senha | Execute | Implemented |
-| PWRESET-03 | P1: Pedir o link de nova senha | Execute | Implemented |
-| PWRESET-04 | P1: Pedir o link de nova senha | Execute | Implemented |
-| PWRESET-05 | P1: Pedir o link de nova senha | Execute | Implemented |
-| PWRESET-06 | P1: Pedir o link de nova senha | Execute | Implemented |
-| PWRESET-07 | P1: Pedir o link de nova senha | Execute | Implemented |
-| PWRESET-08 | P1: Pedir o link de nova senha | Execute | Implemented |
-| PWRESET-09 | P1: Pedir o link de nova senha | Execute | Implemented |
+| PWRESET-01 | P1: Pedir o link de nova senha | Verify | Verified |
+| PWRESET-02 | P1: Pedir o link de nova senha | Verify | Verified |
+| PWRESET-03 | P1: Pedir o link de nova senha | Verify | Verified |
+| PWRESET-04 | P1: Pedir o link de nova senha | Verify | Verified |
+| PWRESET-05 | P1: Pedir o link de nova senha | Verify | Verified |
+| PWRESET-06 | P1: Pedir o link de nova senha | Verify | Verified |
+| PWRESET-07 | P1: Pedir o link de nova senha | Verify | Verified |
+| PWRESET-08 | P1: Pedir o link de nova senha | Verify | Verified |
+| PWRESET-09 | P1: Pedir o link de nova senha | Verify | Verified |
