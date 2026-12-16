@@ -34,6 +34,20 @@ beforeEach(() => {
   jest.mocked(usePolar).mockReturnValue({ phase: 'idle', newCount: 0, link: 'idle' } as never);
 });
 
+it('goes back to the invitation, a dashed card, once the watch is disconnected (WATCH-02, 11)', async () => {
+  garmin(GARMIN_OFF);
+  polar(POLAR_ON);
+  const view = await render(<WatchesCard />);
+  expect(polarCard()).toBeTruthy();
+
+  polar(POLAR_OFF);
+  await view.rerender(<WatchesCard />);
+
+  expect(polarCard()).toBeNull();
+  expect(switchLink()).toBeNull();
+  expect(StyleSheet.flatten(invite()?.props.style).borderStyle).toBe('dashed');
+});
+
 describe('one connected watch (WATCH-01, 04)', () => {
   it('shows only the Garmin card, with the link to change the watch', async () => {
     garmin(GARMIN_ON);

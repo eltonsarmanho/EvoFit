@@ -226,6 +226,9 @@ describe('initial route by stored session (AUTH-15, AUTH-16, AUTH-20)', () => {
 
     expect(await screen.findByText('Escolha qual relógio conectar para ver seus treinos no EvoFit.')).toBeTruthy();
     expect(shownTitles()).toEqual(['Relógios']);
+    // WATCH-06: with no screen before it, back goes to the Início.
+    await fireEvent.press(screen.getByRole('button', { name: 'Voltar' }));
+    await waitFor(() => expect(screen).toHavePathname('/'));
   });
 
   it('watch-home: the choice screen needs a session', async () => {
