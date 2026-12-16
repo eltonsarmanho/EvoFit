@@ -110,16 +110,16 @@ O Início mostra sempre "Relógio Garmin", mesmo para quem usa o Polar ou nenhum
 
 | Requirement ID | Story | Phase | Status |
 | -------------- | ----- | ----- | ------ |
-| WATCH-01 | P1: Início com o relógio do aluno | Execute | Implemented |
-| WATCH-02 | P1: Início com o relógio do aluno | Execute | Implemented |
-| WATCH-03 | P1: Início com o relógio do aluno | Execute | Implemented |
-| WATCH-04 | P1: Início com o relógio do aluno | Execute | Implemented |
-| WATCH-05 | P1: Início com o relógio do aluno | Execute | Implemented |
-| WATCH-06 | P1: Escolher e trocar de relógio | Execute | Implemented |
-| WATCH-07 | P1: Escolher e trocar de relógio | Execute | Implemented |
-| WATCH-08 | P1: Escolher e trocar de relógio | Execute | Implemented |
-| WATCH-09 | P1: Escolher e trocar de relógio | Execute | Implemented |
-| WATCH-10 | P1: Escolher e trocar de relógio | Execute | Implemented |
-| WATCH-11 | P1: Escolher e trocar de relógio | Execute | Implemented |
-| WATCH-12 | P1: Perfil sem relógios | Execute | Implemented |
-| WATCH-13 | P1: Perfil sem relógios | Execute | Implemented |
+| WATCH-01 | P1: Início com o relógio do aluno | Verify | Verified |
+| WATCH-02 | P1: Início com o relógio do aluno | Verify | Verified |
+| WATCH-03 | P1: Início com o relógio do aluno | Verify | Verified |
+| WATCH-04 | P1: Início com o relógio do aluno | Verify | Verified |
+| WATCH-05 | P1: Início com o relógio do aluno | Verify | Verified |
+| WATCH-06 | P1: Escolher e trocar de relógio | Verify | Verified |
+| WATCH-07 | P1: Escolher e trocar de relógio | Verify | Verified |
+| WATCH-08 | P1: Escolher e trocar de relógio | Verify | Verified |
+| WATCH-09 | P1: Escolher e trocar de relógio | Verify | Verified |
+| WATCH-10 | P1: Escolher e trocar de relógio | Verify | Verified |
+| WATCH-11 | P1: Escolher e trocar de relógio | Verify | Verified |
+| WATCH-12 | P1: Perfil sem relógios | Verify | Verified |
+| WATCH-13 | P1: Perfil sem relógios | Verify | Verified |

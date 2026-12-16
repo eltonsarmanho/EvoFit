@@ -84,6 +84,18 @@
 
 ## Handoff
 
+- **Feature**: `.specs/features/watch-home` e `.specs/features/password-reset`
+- **Phase / Task**: implementadas e verificadas (PASS, 2026-12-16)
+- **Completed**: relógio conectado na Início com um relógio por vez, tela de escolha, Perfil sem relógios e "Esqueci minha senha" no login
+- **Next step**: teste no aparelho (TalkBack, VoiceOver, teclado, fonte grande, tema escuro). Sem push e sem build
+- **UX ideas (fora do spec, não implementadas)**: o botão "Relógio Garmin" do vazio da Evolução abrir `/relogios`. Aviso de pasta de spam e de que o reenvio invalida o link anterior
+- **Blockers**: none
+- **Branch**: main
+
+---
+
+### Handoff anterior (polar-connection)
+
 - **Feature**: `.specs/features/polar-connection` (e `polar-mobile-connect` no repositório privado)
 - **Phase / Task**: implementadas e verificadas na segunda rodada (PASS, 2026-12-07). `profile-devices` PASS na terceira rodada
 - **Completed**: conectar, sincronizar (manual e ao abrir) e desconectar o Polar no app

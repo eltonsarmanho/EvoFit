@@ -678,6 +678,24 @@ Seen once or not yet corroborated. Tracked, not trusted.
 - evidence: password-reset PWRESET-06 (forms)
 - last seen: 2026-12-16T16:45:11Z
 
+### L-112 - Assert the logical parent passed to the stack header on every new pushed screen, not only its title.
+- signal: `surviving_mutant` · recurrence: 1 feature(s) · scope: `routes` · harmful: 0
+- features: watch-home
+- evidence: M25 watches-screen.tsx:21 (WATCH-06) (routes)
+- last seen: 2026-12-16T16:50:26Z
+
+### L-113 - For a criterion about returning to an earlier state, render the first state, change the data and assert the screen after the change.
+- signal: `surviving_mutant` · recurrence: 1 feature(s) · scope: `ui` · harmful: 0
+- features: watch-home
+- evidence: M24 watches-card.tsx:26 (WATCH-11) (ui)
+- last seen: 2026-12-16T16:50:26Z
+
+### L-114 - State whether an offline rule covers only the running session or also a cold start when the data is not persisted.
+- signal: `spec_precision_gap` · recurrence: 1 feature(s) · scope: `offline-cache` · harmful: 0
+- features: watch-home
+- evidence: watch-home edge case offline, spec.md Edge Cases (offline-cache)
+- last seen: 2026-12-16T16:50:26Z
+
 ## Quarantined (failed when applied - ignore)
 
 A confirmed lesson that recurred alongside failure. Kept for the maintainer to review.

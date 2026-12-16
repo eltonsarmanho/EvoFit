@@ -3,7 +3,7 @@
   "promote_threshold": 2,
   "window_days": 45,
   "quarantine_threshold": 2,
-  "next_id": 112,
+  "next_id": 115,
   "lessons": [
     {
       "id": "L-001",
@@ -2004,6 +2004,60 @@
       ],
       "created": "2026-12-16T16:45:11Z",
       "last_seen": "2026-12-16T16:45:11Z"
+    },
+    {
+      "id": "L-112",
+      "key": "surviving_mutant::assert the logical parent passed to the stack header on every new pushed screen not only its title",
+      "text": "Assert the logical parent passed to the stack header on every new pushed screen, not only its title.",
+      "signal": "surviving_mutant",
+      "scope": "routes",
+      "status": "candidate",
+      "features": [
+        "watch-home"
+      ],
+      "recurrence": 1,
+      "harmful": 0,
+      "evidence": [
+        "M25 watches-screen.tsx:21 (WATCH-06) (routes)"
+      ],
+      "created": "2026-12-16T16:50:26Z",
+      "last_seen": "2026-12-16T16:50:26Z"
+    },
+    {
+      "id": "L-113",
+      "key": "surviving_mutant::for a criterion about returning to an earlier state render the first state change the data and assert the screen after the change",
+      "text": "For a criterion about returning to an earlier state, render the first state, change the data and assert the screen after the change.",
+      "signal": "surviving_mutant",
+      "scope": "ui",
+      "status": "candidate",
+      "features": [
+        "watch-home"
+      ],
+      "recurrence": 1,
+      "harmful": 0,
+      "evidence": [
+        "M24 watches-card.tsx:26 (WATCH-11) (ui)"
+      ],
+      "created": "2026-12-16T16:50:26Z",
+      "last_seen": "2026-12-16T16:50:26Z"
+    },
+    {
+      "id": "L-114",
+      "key": "spec_precision_gap::state whether an offline rule covers only the running session or also a cold start when the data is not persisted",
+      "text": "State whether an offline rule covers only the running session or also a cold start when the data is not persisted.",
+      "signal": "spec_precision_gap",
+      "scope": "offline-cache",
+      "status": "candidate",
+      "features": [
+        "watch-home"
+      ],
+      "recurrence": 1,
+      "harmful": 0,
+      "evidence": [
+        "watch-home edge case offline, spec.md Edge Cases (offline-cache)"
+      ],
+      "created": "2026-12-16T16:50:26Z",
+      "last_seen": "2026-12-16T16:50:26Z"
     }
   ]
 }
