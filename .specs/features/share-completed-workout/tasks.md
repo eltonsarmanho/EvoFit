@@ -84,9 +84,9 @@ T6 → T7 → T8
 
 **Done when**:
 
-- [ ] Only the three libraries enter `package.json`
-- [ ] The build asks only to add photos
-- [ ] Gate check passes: build
+- [x] Only the three libraries enter `package.json`
+- [x] The build asks only to add photos
+- [x] Gate check passes: build
 
 **Tests**: none
 **Gate**: build
