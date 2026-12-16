@@ -9,7 +9,7 @@ Implement these tasks with the `tlc-spec-driven` skill: **activate it by name an
 ---
 
 **Design**: `.specs/features/share-completed-workout/design.md`
-**Status**: In Progress
+**Status**: Done
 
 ---
 
@@ -194,9 +194,9 @@ T6 → T7 → T8
 
 **Done when**:
 
-- [ ] Button only on a concluded day
-- [ ] No prototype route or entry left
-- [ ] Gate check passes: build
+- [x] Button only on a concluded day
+- [x] No prototype route or entry left
+- [x] Gate check passes: build
 
 **Tests**: component
 **Gate**: build

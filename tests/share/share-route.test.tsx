@@ -35,6 +35,8 @@ jest.mock('@/features/training/queries', () => ({
   ...jest.requireActual('@/features/training/queries'),
   shouldRetry: () => false,
 }));
+jest.mock('@/features/training/use-training-sync', () => ({ useTrainingSync: jest.fn() }));
+jest.mock('@/features/profile/use-polar-auto-sync', () => ({ usePolarAutoSync: jest.fn() }));
 jest.mock('@/features/garmin/use-garmin-auto-sync', () => ({ useGarminAutoSync: jest.fn(), autoSyncGarmin: jest.fn() }));
 jest.mock('@/services/endpoints/diary', () => ({
   ...jest.requireActual('@/services/endpoints/diary'),
@@ -219,5 +221,47 @@ describe('SHARE-26: fetching the watch', () => {
     await art();
 
     expect(screen.queryByRole('link', { name: 'Buscar dados do relógio' })).toBeNull();
+  });
+});
+
+describe('the entry in the day of the Diário', () => {
+  const openDay = () => renderRoutes(`/diario/${DATE}`, { session: studentUser });
+  const labels = () => screen.getAllByRole('button').map((button) => button.props.accessibilityLabel);
+
+  it('SHARE-01: offers it below "Abrir treino" and opens the preview of that date', async () => {
+    await openDay();
+    await screen.findByRole('button', { name: 'Compartilhar treino' });
+    expect(labels().indexOf('Compartilhar treino')).toBeGreaterThan(labels().indexOf('Abrir treino'));
+
+    await act(async () => fireEvent.press(screen.getByRole('button', { name: 'Compartilhar treino' })));
+
+    expect(screen).toHavePathname(`/compartilhar/${DATE}`);
+    expect(await art()).toBeTruthy();
+  });
+
+  it('SHARE-02: offers it with no set ticked', async () => {
+    getExec.mockResolvedValue(executions.map((item) => ({ ...item, sets_completed: 0 })));
+    getMonth.mockResolvedValue({ days: [] });
+    await openDay();
+
+    expect(await screen.findByRole('button', { name: 'Compartilhar treino' })).toBeTruthy();
+  });
+
+  it('SHARE-09: says why while an exercise is missing', async () => {
+    getExec.mockResolvedValue(executions.slice(0, 1));
+    getMonth.mockResolvedValue({ days: [] });
+    await openDay();
+
+    expect(await screen.findByText('Conclua todos os exercícios para compartilhar.')).toBeTruthy();
+    expect(screen.queryByRole('button', { name: 'Compartilhar treino' })).toBeNull();
+  });
+
+  it('says nothing about sharing on a workout not started', async () => {
+    getExec.mockResolvedValue([]);
+    getMonth.mockResolvedValue({ days: [] });
+    await openDay();
+
+    await screen.findByRole('button', { name: 'Abrir treino' });
+    expect(screen.queryByText(/compartilhar/i)).toBeNull();
   });
 });

@@ -78,32 +78,34 @@ Decisões e base:
 
 ---
 
-## Arquitetura proposta
+## Arquitetura
 
 ```mermaid
 graph TD
-    R[rotas compartilhar/date] --> H[useShareData]
-    H --> Q[hooks do Diário e do Treino, já existentes]
-    H --> M[domain/share-data: ShareData]
+    D[Diário, dia] -->|dayConclusion| B[Botão]
+    B --> R[compartilhar/date]
+    R --> H[useShareDay]
+    H --> Q[hooks do Diário, raw-data e relógios]
+    H --> M[domain: day-share, watch, share-data]
     M --> P[ShareComposer]
     P --> A[ShareArt: 3 modelos]
     P --> X[export.ts: capturar, compartilhar, salvar]
 ```
 
-| Parte | Local | Estado |
-| ----- | ----- | ------ |
-| Tipos, textos e regras do que mostrar | `features/share/domain/share-data.ts` | No protótipo, será reaproveitado |
-| Arte (3 modelos) | `features/share/components/art/` | No protótipo, será reaproveitado |
-| Tela (modelo, formato, nome, ações) | `features/share/components/share-composer.tsx` | No protótipo. As ações chegam por propriedade |
-| Montagem dos dados reais | `features/share/use-share-data.ts` | A fazer. Só junta leituras existentes, sem endpoint novo |
-| Geração e envio | `features/share/export.ts` | A fazer |
-| Rota | `app/compartilhar/[date].tsx` | A fazer. O parâmetro é só a data |
+| Parte | Local |
+| ----- | ----- |
+| Regra de concluído e montagem dos dados | `features/share/domain/day-share.ts` |
+| Atividade do relógio | `features/share/domain/watch.ts`, `services/endpoints/activities.ts` |
+| Textos e o que mostrar | `features/share/domain/share-data.ts` |
+| Arte | `features/share/components/art/` |
+| Tela | `features/share/components/share-composer.tsx`, `features/share/use-share-day.ts`, `app/compartilhar/[date].tsx` |
+| Geração e envio | `features/share/export.ts` |
 
-**Geração da imagem:** a arte é desenhada em 360 unidades de largura e tudo é multiplicado por `unit`. Na exportação, uma cópia fora da tela é desenhada no tamanho final (`1080 / PixelRatio` pontos) e capturada, sem ampliar a prévia. Nada vai a servidor. O arquivo é temporário.
+**Geração da imagem:** a arte é desenhada em 360 unidades de largura e tudo é multiplicado por `unit`. Uma cópia no tamanho final (`1080 / PixelRatio` pontos) fica sob a tela, invisível e fora do leitor de tela, e é capturada sem ampliar a prévia. Nada vai a servidor. O arquivo é temporário.
 
 **Texto da arte:** não cresce com a fonte do aparelho, porque é imagem. `ArtText` é a única exceção nova no teste `large-font`, e o leitor de tela recebe a descrição (`describeArt`).
 
-**Bibliotecas** (documentação do Expo SDK 58 consultada, nada instalado ainda):
+**Bibliotecas** (versões do SDK 58, API lida nos pacotes instalados):
 
 | Biblioteca | Para | Expo Go | Ponto a conferir no aparelho |
 | ---------- | ---- | ------- | ---------------------------- |
@@ -111,7 +113,7 @@ graph TD
 | `expo-sharing` | Folha de compartilhamento | Incluída | Nada |
 | `expo-media-library` | Salvar na galeria, permissão só de escrita | Incluída | Gravar no Android dentro do Expo Go, e os textos de permissão no build |
 
-Todas entram com `npx expo install`, depois da aprovação. Descartado: exportar pelo `react-native-svg`, que obrigaria a quebrar linhas à mão e arrisca as fontes.
+Permissão: no iOS só "adicionar fotos", no Android sem leitura da galeria (`blockedPermissions`). Descartado: exportar pelo `react-native-svg`, que obrigaria a quebrar linhas à mão e arrisca as fontes.
 
 ---
 
@@ -119,8 +121,8 @@ Todas entram com `npx expo install`, depois da aprovação. Descartado: exportar
 
 | Ponto | Impacto | Tratamento |
 | ----- | ------- | ---------- |
-| Prints feitos no navegador (react-native-web) | Fonte, sombra e controles podem diferir no aparelho | Testar no Expo Go antes de aprovar |
-| Captura de imagem não provada | A qualidade final só aparece na fase 2 | Primeira tarefa da fase 2, testada em Android e iPhone |
+| Captura não testada em aparelho | A qualidade final e o logo na imagem precisam ser vistos | Testar em Android e iPhone antes do build. No iOS a captura usa `useRenderInContext` |
+| Gravar na galeria dentro do Expo Go no Android | Pode ser recusado pelo Expo Go | Conferir num build |
 | Arquivo do logo com 600 px | Sobra para os 420 px usados em 1080 | Nenhum |
 | Histórico offline | Só funciona para dias já abertos no aparelho | Dizer "Sem conexão" e não oferecer a arte incompleta |
 | Zona calculada com o pico da própria sessão | Tende a ficar entre 3 e 4 | É a mesma do Diário. Melhorar exige mudar o servidor |
@@ -129,16 +131,9 @@ Todas entram com `npx expo install`, depois da aprovação. Descartado: exportar
 | Treino sem marcar séries | Arte sem séries | Regra da especificação |
 | Professor muda o treino antes da conclusão ser gravada | A arte mostra os exercícios atuais | Mesmo comportamento do Diário |
 
-## Protótipo
-
-- Entrada: Perfil, "Protótipo: compartilhar treino". Só existe em desenvolvimento (`__DEV__`).
-- Rotas `prototipo-compartilhar` (um dia do Diário inventado) e `prototipo-arte`, com dados inventados. Compartilhar e salvar são simulados, com opção de simular falha.
-- Não toca em API, banco, persistência nem no fluxo de conclusão.
-- Na fase 2 saem as duas rotas, `prototype-entry.tsx`, `demo.ts` (se os testes não usarem) e a entrada do Perfil.
-- Prints em `prints/`.
-
 ## Ideias de UX ainda fora do escopo
 
 - Deslizar a prévia para trocar de modelo.
 - Lembrar o último modelo escolhido.
 - Foto do aluno como fundo, com permissão de câmera.
+- Aceitar no Treino Livre a atividade do relógio de qualquer esporte (hoje só musculação).

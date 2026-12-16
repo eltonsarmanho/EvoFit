@@ -19,8 +19,10 @@ export type DayShareInput = {
   watch: WatchData | null;
 };
 
-/** `partial` has some exercises concluded and not all, `none` has nothing done. Only `ready` can be shared. */
-export type DayShare = { status: 'ready'; data: ShareData } | { status: 'partial' } | { status: 'none' };
+/** `done` can be shared, `partial` has some exercises concluded and not all, `none` has nothing done. */
+export type Conclusion = 'done' | 'partial' | 'none';
+
+export type DayShare = { status: 'ready'; data: ShareData } | { status: 'partial' | 'none' };
 
 const isConcluded = (row: DayRow) => row.load.kind === 'registered' || row.load.kind === 'pending';
 const setsOf = (row: DayRow) => (row.load.kind === 'registered' || row.load.kind === 'pending' ? row.load.sets : null);
@@ -39,20 +41,37 @@ function weekPosition(date: string, done: ReadonlySet<string> | null): number | 
   return weekDays(date).filter((day) => day <= date && done.has(day)).length;
 }
 
-/** Turns the day of the Diário into what the art shows (SHARE-01, SHARE-02, SHARE-09). */
-export function dayShare({ date, studentName, trainingName, rows, free, completed, doneDates, watch }: DayShareInput): DayShare {
+/**
+ * The one rule of the button in the Diário and of the screen behind it (SHARE-01, SHARE-02, SHARE-09): every
+ * exercise concluded, by the server, by the count of this device or by what the day shows. Sets do not count.
+ */
+export function dayConclusion({
+  date,
+  rows,
+  free,
+  completed,
+  doneDates,
+}: Pick<DayShareInput, 'date' | 'rows' | 'free' | 'completed' | 'doneDates'>): Conclusion {
+  if (free) return free.record ? 'done' : 'none';
+  if (rows.length === 0) return 'none';
+  if (completed || doneDates?.has(date) || rows.every(isConcluded)) return 'done';
+  return rows.some(isConcluded) ? 'partial' : 'none';
+}
+
+/** Turns the day of the Diário into what the art shows. */
+export function dayShare(input: DayShareInput): DayShare {
+  const conclusion = dayConclusion(input);
+  if (conclusion !== 'done') return { status: conclusion };
+
+  const { date, studentName, trainingName, rows, free, doneDates, watch } = input;
   const base = { studentName, date, trainingName, watch, weekPosition: weekPosition(date, doneDates) };
 
-  if (free) {
-    if (!free.record) return { status: 'none' };
+  if (free?.record) {
     return {
       status: 'ready',
       data: { ...base, exerciseCount: 0, setCount: null, muscleGroups: [], loadIncreases: null, activities: free.record.activities },
     };
   }
-
-  const concluded = completed || doneDates?.has(date) || rows.every(isConcluded);
-  if (rows.length === 0 || !concluded) return { status: rows.some(isConcluded) ? 'partial' : 'none' };
 
   // Ticking sets is optional: a total that leaves an exercise out would be smaller than what was done.
   const allTicked = rows.every((row) => (setsOf(row) ?? 0) > 0);

@@ -8,6 +8,8 @@ import { DayDetail } from '@/features/diary/components/day-detail';
 import { useDayRemoval } from '@/features/diary/use-day-removal';
 import { useDayScheduling } from '@/features/diary/use-day-scheduling';
 import { useDayDetail } from '@/features/diary/use-day-detail';
+import { useDoneDates } from '@/features/diary/use-done-dates';
+import { dayConclusion } from '@/features/share/domain/day-share';
 import { OfflineBanner } from '@/features/training/components/offline-banner';
 import { useTheme } from '@/theme/use-theme';
 
@@ -17,6 +19,7 @@ export default function DayRoute() {
   const detail = useDayDetail(date);
   const removal = useDayRemoval(date, detail);
   const scheduling = useDayScheduling(date, detail);
+  const doneDates = useDoneDates();
   const { colors, spacing, typography } = useTheme();
 
   // Coming back from `training/<date>` reloads the day; the first focus is the mount, which already loads it.
@@ -52,6 +55,20 @@ export default function DayRoute() {
         detail={detail}
         removal={removal}
         scheduling={scheduling}
+        share={
+          detail.status === 'ready'
+            ? {
+                state: dayConclusion({
+                  date,
+                  rows: detail.rows,
+                  free: detail.free,
+                  completed: detail.heartRate?.completed === true,
+                  doneDates,
+                }),
+                onShare: () => router.push(`/compartilhar/${date}`),
+              }
+            : undefined
+        }
         onOpenTraining={(value) => router.push(`/training/${value}`)}
       />
     );

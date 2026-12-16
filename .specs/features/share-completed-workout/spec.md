@@ -121,32 +121,32 @@ O aluno conclui um treino e não tem como mostrá-lo. O app já guarda o que foi
 
 | Requirement ID | Story | Phase | Status |
 | -------------- | ----- | ----- | ------ |
-| SHARE-01 | P1: Compartilhar pelo Diário | Design | Pending |
-| SHARE-02 | P1: Compartilhar pelo Diário | Design | Pending |
-| SHARE-03 | P1: Compartilhar pelo Diário | Design | Pending |
-| SHARE-04 | P1: Compartilhar pelo Diário | Design | Pending |
-| SHARE-05 | P1: Compartilhar pelo Diário | Design | Pending |
-| SHARE-06 | P1: Compartilhar pelo Diário | Design | Pending |
-| SHARE-07 | P1: Compartilhar pelo Diário | Design | Pending |
-| SHARE-08 | P1: Compartilhar pelo Diário | Design | Pending |
-| SHARE-09 | P1: Compartilhar pelo Diário | Design | Pending |
-| SHARE-10 | P1: Compartilhar pelo Diário | Design | Pending |
-| SHARE-11 | P1: Privacidade e dados reais | Design | Pending |
-| SHARE-12 | P1: Privacidade e dados reais | Design | Pending |
-| SHARE-13 | P1: Privacidade e dados reais | Design | Pending |
-| SHARE-14 | P1: Privacidade e dados reais | Design | Pending |
-| SHARE-15 | P1: Privacidade e dados reais | Design | Pending |
-| SHARE-16 | P2: Salvar na galeria | Design | Pending |
-| SHARE-17 | P2: Salvar na galeria | Design | Pending |
-| SHARE-18 | Edge cases | Design | Pending |
-| SHARE-19 | Edge cases | Design | Pending |
-| SHARE-20 | Edge cases | Design | Pending |
-| SHARE-21 | P1: Dados do relógio | Design | Pending |
-| SHARE-22 | P1: Dados do relógio | Design | Pending |
-| SHARE-23 | P1: Dados do relógio | Design | Pending |
-| SHARE-24 | P1: Dados do relógio | Design | Pending |
-| SHARE-25 | P1: Dados do relógio | Design | Pending |
-| SHARE-26 | P1: Dados do relógio | Design | Pending |
+| SHARE-01 | P1: Compartilhar pelo Diário | Execute | Implemented |
+| SHARE-02 | P1: Compartilhar pelo Diário | Execute | Implemented |
+| SHARE-03 | P1: Compartilhar pelo Diário | Execute | Implemented |
+| SHARE-04 | P1: Compartilhar pelo Diário | Execute | Implemented |
+| SHARE-05 | P1: Compartilhar pelo Diário | Execute | Implemented |
+| SHARE-06 | P1: Compartilhar pelo Diário | Execute | Implemented |
+| SHARE-07 | P1: Compartilhar pelo Diário | Execute | Implemented |
+| SHARE-08 | P1: Compartilhar pelo Diário | Execute | Implemented |
+| SHARE-09 | P1: Compartilhar pelo Diário | Execute | Implemented |
+| SHARE-10 | P1: Compartilhar pelo Diário | Execute | Implemented |
+| SHARE-11 | P1: Privacidade e dados reais | Execute | Implemented |
+| SHARE-12 | P1: Privacidade e dados reais | Execute | Implemented |
+| SHARE-13 | P1: Privacidade e dados reais | Execute | Implemented |
+| SHARE-14 | P1: Privacidade e dados reais | Execute | Implemented |
+| SHARE-15 | P1: Privacidade e dados reais | Execute | Implemented |
+| SHARE-16 | P2: Salvar na galeria | Execute | Implemented |
+| SHARE-17 | P2: Salvar na galeria | Execute | Implemented |
+| SHARE-18 | Edge cases | Execute | Implemented |
+| SHARE-19 | Edge cases | Execute | Implemented |
+| SHARE-20 | Edge cases | Execute | Implemented |
+| SHARE-21 | P1: Dados do relógio | Execute | Implemented |
+| SHARE-22 | P1: Dados do relógio | Execute | Implemented |
+| SHARE-23 | P1: Dados do relógio | Execute | Implemented |
+| SHARE-24 | P1: Dados do relógio | Execute | Implemented |
+| SHARE-25 | P1: Dados do relógio | Execute | Implemented |
+| SHARE-26 | P1: Dados do relógio | Execute | Implemented |
 
 **Coverage:** 26 total, todos em tarefas (`tasks.md`).
 

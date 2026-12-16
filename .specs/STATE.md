@@ -82,7 +82,27 @@
 - **Date**: 2026-12-16
 - **Status**: active
 
+### AD-011
+- **Decision**: A arte de compartilhamento do treino é gerada no aparelho, a partir das leituras que o app já faz mais `GET /health-data/raw-data`. Ela é oferecida só no dia concluído do Diário e nunca mostra carga, batimentos, marca do relógio ou número estimado.
+- **Reason**: Não há outro backend, a imagem funciona offline e a publicação sai do app, onde o aluno vê antes o que vai.
+- **Trade-off**: Duração, calorias e zona só existem com relógio. A captura depende do desenho de cada plataforma. A zona é a do calendário e só aparece quando ele leu a mesma atividade.
+- **Scope**: `src/features/share`, `src/app/compartilhar`, o dia do Diário.
+- **Date**: 2026-12-16
+- **Status**: active
+
 ## Handoff
+
+- **Feature**: `.specs/features/share-completed-workout`
+- **Phase / Task**: T1 a T8 implementadas (2026-12-16), verificação independente a seguir
+- **Completed**: três modelos, dados do relógio, frases, compartilhar e salvar, entrada no dia do Diário
+- **Next step**: teste no aparelho (imagem gerada, logo, fontes, folha de compartilhamento, galeria, Android e iPhone). Sem push e sem build
+- **Blockers**: none
+- **Uncommitted files**: prints do protótipo. `package.json` e o lock já tinham uma dependência (`convex`) fora desta feature
+- **Branch**: feat/share-completed-workout
+
+---
+
+### Handoff anterior (watch-home e password-reset)
 
 - **Feature**: `.specs/features/watch-home` e `.specs/features/password-reset`
 - **Phase / Task**: implementadas e verificadas (PASS, 2026-12-16)
