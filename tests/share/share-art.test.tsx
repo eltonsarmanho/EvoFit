@@ -48,20 +48,23 @@ describe.each(variants)('%s in %s', (model, format) => {
     expect(screen.getByText('Corrida · Alongamento')).toBeTruthy();
   });
 
-  it('SHARE-18: gives a long training name a smaller title, never cut', async () => {
+  // The sizes differ with and without the watch, so both are checked.
+  it.each([
+    ['without the watch', workout],
+    ['with the watch', watched],
+  ])('SHARE-18: gives a long training name a smaller title, never cut, %s', async (_, data) => {
     const long = 'Costas, bíceps e abdômen com alongamento final';
+    const longest = 'Costas, bíceps e abdômen '.repeat(11).slice(0, 255);
     const size = (name: string) => (StyleSheet.flatten(screen.getByText(name).props.style) as TextStyle).fontSize!;
-    const view = await render(art(watched, model, format));
-    const normal = size(watched.trainingName);
+    const view = await render(art(data, model, format));
+    const normal = size(data.trainingName);
 
-    await view.rerender(art({ ...watched, trainingName: long }, model, format));
-
-    expect(size(long)).toBeLessThan(normal);
+    await view.rerender(art({ ...data, trainingName: long }, model, format));
+    const middle = size(long);
+    expect(middle).toBeLessThan(normal);
     expect(screen.getByText(long).props.numberOfLines).toBeUndefined();
 
-    const longest = 'Costas, bíceps e abdômen '.repeat(11).slice(0, 255);
-    const middle = size(long);
-    await view.rerender(art({ ...watched, trainingName: longest }, model, format));
+    await view.rerender(art({ ...data, trainingName: longest }, model, format));
     expect(size(longest)).toBeLessThan(middle);
   });
 });
@@ -83,6 +86,19 @@ describe.each(MODELS.map((model) => model.id))('%s in story', (model) => {
 });
 
 describe('Performance', () => {
+  it.each([
+    ['without the watch', workout],
+    ['with the watch', watched],
+  ])('SHARE-18: shrinks the big number of a story for a long name, %s', async (_, data) => {
+    const size = () => (StyleSheet.flatten(screen.getByText('7').props.style) as TextStyle).fontSize!;
+    const view = await render(art(data, 'performance', 'story'));
+    const normal = size();
+
+    await view.rerender(art({ ...data, trainingName: 'Costas, bíceps e abdômen com alongamento final' }, 'performance', 'story'));
+
+    expect(size()).toBeLessThan(normal);
+  });
+
   // A second row of numbers pushes the name of the student into the covered band of the story.
   it('keeps the three numbers of a story in one row', async () => {
     await render(art(workout, 'performance', 'story'));
