@@ -1,6 +1,7 @@
 import fs from 'fs';
 import path from 'path';
 
+import { router } from 'expo-router';
 import { act, fireEvent, screen, waitFor } from 'expo-router/testing-library';
 import { AccessibilityInfo, StyleSheet } from 'react-native';
 
@@ -121,7 +122,7 @@ describe('sending (PWRESET-03..07)', () => {
     expect(requestMock).toHaveBeenCalledTimes(1);
   });
 
-  it('a failed resend shows its message on the result screen (PWRESET-04)', async () => {
+  it('a failed resend shows its message on the result screen (PWRESET-07)', async () => {
     jest.useFakeTimers();
     try {
       requestMock.mockResolvedValueOnce(undefined).mockRejectedValueOnce(new AppApiError('http', { status: 500 }));
@@ -138,7 +139,25 @@ describe('sending (PWRESET-03..07)', () => {
     }
   });
 
-  it('moves the screen reader to the result title and announces the success (PWRESET-05)', async () => {
+  it('says "Precisa de internet." and holds "Reenviar link" when the connection drops on the result screen (PWRESET-08)', async () => {
+    jest.useFakeTimers();
+    try {
+      requestMock.mockResolvedValue(undefined);
+      await renderRoutes('/forgot-password?email=ana@example.com');
+      await fireEvent.press(sendButton());
+      await screen.findByRole('header', { name: resetMessages.sentTitle });
+      mockOnline = false;
+      // Each tick of the countdown renders the screen again, which reads the connection.
+      await act(async () => void jest.advanceTimersByTime(61_000));
+
+      expect(screen.getByText(resetMessages.needsInternet)).toBeTruthy();
+      expect(screen.getByRole('link', { name: resetMessages.resend }).props.accessibilityState).toMatchObject({ disabled: true });
+    } finally {
+      jest.useRealTimers();
+    }
+  });
+
+  it('moves the screen reader to the result title and announces the success (PWRESET-09)', async () => {
     const focus = jest.spyOn(AccessibilityInfo, 'sendAccessibilityEvent');
     const announce = jest.spyOn(AccessibilityInfo, 'announceForAccessibility');
     requestMock.mockResolvedValue(undefined);
@@ -151,7 +170,7 @@ describe('sending (PWRESET-03..07)', () => {
     expect(announce).toHaveBeenCalledWith(resetMessages.sent);
   });
 
-  it('keeps the actions of the result screen at 44 pt and stacks nothing wider at large text (PWRESET-05)', async () => {
+  it('keeps the actions of the result screen at 44 pt (PWRESET-09)', async () => {
     requestMock.mockResolvedValue(undefined);
     await renderRoutes('/forgot-password?email=ana@example.com');
     await fireEvent.press(sendButton());
@@ -192,6 +211,7 @@ describe('sending (PWRESET-03..07)', () => {
     // dismissTo pops to the login it came from, so the request screen is gone and no second login is stacked.
     expect(screen.queryByRole('header', { name: resetMessages.sentTitle })).toBeNull();
     expect(screen.getAllByLabelText('E-mail')).toHaveLength(1);
+    expect(router.canGoBack()).toBe(false);
   });
 
   it('a lost connection shows the connection text and keeps the e-mail', async () => {

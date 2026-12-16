@@ -62,6 +62,8 @@ O login do app só diz para criar a senha no site, sem atalho. A web tem "Esquec
 - WHEN o login foi aberto sem e-mail digitado THEN the system SHALL abrir o campo vazio.
 - WHEN o aluno volta ao login e abre a tela de novo THEN the system SHALL começar sem contagem, porque a espera vale só enquanto a tela está aberta.
 - WHEN o aluno edita o e-mail depois do envio THEN the system SHALL voltar ao formulário só se tocar em "Enviar link" de novo (a tela de resultado mostra o e-mail usado e "Usar outro e-mail").
+- WHEN o aluno volta ao formulário com a espera em curso (ou depois de um 429) THEN the system SHALL mostrar "Reenviar em m:ss" desativado no lugar de "Enviar link", mesmo para outro e-mail.
+- WHILE o aparelho está sem internet na tela de resultado THEN the system SHALL mostrar "Precisa de internet." e desativar "Reenviar link".
 
 ---
 
