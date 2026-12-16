@@ -121,5 +121,5 @@ O Início mostra sempre "Relógio Garmin", mesmo para quem usa o Polar ou nenhum
 | WATCH-09 | P1: Escolher e trocar de relógio | Specify | Pending |
 | WATCH-10 | P1: Escolher e trocar de relógio | Specify | Pending |
 | WATCH-11 | P1: Escolher e trocar de relógio | Specify | Pending |
-| WATCH-12 | P1: Perfil sem relógios | Specify | Pending |
+| WATCH-12 | P1: Perfil sem relógios | Execute | Implemented |
 | WATCH-13 | P1: Perfil sem relógios | Specify | Pending |

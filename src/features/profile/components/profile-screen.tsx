@@ -1,4 +1,3 @@
-import { useQueryClient } from '@tanstack/react-query';
 import { useFocusEffect } from 'expo-router';
 import * as WebBrowser from 'expo-web-browser';
 import { useCallback, useRef, useState, type ComponentRef } from 'react';
@@ -10,26 +9,21 @@ import { StatusMessage } from '@/components/ui/status-message';
 import { Button } from '@/components/ui/button';
 import { env } from '@/config/env';
 import { StaleLabel } from '@/features/diary/components/stale-label';
-import { GarminCard } from '@/features/garmin/components/garmin-card';
-import { garminKeys } from '@/features/garmin/sync';
 import { DeleteAccountForm } from '@/features/profile/components/delete-account-form';
 import { EditProfileForm } from '@/features/profile/components/edit-profile-form';
 import { PasswordForm } from '@/features/profile/components/password-form';
 import { PersonalData } from '@/features/profile/components/personal-data';
-import { PolarCard } from '@/features/profile/components/polar-card';
 import { PASSWORD_COPY, privacyUrl, PROFILE_COPY } from '@/features/profile/domain';
-import { polarKeys } from '@/features/profile/polar';
 import { useProfile } from '@/features/profile/queries';
 import { SettingsSection } from '@/features/settings/settings-section';
 import { OfflineBanner } from '@/features/training/components/offline-banner';
 import { useSignOut } from '@/features/training/use-sign-out';
 import { useTheme } from '@/theme/use-theme';
-import { fonts, minTouch } from '@/theme/tokens';
+import { minTouch } from '@/theme/tokens';
 
-/** The Perfil tab: the student's data, the password, the watches, the settings and the way out of the account. */
+/** The Perfil tab: the student's data, the password, the settings and the way out of the account. The watches are on the Início (WATCH-12). */
 export function ProfileScreen() {
   const { colors, spacing, typography } = useTheme();
-  const client = useQueryClient();
   const profile = useProfile();
   const { requestSignOut } = useSignOut();
   const scroll = useRef<ComponentRef<typeof ScrollView>>(null);
@@ -65,11 +59,7 @@ export function ProfileScreen() {
   const onRefresh = async () => {
     setRefreshing(true);
     try {
-      await Promise.all([
-        profile.refetch(),
-        client.refetchQueries({ queryKey: garminKeys.state }),
-        client.refetchQueries({ queryKey: polarKeys.state }),
-      ]);
+      await profile.refetch();
     } finally {
       setRefreshing(false);
     }
@@ -113,11 +103,6 @@ export function ProfileScreen() {
               <StatusMessage message={notice} tone="success" />
               <PersonalData read={profile} onEdit={() => openForm('data')} />
               {data?.data.has_password ? <Button label="Trocar senha" onPress={() => openForm('password')} /> : null}
-              <Text accessibilityRole="header" style={[typography.body, styles.section, { color: colors.text }]}>
-                Meus relógios
-              </Text>
-              <GarminCard />
-              <PolarCard />
               <SettingsSection />
               <Button label="Sair" variant="destructive" onPress={() => void requestSignOut()} />
               <Pressable
@@ -144,6 +129,5 @@ export function ProfileScreen() {
 
 const styles = StyleSheet.create({
   fill: { flex: 1 },
-  section: { fontFamily: fonts.textSemibold },
   quiet: { minHeight: minTouch, alignItems: 'center', justifyContent: 'center' },
 });

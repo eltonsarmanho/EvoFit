@@ -26,16 +26,10 @@ jest.mock('@/features/training/queries', () => ({
   ...jest.requireActual('@/features/training/queries'),
   shouldRetry: () => false,
 }));
-jest.mock('@/features/profile/components/polar-card', () => {
-  const { Text } = jest.requireActual('react-native');
-  return { PolarCard: () => <Text>entrada do Polar</Text> };
-});
 jest.mock('expo-router', () => ({
   ...jest.requireActual('expo-router'),
   useFocusEffect: (effect: () => void | (() => void)) => jest.requireActual('react').useEffect(effect, [effect]),
 }));
-// The watch cards have tests of their own.
-jest.mock('@/features/garmin/components/garmin-card', () => ({ GarminCard: () => null }));
 let mockOnline = true;
 jest.mock('@/features/training/connectivity', () => ({
   useIsOnline: () => mockOnline,
@@ -102,10 +96,24 @@ it('lists the data of the student (PROF-01)', async () => {
   }
 });
 
-it('has the Polar entry in "Meus relógios" (POL-18)', async () => {
+it('has no watch section, the watches live on the Início (WATCH-12)', async () => {
   await open();
 
-  expect(await screen.findByText('entrada do Polar')).toBeTruthy();
+  expect(await screen.findByLabelText('Altura: 168,0 cm')).toBeTruthy();
+  expect(screen.queryByText('Meus relógios')).toBeNull();
+  expect(screen.queryByRole('button', { name: /Relógio/ })).toBeNull();
+});
+
+it('pull to refresh reloads the profile and does not read the watches (WATCH-12)', async () => {
+  const refetch = jest.spyOn(queryClient, 'refetchQueries');
+  await open();
+  await screen.findByLabelText('Altura: 168,0 cm');
+
+  await act(async () => void screen.getByTestId('profile-scroll').props.refreshControl.props.onRefresh());
+
+  await waitFor(() => expect(read).toHaveBeenCalledTimes(2));
+  expect(refetch).not.toHaveBeenCalled();
+  refetch.mockRestore();
 });
 
 it('sends only what changed and says "Dados salvos." after the server answers (PROF-02)', async () => {
