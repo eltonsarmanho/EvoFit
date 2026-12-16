@@ -1,0 +1,223 @@
+import { act, fireEvent, screen, waitFor } from 'expo-router/testing-library';
+
+import { autoSyncGarmin } from '@/features/garmin/use-garmin-auto-sync';
+import { AppApiError } from '@/services/api/errors';
+import { getActivities, type Activity } from '@/services/endpoints/activities';
+import {
+  getCalendarMonth,
+  getCycleTrainings,
+  getDayExercises,
+  getExecutions,
+  type DayExercises,
+} from '@/services/endpoints/diary';
+import { getGarminState } from '@/services/endpoints/garmin';
+import { getPolarState } from '@/services/endpoints/polar';
+import { migrate } from '@/services/local-store/migrations';
+import { queryClient } from '@/services/query/query-client';
+
+import { resetFakeSecureStore } from '../support/fake-secure-store';
+import { renderRoutes, studentUser } from '../support/render-routes';
+import { resetAppForTest } from '../support/reset-app';
+import { createSqliteDb, type TestDb } from '../support/sqlite-db';
+import { unrefQueryTimers } from '../support/unref-query-timers';
+
+unrefQueryTimers();
+
+let mockDb: TestDb;
+
+jest.mock('expo-secure-store', () => jest.requireActual('../support/fake-secure-store'));
+jest.mock('@/features/training/outbox', () => ({
+  getLocalDb: () => mockDb,
+  getOutbox: () => ({ kick: jest.fn(), subscribe: () => () => undefined }),
+}));
+jest.mock('@/features/training/connectivity', () => ({ useIsOnline: jest.fn(() => true), isOnline: jest.fn(() => true) }));
+jest.mock('@/features/training/queries', () => ({
+  ...jest.requireActual('@/features/training/queries'),
+  shouldRetry: () => false,
+}));
+jest.mock('@/features/garmin/use-garmin-auto-sync', () => ({ useGarminAutoSync: jest.fn(), autoSyncGarmin: jest.fn() }));
+jest.mock('@/services/endpoints/diary', () => ({
+  ...jest.requireActual('@/services/endpoints/diary'),
+  getCalendarMonth: jest.fn(),
+  getDayExercises: jest.fn(),
+  getExecutions: jest.fn(),
+  getCycleTrainings: jest.fn(),
+}));
+jest.mock('@/services/endpoints/activities', () => ({
+  ...jest.requireActual('@/services/endpoints/activities'),
+  getActivities: jest.fn(),
+}));
+jest.mock('@/services/endpoints/garmin', () => ({
+  ...jest.requireActual('@/services/endpoints/garmin'),
+  getGarminState: jest.fn(),
+}));
+jest.mock('@/services/endpoints/polar', () => ({
+  getPolarState: jest.fn(),
+  syncPolarActivities: jest.fn(),
+  startPolarConnection: jest.fn(),
+  completePolarConnection: jest.fn(),
+  disconnectPolar: jest.fn(),
+}));
+
+const DATE = '2026-12-02';
+const day: DayExercises = {
+  schedule_id: 10,
+  training_type: 'Peito e tríceps',
+  date: DATE,
+  exercises: [1, 2].map((id) => ({
+    id,
+    exercise_name: `Exercício ${id}`,
+    category: 'Peito',
+    details: null,
+    weight: null,
+    last_session_weight: '30kg',
+    last_session_date: '2026-11-25',
+    planned_sets: 3,
+    planned_reps: '10',
+    urls: null,
+    order: id,
+  })),
+};
+const executions = [1, 2].map((id) => ({ exercise_id: id, actual_weight: '40kg', sets_completed: 3 }));
+const activity: Activity = { date: DATE, sport: 'strength_training', duration: 3120, calories: 386, hr_avg: 118, hr_max: 162 };
+
+const getDay = jest.mocked(getDayExercises);
+const getExec = jest.mocked(getExecutions);
+const getMonth = jest.mocked(getCalendarMonth);
+const getCycles = jest.mocked(getCycleTrainings);
+const activities = jest.mocked(getActivities);
+const garmin = jest.mocked(getGarminState);
+const polar = jest.mocked(getPolarState);
+const sync = jest.mocked(autoSyncGarmin);
+
+beforeEach(async () => {
+  jest.useFakeTimers({ now: new Date(2026, 11, 4, 12, 0, 0), doNotFake: ['setImmediate', 'nextTick', 'queueMicrotask'] });
+  resetFakeSecureStore();
+  await resetAppForTest();
+  queryClient.clear();
+  jest.clearAllMocks();
+  mockDb = await createSqliteDb();
+  await migrate(mockDb);
+  getDay.mockResolvedValue(day);
+  getExec.mockResolvedValue(executions);
+  getMonth.mockResolvedValue({
+    days: [{ date: DATE, scheduled_training: 'Peito e tríceps', completed: true, avg_hr: 118, max_hr: 162, intensity_zone: 'Zona 3' }],
+  });
+  getCycles.mockResolvedValue([]);
+  activities.mockResolvedValue({ physiological_activities: [] });
+  garmin.mockResolvedValue({ has_credentials: false } as never);
+  polar.mockResolvedValue({ is_authorized: false } as never);
+});
+afterEach(() => jest.useRealTimers());
+
+const open = (date = DATE) => renderRoutes(`/compartilhar/${date}`, { session: studentUser });
+const art = () => screen.findByRole('image', { name: /Arte do treino/ });
+
+it('SHARE-03: shows the preview of the concluded day with its real numbers', async () => {
+  await open();
+
+  const label = (await art()).props.accessibilityLabel;
+  for (const part of ['Peito e tríceps', '2 de dezembro de 2026', '2 exercícios', '6 séries', '2 cargas subiram', 'Maria']) {
+    expect(label).toContain(part);
+  }
+  expect(label).not.toMatch(/Silva|kcal/);
+  expect(screen.getByRole('button', { name: 'Compartilhar' })).toBeTruthy();
+});
+
+it('SHARE-21: puts the minutes, kcal and zone of the watch on the art', async () => {
+  activities.mockResolvedValue({ physiological_activities: [activity, { ...activity, date: '2026-12-01', calories: 999 }] });
+  await open();
+
+  expect((await art()).props.accessibilityLabel).toContain('52 minutos, 386 kcal, Zona 3 moderada');
+  expect(activities).toHaveBeenCalledWith(3);
+  expect(screen.getByRole('switch', { name: 'Mostrar dados do relógio' })).toBeTruthy();
+});
+
+it('keeps the art without the watch when its read fails', async () => {
+  activities.mockRejectedValue(new AppApiError('http', { status: 500 }));
+  await open();
+
+  expect((await art()).props.accessibilityLabel).not.toContain('kcal');
+});
+
+it('SHARE-09: shares nothing while an exercise is missing', async () => {
+  getExec.mockResolvedValue(executions.slice(0, 1));
+  getMonth.mockResolvedValue({ days: [] });
+  await open();
+
+  expect(await screen.findByText('Conclua todos os exercícios para compartilhar.')).toBeTruthy();
+  expect(screen.queryByRole('button', { name: 'Compartilhar' })).toBeNull();
+});
+
+it('SHARE-10: builds the art from the stored copy without internet', async () => {
+  activities.mockResolvedValue({ physiological_activities: [activity] });
+  const view = await open();
+  await art();
+  await view.unmount();
+  queryClient.clear();
+  const offline = new AppApiError('network');
+  for (const read of [getDay, getExec, getMonth, getCycles, activities]) read.mockRejectedValue(offline);
+
+  await open();
+
+  expect((await art()).props.accessibilityLabel).toContain('386 kcal');
+  expect(screen.getByText(/Atualizado há/)).toBeTruthy();
+});
+
+it('offers to try again when the day cannot be read', async () => {
+  // A refusal is not retried, so the error shows at once.
+  getDay.mockRejectedValue(new AppApiError('http', { status: 422 }));
+  await open();
+
+  expect(await screen.findByText('Não foi possível carregar o treino. Tente de novo.')).toBeTruthy();
+  getDay.mockResolvedValue(day);
+  await act(async () => fireEvent.press(screen.getByRole('button', { name: 'Tentar de novo' })));
+  expect(await art()).toBeTruthy();
+});
+
+it('does not call the day unfinished when the loads cannot be read', async () => {
+  getExec.mockRejectedValue(new AppApiError('http', { status: 500 }));
+  getMonth.mockResolvedValue({ days: [] });
+  await open();
+
+  expect(await screen.findByText('Não foi possível carregar o treino. Tente de novo.')).toBeTruthy();
+});
+
+it('refuses an invalid date', async () => {
+  await open('2026-02-30');
+
+  expect(await screen.findByText('Data inválida.')).toBeTruthy();
+});
+
+describe('SHARE-26: fetching the watch', () => {
+  const connected = () => garmin.mockResolvedValue({ has_credentials: true, status: 'connected' } as never);
+
+  it('syncs on request and puts the new activity on the art', async () => {
+    connected();
+    await open();
+    await art();
+    activities.mockResolvedValue({ physiological_activities: [activity] });
+
+    await act(async () => fireEvent.press(await screen.findByRole('link', { name: 'Buscar dados do relógio' })));
+
+    await waitFor(() => expect(screen.getByRole('image', { name: /386 kcal/ })).toBeTruthy());
+    expect(sync).toHaveBeenCalledWith('7', true);
+    expect(screen.queryByRole('link', { name: 'Buscar dados do relógio' })).toBeNull();
+  });
+
+  it('says when the watch has nothing for the date', async () => {
+    connected();
+    await open();
+
+    await act(async () => fireEvent.press(await screen.findByRole('link', { name: 'Buscar dados do relógio' })));
+
+    expect(await screen.findByText('Nenhum treino de musculação do relógio nesta data.')).toBeTruthy();
+  });
+
+  it('is not offered without a connected watch', async () => {
+    await open();
+    await art();
+
+    expect(screen.queryByRole('link', { name: 'Buscar dados do relógio' })).toBeNull();
+  });
+});

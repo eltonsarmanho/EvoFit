@@ -176,8 +176,8 @@ T6 → T7 → T8
 
 **Done when**:
 
-- [ ] Works from the stored copy offline
-- [ ] Gate check passes: quick
+- [x] Works from the stored copy offline
+- [x] Gate check passes: quick
 
 **Tests**: component
 **Gate**: quick
