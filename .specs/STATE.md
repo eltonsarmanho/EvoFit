@@ -93,9 +93,10 @@
 ## Handoff
 
 - **Feature**: `.specs/features/share-completed-workout`
-- **Phase / Task**: T1 a T8 implementadas (2026-12-16), verificação independente a seguir
-- **Completed**: três modelos, dados do relógio, frases, compartilhar e salvar, entrada no dia do Diário
-- **Next step**: teste no aparelho (imagem gerada, logo, fontes, folha de compartilhamento, galeria, Android e iPhone). Sem push e sem build
+- **Phase / Task**: T1 a T8 implementadas e três rodadas de verificação (2026-12-16). A terceira reprovou só por um teste que faltava (nome longo na Performance), escrito depois em `afd6364` e conferido pelo autor, sem nova verificação independente
+- **Completed**: três modelos, dados do relógio, frases, compartilhar e salvar, entrada no dia do Diário, ajustes das três rodadas
+- **Next step**: o responsável decide se pede uma quarta verificação. Depois, teste no aparelho (imagem gerada, logo, fontes, nome do aluno no Stories, folha de compartilhamento, galeria, Android e iPhone). Sem push e sem build
+- **Residuais aceitos até aqui**: Treino Livre cheio no Feed da Conquista encosta 1 unidade no topo, primeiro nome com 24 letras sem espaço passa da borda direita no navegador, sem teste do anel e da frase menores nem do botão principal padrão do `StaleLabel`
 - **Blockers**: none
 - **Uncommitted files**: prints do protótipo. `package.json` e o lock já tinham uma dependência (`convex`) fora desta feature
 - **Branch**: feat/share-completed-workout

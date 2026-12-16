@@ -696,6 +696,60 @@ Seen once or not yet corroborated. Tracked, not trusted.
 - evidence: watch-home edge case offline, spec.md Edge Cases (offline-cache)
 - last seen: 2026-12-16T16:50:26Z
 
+### L-115 - Use values in the server's real format in test fixtures, such as activity codes, never the display label
+- signal: `ac_gap` · recurrence: 1 feature(s) · scope: `tests` · harmful: 0
+- features: share-completed-workout
+- evidence: SHARE-20, src/features/share/domain/day-share.ts:72 (tests)
+- last seen: 2026-12-16T19:30:17Z
+
+### L-116 - Assert each visual variant's text alternative against what that variant actually draws
+- signal: `ac_gap` · recurrence: 1 feature(s) · scope: `accessibility` · harmful: 0
+- features: share-completed-workout
+- evidence: SHARE-19, src/features/share/domain/share-data.ts:133 (accessibility)
+- last seen: 2026-12-16T19:30:17Z
+
+### L-117 - When a hidden view is captured or exported, assert which node and size the capture receives
+- signal: `surviving_mutant` · recurrence: 1 feature(s) · scope: `tests` · harmful: 0
+- features: share-completed-workout
+- evidence: M6 M7, src/features/share/components/share-composer.tsx:100 (tests)
+- last seen: 2026-12-16T19:30:17Z
+
+### L-118 - State in the spec whether a user choice is remembered across openings or only for the current screen
+- signal: `spec_precision_gap` · recurrence: 1 feature(s) · scope: `spec` · harmful: 0
+- features: share-completed-workout
+- evidence: validation.md, share-composer.tsx:52 (spec)
+- last seen: 2026-12-16T19:30:17Z
+
+### L-119 - Prove that a fixed size layout keeps every block inside its safe area by measuring it with the longest inputs, not by asserting a container padding
+- signal: `ac_gap` · recurrence: 1 feature(s) · scope: `art` · harmful: 0
+- features: share-completed-workout
+- evidence: SHARE-18, src/features/share/components/art/performance-art.tsx:85 (art)
+- last seen: 2026-12-16T19:49:27Z
+
+### L-120 - Assert the absence of a value only on a variant that draws it when present
+- signal: `surviving_mutant` · recurrence: 1 feature(s) · scope: `tests` · harmful: 0
+- features: share-completed-workout
+- evidence: F08, tests/share/share-route.test.tsx:239 (tests)
+- last seen: 2026-12-16T19:49:27Z
+
+### L-121 - Give every guard added by a fix its own test that fails without the guard
+- signal: `surviving_mutant` · recurrence: 1 feature(s) · scope: `tests` · harmful: 0
+- features: share-completed-workout
+- evidence: F11 src/features/share/use-share-day.ts:93, F29 src/app/(tabs)/diario/[date].tsx:31 (tests)
+- last seen: 2026-12-16T19:49:27Z
+
+### L-122 - State in the spec the longest server text a fixed size layout must hold
+- signal: `spec_precision_gap` · recurrence: 1 feature(s) · scope: `spec` · harmful: 0
+- features: share-completed-workout
+- evidence: SHARE-18, spec.md edge cases (spec)
+- last seen: 2026-12-16T19:49:27Z
+
+### L-123 - Run a size or layout assertion on every data variant that takes a different branch, not only on the fullest fixture
+- signal: `surviving_mutant` · recurrence: 1 feature(s) · scope: `layout-tests` · harmful: 0
+- features: share-completed-workout
+- evidence: G07, G08 performance-art.tsx:21-28, share-art.test.tsx:51 (SHARE-18) (layout-tests)
+- last seen: 2026-12-16T20:17:03Z
+
 ## Quarantined (failed when applied - ignore)
 
 A confirmed lesson that recurred alongside failure. Kept for the maintainer to review.

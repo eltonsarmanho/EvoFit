@@ -3,7 +3,7 @@
   "promote_threshold": 2,
   "window_days": 45,
   "quarantine_threshold": 2,
-  "next_id": 115,
+  "next_id": 124,
   "lessons": [
     {
       "id": "L-001",
@@ -2058,6 +2058,168 @@
       ],
       "created": "2026-12-16T16:50:26Z",
       "last_seen": "2026-12-16T16:50:26Z"
+    },
+    {
+      "id": "L-115",
+      "key": "ac_gap::use values in the server s real format in test fixtures such as activity codes never the display label",
+      "text": "Use values in the server's real format in test fixtures, such as activity codes, never the display label",
+      "signal": "ac_gap",
+      "scope": "tests",
+      "status": "candidate",
+      "features": [
+        "share-completed-workout"
+      ],
+      "recurrence": 1,
+      "harmful": 0,
+      "evidence": [
+        "SHARE-20, src/features/share/domain/day-share.ts:72 (tests)"
+      ],
+      "created": "2026-12-16T19:30:17Z",
+      "last_seen": "2026-12-16T19:30:17Z"
+    },
+    {
+      "id": "L-116",
+      "key": "ac_gap::assert each visual variant s text alternative against what that variant actually draws",
+      "text": "Assert each visual variant's text alternative against what that variant actually draws",
+      "signal": "ac_gap",
+      "scope": "accessibility",
+      "status": "candidate",
+      "features": [
+        "share-completed-workout"
+      ],
+      "recurrence": 1,
+      "harmful": 0,
+      "evidence": [
+        "SHARE-19, src/features/share/domain/share-data.ts:133 (accessibility)"
+      ],
+      "created": "2026-12-16T19:30:17Z",
+      "last_seen": "2026-12-16T19:30:17Z"
+    },
+    {
+      "id": "L-117",
+      "key": "surviving_mutant::when a hidden view is captured or exported assert which node and size the capture receives",
+      "text": "When a hidden view is captured or exported, assert which node and size the capture receives",
+      "signal": "surviving_mutant",
+      "scope": "tests",
+      "status": "candidate",
+      "features": [
+        "share-completed-workout"
+      ],
+      "recurrence": 1,
+      "harmful": 0,
+      "evidence": [
+        "M6 M7, src/features/share/components/share-composer.tsx:100 (tests)"
+      ],
+      "created": "2026-12-16T19:30:17Z",
+      "last_seen": "2026-12-16T19:30:17Z"
+    },
+    {
+      "id": "L-118",
+      "key": "spec_precision_gap::state in the spec whether a user choice is remembered across openings or only for the current screen",
+      "text": "State in the spec whether a user choice is remembered across openings or only for the current screen",
+      "signal": "spec_precision_gap",
+      "scope": "spec",
+      "status": "candidate",
+      "features": [
+        "share-completed-workout"
+      ],
+      "recurrence": 1,
+      "harmful": 0,
+      "evidence": [
+        "validation.md, share-composer.tsx:52 (spec)"
+      ],
+      "created": "2026-12-16T19:30:17Z",
+      "last_seen": "2026-12-16T19:30:17Z"
+    },
+    {
+      "id": "L-119",
+      "key": "ac_gap::prove that a fixed size layout keeps every block inside its safe area by measuring it with the longest inputs not by asserting a container padding",
+      "text": "Prove that a fixed size layout keeps every block inside its safe area by measuring it with the longest inputs, not by asserting a container padding",
+      "signal": "ac_gap",
+      "scope": "art",
+      "status": "candidate",
+      "features": [
+        "share-completed-workout"
+      ],
+      "recurrence": 1,
+      "harmful": 0,
+      "evidence": [
+        "SHARE-18, src/features/share/components/art/performance-art.tsx:85 (art)"
+      ],
+      "created": "2026-12-16T19:49:27Z",
+      "last_seen": "2026-12-16T19:49:27Z"
+    },
+    {
+      "id": "L-120",
+      "key": "surviving_mutant::assert the absence of a value only on a variant that draws it when present",
+      "text": "Assert the absence of a value only on a variant that draws it when present",
+      "signal": "surviving_mutant",
+      "scope": "tests",
+      "status": "candidate",
+      "features": [
+        "share-completed-workout"
+      ],
+      "recurrence": 1,
+      "harmful": 0,
+      "evidence": [
+        "F08, tests/share/share-route.test.tsx:239 (tests)"
+      ],
+      "created": "2026-12-16T19:49:27Z",
+      "last_seen": "2026-12-16T19:49:27Z"
+    },
+    {
+      "id": "L-121",
+      "key": "surviving_mutant::give every guard added by a fix its own test that fails without the guard",
+      "text": "Give every guard added by a fix its own test that fails without the guard",
+      "signal": "surviving_mutant",
+      "scope": "tests",
+      "status": "candidate",
+      "features": [
+        "share-completed-workout"
+      ],
+      "recurrence": 1,
+      "harmful": 0,
+      "evidence": [
+        "F11 src/features/share/use-share-day.ts:93, F29 src/app/(tabs)/diario/[date].tsx:31 (tests)"
+      ],
+      "created": "2026-12-16T19:49:27Z",
+      "last_seen": "2026-12-16T19:49:27Z"
+    },
+    {
+      "id": "L-122",
+      "key": "spec_precision_gap::state in the spec the longest server text a fixed size layout must hold",
+      "text": "State in the spec the longest server text a fixed size layout must hold",
+      "signal": "spec_precision_gap",
+      "scope": "spec",
+      "status": "candidate",
+      "features": [
+        "share-completed-workout"
+      ],
+      "recurrence": 1,
+      "harmful": 0,
+      "evidence": [
+        "SHARE-18, spec.md edge cases (spec)"
+      ],
+      "created": "2026-12-16T19:49:27Z",
+      "last_seen": "2026-12-16T19:49:27Z"
+    },
+    {
+      "id": "L-123",
+      "key": "surviving_mutant::run a size or layout assertion on every data variant that takes a different branch not only on the fullest fixture",
+      "text": "Run a size or layout assertion on every data variant that takes a different branch, not only on the fullest fixture",
+      "signal": "surviving_mutant",
+      "scope": "layout-tests",
+      "status": "candidate",
+      "features": [
+        "share-completed-workout"
+      ],
+      "recurrence": 1,
+      "harmful": 0,
+      "evidence": [
+        "G07, G08 performance-art.tsx:21-28, share-art.test.tsx:51 (SHARE-18) (layout-tests)"
+      ],
+      "created": "2026-12-16T20:17:03Z",
+      "last_seen": "2026-12-16T20:17:03Z"
     }
   ]
 }
