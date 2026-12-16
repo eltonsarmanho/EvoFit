@@ -158,8 +158,8 @@ T6 → T7 → T8
 
 **Done when**:
 
-- [ ] Longest strength activity, zone only when it is the calendar's own activity
-- [ ] Gate check passes: quick
+- [x] Longest strength activity, zone only when it is the calendar's own activity
+- [x] Gate check passes: quick
 
 **Tests**: unit
 **Gate**: quick
