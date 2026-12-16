@@ -1,3 +1,4 @@
+import type { Ref } from 'react';
 import { View } from 'react-native';
 
 import { AchievementArt } from '@/features/share/components/art/achievement-art';
@@ -12,6 +13,7 @@ import {
   type ShareFormat,
   type ShareModel,
 } from '@/features/share/domain/share-data';
+import type { ArtView } from '@/features/share/export';
 
 export type ArtProps = {
   data: ShareData;
@@ -33,10 +35,12 @@ type ShareArtProps = {
   showName: boolean;
   showWatch: boolean;
   phrase: string;
+  /** The native view the export takes the picture from. */
+  ref?: Ref<ArtView>;
 };
 
 /** The picture itself, `width` points wide. One element for the screen reader (SHARE-19). */
-export function ShareArt({ data: all, model, format, width, showName, showWatch, phrase }: ShareArtProps) {
+export function ShareArt({ data: all, model, format, width, showName, showWatch, phrase, ref }: ShareArtProps) {
   const data = showWatch ? all : { ...all, watch: null };
   const unit = width / CANVAS_WIDTH;
   const name = showName ? firstName(data.studentName) : null;
@@ -44,11 +48,12 @@ export function ShareArt({ data: all, model, format, width, showName, showWatch,
 
   return (
     <View
+      ref={ref}
       testID={`share-art-${model}-${format}`}
       accessible
       accessibilityRole="image"
       accessibilityLabel={describeArt(data, name)}
-      // Kept on Android so the capture of the definitive version finds a native view.
+      // Kept on Android so the capture finds a native view.
       collapsable={false}
       style={{ width, height: CANVAS_HEIGHT[format] * unit, overflow: 'hidden' }}>
       <Art data={data} format={format} unit={unit} name={name} phrase={phrase} />

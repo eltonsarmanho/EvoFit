@@ -27,6 +27,8 @@ async function capture(view: RefObject<ArtView | null>, format: ShareFormat): Pr
     format: 'png',
     quality: 1,
     result: 'tmpfile',
+    // iOS: draws the layers, so a copy that is covered or larger than the screen still comes out whole.
+    useRenderInContext: true,
     width: EXPORT_WIDTH / density,
     height: (EXPORT_WIDTH * CANVAS_HEIGHT[format]) / CANVAS_WIDTH / density,
   });

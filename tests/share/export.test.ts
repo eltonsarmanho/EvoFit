@@ -25,7 +25,14 @@ describe('SHARE-05: the picture', () => {
 
     await shareArt(view, format);
 
-    expect(capture).toHaveBeenCalledWith(view, { format: 'png', quality: 1, result: 'tmpfile', width, height });
+    expect(capture).toHaveBeenCalledWith(view, {
+      format: 'png',
+      quality: 1,
+      result: 'tmpfile',
+      useRenderInContext: true,
+      width,
+      height,
+    });
   });
 
   it('draws the hidden copy at 1080 pixels of this screen', () => {

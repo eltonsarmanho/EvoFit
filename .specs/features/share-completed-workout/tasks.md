@@ -122,8 +122,8 @@ T6 → T7 → T8
 
 **Done when**:
 
-- [ ] The exported art follows the choices on screen
-- [ ] Gate check passes: quick
+- [x] The exported art follows the choices on screen
+- [x] Gate check passes: quick
 
 **Tests**: component
 **Gate**: quick
