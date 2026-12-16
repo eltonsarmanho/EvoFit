@@ -8,7 +8,6 @@ export const messages = {
   generic: 'Não foi possível entrar. Tente novamente.',
   trainer: 'Esta conta é de treinador. Use a versão web do EvoFit.',
   sessionExpired: 'Sua sessão expirou. Entre novamente.',
-  forgotPassword: 'Esqueceu a senha? Crie uma nova no site do EvoFit, em "Esqueceu a senha?".',
   forgotLink: 'Esqueci minha senha',
 } as const;
 
