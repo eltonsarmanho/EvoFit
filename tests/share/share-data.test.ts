@@ -1,4 +1,5 @@
 import {
+  byNameLength,
   PHRASES,
   describeArt,
   firstName,
@@ -52,6 +53,12 @@ describe('share art rules', () => {
     expect(new Set(PHRASES.map((_, turn) => phraseFor('2026-12-16', turn))).size).toBe(PHRASES.length);
     expect(PHRASES).toEqual(expect.arrayContaining(['Treino pago.', 'Hoje foi pela disciplina.']));
     expect(PHRASES.filter((phrase) => phrase.length > 34)).toEqual([]);
+  });
+
+  it('SHARE-18: picks a smaller size as the name grows, up to the 255 characters of the server', () => {
+    const pick = (length: number) => byNameLength('a'.repeat(length), [5, 4, 3, 2, 1]);
+
+    expect([1, 24, 25, 45, 46, 90, 91, 150, 151, 255].map(pick)).toEqual([5, 5, 4, 4, 3, 3, 2, 2, 1, 1]);
   });
 
   it('SHARE-19: describes what each model draws', () => {

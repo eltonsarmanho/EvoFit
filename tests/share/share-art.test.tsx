@@ -58,6 +58,11 @@ describe.each(variants)('%s in %s', (model, format) => {
 
     expect(size(long)).toBeLessThan(normal);
     expect(screen.getByText(long).props.numberOfLines).toBeUndefined();
+
+    const longest = 'Costas, bíceps e abdômen '.repeat(11).slice(0, 255);
+    const middle = size(long);
+    await view.rerender(art({ ...watched, trainingName: longest }, model, format));
+    expect(size(longest)).toBeLessThan(middle);
   });
 });
 
@@ -78,6 +83,14 @@ describe.each(MODELS.map((model) => model.id))('%s in story', (model) => {
 });
 
 describe('Performance', () => {
+  // A second row of numbers pushes the name of the student into the covered band of the story.
+  it('keeps the three numbers of a story in one row', async () => {
+    await render(art(workout, 'performance', 'story'));
+    const tile = (label: string) => StyleSheet.flatten(screen.getByText(label).parent!.props.style) as ViewStyle;
+
+    for (const label of ['séries', 'cargas subiram', 'treino da semana']) expect(tile(label).flexBasis).toBe(0);
+  });
+
   it.each(['story', 'feed'] as const)('lists the muscle groups of the workout in %s', async (format) => {
     await render(art(workout, 'performance', format));
 

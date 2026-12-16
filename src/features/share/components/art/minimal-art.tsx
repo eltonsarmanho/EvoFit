@@ -2,7 +2,7 @@ import { StyleSheet, View } from 'react-native';
 
 import { ArtLogo, ArtText, WatchPanel } from '@/features/share/components/art/parts';
 import type { ArtProps } from '@/features/share/components/art/share-art';
-import { longShareDate, minimalNumbers, subtitle } from '@/features/share/domain/share-data';
+import { byNameLength, longShareDate, minimalNumbers, subtitle } from '@/features/share/domain/share-data';
 import { fonts, palette } from '@/theme/tokens';
 
 const ink = palette.light;
@@ -12,9 +12,9 @@ export function MinimalArt({ data, format, unit: u, name }: ArtProps) {
   const story = format === 'story';
   const numbers = minimalNumbers(data);
   const activities = data.activities ? subtitle(data) : null;
-  const long = data.trainingName.length > 24;
   const watch = data.watch;
-  const titleSize = story ? (long ? 28 : 38) : long ? (watch ? 18 : 22) : watch ? 24 : 30;
+  const fit = (sizes: Parameters<typeof byNameLength>[1]) => byNameLength(data.trainingName, sizes);
+  const titleSize = story ? fit([38, 28, 23, 19, 16]) : watch ? fit([24, 18, 16, 14, 12]) : fit([30, 22, 19, 16, 13]);
 
   return (
     <View

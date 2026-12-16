@@ -53,7 +53,7 @@ export default function ShareRoute() {
         onShowNameChange={share.saveShowName}
         header={
           <>
-            {share.staleSince === null ? null : <StaleLabel fetchedAt={share.staleSince} onRetry={share.retry} />}
+            {share.staleSince === null ? null : <StaleLabel fetchedAt={share.staleSince} onRetry={share.retry} retryVariant="secondary" />}
             <WatchAction watch={share.watch} />
           </>
         }

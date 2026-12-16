@@ -77,6 +77,15 @@ export function longShareDate(date: string): string {
   return `${day} de ${monthName(month).toLowerCase()} de ${year}`;
 }
 
+/**
+ * The size for the length of the training name, from a short one to the 255 characters the server takes: the name
+ * always wraps, so the art gives it less height per line instead of cutting it (SHARE-18).
+ */
+export function byNameLength(name: string, sizes: readonly [number, number, number, number, number]): number {
+  const tier = [24, 45, 90, 150].findIndex((limit) => name.length <= limit);
+  return sizes[tier === -1 ? 4 : tier];
+}
+
 export function firstName(name: string | null): string | null {
   return name?.trim().split(/\s+/)[0] || null;
 }

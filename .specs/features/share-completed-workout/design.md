@@ -107,6 +107,10 @@ graph TD
 
 **Margens do Stories:** logo e nome ficam a pelo menos 58 unidades do topo e 71 do rodapé, dos 640 do desenho.
 
+**Nome longo:** `byNameLength` escolhe o tamanho do título, da frase, do anel e do número grande em cinco faixas, até 255 caracteres. O nome quebra em linhas e nunca é cortado.
+
+**Conferência da posição:** o Jest não calcula o desenho. Os 492 casos (modelo, formato, dados, relógio e nome de 5 a 255 caracteres) foram desenhados num navegador, sem sobreposição e sem nada fora da arte ou nas faixas cobertas. Essa medição não está no repositório, porque exigiria um navegador nas dependências. Quem mudar o desenho confere de novo, no navegador ou no aparelho.
+
 **Nome:** a escolha de ocultar fica em `response_cache` (`share:show-name`), por aluno, e a tela espera a leitura antes de desenhar a arte.
 
 **Busca do relógio:** `features/share/watch-search.ts` só responde "nenhum treino nesta data" quando os relógios conectados foram consultados e a leitura veio do servidor. Senão diz sem conexão, falha, conexão expirada ou sincronização em andamento.

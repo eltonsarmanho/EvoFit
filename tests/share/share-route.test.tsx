@@ -1,4 +1,5 @@
 import { act, fireEvent, screen, waitFor } from 'expo-router/testing-library';
+import { StyleSheet, type ViewStyle } from 'react-native';
 
 import { autoSyncGarmin } from '@/features/garmin/use-garmin-auto-sync';
 import { autoSyncPolar } from '@/features/profile/polar';
@@ -14,6 +15,7 @@ import {
 } from '@/services/endpoints/diary';
 import { getGarminState } from '@/services/endpoints/garmin';
 import { getPolarState } from '@/services/endpoints/polar';
+import { upsertDraft } from '@/services/local-store/drafts-repo';
 import { migrate } from '@/services/local-store/migrations';
 import { queryClient } from '@/services/query/query-client';
 
@@ -236,8 +238,12 @@ it('agrees with the Diário when a month of the calendar cannot be read, without
     },
   ]);
   await open();
+  await art();
+  await act(async () => fireEvent.press(screen.getByRole('tab', { name: 'Performance' })));
 
-  expect((await art()).props.accessibilityLabel).not.toContain('treino da semana');
+  const label = (await art()).props.accessibilityLabel;
+  expect(label).toContain('1 carga subiu');
+  expect(label).not.toContain('treino da semana');
 });
 
 it('SHARE-11: keeps the choice of hiding the name on the device', async () => {
@@ -250,6 +256,37 @@ it('SHARE-11: keeps the choice of hiding the name on the device', async () => {
   await open();
 
   expect((await art()).props.accessibilityLabel).not.toContain('Maria');
+});
+
+it('draws no art before the stored choice about the name is read', async () => {
+  const first = mockDb.first.bind(mockDb);
+  let release: () => void = () => undefined;
+  const held = new Promise<void>((resolve) => (release = resolve));
+  jest.spyOn(mockDb, 'first').mockImplementation(async (sql, params) => {
+    if (params?.includes('share:show-name')) await held;
+    return first(sql, params);
+  });
+  await open();
+  await act(async () => jest.advanceTimersByTimeAsync(1000));
+
+  expect(screen.queryByRole('image', { name: /Arte do treino/ })).toBeNull();
+  await act(async () => release());
+  expect(await art()).toBeTruthy();
+});
+
+it('marks the retry of a stored copy as secondary, under the one primary action', async () => {
+  const view = await open();
+  await art();
+  await view.unmount();
+  queryClient.clear();
+  for (const read of [getDay, getExec, getMonth, getCycles, activities]) read.mockRejectedValue(new AppApiError('network'));
+
+  await open();
+  await art();
+
+  const style = (name: string) => StyleSheet.flatten(screen.getByRole('button', { name }).props.style) as ViewStyle;
+  expect(style('Tentar de novo').borderWidth).toBeGreaterThan(0);
+  expect(style('Compartilhar').borderWidth ?? 0).toBe(0);
 });
 
 it('refuses an invalid date', async () => {
@@ -358,6 +395,27 @@ describe('the entry in the day of the Diário', () => {
 
     expect(await screen.findByText('Conclua todos os exercícios para compartilhar.')).toBeTruthy();
     expect(screen.queryByRole('button', { name: 'Compartilhar treino' })).toBeNull();
+  });
+
+  it('does not say an exercise is missing when the loads cannot be read', async () => {
+    // One exercise concluded on the device and not sent, the rest unknown.
+    await upsertDraft(mockDb, '7', {
+      schedule_id: 10,
+      exercise_id: 1,
+      workout_date: DATE,
+      loads: JSON.stringify(['40', '40', '40']),
+      checked: JSON.stringify([true, true, true]),
+      concluded_version: 1,
+      saved_version: 0,
+      dirty: 1,
+      updated_at: Date.now(),
+    });
+    getExec.mockRejectedValue(new AppApiError('http', { status: 422 }));
+    getMonth.mockResolvedValue({ days: [] });
+    await openDay();
+
+    await screen.findByRole('button', { name: 'Abrir treino' });
+    expect(screen.queryByText(/compartilhar/i)).toBeNull();
   });
 
   it('says nothing about sharing on a workout not started', async () => {

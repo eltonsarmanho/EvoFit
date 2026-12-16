@@ -65,7 +65,7 @@ O aluno conclui um treino e não tem como mostrá-lo. O app já guarda o que foi
 3. WHEN o aluno toca em "Compartilhar treino" THEN the system SHALL mostrar a pré-visualização da arte antes de qualquer envio.  <!-- SHARE-03 -->
 4. The system SHALL oferecer os modelos "Conquista", "Performance" e "Minimalista" nos formatos "Stories" e "Feed".  <!-- SHARE-04 -->
 5. WHEN o aluno toca em "Compartilhar" THEN the system SHALL gerar um PNG de 1080 × 1920 no Stories ou 1080 × 1080 no Feed e abrir a folha de compartilhamento do aparelho.  <!-- SHARE-05 -->
-6. WHILE a imagem está sendo gerada the system SHALL mostrar "Gerando imagem…" e impedir um segundo toque.  <!-- SHARE-06 -->
+6. WHILE a imagem está sendo gerada the system SHALL mostrar "Gerando imagem…" (ou "Salvando…", ao salvar) e impedir um segundo toque.  <!-- SHARE-06 -->
 7. IF a geração ou o compartilhamento falha THEN the system SHALL mostrar o erro e o botão "Tentar de novo".  <!-- SHARE-07 -->
 8. WHEN a pré-visualização abre THEN the system SHALL começar no modelo "Conquista" em "Stories".  <!-- SHARE-08 -->
 9. IF falta algum exercício do dia THEN the system SHALL não oferecer "Compartilhar treino".  <!-- SHARE-09 -->
@@ -111,7 +111,7 @@ O aluno conclui um treino e não tem como mostrá-lo. O app já guarda o que foi
 
 ## Edge Cases
 
-- WHEN o nome do treino é longo THEN the system SHALL quebrar em linhas e manter todos os blocos dentro da arte.  <!-- SHARE-18 -->
+- WHEN o nome do treino é longo THEN the system SHALL quebrar em linhas e manter todos os blocos dentro da arte, até os 255 caracteres que o servidor aceita.  <!-- SHARE-18 -->
 - The system SHALL manter o texto da arte no mesmo tamanho com a fonte do aparelho grande, e descrever para o leitor de tela o que o modelo e o formato mostrados desenham.  <!-- SHARE-19 -->
 - WHEN o treino é livre THEN the system SHALL mostrar, nos três modelos, os nomes das atividades em português no lugar de exercícios e séries.  <!-- SHARE-20 -->
 

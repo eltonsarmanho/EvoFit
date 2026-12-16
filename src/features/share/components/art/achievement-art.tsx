@@ -3,7 +3,7 @@ import Svg, { Circle, Polygon, Polyline } from 'react-native-svg';
 
 import { ArtLogo, ArtText, WatchPanel } from '@/features/share/components/art/parts';
 import type { ArtProps } from '@/features/share/components/art/share-art';
-import { highlight, longShareDate, subtitle, type ShareData } from '@/features/share/domain/share-data';
+import { byNameLength, highlight, longShareDate, subtitle, type ShareData } from '@/features/share/domain/share-data';
 import { fonts, palette } from '@/theme/tokens';
 
 const blue = palette.light.primary;
@@ -47,8 +47,10 @@ export function AchievementArt({ data, format, unit: u, name, phrase }: ArtProps
   const story = format === 'story';
   const top = highlight(data);
   const activities = data.activities ? subtitle(data) : null;
-  const long = data.trainingName.length > 24;
   const watch = data.watch;
+  // A long name takes height, which the ring and the phrase give up.
+  const fit = (sizes: Parameters<typeof byNameLength>[1]) => byNameLength(data.trainingName, sizes);
+  const titleSize = story ? fit([22, 18, 16, 14, 12]) : fit([18, 14, 13, 12, 11]);
 
   const pill = top ? (
     <View style={{ backgroundColor: night, borderRadius: 999, paddingHorizontal: 16 * u, paddingVertical: 8 * u }}>
@@ -64,7 +66,7 @@ export function AchievementArt({ data, format, unit: u, name, phrase }: ArtProps
         style={{
           color: white,
           fontFamily: fonts.display,
-          fontSize: (story ? (long ? 18 : 22) : long ? 14 : 18) * u,
+          fontSize: titleSize * u,
           textAlign: story ? 'center' : 'left',
         }}>
         {data.trainingName}
@@ -101,6 +103,21 @@ export function AchievementArt({ data, format, unit: u, name, phrase }: ArtProps
     </View>
   );
 
+  const phraseSize = story
+    ? watch
+      ? fit([28, 28, 26, 22, 20])
+      : fit([36, 36, 32, 28, 24])
+    : watch
+      ? fit([23, 19, 18, 16, 15])
+      : fit([30, 30, 24, 18, 16]);
+  const ringSize = story
+    ? watch
+      ? fit([112, 112, 104, 88, 80])
+      : fit([144, 144, 128, 112, 96])
+    : watch
+      ? fit([96, 96, 88, 72, 72])
+      : fit([124, 124, 108, 88, 80]);
+
   if (!story) {
     return (
       <View style={[styles.fill, { backgroundColor: blue }]}>
@@ -111,15 +128,15 @@ export function AchievementArt({ data, format, unit: u, name, phrase }: ArtProps
                 style={{
                   color: white,
                   fontFamily: fonts.display,
-                  fontSize: (watch ? (long ? 19 : 23) : 30) * u,
-                  lineHeight: (watch ? (long ? 23 : 27) : 34) * u,
+                  fontSize: phraseSize * u,
+                  lineHeight: phraseSize * 1.15 * u,
                 }}>
                 {phrase}
               </ArtText>
               {training}
               {watch ? null : pill}
             </View>
-            <Ring data={data} size={watch ? 96 : 124} u={u} />
+            <Ring data={data} size={ringSize} u={u} />
           </View>
           {watch ? <WatchPanel watch={watch} unit={u} ground="dark" compact /> : null}
         </View>
@@ -128,14 +145,12 @@ export function AchievementArt({ data, format, unit: u, name, phrase }: ArtProps
     );
   }
 
-  const phraseSize = watch ? 28 : 36;
-
   return (
     <View style={[styles.fill, { backgroundColor: blue }]}>
       <View
         testID="art-top"
         style={[styles.fill, styles.center, { paddingTop: 58 * u, paddingHorizontal: 28 * u, gap: (watch ? 12 : 18) * u }]}>
-        <Ring data={data} size={watch ? 112 : 144} u={u} />
+        <Ring data={data} size={ringSize} u={u} />
         <ArtText
           style={{ color: white, fontFamily: fonts.display, fontSize: phraseSize * u, lineHeight: phraseSize * 1.15 * u, textAlign: 'center' }}>
           {phrase}

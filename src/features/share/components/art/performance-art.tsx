@@ -3,7 +3,7 @@ import Svg, { Polygon } from 'react-native-svg';
 
 import { ArtLogo, ArtText, SpeedBars, WatchPanel } from '@/features/share/components/art/parts';
 import type { ArtProps } from '@/features/share/components/art/share-art';
-import { heroStat, longShareDate, stats, subtitle, type Stat } from '@/features/share/domain/share-data';
+import { byNameLength, heroStat, longShareDate, stats, subtitle, type Stat } from '@/features/share/domain/share-data';
 import { fonts, palette } from '@/theme/tokens';
 
 const ground = palette.dark;
@@ -15,12 +15,17 @@ export function PerformanceArt({ data, format, unit: u, name }: ArtProps) {
   const hero = heroStat(data);
   const others = stats(data);
   const tags = subtitle(data);
-  const long = data.trainingName.length > 24;
   const watch = data.watch;
-  // The block of the watch takes height, so the title and the numbers give it up.
-  const titleSize = story ? (long ? (watch ? 26 : 30) : watch ? 38 : 44) : long ? (watch ? 18 : 22) : watch ? 24 : 30;
-  // A long name takes three lines, so the big number gives up height.
-  const heroSize = watch ? (long ? 56 : 72) : long ? 80 : 112;
+  // The block of the watch and a long name take height, so the title and the big number give it up.
+  const fit = (sizes: Parameters<typeof byNameLength>[1]) => byNameLength(data.trainingName, sizes);
+  const titleSize = story
+    ? watch
+      ? fit([38, 26, 22, 18, 14])
+      : fit([44, 30, 24, 19, 15])
+    : watch
+      ? fit([24, 18, 15, 13, 11])
+      : fit([30, 22, 18, 15, 12]);
+  const heroSize = watch ? fit([72, 56, 48, 40, 32]) : fit([112, 80, 64, 52, 40]);
 
   const header = <ArtLogo on="dark" width={(story ? 128 : 100) * u} />;
 
@@ -102,9 +107,9 @@ export function PerformanceArt({ data, format, unit: u, name }: ArtProps) {
           <View style={{ height: 24 * u }} />
         )}
         {others.length > 0 ? (
-          <View style={[styles.row, styles.wrap, { gap: 8 * u }]}>
+          <View style={[styles.columns, { gap: 8 * u }]}>
             {others.map((stat) => (
-              <Tile key={stat.key} stat={stat} u={u} compact={watch !== null} />
+              <Tile key={stat.key} stat={stat} u={u} compact={watch !== null || others.length > 2} />
             ))}
           </View>
         ) : null}
@@ -162,7 +167,6 @@ const styles = StyleSheet.create({
   decor: { position: 'absolute', top: 0, left: 0 },
   row: { flexDirection: 'row', alignItems: 'center' },
   columns: { flexDirection: 'row', alignItems: 'stretch' },
-  wrap: { flexWrap: 'wrap', alignItems: 'stretch' },
   baseline: { alignItems: 'flex-end' },
   between: { justifyContent: 'space-between' },
   spacer: { flex: 1 },

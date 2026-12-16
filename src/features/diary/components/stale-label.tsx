@@ -9,10 +9,12 @@ type StaleLabelProps = {
   /** When the stored copy was read from the server (epoch ms). */
   fetchedAt: number;
   onRetry: () => void;
+  /** `secondary` where the screen already has its own primary action. */
+  retryVariant?: 'secondary';
 };
 
 /** "Atualizado há <tempo>" and "Tentar de novo" for data read from the stored copy (DIARY-36). */
-export function StaleLabel({ fetchedAt, onRetry }: StaleLabelProps) {
+export function StaleLabel({ fetchedAt, onRetry, retryVariant }: StaleLabelProps) {
   const { colors, spacing, typography } = useTheme();
   // Read once per mount: the age is a coarse label, and a render must stay pure.
   const [mountedAt] = useState(() => Date.now());
@@ -23,7 +25,7 @@ export function StaleLabel({ fetchedAt, onRetry }: StaleLabelProps) {
       <Text accessibilityLabel={label} style={[typography.caption, { color: colors.textMuted }]}>
         {label}
       </Text>
-      <Button label="Tentar de novo" onPress={onRetry} />
+      <Button label="Tentar de novo" onPress={onRetry} variant={retryVariant} />
     </View>
   );
 }
