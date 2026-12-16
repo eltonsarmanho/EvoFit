@@ -13,7 +13,10 @@ import { canSendPassword, connectionOf, GARMIN_COPY, lastSyncText } from '@/feat
 import { useForegroundTime } from '@/features/garmin/hooks';
 import { garminKeys, resetGarminSync, syncGarmin, useGarminState, useGarminSync } from '@/features/garmin/sync';
 import { syncNotice } from '@/features/garmin/sync-notice';
+import { dropPolar, usePolarState } from '@/features/profile/polar';
 import { useIsOnline } from '@/features/training/connectivity';
+import { WatchNotice } from '@/features/watches/components/watch-notice';
+import { WATCH_COPY } from '@/features/watches/copy';
 import { disconnectGarmin, type GarminState } from '@/services/endpoints/garmin';
 import { useTheme } from '@/theme/use-theme';
 
@@ -24,8 +27,10 @@ export function GarminScreen() {
   const userId = useSession((s) => (s.status === 'authenticated' ? String(s.session.user.id) : null));
   const online = useIsOnline();
   const state = useGarminState();
+  const polar = usePolarState();
   const sync = useGarminSync();
   const [justConnected, setJustConnected] = useState(false);
+  const [polarStays, setPolarStays] = useState(false);
   const [disconnecting, setDisconnecting] = useState(false);
   const [disconnectError, setDisconnectError] = useState(false);
   const now = useForegroundTime();
@@ -40,7 +45,12 @@ export function GarminScreen() {
   const onConnected = () => {
     setJustConnected(true);
     apply({ has_credentials: true, is_token_valid: true, needs_reauthentication: false });
-    if (userId !== null) void syncGarmin(userId);
+    if (userId !== null) {
+      void syncGarmin(userId);
+      // Only one watch stays connected: the Polar goes after the Garmin was confirmed (WATCH-08, 09).
+      setPolarStays(false);
+      void dropPolar(userId, client).then((result) => setPolarStays(result === 'failed'));
+    }
   };
 
   const disconnect = async () => {
@@ -95,6 +105,7 @@ export function GarminScreen() {
         {connection === 'connected' ? (
           <>
             {justConnected ? <Text style={[typography.body, { color: colors.text }]}>{GARMIN_COPY.connectedNow}</Text> : null}
+            <StatusMessage message={polarStays ? WATCH_COPY.otherStays('Polar') : null} tone="danger" />
             {last ? <Text style={muted}>{last}</Text> : null}
             <StatusMessage message={notice} tone="text" />
             {online ? null : <Text style={muted}>{GARMIN_COPY.needsInternet}</Text>}
@@ -114,7 +125,10 @@ export function GarminScreen() {
             />
           </>
         ) : canSendPassword(env.apiUrl, __DEV__) ? (
-          <ConnectForm onConnected={onConnected} onFailed={() => apply({})} />
+          <>
+            {polar.data?.is_authorized ? <WatchNotice /> : null}
+            <ConnectForm onConnected={onConnected} onFailed={() => apply({})} />
+          </>
         ) : (
           <Text style={muted}>{GARMIN_COPY.insecure}</Text>
         )}

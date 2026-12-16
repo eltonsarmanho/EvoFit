@@ -4,6 +4,7 @@ import { Alert, type AlertButton } from 'react-native';
 
 import { GarminScreen } from '@/features/garmin/components/garmin-screen';
 import { garminSyncStatus, resetGarminSync } from '@/features/garmin/sync';
+import { dropPolar } from '@/features/profile/polar';
 import { AppApiError } from '@/services/api/errors';
 import { connectGarmin, disconnectGarmin, getGarminState, syncGarminActivities } from '@/services/endpoints/garmin';
 import { queryClient } from '@/services/query/query-client';
@@ -32,7 +33,15 @@ jest.mock('@/config/env', () => ({
     },
   },
 }));
-jest.mock('@/components/navigation/stack-header', () => ({ StackHeader: () => null }));
+const mockHeader = jest.fn();
+jest.mock('@/components/navigation/stack-header', () => ({
+  StackHeader: (props: object) => {
+    mockHeader(props);
+    return null;
+  },
+}));
+let mockPolar: object | undefined;
+jest.mock('@/features/profile/polar', () => ({ dropPolar: jest.fn(), usePolarState: () => ({ data: mockPolar }) }));
 jest.mock('@/services/endpoints/garmin', () => ({
   getGarminState: jest.fn(),
   connectGarmin: jest.fn(),
@@ -44,6 +53,7 @@ const state = jest.mocked(getGarminState);
 const connect = jest.mocked(connectGarmin);
 const disconnect = jest.mocked(disconnectGarmin);
 const sync = jest.mocked(syncGarminActivities);
+const dropOther = jest.mocked(dropPolar);
 
 const CONNECTED = { has_credentials: true, is_token_valid: true, last_successful_sync: null };
 const OFF = { has_credentials: false, is_token_valid: false };
@@ -52,6 +62,10 @@ beforeEach(() => {
   for (const mock of [state, connect, disconnect, sync]) mock.mockReset();
   queryClient.clear();
   resetGarminSync();
+  mockPolar = undefined;
+  mockHeader.mockClear();
+  // No Polar connected: connecting the Garmin disconnects nothing (WATCH-08).
+  dropOther.mockReset().mockResolvedValue('none');
   mockOnline = true;
   mockApiUrl = 'https://api.test/api';
 });
@@ -265,4 +279,68 @@ it('oferece "Tentar de novo" quando o estado não carrega', async () => {
 
   await waitFor(() => expect(screen.getByText('Não conectado')).toBeTruthy());
   expect(sync).not.toHaveBeenCalled();
+});
+
+describe('one watch at a time (WATCH-07, 08, 09, 10, 13)', () => {
+  const ONLY_ONE = 'Só um relógio fica conectado. Ao conectar outro, o atual é desconectado. As atividades já sincronizadas continuam no histórico.';
+  const connectNow = async () => {
+    state.mockResolvedValueOnce(OFF).mockResolvedValue(CONNECTED);
+    connect.mockResolvedValue('connected');
+    sync.mockResolvedValue({ success: true, saved: 0, updated: 0 });
+    await open();
+    await screen.findByText('Não conectado');
+    await fireEvent.changeText(screen.getByLabelText('E-mail da Garmin'), 'a@b.com');
+    await fireEvent.changeText(screen.getByLabelText('Senha da Garmin'), 's');
+    await press('Conectar');
+  };
+
+  it.each([
+    ['a Polar that is connected', { is_authorized: true }, true],
+    ['no Polar', { is_authorized: false }, false],
+    ['a Polar not read yet', undefined, false],
+  ])('with %s, the notice above the form is shown: %s', async (_name, polar, shown) => {
+    mockPolar = polar;
+    state.mockResolvedValue(OFF);
+    await open();
+    await screen.findByText('Não conectado');
+
+    expect(screen.queryByText(ONLY_ONE) !== null).toBe(shown);
+  });
+
+  it('after the server confirmed the connection, asks to disconnect the Polar, once', async () => {
+    await connectNow();
+
+    expect(await screen.findByText('Relógio conectado.')).toBeTruthy();
+    expect(dropOther).toHaveBeenCalledTimes(1);
+    expect(dropOther).toHaveBeenCalledWith('7', queryClient);
+    expect(screen.queryByText(/Não foi possível desconectar o Polar/)).toBeNull();
+  });
+
+  it('says the Polar stayed when it could not be disconnected, keeping the Garmin connected', async () => {
+    dropOther.mockResolvedValue('failed');
+    await connectNow();
+
+    expect(await screen.findByText('Conectado. Não foi possível desconectar o Polar. Desconecte pela tela dele.')).toBeTruthy();
+    expect(screen.getByRole('button', { name: 'Sincronizar agora' })).toBeTruthy();
+  });
+
+  it('keeps the Polar when the connection fails', async () => {
+    state.mockResolvedValue(OFF);
+    connect.mockRejectedValue(new AppApiError('http', { status: 401 }));
+    await open();
+    await screen.findByText('Não conectado');
+    await fireEvent.changeText(screen.getByLabelText('E-mail da Garmin'), 'a@b.com');
+    await fireEvent.changeText(screen.getByLabelText('Senha da Garmin'), 's');
+    await press('Conectar');
+
+    expect(dropOther).not.toHaveBeenCalled();
+  });
+
+  it('goes back to the Início when opened without a previous screen (WATCH-13)', async () => {
+    state.mockResolvedValue(OFF);
+    await open();
+    await screen.findByText('Não conectado');
+
+    expect(mockHeader).toHaveBeenLastCalledWith(expect.objectContaining({ title: 'Relógio Garmin', parent: '/' }));
+  });
 });

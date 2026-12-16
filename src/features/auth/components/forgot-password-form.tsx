@@ -1,34 +1,18 @@
 import { router, useLocalSearchParams } from 'expo-router';
 import { Mail, MailCheck } from 'lucide-react-native';
-import { KeyboardAvoidingView, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { KeyboardAvoidingView, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { StackHeader } from '@/components/navigation/stack-header';
 import { Button } from '@/components/ui/button';
 import { FormTitle } from '@/components/ui/form-title';
 import { StatusMessage } from '@/components/ui/status-message';
+import { TextAction } from '@/components/ui/text-action';
 import { TextField } from '@/components/ui/text-field';
 import { formatResendWait, resetMessages } from '@/features/auth/messages';
 import { usePasswordReset } from '@/features/auth/use-password-reset';
 import { useIsOnline } from '@/features/training/connectivity';
-import { fonts, minTouch } from '@/theme/tokens';
 import { useTheme } from '@/theme/use-theme';
-
-/** A quiet text action with the full touch target, in the link color (the dark theme's `primary` is too dim for text). */
-function TextAction({ label, onPress, disabled = false }: { label: string; onPress: () => void; disabled?: boolean }) {
-  const { colors, typography } = useTheme();
-  return (
-    <Pressable
-      accessibilityRole="link"
-      accessibilityLabel={label}
-      accessibilityState={{ disabled }}
-      disabled={disabled}
-      onPress={onPress}
-      style={styles.action}>
-      <Text style={[typography.body, { color: disabled ? colors.textMuted : colors.link, fontFamily: fonts.textSemibold }]}>{label}</Text>
-    </Pressable>
-  );
-}
 
 /** "Redefinir senha": asks for the e-mail and has the server send the link (PWRESET-02..09). */
 export function ForgotPasswordForm() {
@@ -108,5 +92,4 @@ export function ForgotPasswordForm() {
 const styles = StyleSheet.create({
   fill: { flex: 1 },
   mark: { width: 56, height: 56, borderWidth: 1, alignItems: 'center', justifyContent: 'center', alignSelf: 'center' },
-  action: { minHeight: minTouch, alignItems: 'center', justifyContent: 'center' },
 });
