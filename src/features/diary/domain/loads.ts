@@ -18,3 +18,6 @@ export function describeLoad(actualWeight: string | null | undefined): string {
     ? 'Peso corporal'
     : actualWeight;
 }
+
+/** Categories the trainer uses that name a kind of exercise, not a muscle. */
+export const NOT_MUSCLES = /^(alongamento|mobilidade|aquecimento|condicionamento|cardio)$/i;

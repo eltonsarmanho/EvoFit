@@ -140,8 +140,8 @@ T6 → T7 → T8
 
 **Done when**:
 
-- [ ] Concluded rule, sets, muscle groups, load increases and week position tested
-- [ ] Gate check passes: quick
+- [x] Concluded rule, sets, muscle groups, load increases and week position tested
+- [x] Gate check passes: quick
 
 **Tests**: unit
 **Gate**: quick

@@ -1,14 +1,12 @@
 import { StyleSheet, Text, View } from 'react-native';
 
+import { NOT_MUSCLES } from '@/features/diary/domain/loads';
 import type { DayLoad } from '@/features/diary/use-day-detail';
 import { StatusBadge } from '@/features/training/components/status-badge';
 import { useTheme } from '@/theme/use-theme';
 import { fonts } from '@/theme/tokens';
 
 type ExerciseLoadRowProps = { name: string; category: string | null; load: DayLoad };
-
-// Categories the trainer uses that name a kind of exercise, not a muscle.
-const NOT_MUSCLES = /^(alongamento|mobilidade|aquecimento|condicionamento|cardio)$/i;
 
 /** One exercise of the day with its registered or pending (device draft) load, or only its name (DIARY-16..19). */
 export function ExerciseLoadRow({ name, category, load }: ExerciseLoadRowProps) {
