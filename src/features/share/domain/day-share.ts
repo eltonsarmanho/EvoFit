@@ -1,5 +1,6 @@
 import { NOT_MUSCLES, topLoad } from '@/features/diary/domain/loads';
 import type { DayRow } from '@/features/diary/use-day-detail';
+import { activityLabel } from '@/features/free-training/domain';
 import { weekDays } from '@/features/home/domain/week';
 import type { ShareData, WatchData } from '@/features/share/domain/share-data';
 import type { FreeRecord } from '@/services/endpoints/diary';
@@ -16,6 +17,8 @@ export type DayShareInput = {
   completed: boolean;
   /** Dates with every exercise concluded, null when nobody can say. */
   doneDates: ReadonlySet<string> | null;
+  /** False when a month of the week could not be read: its position would be counted short. */
+  weekKnown: boolean;
   watch: WatchData | null;
 };
 
@@ -63,13 +66,13 @@ export function dayShare(input: DayShareInput): DayShare {
   const conclusion = dayConclusion(input);
   if (conclusion !== 'done') return { status: conclusion };
 
-  const { date, studentName, trainingName, rows, free, doneDates, watch } = input;
-  const base = { studentName, date, trainingName, watch, weekPosition: weekPosition(date, doneDates) };
+  const { date, studentName, trainingName, rows, free, doneDates, weekKnown, watch } = input;
+  const base = { studentName, date, trainingName, watch, weekPosition: weekKnown ? weekPosition(date, doneDates) : null };
 
   if (free?.record) {
     return {
       status: 'ready',
-      data: { ...base, exerciseCount: 0, setCount: null, muscleGroups: [], loadIncreases: null, activities: free.record.activities },
+      data: { ...base, exerciseCount: 0, setCount: null, muscleGroups: [], loadIncreases: null, activities: free.record.activities.map(activityLabel) },
     };
   }
 

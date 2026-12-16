@@ -2,7 +2,7 @@ import { StyleSheet, View } from 'react-native';
 
 import { ArtLogo, ArtText, WatchPanel } from '@/features/share/components/art/parts';
 import type { ArtProps } from '@/features/share/components/art/share-art';
-import { heroStat, longShareDate, stats } from '@/features/share/domain/share-data';
+import { longShareDate, minimalNumbers, subtitle } from '@/features/share/domain/share-data';
 import { fonts, palette } from '@/theme/tokens';
 
 const ink = palette.light;
@@ -10,14 +10,15 @@ const ink = palette.light;
 /** Model C: white, much room, the name of the training and at most three numbers. */
 export function MinimalArt({ data, format, unit: u, name }: ArtProps) {
   const story = format === 'story';
-  const hero = heroStat(data);
-  const numbers = [...(hero ? [hero] : []), ...stats(data).filter((stat) => stat.key !== 'loads')].slice(0, 3);
+  const numbers = minimalNumbers(data);
+  const activities = data.activities ? subtitle(data) : null;
   const long = data.trainingName.length > 24;
   const watch = data.watch;
   const titleSize = story ? (long ? 28 : 38) : long ? (watch ? 18 : 22) : watch ? 24 : 30;
 
   return (
     <View
+      testID="art-page"
       style={[
         styles.fill,
         styles.page,
@@ -25,7 +26,7 @@ export function MinimalArt({ data, format, unit: u, name }: ArtProps) {
           backgroundColor: ink.background,
           paddingHorizontal: 28 * u,
           paddingTop: (story ? 68 : watch ? 16 : 26) * u,
-          paddingBottom: (story ? (watch ? 56 : 76) : watch ? 14 : 24) * u,
+          paddingBottom: (story ? 74 : watch ? 14 : 24) * u,
         },
       ]}>
       <ArtLogo on="light" width={(story ? 132 : 104) * u} />
@@ -42,6 +43,11 @@ export function MinimalArt({ data, format, unit: u, name }: ArtProps) {
           }}>
           {data.trainingName}
         </ArtText>
+        {activities ? (
+          <ArtText style={{ color: ink.text, fontFamily: fonts.textMedium, fontSize: (story ? 15 : 12) * u, textAlign: 'center' }}>
+            {activities}
+          </ArtText>
+        ) : null}
         <ArtText style={{ color: ink.textMuted, fontFamily: fonts.text, fontSize: (story ? 14 : 12) * u }}>
           {longShareDate(data.date)}
         </ArtText>

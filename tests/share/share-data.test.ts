@@ -8,6 +8,9 @@ import {
   stats,
   subtitle,
   watchStats,
+  type ShareData,
+  type ShareFormat,
+  type ShareModel,
 } from '@/features/share/domain/share-data';
 
 import { bare, free, watched, workout } from './fixtures';
@@ -51,11 +54,23 @@ describe('share art rules', () => {
     expect(PHRASES.filter((phrase) => phrase.length > 34)).toEqual([]);
   });
 
-  it('SHARE-19: describes the art in words', () => {
+  it('SHARE-19: describes what each model draws', () => {
     expect(longShareDate('2026-12-16')).toBe('16 de dezembro de 2026');
-    expect(describeArt(watched, 'Marina')).toBe(
-      'Arte do treino concluído da EvoFit, Peito e tríceps, 16 de dezembro de 2026, 7 exercícios, 24 séries, ' +
-        '3 cargas subiram, 52 minutos, 386 kcal, Zona 3 moderada, Peito · Tríceps · Ombros, Marina',
+    const say = (data: ShareData, model: ShareModel, format: ShareFormat = 'story', name: string | null = 'Marina') =>
+      describeArt(data, { model, format, name, phrase: 'Treino pago.' }).replace('Arte do treino concluído da EvoFit, ', '');
+    const head = 'Peito e tríceps, 16 de dezembro de 2026';
+    const watchWords = '52 minutos, 386 kcal, Zona 3 moderada';
+
+    expect(say(watched, 'achievement')).toBe(`Treino pago, ${head}, 7 exercícios, 3 cargas subiram, ${watchWords}, Marina`);
+    // The square with the watch has no room for the highlight.
+    expect(say(watched, 'achievement', 'feed')).toBe(`Treino pago, ${head}, 7 exercícios, ${watchWords}, Marina`);
+    expect(say(watched, 'performance')).toBe(
+      `${head}, 7 exercícios, 24 séries, 3 cargas subiram, ${watchWords}, Peito · Tríceps · Ombros, Marina`,
     );
+    expect(say(watched, 'minimal')).toBe(`${head}, 7 exercícios, 24 séries, ${watchWords}, Marina`);
+    expect(say(workout, 'minimal', 'story', null)).toBe(`${head}, 7 exercícios, 24 séries, 3º treino da semana`);
+    for (const model of ['achievement', 'performance', 'minimal'] as const) {
+      expect(say(free, model)).toContain('Corrida · Alongamento');
+    }
   });
 });

@@ -103,7 +103,13 @@ graph TD
 
 **Geração da imagem:** a arte é desenhada em 360 unidades de largura e tudo é multiplicado por `unit`. Uma cópia no tamanho final (`1080 / PixelRatio` pontos) fica sob a tela, invisível e fora do leitor de tela, e é capturada sem ampliar a prévia. Nada vai a servidor. O arquivo é temporário.
 
-**Texto da arte:** não cresce com a fonte do aparelho, porque é imagem. `ArtText` é a única exceção nova no teste `large-font`, e o leitor de tela recebe a descrição (`describeArt`).
+**Texto da arte:** não cresce com a fonte do aparelho, porque é imagem. `ArtText` é a única exceção nova no teste `large-font`, e o leitor de tela recebe a descrição (`describeArt`), que segue o que cada modelo desenha (`highlight` e `minimalNumbers` servem à arte e à descrição).
+
+**Margens do Stories:** logo e nome ficam a pelo menos 58 unidades do topo e 71 do rodapé, dos 640 do desenho.
+
+**Nome:** a escolha de ocultar fica em `response_cache` (`share:show-name`), por aluno, e a tela espera a leitura antes de desenhar a arte.
+
+**Busca do relógio:** `features/share/watch-search.ts` só responde "nenhum treino nesta data" quando os relógios conectados foram consultados e a leitura veio do servidor. Senão diz sem conexão, falha, conexão expirada ou sincronização em andamento.
 
 **Bibliotecas** (versões do SDK 58, API lida nos pacotes instalados):
 
@@ -113,7 +119,7 @@ graph TD
 | `expo-sharing` | Folha de compartilhamento | Incluída | Nada |
 | `expo-media-library` | Salvar na galeria, permissão só de escrita | Incluída | Gravar no Android dentro do Expo Go, e os textos de permissão no build |
 
-Permissão: no iOS só "adicionar fotos", no Android sem leitura da galeria (`blockedPermissions`). Descartado: exportar pelo `react-native-svg`, que obrigaria a quebrar linhas à mão e arrisca as fontes.
+Permissão: o app só pede para "adicionar fotos" no iOS. O texto de leitura também é declarado, porque a Apple o exige quando a biblioteca vai no binário, mesmo sem pedir esse acesso. No Android não há leitura da galeria (`blockedPermissions`). Descartado: exportar pelo `react-native-svg`, que obrigaria a quebrar linhas à mão e arrisca as fontes.
 
 ---
 

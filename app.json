@@ -51,7 +51,7 @@
       [
         "expo-media-library",
         {
-          "photosPermission": false,
+          "photosPermission": "O EvoFit só usa suas fotos para salvar a arte do treino que você pedir.",
           "savePhotosPermission": "O EvoFit salva nas suas fotos a arte do treino que você pedir.",
           "granularPermissions": []
         }

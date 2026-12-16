@@ -5,10 +5,13 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { StackHeader } from '@/components/navigation/stack-header';
 import { Button } from '@/components/ui/button';
+import { StatusMessage } from '@/components/ui/status-message';
 import { TextAction } from '@/components/ui/text-action';
 import { StaleLabel } from '@/features/diary/components/stale-label';
 import { ShareComposer } from '@/features/share/components/share-composer';
 import { useShareDay, type WatchFetch } from '@/features/share/use-share-day';
+import { WATCH_NOTICE } from '@/features/share/watch-search';
+import { useIsOnline } from '@/features/training/connectivity';
 import { useTheme } from '@/theme/use-theme';
 
 const NOT_CONCLUDED = 'Conclua todos os exercícios para compartilhar.';
@@ -18,6 +21,7 @@ export default function ShareRoute() {
   const date = (Array.isArray(params.date) ? params.date[0] : params.date) ?? '';
   const share = useShareDay(date);
   const { colors, spacing, typography } = useTheme();
+  const online = useIsOnline();
 
   const notice = (text: string, action?: ReactNode) => (
     <View style={[styles.fill, styles.middle, { padding: spacing.lg, gap: spacing.lg }]}>
@@ -37,11 +41,16 @@ export default function ShareRoute() {
       </View>
     );
   } else if (share.status === 'error') {
-    body = notice('Não foi possível carregar o treino. Tente de novo.', <Button label="Tentar de novo" onPress={share.retry} />);
+    body = notice(
+      online ? 'Não foi possível carregar o treino. Tente de novo.' : 'Sem conexão. Este treino ainda não está salvo no aparelho.',
+      <Button label="Tentar de novo" onPress={share.retry} />,
+    );
   } else if (share.status === 'ready') {
     body = (
       <ShareComposer
         data={share.data}
+        initialShowName={share.showName}
+        onShowNameChange={share.saveShowName}
         header={
           <>
             {share.staleSince === null ? null : <StaleLabel fetchedAt={share.staleSince} onRetry={share.retry} />}
@@ -62,7 +71,6 @@ export default function ShareRoute() {
 
 /** Only with a watch connected and nothing from it on this date: the watch may not have synced yet (SHARE-26). */
 function WatchAction({ watch }: { watch: WatchFetch }) {
-  const { colors, typography } = useTheme();
   if (!watch.available) return null;
   return (
     <View>
@@ -71,11 +79,12 @@ function WatchAction({ watch }: { watch: WatchFetch }) {
         onPress={() => void watch.fetch()}
         disabled={watch.fetching}
       />
-      {watch.searched ? (
-        <Text accessibilityLiveRegion="polite" style={[typography.caption, styles.centered, { color: colors.textMuted }]}>
-          Nenhum treino de musculação do relógio nesta data.
-        </Text>
-      ) : null}
+      <StatusMessage
+        message={watch.notice ? WATCH_NOTICE[watch.notice] : null}
+        tone={watch.notice === 'none' ? 'text' : 'warning'}
+        variant="caption"
+        style={styles.centered}
+      />
     </View>
   );
 }

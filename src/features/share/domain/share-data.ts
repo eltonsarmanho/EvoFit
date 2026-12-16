@@ -130,17 +130,37 @@ export function subtitle(data: ShareData): string | null {
   return `${tags.slice(0, MAX_TAGS).join(' · ')}${rest > 0 ? ` +${rest}` : ''}`;
 }
 
-/** The text alternative of the art, for the screen reader (SHARE-19). */
-export function describeArt(data: ShareData, name: string | null): string {
+/** The pill of Conquista: a load that went up is the thing worth showing off, then the week. */
+export function highlight(data: ShareData): Stat | null {
+  const numbers = stats(data);
+  return numbers.find((stat) => stat.key === 'loads') ?? numbers.find((stat) => stat.key === 'week') ?? numbers[0] ?? null;
+}
+
+/** The row of numbers of Minimalista: at most three, without the loads. */
+export function minimalNumbers(data: ShareData): Stat[] {
   const hero = heroStat(data);
+  return [...(hero ? [hero] : []), ...stats(data).filter((stat) => stat.key !== 'loads')].slice(0, 3);
+}
+
+type Drawn = { model: ShareModel; format: ShareFormat; name: string | null; phrase: string };
+
+/** The text alternative: what that model draws in that format, and nothing the student hid (SHARE-19). */
+export function describeArt(data: ShareData, { model, format, name, phrase }: Drawn): string {
+  const hero = heroStat(data);
+  const numbers = {
+    achievement: [hero, format === 'feed' && data.watch ? null : highlight(data)],
+    performance: [hero, ...stats(data)],
+    minimal: minimalNumbers(data),
+  }[model];
   return [
     'Arte do treino concluído da EvoFit',
+    model === 'achievement' ? phrase.replace(/\.$/, '') : null,
     data.trainingName,
     longShareDate(data.date),
-    hero ? `${hero.value} ${hero.label}` : null,
-    ...stats(data).map((stat) => `${stat.value} ${stat.label}`),
+    ...numbers.map((stat) => stat && `${stat.value} ${stat.label}`),
     ...(data.watch ? watchStats(data.watch).map((stat) => `${stat.value} ${stat.label}`) : []),
-    subtitle(data),
+    // Only Performance lists the muscle groups, and every model lists the activities of a free workout.
+    model === 'performance' || data.activities ? subtitle(data) : null,
     name,
   ]
     .filter(Boolean)

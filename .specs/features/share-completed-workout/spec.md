@@ -84,7 +84,7 @@ O aluno conclui um treino e não tem como mostrá-lo. O app já guarda o que foi
 3. WHEN o aluno desliga "Mostrar dados do relógio" THEN the system SHALL tirar o bloco da arte e da imagem gerada.  <!-- SHARE-23 -->
 4. IF não há atividade de musculação na data THEN the system SHALL não mostrar duração, calorias nem zona.  <!-- SHARE-24 -->
 5. WHEN há mais de uma atividade de musculação na data THEN the system SHALL usar a mais longa.  <!-- SHARE-25 -->
-6. WHILE há relógio conectado e a data não tem atividade de musculação the system SHALL oferecer "Buscar dados do relógio", que sincroniza e atualiza a arte.  <!-- SHARE-26 -->
+6. WHILE há relógio conectado e a data não tem atividade de musculação the system SHALL oferecer "Buscar dados do relógio", que sincroniza e atualiza a arte, e, quando nada chegar, dizer o motivo (sem conexão, falha na busca, conexão expirada, sincronização em andamento ou nenhum treino nesta data).  <!-- SHARE-26 -->
 
 ### P1: Privacidade e dados reais ⭐ MVP
 
@@ -92,7 +92,7 @@ O aluno conclui um treino e não tem como mostrá-lo. O app já guarda o que foi
 
 **Acceptance Criteria**:
 
-1. WHEN o aluno desliga "Mostrar meu nome" THEN the system SHALL tirar o nome da arte e da imagem gerada.  <!-- SHARE-11 -->
+1. WHEN o aluno desliga "Mostrar meu nome" THEN the system SHALL tirar o nome da arte e da imagem gerada, e lembrar a escolha deste aluno no aparelho.  <!-- SHARE-11 -->
 2. The system SHALL mostrar no máximo o primeiro nome.  <!-- SHARE-12 -->
 3. IF um dado não existe THEN the system SHALL omitir o bloco dele, sem zero, traço ou estimativa.  <!-- SHARE-13 -->
 4. The system SHALL mostrar a logomarca oficial EvoFit em todo modelo e formato.  <!-- SHARE-14 -->
@@ -112,8 +112,8 @@ O aluno conclui um treino e não tem como mostrá-lo. O app já guarda o que foi
 ## Edge Cases
 
 - WHEN o nome do treino é longo THEN the system SHALL quebrar em linhas e manter todos os blocos dentro da arte.  <!-- SHARE-18 -->
-- The system SHALL manter o texto da arte no mesmo tamanho com a fonte do aparelho grande, e descrever a arte para o leitor de tela.  <!-- SHARE-19 -->
-- WHEN o treino é livre THEN the system SHALL mostrar as atividades no lugar de exercícios e séries.  <!-- SHARE-20 -->
+- The system SHALL manter o texto da arte no mesmo tamanho com a fonte do aparelho grande, e descrever para o leitor de tela o que o modelo e o formato mostrados desenham.  <!-- SHARE-19 -->
+- WHEN o treino é livre THEN the system SHALL mostrar, nos três modelos, os nomes das atividades em português no lugar de exercícios e séries.  <!-- SHARE-20 -->
 
 ---
 

@@ -82,7 +82,9 @@ export function PerformanceArt({ data, format, unit: u, name }: ArtProps) {
   return (
     <View style={[styles.fill, { backgroundColor: ground.background }]}>
       <Corner u={u} height={640} />
-      <View style={[styles.fill, { paddingHorizontal: 28 * u, paddingTop: (watch ? 48 : 60) * u, paddingBottom: (watch ? 48 : 64) * u }]}>
+      <View
+        testID="art-page"
+        style={[styles.fill, { paddingHorizontal: 28 * u, paddingTop: (watch ? 58 : 60) * u, paddingBottom: 72 * u }]}>
         {header}
         {/* Never less than this between the logo and the text, whatever the workout fills. */}
         <View style={[styles.spacer, { minHeight: (watch ? 16 : 26) * u }]} />

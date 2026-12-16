@@ -39,7 +39,17 @@ function messageOf(action: Action, result: ExportResult): string | null {
 }
 
 /** Preview, model, format, name, watch and the two actions, over a hidden full-size copy for the export. */
-export function ShareComposer({ data, header }: { data: ShareData; header?: ReactNode }) {
+export function ShareComposer({
+  data,
+  header,
+  initialShowName = true,
+  onShowNameChange,
+}: {
+  data: ShareData;
+  header?: ReactNode;
+  initialShowName?: boolean;
+  onShowNameChange?: (show: boolean) => void;
+}) {
   const { colors, spacing, radius } = useTheme();
   const window = useWindowDimensions();
   const large = useFontScale() >= largeText;
@@ -49,7 +59,11 @@ export function ShareComposer({ data, header }: { data: ShareData; header?: Reac
 
   const [model, setModel] = useState<ShareModel>('achievement');
   const [format, setFormat] = useState<ShareFormat>('story');
-  const [showName, setShowName] = useState(true);
+  const [showName, setShowName] = useState(initialShowName);
+  const toggleName = (show: boolean) => {
+    setShowName(show);
+    onShowNameChange?.(show);
+  };
   const [showWatch, setShowWatch] = useState(true);
   const [turn, setTurn] = useState(0);
   const [running, setRunning] = useState<Action | null>(null);
@@ -108,7 +122,7 @@ export function ShareComposer({ data, header }: { data: ShareData; header?: Reac
           <SegmentedControl options={MODELS} value={model} onChange={setModel} />
           <SegmentedControl options={FORMATS} value={format} onChange={setFormat} />
           {model === 'achievement' ? <TextAction label="Trocar frase" onPress={() => setTurn(turn + 1)} /> : null}
-          {firstName(data.studentName) ? <ToggleRow label={NAME_LABEL} value={showName} onChange={setShowName} /> : null}
+          {firstName(data.studentName) ? <ToggleRow label={NAME_LABEL} value={showName} onChange={toggleName} /> : null}
           {data.watch ? <ToggleRow label={WATCH_LABEL} value={showWatch} onChange={setShowWatch} /> : null}
           {large ? actions : null}
         </ScrollView>

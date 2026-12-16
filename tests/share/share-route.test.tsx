@@ -1,6 +1,8 @@
 import { act, fireEvent, screen, waitFor } from 'expo-router/testing-library';
 
 import { autoSyncGarmin } from '@/features/garmin/use-garmin-auto-sync';
+import { autoSyncPolar } from '@/features/profile/polar';
+import { isOnline, useIsOnline } from '@/features/training/connectivity';
 import { AppApiError } from '@/services/api/errors';
 import { getActivities, type Activity } from '@/services/endpoints/activities';
 import {
@@ -36,6 +38,7 @@ jest.mock('@/features/training/queries', () => ({
   shouldRetry: () => false,
 }));
 jest.mock('@/features/training/use-training-sync', () => ({ useTrainingSync: jest.fn() }));
+jest.mock('@/features/profile/polar', () => ({ ...jest.requireActual('@/features/profile/polar'), autoSyncPolar: jest.fn() }));
 jest.mock('@/features/profile/use-polar-auto-sync', () => ({ usePolarAutoSync: jest.fn() }));
 jest.mock('@/features/garmin/use-garmin-auto-sync', () => ({ useGarminAutoSync: jest.fn(), autoSyncGarmin: jest.fn() }));
 jest.mock('@/services/endpoints/diary', () => ({
@@ -98,6 +101,8 @@ beforeEach(async () => {
   await resetAppForTest();
   queryClient.clear();
   jest.clearAllMocks();
+  jest.mocked(isOnline).mockReturnValue(true);
+  jest.mocked(useIsOnline).mockReturnValue(true);
   mockDb = await createSqliteDb();
   await migrate(mockDb);
   getDay.mockResolvedValue(day);
@@ -119,10 +124,12 @@ it('SHARE-03: shows the preview of the concluded day with its real numbers', asy
   await open();
 
   const label = (await art()).props.accessibilityLabel;
-  for (const part of ['Peito e tríceps', '2 de dezembro de 2026', '2 exercícios', '6 séries', '2 cargas subiram', 'Maria']) {
+  for (const part of ['Peito e tríceps', '2 de dezembro de 2026', '2 exercícios', '2 cargas subiram', 'Maria']) {
     expect(label).toContain(part);
   }
   expect(label).not.toMatch(/Silva|kcal/);
+  await act(async () => fireEvent.press(screen.getByRole('tab', { name: 'Performance' })));
+  expect((await art()).props.accessibilityLabel).toContain('6 séries');
   expect(screen.getByRole('button', { name: 'Compartilhar' })).toBeTruthy();
 });
 
@@ -185,6 +192,66 @@ it('does not call the day unfinished when the loads cannot be read', async () =>
   expect(await screen.findByText('Não foi possível carregar o treino. Tente de novo.')).toBeTruthy();
 });
 
+it('reads the watch again on "Tentar de novo"', async () => {
+  getDay.mockRejectedValue(new AppApiError('http', { status: 422 }));
+  activities.mockRejectedValue(new AppApiError('http', { status: 422 }));
+  await open();
+  await screen.findByRole('button', { name: 'Tentar de novo' });
+  getDay.mockResolvedValue(day);
+  activities.mockResolvedValue({ physiological_activities: [activity] });
+
+  await act(async () => fireEvent.press(screen.getByRole('button', { name: 'Tentar de novo' })));
+
+  expect(await screen.findByRole('image', { name: /386 kcal/ })).toBeTruthy();
+});
+
+it('says there is no connection when the day was never stored', async () => {
+  jest.mocked(useIsOnline).mockReturnValue(false);
+  getDay.mockRejectedValue(new AppApiError('http', { status: 422 }));
+  await open();
+
+  expect(await screen.findByText('Sem conexão. Este treino ainda não está salvo no aparelho.')).toBeTruthy();
+});
+
+it('agrees with the Diário when a month of the calendar cannot be read, without counting the week', async () => {
+  getExec.mockResolvedValue(executions.slice(0, 1));
+  getMonth.mockRejectedValue(new AppApiError('http', { status: 422 }));
+  getCycles.mockResolvedValue([
+    {
+      cycle_id: 1,
+      cycle_name: 'Ciclo',
+      start_date: '2026-11-01',
+      end_date: '2026-12-31',
+      trainings: [
+        {
+          template_id: 1,
+          name: 'Peito e tríceps',
+          level: 1,
+          frequency: null,
+          exercise_count: 2,
+          scheduled_count: 1,
+          scheduled_dates: [{ date: DATE, has_executions: true, completed: true }],
+        },
+      ],
+    },
+  ]);
+  await open();
+
+  expect((await art()).props.accessibilityLabel).not.toContain('treino da semana');
+});
+
+it('SHARE-11: keeps the choice of hiding the name on the device', async () => {
+  const view = await open();
+  await art();
+  await act(async () => fireEvent.press(screen.getByRole('switch', { name: 'Mostrar meu nome' })));
+  await view.unmount();
+  queryClient.clear();
+
+  await open();
+
+  expect((await art()).props.accessibilityLabel).not.toContain('Maria');
+});
+
 it('refuses an invalid date', async () => {
   await open('2026-02-30');
 
@@ -204,6 +271,7 @@ describe('SHARE-26: fetching the watch', () => {
 
     await waitFor(() => expect(screen.getByRole('image', { name: /386 kcal/ })).toBeTruthy());
     expect(sync).toHaveBeenCalledWith('7', true);
+    expect(autoSyncPolar).toHaveBeenCalledWith('7', true);
     expect(screen.queryByRole('link', { name: 'Buscar dados do relógio' })).toBeNull();
   });
 
@@ -214,6 +282,42 @@ describe('SHARE-26: fetching the watch', () => {
     await act(async () => fireEvent.press(await screen.findByRole('link', { name: 'Buscar dados do relógio' })));
 
     expect(await screen.findByText('Nenhum treino de musculação do relógio nesta data.')).toBeTruthy();
+  });
+
+  const search = () =>
+    act(async () => fireEvent.press(await screen.findByRole('link', { name: 'Buscar dados do relógio' })));
+
+  it('does not say the watch has nothing without internet', async () => {
+    connected();
+    await open();
+    await art();
+    jest.mocked(isOnline).mockReturnValue(false);
+
+    await search();
+
+    expect(await screen.findByText('Sem conexão. Tente de novo quando houver internet.')).toBeTruthy();
+    expect(sync).not.toHaveBeenCalled();
+  });
+
+  it('does not say the watch has nothing when the read fails', async () => {
+    connected();
+    await open();
+    await art();
+    activities.mockRejectedValue(new AppApiError('http', { status: 500 }));
+
+    await search();
+
+    expect(await screen.findByText('Não foi possível buscar os dados do relógio. Tente de novo.')).toBeTruthy();
+    expect(screen.queryByText(/Nenhum treino de musculação/)).toBeNull();
+  });
+
+  it('asks to reconnect a watch with an expired connection', async () => {
+    garmin.mockResolvedValue({ has_credentials: true, needs_reauthentication: true } as never);
+    await open();
+
+    await search();
+
+    expect(await screen.findByText('A conexão do relógio expirou. Entre de novo pelo Início.')).toBeTruthy();
   });
 
   it('is not offered without a connected watch', async () => {

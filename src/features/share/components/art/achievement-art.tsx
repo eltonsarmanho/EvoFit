@@ -3,7 +3,7 @@ import Svg, { Circle, Polygon, Polyline } from 'react-native-svg';
 
 import { ArtLogo, ArtText, WatchPanel } from '@/features/share/components/art/parts';
 import type { ArtProps } from '@/features/share/components/art/share-art';
-import { longShareDate, stats, type ShareData } from '@/features/share/domain/share-data';
+import { highlight, longShareDate, subtitle, type ShareData } from '@/features/share/domain/share-data';
 import { fonts, palette } from '@/theme/tokens';
 
 const blue = palette.light.primary;
@@ -45,16 +45,15 @@ function Ring({ data, size, u }: { data: ShareData; size: number; u: number }) {
 /** Model B: brand blue, a short phrase and a closed ring. */
 export function AchievementArt({ data, format, unit: u, name, phrase }: ArtProps) {
   const story = format === 'story';
-  const numbers = stats(data);
-  // A load that went up is the thing worth showing off, then the week.
-  const highlight = numbers.find((stat) => stat.key === 'loads') ?? numbers.find((stat) => stat.key === 'week') ?? numbers[0];
+  const top = highlight(data);
+  const activities = data.activities ? subtitle(data) : null;
   const long = data.trainingName.length > 24;
   const watch = data.watch;
 
-  const pill = highlight ? (
+  const pill = top ? (
     <View style={{ backgroundColor: night, borderRadius: 999, paddingHorizontal: 16 * u, paddingVertical: 8 * u }}>
       <ArtText style={{ color: white, fontFamily: fonts.textSemibold, fontSize: (story ? 13 : 12) * u }}>
-        {`${highlight.value} ${highlight.label}`}
+        {`${top.value} ${top.label}`}
       </ArtText>
     </View>
   ) : null;
@@ -70,6 +69,11 @@ export function AchievementArt({ data, format, unit: u, name, phrase }: ArtProps
         }}>
         {data.trainingName}
       </ArtText>
+      {activities ? (
+        <ArtText style={{ color: white, fontFamily: fonts.textMedium, fontSize: (story ? 14 : 11) * u, textAlign: story ? 'center' : 'left' }}>
+          {activities}
+        </ArtText>
+      ) : null}
       <ArtText style={{ color: white, fontFamily: fonts.text, fontSize: (story ? 13 : 11) * u, textAlign: story ? 'center' : 'left' }}>
         {longShareDate(data.date)}
       </ArtText>
@@ -82,9 +86,10 @@ export function AchievementArt({ data, format, unit: u, name, phrase }: ArtProps
         <Polygon points={`0,22 360,0 360,${height} 0,${height}`} fill={night} />
       </Svg>
       <View
+        testID="art-bottom"
         style={[
           styles.brand,
-          { paddingHorizontal: (story ? 28 : 24) * u, paddingTop: (story ? 30 : 20) * u, paddingBottom: (story ? (watch ? 44 : 64) : 0) * u },
+          { paddingHorizontal: (story ? 28 : 24) * u, paddingTop: (story ? (watch ? 20 : 30) : 20) * u, paddingBottom: (story ? 72 : 0) * u },
         ]}>
         <ArtLogo on="dark" width={(story ? 128 : 100) * u} />
         {name ? (
@@ -123,17 +128,14 @@ export function AchievementArt({ data, format, unit: u, name, phrase }: ArtProps
     );
   }
 
-  const phraseSize = watch ? 28 : 40;
+  const phraseSize = watch ? 28 : 36;
 
   return (
     <View style={[styles.fill, { backgroundColor: blue }]}>
       <View
-        style={[
-          styles.fill,
-          styles.center,
-          { paddingTop: (watch ? 44 : 58) * u, paddingHorizontal: 28 * u, gap: (watch ? 14 : 26) * u },
-        ]}>
-        <Ring data={data} size={watch ? 128 : 180} u={u} />
+        testID="art-top"
+        style={[styles.fill, styles.center, { paddingTop: 58 * u, paddingHorizontal: 28 * u, gap: (watch ? 12 : 18) * u }]}>
+        <Ring data={data} size={watch ? 112 : 144} u={u} />
         <ArtText
           style={{ color: white, fontFamily: fonts.display, fontSize: phraseSize * u, lineHeight: phraseSize * 1.15 * u, textAlign: 'center' }}>
           {phrase}
@@ -142,7 +144,7 @@ export function AchievementArt({ data, format, unit: u, name, phrase }: ArtProps
         {pill}
         {watch ? <WatchPanel watch={watch} unit={u} ground="dark" compact={false} /> : null}
       </View>
-      {brand(watch ? 122 : 148)}
+      {brand(watch ? 128 : 156)}
     </View>
   );
 }

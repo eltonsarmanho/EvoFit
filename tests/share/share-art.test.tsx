@@ -1,4 +1,5 @@
 import { render, screen } from '@testing-library/react-native';
+import { StyleSheet, type TextStyle, type ViewStyle } from 'react-native';
 
 import { ShareArt } from '@/features/share/components/art/share-art';
 import { FORMATS, MODELS, type ShareData, type ShareFormat, type ShareModel } from '@/features/share/domain/share-data';
@@ -44,5 +45,48 @@ describe.each(variants)('%s in %s', (model, format) => {
 
     expect(screen.getByText('Treino Livre')).toBeTruthy();
     expect(screen.queryByText(/exerc[íi]cio/)).toBeNull();
+    expect(screen.getByText('Corrida · Alongamento')).toBeTruthy();
+  });
+
+  it('SHARE-18: gives a long training name a smaller title, never cut', async () => {
+    const long = 'Costas, bíceps e abdômen com alongamento final';
+    const size = (name: string) => (StyleSheet.flatten(screen.getByText(name).props.style) as TextStyle).fontSize!;
+    const view = await render(art(watched, model, format));
+    const normal = size(watched.trainingName);
+
+    await view.rerender(art({ ...watched, trainingName: long }, model, format));
+
+    expect(size(long)).toBeLessThan(normal);
+    expect(screen.getByText(long).props.numberOfLines).toBeUndefined();
+  });
+});
+
+// The social networks cover 9% at the top and 11% at the bottom of a story: 58 and 71 of the 640 of the canvas.
+describe.each(MODELS.map((model) => model.id))('%s in story', (model) => {
+  const padding = (testID: string) => StyleSheet.flatten(screen.getByTestId(testID).props.style) as ViewStyle;
+
+  it.each([
+    ['without the watch', workout],
+    ['with the watch', watched],
+  ])('keeps the logo and the name clear of the covered bands %s', async (_, data) => {
+    await render(art(data, model, 'story'));
+
+    const [top, bottom] = model === 'achievement' ? ['art-top', 'art-bottom'] : ['art-page', 'art-page'];
+    expect(padding(top).paddingTop).toBeGreaterThanOrEqual(58);
+    expect(padding(bottom).paddingBottom).toBeGreaterThanOrEqual(71);
+  });
+});
+
+describe('Performance', () => {
+  it.each(['story', 'feed'] as const)('lists the muscle groups of the workout in %s', async (format) => {
+    await render(art(workout, 'performance', format));
+
+    expect(screen.getByText('Peito · Tríceps · Ombros')).toBeTruthy();
+  });
+
+  it.each(['story', 'feed'] as const)('lists the activities of a free workout in %s', async (format) => {
+    await render(art(free, 'performance', format));
+
+    expect(screen.getByText('Corrida · Alongamento')).toBeTruthy();
   });
 });

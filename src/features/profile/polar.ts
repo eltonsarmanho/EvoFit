@@ -57,6 +57,12 @@ const store = createStore<Status & { generation: number | null }>(() => ({ ...ID
 const syncing = new Set<number>();
 const linking = new Set<number>();
 
+/** Plain read of the sync of the signed-in student, for tests and non-React code. */
+export function polarSyncStatus(): PolarSync['phase'] {
+  const { generation, phase } = store.getState();
+  return generation !== null && isCurrent(generation) ? phase : 'idle';
+}
+
 export function resetPolarSync(): void {
   store.setState({ ...IDLE, generation: null });
 }

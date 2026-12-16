@@ -7,23 +7,38 @@ import { useCalendarMonth } from '@/features/diary/queries';
 import { useDayDetail } from '@/features/diary/use-day-detail';
 import { useDoneDates } from '@/features/diary/use-done-dates';
 import { useGarminState } from '@/features/garmin/sync';
-import { autoSyncGarmin } from '@/features/garmin/use-garmin-auto-sync';
 import { weekDays, weekMonths } from '@/features/home/domain/week';
 import { useToday } from '@/features/home/use-today';
-import { autoSyncPolar, usePolarState } from '@/features/profile/polar';
+import { usePolarState } from '@/features/profile/polar';
 import { dayShare } from '@/features/share/domain/day-share';
 import type { ShareData } from '@/features/share/domain/share-data';
 import { daysBack, dayWatch } from '@/features/share/domain/watch';
+import { useShowName } from '@/features/share/use-show-name';
+import { searchWatch, type WatchNotice } from '@/features/share/watch-search';
 import { isValidIsoDate, readThrough, shouldRetry, useCycleTrainings } from '@/features/training/queries';
 import { watchesView } from '@/features/watches/domain';
 import { activitiesSchema, getActivities } from '@/services/endpoints/activities';
 
-export type WatchFetch = { available: boolean; fetching: boolean; searched: boolean; fetch: () => Promise<void> };
+export type WatchFetch = {
+  available: boolean;
+  fetching: boolean;
+  /** Why the last search brought nothing, null before one. */
+  notice: WatchNotice | null;
+  fetch: () => Promise<void>;
+};
 
 export type ShareDay =
   | { status: 'invalid' | 'loading' | 'partial' | 'none' }
   | { status: 'error'; retry: () => void }
-  | { status: 'ready'; data: ShareData; staleSince: number | null; retry: () => void; watch: WatchFetch };
+  | {
+      status: 'ready';
+      data: ShareData;
+      staleSince: number | null;
+      retry: () => void;
+      watch: WatchFetch;
+      showName: boolean;
+      saveShowName: (show: boolean) => void;
+    };
 
 /**
  * The watch activities of one date, kept as `activities:<date>` so the art still has them offline. Only that
@@ -66,7 +81,8 @@ export function useShareDay(date: string): ShareDay {
   const garmin = useGarminState();
   const polar = usePolarState();
   const [fetching, setFetching] = useState(false);
-  const [searched, setSearched] = useState(false);
+  const [notice, setNotice] = useState<WatchNotice | null>(null);
+  const name = useShowName();
 
   if (detail.status === 'invalid') return { status: 'invalid' };
   const reads = months.length > 1 ? [first, second] : [first];
@@ -74,6 +90,7 @@ export function useShareDay(date: string): ShareDay {
     detail.status === 'loading' ||
     reads.some((read) => read.isPending) ||
     cycles.isPending ||
+    name.value === null ||
     (days !== null && activities.isPending)
   ) {
     return { status: 'loading' };
@@ -83,14 +100,13 @@ export function useShareDay(date: string): ShareDay {
     detail.refetch();
     void cycles.refetch();
     reads.forEach((read) => void read.refetch());
+    if (days !== null) void activities.refetch();
   };
   if (detail.status === 'error') return { status: 'error', retry };
   if (detail.status === 'none') return { status: 'none' };
 
-  // A week with a month missing would be counted short.
-  const doneDates = reads.every((read) => read.data)
-    ? withCalendar(cycleDone, reads.flatMap((read) => read.data!.data.days))
-    : null;
+  // A month that cannot be read takes no concluded date away, so this screen agrees with the Diário.
+  const doneDates = withCalendar(cycleDone, reads.flatMap((read) => read.data?.data.days ?? []));
   const watch = dayWatch(activities.data?.data.physiological_activities ?? [], date, detail.heartRate);
   const share = dayShare({
     date,
@@ -100,6 +116,7 @@ export function useShareDay(date: string): ShareDay {
     free: detail.free,
     completed: detail.heartRate?.completed === true,
     doneDates,
+    weekKnown: reads.every((read) => read.data),
     watch,
   });
 
@@ -110,15 +127,16 @@ export function useShareDay(date: string): ShareDay {
 
   const connected = watchesView(garmin.data, polar.data).kind === 'connected';
 
-  /** Syncs the connected watches, skipping the one hour wait, and reads the activity again (SHARE-26). */
   const fetch = async () => {
     if (userId === null) return;
     setFetching(true);
-    setSearched(false);
-    await Promise.allSettled([autoSyncGarmin(userId, true), autoSyncPolar(userId, true)]);
-    await Promise.allSettled([activities.refetch(), ...reads.map((read) => read.refetch())]);
+    setNotice(null);
+    const found = await searchWatch(userId, async () => {
+      const [read] = await Promise.all([activities.refetch(), ...reads.map((month) => month.refetch())]);
+      return !read.isError && read.data?.source === 'network';
+    });
+    setNotice(found);
     setFetching(false);
-    setSearched(true);
   };
 
   return {
@@ -126,6 +144,8 @@ export function useShareDay(date: string): ShareDay {
     data: share.data,
     staleSince: detail.source === 'cache' ? detail.fetchedAt : null,
     retry,
-    watch: { available: connected && watch === null && days !== null, fetching, searched, fetch },
+    watch: { available: connected && watch === null && days !== null, fetching, notice, fetch },
+    showName: name.value!,
+    saveShowName: name.save,
   };
 }

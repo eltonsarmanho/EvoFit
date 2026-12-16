@@ -52,7 +52,7 @@ export function ShareArt({ data: all, model, format, width, showName, showWatch,
       testID={`share-art-${model}-${format}`}
       accessible
       accessibilityRole="image"
-      accessibilityLabel={describeArt(data, name)}
+      accessibilityLabel={describeArt(data, { model, format, name, phrase })}
       // Kept on Android so the capture finds a native view.
       collapsable={false}
       style={{ width, height: CANVAS_HEIGHT[format] * unit, overflow: 'hidden' }}>

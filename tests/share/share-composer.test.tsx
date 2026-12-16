@@ -6,6 +6,7 @@ import { captureRef } from 'react-native-view-shot';
 
 import { ShareComposer } from '@/features/share/components/share-composer';
 import { PHRASES, phraseFor } from '@/features/share/domain/share-data';
+import { exportWidth } from '@/features/share/export';
 
 import { watched, workout } from './fixtures';
 
@@ -103,4 +104,39 @@ it('SHARE-17: explains a denied gallery, opens the settings and keeps the sharin
 
   await press('Compartilhar');
   expect(shareAsync).toHaveBeenCalledTimes(1);
+});
+
+it('SHARE-05: exports the full size copy, never the preview', async () => {
+  await render(<ShareComposer data={workout} />);
+  await press('Feed 1:1', 'tab');
+
+  await press('Compartilhar');
+
+  const [target] = (captureRef as jest.Mock).mock.calls[0];
+  expect(target.current.props.style).toMatchObject({ width: exportWidth(), height: exportWidth() });
+});
+
+it('SHARE-06: blocks a second tap while saving', async () => {
+  let finish: (value: unknown) => void = () => undefined;
+  (captureRef as jest.Mock).mockImplementationOnce(() => new Promise((resolve) => (finish = resolve)));
+  await render(<ShareComposer data={workout} />);
+
+  await press('Salvar imagem', 'link');
+  await press('Salvando…', 'link');
+  await press('Compartilhar');
+  expect(captureRef).toHaveBeenCalledTimes(1);
+
+  await act(async () => finish('file:///cache/art.png'));
+  expect(Asset.create).toHaveBeenCalledTimes(1);
+});
+
+it('SHARE-11: starts from the stored choice about the name and tells each change', async () => {
+  const change = jest.fn();
+  await render(<ShareComposer data={workout} initialShowName={false} onShowNameChange={change} />);
+  expect(screen.queryByText('Marina', { includeHiddenElements: true })).toBeNull();
+
+  await press('Mostrar meu nome', 'switch');
+
+  expect(change).toHaveBeenCalledWith(true);
+  expect(screen.getAllByText('Marina', { includeHiddenElements: true })).toHaveLength(2);
 });

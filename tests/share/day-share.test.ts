@@ -14,6 +14,7 @@ const input: DayShareInput = {
   rows: [row(1, 'Peito', '40kg'), row(2, 'Tríceps', '25kg')],
   completed: false,
   doneDates: new Set(['2026-12-12', '2026-12-14', '2026-12-16', '2026-12-18']),
+  weekKnown: true,
   watch: null,
 };
 
@@ -79,16 +80,21 @@ describe('the numbers', () => {
     expect(data().weekPosition).toBe(2);
     expect(data({ doneDates: null }).weekPosition).toBeNull();
     expect(data({ doneDates: new Set() }).weekPosition).toBeNull();
+    // A month that could not be read would count the week short.
+    expect(data({ weekKnown: false }).weekPosition).toBeNull();
   });
 });
 
 describe('SHARE-20: free workout', () => {
-  const record = { activities: ['Corrida'], duration_minutes: 45, effort: 7, note: 'x' };
+  // The server sends codes, never names.
+  const record = { activities: ['musculacao', 'peso_do_corpo', 'outra', 'novidade'], duration_minutes: 45, effort: 7, note: 'x' };
 
   it('lists the activities and never the typed duration, effort or note', () => {
     const share = data({ rows: [], free: { record } });
 
-    expect(share).toMatchObject({ activities: ['Corrida'], exerciseCount: 0, setCount: null, watch: null });
+    expect(share).toMatchObject({ exerciseCount: 0, setCount: null, watch: null });
+    // An unknown code stays as it came.
+    expect(share.activities).toEqual(['Musculação', 'Peso do corpo', 'Outra atividade', 'novidade']);
     expect(JSON.stringify(share)).not.toMatch(/45|effort|note/);
   });
 
