@@ -292,7 +292,7 @@ T8 → T9 → T10 → T11 → T12 → T13
 
 **Done when**:
 
-- [ ] The guide describes the photo option and the main items rule
+- [x] The guide describes the photo option and the main items rule
 
 **Tests**: none
 **Gate**: build

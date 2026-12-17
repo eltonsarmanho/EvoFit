@@ -147,3 +147,19 @@ Permissão: o app só pede para "adicionar fotos" no iOS. O texto de leitura tam
 - Lembrar o último modelo escolhido.
 - Foto do aluno como fundo, com permissão de câmera.
 - Aceitar no Treino Livre a atividade do relógio de qualquer esporte (hoje só musculação).
+
+## Foto do aluno e só o principal (SHARE-18, SHARE-27 a SHARE-40)
+
+| Peça | Onde | O que faz |
+| ---- | ---- | --------- |
+| Corte do que passa | `headline` e `subtitle` em `domain/share-data.ts`, aplicado uma vez em `ShareArt` e `PhotoArt` | Nome até 40 caracteres, 3 grupos ou atividades. Os grupos vêm ordenados por número de exercícios |
+| Regras da foto | `domain/photo.ts` | Enquadramento, carimbo, o que cada estilo desenha e diz |
+| Câmera e galeria | `photo-source.ts` | `expo-image-picker`, sem EXIF. Só apaga arquivo dentro do cache do app |
+| Estado | `use-student-photo.ts` | Só em memória. Apaga a cópia ao trocar, remover e sair |
+| Arte | `components/art/photo/` | Quatro estilos em `react-native-svg` e `Image` do React Native |
+| Tela | `photo-panel.tsx` e `photo-stage.tsx` | Vazio, controles e gestos pelo sistema de toque do React Native, sem biblioteca nova |
+
+- A imagem exportada é a mesma cópia escondida em 1080 px, agora com a foto. Ela é desenhada de novo, sem os dados do arquivo original
+- Permissão: só a câmera pede. A galeria usa o seletor do sistema. `microphonePermission: false` tira o microfone do build
+- Riscos a conferir no aparelho: a foto e o `TextPath` do carimbo na captura, foto muito grande na memória do Android, a câmera fechar o app num Android com pouca memória (o retorno não é recuperado)
+- Acessibilidade: aproximar por botão e mover por ações do leitor de tela. Mover a foto sem arrastar e sem leitor de tela não tem botão (WCAG 2.5.7), registrado como resíduo

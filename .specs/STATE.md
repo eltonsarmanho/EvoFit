@@ -90,6 +90,14 @@
 - **Date**: 2026-12-16
 - **Status**: active
 
+### AD-012
+- **Decision**: A foto do aluno é opcional na arte, fica só no aparelho e em memória, e a cópia do cache é apagada ao trocar, remover ou sair. A arte mostra só o principal quando há texto demais.
+- **Reason**: Decisão do responsável: a arte precisa da pessoa e de impacto, sem poluição visual. A foto é dado pessoal.
+- **Trade-off**: A foto escolhida se perde ao sair da tela. Um nome longo aparece cortado.
+- **Scope**: `src/features/share` e qualquer foto do aluno no app.
+- **Date**: 2026-12-16
+- **Status**: active
+
 ## Handoff
 
 - **Feature**: `.specs/features/share-completed-workout`
