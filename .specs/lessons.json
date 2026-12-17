@@ -3,7 +3,7 @@
   "promote_threshold": 2,
   "window_days": 45,
   "quarantine_threshold": 2,
-  "next_id": 137,
+  "next_id": 139,
   "lessons": [
     {
       "id": "L-001",
@@ -2456,6 +2456,42 @@
       ],
       "created": "2026-12-17T02:18:31Z",
       "last_seen": "2026-12-17T02:18:31Z"
+    },
+    {
+      "id": "L-137",
+      "key": "surviving_mutant::run a new parsing test with the rule it names removed since an earlier cut or guard can make the input pass without that rule",
+      "text": "Run a new parsing test with the rule it names removed, since an earlier cut or guard can make the input pass without that rule",
+      "signal": "surviving_mutant",
+      "scope": "tests",
+      "status": "candidate",
+      "features": [
+        "share-completed-workout"
+      ],
+      "recurrence": 1,
+      "harmful": 0,
+      "evidence": [
+        "R04 R06, tests/share/share-data.test.ts:84-85 (tests)"
+      ],
+      "created": "2026-12-17T03:16:13Z",
+      "last_seen": "2026-12-17T03:16:13Z"
+    },
+    {
+      "id": "L-138",
+      "key": "surviving_mutant::press a locked control and assert that nothing changed since a disabled accessibility state does not prove the press is blocked",
+      "text": "Press a locked control and assert that nothing changed, since a disabled accessibility state does not prove the press is blocked",
+      "signal": "surviving_mutant",
+      "scope": "ui",
+      "status": "candidate",
+      "features": [
+        "share-completed-workout"
+      ],
+      "recurrence": 1,
+      "harmful": 0,
+      "evidence": [
+        "C15, src/features/share/components/share-composer.tsx:243 (ui)"
+      ],
+      "created": "2026-12-17T03:16:13Z",
+      "last_seen": "2026-12-17T03:16:13Z"
     }
   ]
 }

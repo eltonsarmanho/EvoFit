@@ -101,10 +101,11 @@
 ## Handoff
 
 - **Feature**: `.specs/features/share-completed-workout`
-- **Phase / Task**: T1 a T13 e a troca para os dados do relógio do Diário implementadas. A terceira e última verificação reprovou (2026-12-16) por um só ponto: "p/" e "c/" dividem um nome de treino com mais de 40 caracteres (`share-data.ts:84`)
+- **Phase / Task**: T1 a T13 e a troca para os dados do relógio do Diário implementadas. PASS na quarta verificação (2026-12-17, `4fb6a74..af14c98`)
 - **Completed**: três modelos, quatro estilos sobre a foto, dados do relógio, compartilhar e salvar. Testado pelo responsável no Expo Go: foto tirada e escolhida e dados do relógio corretos
-- **Next step**: o responsável decide sobre o ponto que reprovou e o polimento listado em `validation.md`. Depois, build nova e teste no aparelho do que falta: folha de compartilhamento, galeria, gestos, leitor de tela, Android e iPhone. Sem push e sem build
-- **Blockers**: decisão do responsável
+- **Next step**: build nova e teste no aparelho do que falta (folha de compartilhamento, galeria, gestos, leitor de tela, Android e iPhone). Push e PR só com o aval do responsável
+- **UX ideas (opcionais, em `validation.md`)**: travar "Buscar dados do relógio" durante a exportação, "p /" com espaço num nome longo, asserções mais fortes em três testes
+- **Blockers**: none
 - **Uncommitted files**: prints do protótipo. `package.json` e o lock já tinham uma dependência (`convex`) fora desta feature
 - **Branch**: feat/share-completed-workout
 

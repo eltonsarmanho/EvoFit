@@ -828,6 +828,18 @@ Seen once or not yet corroborated. Tracked, not trusted.
 - evidence: src/features/share/domain/share-data.ts:84 (share-rules)
 - last seen: 2026-12-17T02:18:31Z
 
+### L-137 - Run a new parsing test with the rule it names removed, since an earlier cut or guard can make the input pass without that rule
+- signal: `surviving_mutant` · recurrence: 1 feature(s) · scope: `tests` · harmful: 0
+- features: share-completed-workout
+- evidence: R04 R06, tests/share/share-data.test.ts:84-85 (tests)
+- last seen: 2026-12-17T03:16:13Z
+
+### L-138 - Press a locked control and assert that nothing changed, since a disabled accessibility state does not prove the press is blocked
+- signal: `surviving_mutant` · recurrence: 1 feature(s) · scope: `ui` · harmful: 0
+- features: share-completed-workout
+- evidence: C15, src/features/share/components/share-composer.tsx:243 (ui)
+- last seen: 2026-12-17T03:16:13Z
+
 ## Quarantined (failed when applied - ignore)
 
 A confirmed lesson that recurred alongside failure. Kept for the maintainer to review.
