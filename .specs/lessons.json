@@ -3,7 +3,7 @@
   "promote_threshold": 2,
   "window_days": 45,
   "quarantine_threshold": 2,
-  "next_id": 136,
+  "next_id": 137,
   "lessons": [
     {
       "id": "L-001",
@@ -2181,10 +2181,11 @@
       "recurrence": 1,
       "harmful": 0,
       "evidence": [
-        "F11 src/features/share/use-share-day.ts:93, F29 src/app/(tabs)/diario/[date].tsx:31 (tests)"
+        "F11 src/features/share/use-share-day.ts:93, F29 src/app/(tabs)/diario/[date].tsx:31 (tests)",
+        "F13 F16 src/features/share/domain/share-data.ts:84 (share-rules)"
       ],
       "created": "2026-12-16T19:49:27Z",
-      "last_seen": "2026-12-16T19:49:27Z"
+      "last_seen": "2026-12-17T02:18:31Z"
     },
     {
       "id": "L-122",
@@ -2437,6 +2438,24 @@
       ],
       "created": "2026-12-17T01:56:46Z",
       "last_seen": "2026-12-17T01:56:46Z"
+    },
+    {
+      "id": "L-136",
+      "key": "ac_gap::when widening a text separator test it against the abbreviations users type such as p c and e ou",
+      "text": "When widening a text separator, test it against the abbreviations users type, such as p/, c/ and e/ou",
+      "signal": "ac_gap",
+      "scope": "share-rules",
+      "status": "candidate",
+      "features": [
+        "share-completed-workout"
+      ],
+      "recurrence": 1,
+      "harmful": 0,
+      "evidence": [
+        "src/features/share/domain/share-data.ts:84 (share-rules)"
+      ],
+      "created": "2026-12-17T02:18:31Z",
+      "last_seen": "2026-12-17T02:18:31Z"
     }
   ]
 }

@@ -735,8 +735,8 @@ Seen once or not yet corroborated. Tracked, not trusted.
 ### L-121 - Give every guard added by a fix its own test that fails without the guard
 - signal: `surviving_mutant` · recurrence: 1 feature(s) · scope: `tests` · harmful: 0
 - features: share-completed-workout
-- evidence: F11 src/features/share/use-share-day.ts:93, F29 src/app/(tabs)/diario/[date].tsx:31 (tests)
-- last seen: 2026-12-16T19:49:27Z
+- evidence: F11 src/features/share/use-share-day.ts:93, F29 src/app/(tabs)/diario/[date].tsx:31 (tests) (+1 more)
+- last seen: 2026-12-17T02:18:31Z
 
 ### L-122 - State in the spec the longest server text a fixed size layout must hold
 - signal: `spec_precision_gap` · recurrence: 1 feature(s) · scope: `spec` · harmful: 0
@@ -821,6 +821,12 @@ Seen once or not yet corroborated. Tracked, not trusted.
 - features: share-completed-workout
 - evidence: N03 N05 N06 N07 N09 src/features/share/components/share-composer.tsx:99 (tests)
 - last seen: 2026-12-17T01:56:46Z
+
+### L-136 - When widening a text separator, test it against the abbreviations users type, such as p/, c/ and e/ou
+- signal: `ac_gap` · recurrence: 1 feature(s) · scope: `share-rules` · harmful: 0
+- features: share-completed-workout
+- evidence: src/features/share/domain/share-data.ts:84 (share-rules)
+- last seen: 2026-12-17T02:18:31Z
 
 ## Quarantined (failed when applied - ignore)
 

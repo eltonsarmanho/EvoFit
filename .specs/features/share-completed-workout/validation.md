@@ -2,80 +2,54 @@
 
 **Data**: 2026-12-16
 **Spec**: `.specs/features/share-completed-workout/spec.md`
-**Diff range**: incremento `4fb6a74..6015e07` (T9 a T13, correções `c0cf32f` e dados do relógio `6015e07`), com regressão de SHARE-01 a SHARE-26
-**Verifier**: sub-agente independente (autor diferente do verificador), rodada 2 de 3
+**Diff range**: incremento `4fb6a74..771dec7` (T9 a T13 e as correções `c0cf32f`, `6015e07` e `771dec7`), com regressão de SHARE-01 a SHARE-26
+**Verifier**: sub-agente independente (autor diferente do verificador), rodada 3 de 3
 
 **Result**: FAIL
 
-O gate passa e a maior parte das lacunas da rodada 1 fechou. Reprova porque a lacuna 1 continua aberta, duas correções de `c0cf32f` trouxeram defeitos novos, `6015e07` trouxe outro na busca do relógio e um teste da rodada 1 (M37) segue sem provar nada.
+As lacunas da rodada 2 fecharam e o gate passa. Resta **um** defeito que impede o PASS, trazido pela correção da barra em `771dec7`. Como esta é a última rodada, a decisão vai ao responsável.
 
 ---
 
-## Histórico
+## Bloqueia o PASS
 
-| Rodada | Veredito | O que achou |
-| ------ | -------- | ----------- |
-| 1 a 3 (SHARE-01 a SHARE-26) | FAIL | Fechadas pela mudança de texto do SHARE-18 |
-| 1 (feature inteira) | FAIL | 3 defeitos visíveis e 11 faltas injetadas vivas |
-| 2 (esta) | FAIL | Este relatório |
+### 1. "p/" e "c/" viram separador de lista (SHARE-18), regressão de `771dec7`
+- `src/features/share/domain/share-data.ts:84`. O `\s*` antes dos dois caracteres faz "p/ iniciantes" e "c/ halteres" dividirem o nome. São abreviações comuns de "para" e "com".
+- Entradas (nomes com mais de 40 letras), reproduzidas:
 
-## Lacunas da rodada 1
+| Nome | A arte mostra |
+| ---- | ------------- |
+| "Adaptação p/ iniciantes com ênfase em core" | "Adaptação p +1" |
+| "Treino de força p/ membros inferiores e glúteos" | "Treino de força p, membros inferiores +1" |
+| "Peito e tríceps c/ drop set e bi-set final" | "Peito, tríceps c, drop set +1" |
+| "SUPERIORES c/ HALTERES E MÁQUINAS - SÉRIE B" | "SUPERIORES c, HALTERES, MÁQUINAS +1" |
 
-| # | Lacuna | Situação |
-| - | ------ | -------- |
-| 1 | Nome do aluno na faixa coberta (Performance, Stories) | **Aberta** (lacuna 1 abaixo). Os três nomes citados cabem, outros não |
-| 2 | "Imagem salva." sobre foto não salva | Fechada nos casos citados (`share-photo.test.tsx:104-126`). Sobra a lacuna 4 |
-| 3 | Moldura em Stories | Fechada: 0 problemas no navegador |
-| 4 | Rolagem no Android | Fechada no código (`share-photo.test.tsx:239-255`). Falta aparelho |
-| 5 | Testes que não discriminam | Parcial: M05, M08, M11 a M13, M16, M18, M21, M22 e M29 mortos. **M37 vivo** |
-| 6 | Imagem gerada no cache | Fechada (`share-photo.test.tsx:128-147`). Sobra a lacuna 6 |
-| 7 | Corte do nome longo | Os três exemplos fecharam. Trouxe a lacuna 2 |
-| 8 | Carimbo anda menos que o dedo | Fechada (`share-photo.test.tsx:257-274`) |
-| 9 | Foto que não decodifica | Fechada (`share-photo.test.tsx:162-171`) |
-| Obs | Botões durante a geração, ponto e vírgula, junção repetida, rastreabilidade, texto do SHARE-35 | Fechadas |
+- Esperado pela spec: corte numa palavra com "…" quando não é uma lista. Em `6015e07` o primeiro nome não se dividia.
+- Correção: não separar quando há uma só letra antes da barra. A regra `(?<!(?:^|\s)[a-zà-ú])\/` foi conferida em Node (cobre "p/", "c/", "e/ou", "A/B" e mantém " / "). Falta conferir o `lookbehind` no Hermes. Pede um teste com "p/".
+
+## Melhorias opcionais (não bloqueiam)
+
+- Salvar na aba "Arte EvoFit" e abrir "Minha foto" durante "Salvando…": "Imagem salva." aparece sob a foto, que não foi salva. É consequência da escolha registrada no design, e a spec não trata disso. Desativar as escolhas durante a exportação resolveria.
+- `CLAUDE.md` ainda diz que a mensagem pertence à imagem de que falou, e o design agora diz que ela aparece quando a exportação termina.
+- Na busca do relógio, a falha do mês anterior (só usado na contagem da semana) também diz "Não foi possível buscar".
+- Sair durante "Salvando…" com a galeria falhando deixa o arquivo no cache até a próxima saída da tela de compartilhar.
+- Testes: barra deixada no corte (F13) e barra antes de número (F16) sem teste.
+- Testes: tamanhos e janela da Moldura só são vistos no navegador (N18, N19, N20, N24, F15).
 
 ---
 
-## Lacunas, por severidade
+## Lacunas da rodada 2
 
-### 1. Alta, regressão do incremento: nome do aluno na faixa coberta
-- `src/features/share/components/art/performance-art.tsx:28`, `heroSize` sem relógio é `fit([112, 96])`. Em 4fb6a74 um nome de 25 a 45 letras usava 80.
-- Entrada: "HIPERTROFIA MÁXIMA DE MEMBROS SUPERIORES" ou "MEMBROS SUPERIORES COMPLETO EM CIRCUITO", Performance, Stories, sem relógio. O nome ocupa y 558 a 578 (limite 569). Em 4fb6a74 os dois cabem.
-- Correção conferida no navegador: `fit([112, 80])` deixa dentro todos os 16 nomes testados.
-
-### 2. Média, regressão de `c0cf32f`: lista separada por " / " deixou de ser lista
-- `src/features/share/domain/share-data.ts:84`. A barra só separa quando vêm logo dois caracteres sem espaço.
-- Entrada: "Costas / Bíceps / Abdômen / Lombar / Antebraço" vira "Costas / Bíceps / Abdômen / Lombar /…". Esperado (SHARE-18): "Costas, Bíceps, Abdômen +2", que era o resultado antes.
-- A barra solta no fim vem de `share-data.ts:105`, que não a remove.
-- Nenhum teste separa por barra (N27 vivo).
-
-### 3. Média, novo em `6015e07`: a busca diz "Nenhum dado" quando o Diário não foi lido
-- `src/features/share/use-share-day.ts:135-136`. Só a leitura das atividades decide se a busca falhou, e agora kcal e zona vêm do calendário.
-- Entrada reproduzida (teste de rota): relógio conectado, "Buscar dados do relógio", atividades respondem e `calendar/month` responde 500. Aparece "Nenhum dado do relógio nesta data." e não "Não foi possível buscar os dados do relógio. Tente de novo." (SHARE-26).
-
-### 4. Média: a mensagem do resultado some quando não devia e fica quando não devia
-- `src/features/share/components/share-composer.tsx:99-116`.
-- Some (regressão de `c0cf32f`): tocar em "Compartilhar", trocar para "Feed 1:1" durante "Gerando imagem…" e a captura falhar. Não aparece erro nem "Tentar de novo" (SHARE-07). O mesmo apaga "Imagem salva." (SHARE-16).
-- Fica: salvar, depois "Buscar dados do relógio" trazer os dados. A arte muda e "Imagem salva." continua, porque `drawn` não inclui `data`.
-
-### 5. Média-baixa: a Capa escreve as séries duas vezes
-- `src/features/share/domain/photo.ts:140`. `highlight` cai em `numbers[0]`, que são as séries.
-- Entrada: sem relógio, nenhuma carga subiu e semana desconhecida (mês do calendário ilegível). A Capa desenha "7 EXERCÍCIOS · 24 SÉRIES" e embaixo "24 SÉRIES" (SHARE-35).
-
-### 6. Baixa: sair durante a geração deixa a imagem com a foto no cache
-- `src/features/share/export.ts:48` e `share-composer.tsx:110`. A limpeza roda antes de a captura terminar.
-- Entrada reproduzida: "Compartilhar" com foto e voltar antes do fim. `releaseCapture` nunca é chamado e a folha de compartilhamento abre depois da saída (SHARE-39).
-
-### 7. Média (testes): o que a suíte não pega
-- `tests/share/photo-art.test.tsx:115`: `drawn()` inclui o `accessibilityLabel`, que já diz "Zona 3". A zona pode sumir do Rodapé com a suíte verde (M37, pela segunda rodada).
-- Na aba "Arte EvoFit" nada testa a limpeza da mensagem por formato, modelo, frase ou relógio, nem pelo carimbo na foto (N03, N05, N06, N07, N09).
-- Ver as demais no Sensor.
-
-### 8. Baixa
-- `share-data.ts:4` ainda diz "strength activity".
-- `tests/share/share-photo.test.tsx:28` usa ponto e vírgula entre frases.
-- Parênteses dentro de parênteses: "Pernas (quadríceps (vasto) e posterior) e panturrilha completa" vira "Pernas, posterior) +1".
-- Duas atividades com a mesma FC média e máxima: os minutos são os da mais longa, que pode não ser a do Diário (`watch.ts:30`, W03 vivo).
+| # | Lacuna | Situação e evidência |
+| - | ------ | -------------------- |
+| 1 | Nome na faixa coberta (Performance) | Fechada: `performance-art.tsx:28` `fit([112, 80])`, 0 problemas em 26 460 variantes |
+| 2 | Lista com " / " | Fechada: `share-data.test.ts:76-77`. Trouxe a falha acima |
+| 3 | "Nenhum dado" com o calendário falhando | Fechada: `use-share-day.ts:137`, `share-route.test.tsx:349`, F07 morto |
+| 4 | Mensagem que some ou fica | Fechada: `share-photo.test.tsx:142-211`, F01 e F02 mortos |
+| 5 | Capa com as séries duas vezes | Fechada: `photo-art.test.tsx:184`, F14 morto |
+| 6 | Sair durante a geração | Fechada: `export.ts:64`, `share-photo.test.tsx:167`, F03 a F06 mortos. Conferido também saindo antes da captura: nenhuma folha abre e o arquivo sai |
+| 7 | M37, N03, N05, N06, N07, N09, N26, N27, W03 | Todos mortos |
+| 8 | Comentário, ponto e vírgula, parênteses aninhados, atividade errada | Fechada: `share-data.test.ts:78-79`, `watch.test.ts:39-42`, F08 a F11 mortos |
 
 ---
 
@@ -85,71 +59,66 @@ Caminhos relativos a `tests/share/`.
 
 | Req | Resultado esperado | Evidência | Resultado |
 | --- | ------------------ | --------- | --------- |
-| SHARE-01 | Botão abaixo de "Abrir treino" | `share-route.test.tsx:397` | PASS |
-| SHARE-02 | Concluído sem séries | `share-route.test.tsx:408`, `day-share.test.ts:47` | PASS |
+| SHARE-01 | Botão abaixo de "Abrir treino" | `share-route.test.tsx:409` | PASS |
+| SHARE-02 | Concluído sem séries | `share-route.test.tsx:420`, `day-share.test.ts:47` | PASS |
 | SHARE-03 | Prévia antes de enviar | `share-composer.test.tsx:22`, `share-route.test.tsx:126` | PASS |
 | SHARE-04 | 3 modelos, 2 formatos | `share-art.test.tsx:16`, `share-composer.test.tsx:30` | PASS |
 | SHARE-05 | PNG nos tamanhos e folha | `export.test.ts:28`, `share-composer.test.tsx:109` | PASS |
 | SHARE-06 | "Gerando imagem…" sem segundo toque | `share-composer.test.tsx:69`, `:119` | PASS |
-| SHARE-07 | Erro e "Tentar de novo" | `share-composer.test.tsx:69` | Lacuna 4 |
+| SHARE-07 | Erro e "Tentar de novo" | `share-composer.test.tsx:69`, `share-photo.test.tsx:142` | PASS |
 | SHARE-08 | Conquista em Stories | `share-composer.test.tsx:22` | PASS |
-| SHARE-09 | Sem botão se falta exercício | `share-route.test.tsx:156`, `:416` | PASS |
+| SHARE-09 | Sem botão se falta exercício | `share-route.test.tsx:156`, `:428` | PASS |
 | SHARE-10 | Offline usa a cópia | `share-route.test.tsx:165` | PASS |
 | SHARE-11 | Nome sai e a escolha fica | `share-composer.test.tsx:50`, `share-route.test.tsx:253` | PASS |
 | SHARE-12 | Só o primeiro nome | `share-data.test.ts`, `photo-art.test.tsx:57` | PASS |
-| SHARE-13 | Dado ausente sem bloco | `photo-art.test.tsx:183` | PASS |
+| SHARE-13 | Dado ausente sem bloco | `photo-art.test.tsx:192` | PASS |
 | SHARE-14 | Logo sempre | `share-art.test.tsx:16`, `photo-art.test.tsx:57` | PASS |
 | SHARE-15 | Nunca carga, esforço, bpm | `share-art.test.tsx:26`, `photo-art.test.tsx:69` | PASS |
-| SHARE-16 | Grava e diz "Imagem salva." | `share-composer.test.tsx:86`, `share-photo.test.tsx:80` | PASS (lacuna 4) |
+| SHARE-16 | Grava e diz "Imagem salva." | `share-composer.test.tsx:86`, `share-photo.test.tsx:80`, `:154` | PASS |
 | SHARE-17 | Explica e mantém o envio | `share-composer.test.tsx:95` | PASS |
-| SHARE-18 | Principais e "+N", ou corte com "…" | `share-data.test.ts`, `photo-art.test.tsx:91` | Lacuna 2 |
-| SHARE-19 | Texto fixo e descrição do desenhado | `photo-art.test.tsx:82`, `:223` | PASS |
-| SHARE-20 | Atividades em português | `share-art.test.tsx:43`, `photo-art.test.tsx:166` | PASS |
-| SHARE-21 | Minutos, kcal, zona do Diário | `watch.test.ts:10`, `share-route.test.tsx:139` `toContain('52 minutos, 386 kcal, Zona 3 moderada')` | PASS |
-| SHARE-22 | Sem FC, sem zona | `watch.test.ts:14` `zone: null` | PASS |
+| SHARE-18 | Principais e "+N", ou corte com "…" quando não é lista | `share-data.test.ts:68-84`, `photo-art.test.tsx:91` | **FALHA** com "p/" e "c/" |
+| SHARE-19 | Texto fixo e descrição do desenhado | `photo-art.test.tsx:82`, `:232` | PASS |
+| SHARE-20 | Atividades em português | `share-art.test.tsx:43`, `photo-art.test.tsx:167` | PASS |
+| SHARE-21 | Minutos, kcal, zona do Diário | `watch.test.ts:10`, `share-route.test.tsx:139` | PASS |
+| SHARE-22 | Sem FC, sem zona | `watch.test.ts:14` | PASS |
 | SHARE-23 | Desligar tira da arte e da imagem | `share-composer.test.tsx:50` | PASS |
 | SHARE-24 | Sem dados no Diário, sem bloco | `watch.test.ts:26`, `share-route.test.tsx:296`, `:306` | PASS |
-| SHARE-25 | kcal e zona do Diário, minutos da mesma atividade | `watch.test.ts:34` | PASS (W03 vivo) |
-| SHARE-26 | Oferece a busca e diz o motivo | `share-route.test.tsx:322-391` | Lacuna 3 |
+| SHARE-25 | kcal e zona do Diário, minutos da mesma atividade | `watch.test.ts:34-42` | PASS |
+| SHARE-26 | Oferece a busca e diz o motivo | `share-route.test.tsx:322` | PASS |
 | SHARE-27 | 3 principais e "+N" | `day-share.test.ts:79`, `share-data.test.ts` | PASS |
 | SHARE-28 | Duas opções, começa na arte | `share-photo.test.tsx:47` | PASS |
-| SHARE-29 | Duas fontes, sem enviar | `share-photo.test.tsx:55`, `:173` | PASS |
-| SHARE-30 | Rodapé e 4 estilos | `share-photo.test.tsx:68`, `:182` | PASS |
-| SHARE-31 | Arrasta e pinça de 1 a 3 | `share-photo.test.tsx:230`, `:276`, `photo.test.ts` | PASS |
-| SHARE-32 | Botões e ações do leitor | `share-photo.test.tsx:329`, `:344` | PASS |
-| SHARE-33 | Carimbo dentro das faixas | `photo-art.test.tsx:207`, `share-photo.test.tsx:301`, `:372` | PASS |
-| SHARE-34 | "Trocar frase" e 3 cores | `share-photo.test.tsx:397` | PASS |
-| SHARE-35 | Só os dados permitidos por estilo | `photo-art.test.tsx:112`, `:177`, `:223` | Lacuna 5 e M37 |
+| SHARE-29 | Duas fontes, sem enviar | `share-photo.test.tsx:55`, `:269` | PASS |
+| SHARE-30 | Rodapé e 4 estilos | `share-photo.test.tsx:68`, `:278` | PASS |
+| SHARE-31 | Arrasta e pinça de 1 a 3 | `share-photo.test.tsx:326`, `:372`, `photo.test.ts` | PASS |
+| SHARE-32 | Botões e ações do leitor | `share-photo.test.tsx:425`, `:440` | PASS |
+| SHARE-33 | Carimbo dentro das faixas | `photo-art.test.tsx:216`, `share-photo.test.tsx:397`, `:468` | PASS |
+| SHARE-34 | "Trocar frase" e 3 cores | `share-photo.test.tsx:493` | PASS |
+| SHARE-35 | Só os dados permitidos por estilo | `photo-art.test.tsx:112-116`, `:178`, `:184`, `:232` | PASS |
 | SHARE-36 | Mesmos tamanhos | `share-photo.test.tsx:80` | PASS |
-| SHARE-37 | Explica, "Abrir ajustes", galeria | `share-photo.test.tsx:424` | PASS |
-| SHARE-38 | Desistir mantém, falha avisa | `share-photo.test.tsx:162`, `:443` | PASS |
-| SHARE-39 | Sem envio e cópias apagadas | `share-photo.test.tsx:456-500`, `:136` | Lacuna 6 |
-| SHARE-40 | "Trocar foto" e "Remover foto" | `share-photo.test.tsx:456` | PASS |
+| SHARE-37 | Explica, "Abrir ajustes", galeria | `share-photo.test.tsx:520` | PASS |
+| SHARE-38 | Desistir mantém, falha avisa | `share-photo.test.tsx:258`, `:539` | PASS |
+| SHARE-39 | Sem envio e cópias apagadas | `share-photo.test.tsx:167`, `:224`, `:552-586` | PASS |
+| SHARE-40 | "Trocar foto" e "Remover foto" | `share-photo.test.tsx:552` | PASS |
 
 ---
 
 ## Discrimination Sensor
 
-Worktrees temporárias no scratchpad, removidas ao fim. `git status --porcelain` e o hash do `git diff` da árvore real iguais antes e depois. Comando: `npx jest tests/share tests/diary tests/ui`.
+Worktree temporária no scratchpad, removida ao fim. `git status --porcelain` e o hash do `git diff` da árvore real iguais antes e depois. Comando: `npx jest tests/share tests/diary tests/ui` (828 testes).
 
-47 faltas, **34 mortas e 13 vivas**: FAIL.
+61 faltas, **54 mortas e 7 vivas**. As 11 vivas da rodada 2 que têm efeito testável morreram. Sobrevivem:
 
-| Sobrevivente | Arquivo | Falta injetada |
-| ------------ | ------- | -------------- |
-| M37 | `photo-art.tsx` | Zona some do Rodapé |
-| N03, N05, N06, N07 | `share-composer.tsx:99` | `drawn` sem formato, relógio, frase ou modelo |
-| N09 | `share-composer.tsx:99` | `drawn` sem o carimbo |
-| N27 | `share-data.ts:84` | Barra nunca separa |
-| W03 | `watch.ts` | FC máxima não comparada |
-| N18, N19, N20, N24 | arte | Tamanhos e janela da Moldura de volta aos valores com defeito (só o navegador vê) |
-| N26 | `share-composer.tsx` | Estilos sem a grade em duas linhas |
+| Sobrevivente | Falta injetada | Natureza |
+| ------------ | -------------- | -------- |
+| N18, N19, N20, N24, F15 | Tamanhos de texto e janela da Moldura de volta aos valores com defeito | Posição, que o Jest não vê |
+| F13 | Barra deixada no fim do corte | Teste que falta |
+| F16 | Barra antes de número separa | Teste que falta |
 
 ---
 
-## Encaixe no navegador (sem aparelho)
+## Encaixe no navegador
 
-- 13 608 variantes em `c0cf32f` (os arquivos da arte não mudaram em `6015e07`), com nomes, atividades, relógio até 599 minutos, frases e molduras escolhidos pelo verificador: 3 com problema, todas na lacuna 1.
-- Moldura, Capa, Rodapé, Carimbo, Conquista e Minimalista: sem sobreposição e sem nada nas faixas cobertas.
+- 26 460 variantes em `771dec7` (30 nomes de treino, atividades longas, relógio até 599 minutos, frases, molduras, 3 nomes de aluno): **0 problemas** de sobreposição ou faixa coberta.
 - É react-native-web no Chrome, não o motor do aparelho.
 
 ## Code Quality
@@ -158,14 +127,13 @@ Worktrees temporárias no scratchpad, removidas ao fim. `git status --porcelain`
 | --------- | ------ |
 | Mínimo e cirúrgico | OK |
 | Sem escopo extra | OK |
-| Segue os padrões | OK, salvo a lacuna 8 |
-| Asserções iguais à spec | Ver M37 |
+| Segue os padrões | OK |
 | Testes ligados a requisitos | OK |
-| Diretrizes | `CLAUDE.md` e `tasks.md`. A regra "58 em cima e 71 embaixo" é quebrada pela lacuna 1 |
+| Diretrizes | `CLAUDE.md` e `tasks.md` |
 
 ## Edge Cases
 
-- [ ] SHARE-18, corte do nome (lacuna 2)
+- [ ] SHARE-18, corte do nome ("p/" e "c/")
 - [x] SHARE-19, fonte grande e descrição
 - [x] SHARE-20, Treino Livre
 - [x] SHARE-27, 3 principais
@@ -173,20 +141,19 @@ Worktrees temporárias no scratchpad, removidas ao fim. `git status --porcelain`
 ## Gate Check
 
 - **Comando**: `npm run typecheck && npm run lint && npm test`
-- **Saída**: sem erro, 204 suítes, 3571 testes passaram, 0 falhas, 0 pulados (3445 antes do incremento)
+- **Saída**: sem erro, 204 suítes, 3587 testes passaram, 0 falhas, 0 pulados (3445 antes do incremento)
 
-## Sem teste em aparelho
+## Teste em aparelho
 
-Captura da foto e do `TextPath`, nitidez com zoom, gestos contra rolagem e voltar pela borda, câmera, folha de compartilhamento, galeria, TalkBack, VoiceOver, fonte entre 1,2 e 1,4 e, para `6015e07`, um dia real com atividade "HIIT". O build precisa ser refeito por causa dos módulos novos.
+O responsável testou no Expo Go: tirar e escolher a foto funcionaram e os dados do relógio apareceram corretos. Não foram relatados a folha de compartilhamento, a gravação na galeria e os gestos. Seguem sem teste a captura do `TextPath`, TalkBack, VoiceOver e a fonte entre 1,2 e 1,4. O build precisa ser refeito por causa dos módulos novos.
 
 ## Requirement Traceability
 
 | Requirement | Status |
 | ----------- | ------ |
-| SHARE-07, SHARE-18, SHARE-26, SHARE-35, SHARE-39 | Needs Fix (lacunas 4, 2, 3, 5 e 6) |
-| Margens do Stories (premissa) | Needs Fix (lacuna 1) |
+| SHARE-18 | Needs Fix |
 | Demais de SHARE-01 a SHARE-40 | Verified |
 
 ## Próximo passo
 
-Corrigir as lacunas 1 a 5 com um teste para cada e trocar a asserção de M37 por uma busca de texto. A rodada 3 é a última antes de levar ao responsável.
+Levar ao responsável. A correção é de uma regra e um teste, conferidos pelos testes de nome em `tests/share/share-data.test.ts`.

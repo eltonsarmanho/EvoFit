@@ -101,10 +101,10 @@
 ## Handoff
 
 - **Feature**: `.specs/features/share-completed-workout`
-- **Phase / Task**: T1 a T13 implementadas. A foto do aluno (T9 a T13) reprovou na primeira verificação e os apontamentos foram corrigidos (2026-12-16). Falta a segunda verificação
-- **Completed**: três modelos, dados do relógio, frases, compartilhar e salvar, entrada no dia do Diário, quatro estilos sobre a foto do aluno, só o principal quando há muitos itens
-- **Next step**: segunda verificação independente. Depois, build nova (módulos nativos) e teste no aparelho: imagem gerada com foto, logo e fontes, gestos sobre a foto contra a rolagem e o voltar do iOS, permissão de câmera, app fechado com a câmera aberta, folha de compartilhamento, galeria, leitor de tela, Android e iPhone. Sem push e sem build
-- **Blockers**: none
+- **Phase / Task**: T1 a T13 e a troca para os dados do relógio do Diário implementadas. A terceira e última verificação reprovou (2026-12-16) por um só ponto: "p/" e "c/" dividem um nome de treino com mais de 40 caracteres (`share-data.ts:84`)
+- **Completed**: três modelos, quatro estilos sobre a foto, dados do relógio, compartilhar e salvar. Testado pelo responsável no Expo Go: foto tirada e escolhida e dados do relógio corretos
+- **Next step**: o responsável decide sobre o ponto que reprovou e o polimento listado em `validation.md`. Depois, build nova e teste no aparelho do que falta: folha de compartilhamento, galeria, gestos, leitor de tela, Android e iPhone. Sem push e sem build
+- **Blockers**: decisão do responsável
 - **Uncommitted files**: prints do protótipo. `package.json` e o lock já tinham uma dependência (`convex`) fora desta feature
 - **Branch**: feat/share-completed-workout
 
