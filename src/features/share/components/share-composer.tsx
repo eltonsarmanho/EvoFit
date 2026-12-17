@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState, type ReactNode } from 'react';
+import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from 'react';
 import { Linking, Pressable, ScrollView, StyleSheet, Switch, Text, View, useWindowDimensions } from 'react-native';
 
 import { Button } from '@/components/ui/button';
@@ -97,6 +97,7 @@ export function ShareComposer({
 
   // Everything that changes the picture: a message about one picture does not stay under another.
   const drawn = JSON.stringify([
+    data,
     tab,
     showName,
     showWatch,
@@ -108,12 +109,25 @@ export function ShareComposer({
 
   // Each exported picture holds the photo: it goes with the photo and with the screen (SHARE-39).
   useEffect(() => () => releaseArt(), [student.photo?.uri]);
+  // The picture on screen when an export ends, which may not be the one it started with.
+  const latest = useRef(drawn);
+  useLayoutEffect(() => {
+    latest.current = drawn;
+  }, [drawn]);
+  const left = useRef(false);
+  useEffect(() => {
+    left.current = false;
+    return () => {
+      left.current = true;
+    };
+  }, []);
 
   const run = async (action: Action) => {
     setRunning(action);
     setResult(null);
-    const kind = await (action === 'share' ? shareArt : saveArt)(picture, format);
-    setResult({ action, kind, of: drawn });
+    const kind = await (action === 'share' ? shareArt(picture, format, () => left.current) : saveArt(picture, format));
+    // Said when it ends, so a change made meanwhile does not swallow it. The next change takes it away.
+    setResult({ action, kind, of: latest.current });
     setRunning(null);
   };
 

@@ -780,6 +780,48 @@ Seen once or not yet corroborated. Tracked, not trusted.
 - evidence: SHARE-35 (spec)
 - last seen: 2026-12-17T01:17:03Z
 
+### L-129 - After changing size tiers of a fixed layout, compare every size with the previous values by rendering the longest capital names
+- signal: `ac_gap` · recurrence: 1 feature(s) · scope: `share-art` · harmful: 0
+- features: share-completed-workout
+- evidence: src/features/share/components/art/performance-art.tsx:28 (share-art)
+- last seen: 2026-12-17T01:56:45Z
+
+### L-130 - After tightening a separator or parsing pattern, test every separator with and without surrounding spaces
+- signal: `ac_gap` · recurrence: 1 feature(s) · scope: `share-rules` · harmful: 0
+- features: share-completed-workout
+- evidence: src/features/share/domain/share-data.ts:84 (share-rules)
+- last seen: 2026-12-17T01:56:45Z
+
+### L-131 - When a value moves to another data source, add that source to the refresh and failure checks that report on it
+- signal: `ac_gap` · recurrence: 1 feature(s) · scope: `share-watch` · harmful: 0
+- features: share-completed-workout
+- evidence: src/features/share/use-share-day.ts:135 (share-watch)
+- last seen: 2026-12-17T01:56:45Z
+
+### L-132 - When a result message is tied to a snapshot of the inputs, include the data itself and keep failures visible after a change during the run
+- signal: `ac_gap` · recurrence: 1 feature(s) · scope: `share-screen` · harmful: 0
+- features: share-completed-workout
+- evidence: src/features/share/components/share-composer.tsx:106 (share-screen)
+- last seen: 2026-12-17T01:56:45Z
+
+### L-133 - List every number a visual variant may show, including the fallbacks used when a data source is absent
+- signal: `ac_gap` · recurrence: 1 feature(s) · scope: `share-art` · harmful: 0
+- features: share-completed-workout
+- evidence: src/features/share/domain/photo.ts:140 (share-art)
+- last seen: 2026-12-17T01:56:46Z
+
+### L-134 - Assert drawn content with text queries, not with a serialized tree that also holds the accessibility label
+- signal: `surviving_mutant` · recurrence: 1 feature(s) · scope: `tests` · harmful: 0
+- features: share-completed-workout
+- evidence: tests/share/photo-art.test.tsx:115 (M37) (tests)
+- last seen: 2026-12-17T01:56:46Z
+
+### L-135 - When a value is added to an invalidation key, test each member by changing only it
+- signal: `surviving_mutant` · recurrence: 1 feature(s) · scope: `tests` · harmful: 0
+- features: share-completed-workout
+- evidence: N03 N05 N06 N07 N09 src/features/share/components/share-composer.tsx:99 (tests)
+- last seen: 2026-12-17T01:56:46Z
+
 ## Quarantined (failed when applied - ignore)
 
 A confirmed lesson that recurred alongside failure. Kept for the maintainer to review.

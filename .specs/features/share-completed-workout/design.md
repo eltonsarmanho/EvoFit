@@ -40,7 +40,7 @@
 O servidor guarda por atividade: data, esporte, duração, calorias, FC média, FC máxima e Garmin ou Polar. Não há tempo por zona. Sem mudança no servidor:
 
 - Calorias e zona vêm do dia no calendário do mês, o mesmo que o Diário mostra, de qualquer esporte.
-- O calendário não tem duração. Os minutos vêm de `GET /health-data/raw-data`, da atividade com a mesma FC média e máxima do dia (sem FC, com as mesmas calorias).
+- O calendário não tem duração. Os minutos vêm de `GET /health-data/raw-data`, da atividade com as mesmas calorias do dia e, quando o dia tem FC, a mesma média e máxima.
 - O relógio pode não ter sincronizado. A tela de compartilhar usa a sincronização que o app já faz ao abrir, e na fase 2 oferece buscar de novo.
 
 ## Experiência
@@ -164,7 +164,7 @@ Permissão: o app só pede para "adicionar fotos" no iOS. O texto de leitura tam
 ### Ajustes da verificação da foto
 
 - O tamanho do nome conta a largura, não os caracteres: maiúscula, "m" e "w" valem 1,4.
-- A mensagem de salvar ou compartilhar guarda de qual imagem falou e some quando a imagem muda.
+- A mensagem de salvar ou compartilhar aparece quando a exportação termina, mesmo que a imagem tenha mudado enquanto isso, e some na mudança seguinte.
 - As imagens exportadas saem do cache: ao salvar, na hora. Ao compartilhar, quando a foto muda ou sai e quando a tela é fechada, porque o outro app pode ainda estar lendo o arquivo.
 - Na "Moldura" em Stories a janela da foto tem 330 de altura, para caber a frase, os números e o nome.
 - Com fonte acima de 1,15, os quatro estilos ficam em duas linhas (`SegmentedControl` com `grid`).

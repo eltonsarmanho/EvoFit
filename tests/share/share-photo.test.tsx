@@ -25,7 +25,7 @@ const gives = (uri: string) =>
 const pictures = (testID: string) => screen.getAllByTestId(testID, hidden);
 const both = <T,>(testID: string) => pictures(testID).map((node) => StyleSheet.flatten(node.props.style) as T);
 const preview = () => screen.getByRole('image', { name: /Sua foto/ });
-/** Position in canvas units, whatever the width of each copy; the width stays in points, to compare zooms. */
+/** Position in canvas units, whatever the width of each copy. The width stays in points, to compare zooms. */
 const photoAt = () => {
   const arts = screen.getAllByTestId(/^photo-art-/, hidden).map((node) => (StyleSheet.flatten(node.props.style) as ViewStyle).width as number);
   return both<ImageStyle>('art-photo').map((style, index) => {
@@ -123,6 +123,102 @@ it.each([
   await change();
 
   expect(screen.queryByText('Imagem salva.')).toBeNull();
+});
+
+/** An export that ends only when the test says so. */
+function pending() {
+  let done: (uri: string) => void = () => undefined;
+  let fail: () => void = () => undefined;
+  jest.mocked(captureRef).mockImplementationOnce(
+    () =>
+      new Promise((resolve, reject) => {
+        done = resolve as never;
+        fail = () => reject(new Error('x'));
+      }),
+  );
+  return { done: () => act(async () => done('file:///cache/art.png')), fail: () => act(async () => fail()) };
+}
+
+it('SHARE-07: says a failure even if the picture changed while it was being made', async () => {
+  await withPhoto();
+  const capture = pending();
+  await press('Compartilhar');
+
+  await press('Feed 1:1', 'tab');
+  await capture.fail();
+
+  expect(screen.getByText('Não foi possível gerar a imagem.')).toBeTruthy();
+  expect(screen.getByRole('link', { name: 'Tentar de novo' })).toBeTruthy();
+});
+
+it('says the picture was saved even if another is on screen by then, until the next change', async () => {
+  await withPhoto();
+  const capture = pending();
+  await press('Salvar imagem', 'link');
+
+  await press('Feed 1:1', 'tab');
+  await capture.done();
+  expect(screen.getByText('Imagem salva.')).toBeTruthy();
+
+  await press('Stories 9:16', 'tab');
+  expect(screen.queryByText('Imagem salva.')).toBeNull();
+});
+
+it('SHARE-39: opens no sheet and keeps no picture when the screen is left while it is being made', async () => {
+  const view = await withPhoto();
+  const capture = pending();
+  await press('Compartilhar');
+
+  await act(async () => view.unmount());
+  await capture.done();
+
+  expect(shareAsync).not.toHaveBeenCalled();
+  expect(releaseCapture).toHaveBeenCalledWith('file:///cache/art.png');
+});
+
+it.each([
+  ['another model', () => press('Performance', 'tab')],
+  ['another format', () => press('Feed 1:1', 'tab')],
+  ['another phrase', () => press('Trocar frase', 'link')],
+  ['the watch hidden', () => press('Mostrar dados do relógio', 'switch')],
+])('does not say the EvoFit art was saved over %s', async (_, change) => {
+  await render(<ShareComposer data={watched} />);
+  await press('Salvar imagem', 'link');
+  expect(screen.getByText('Imagem salva.')).toBeTruthy();
+
+  await change();
+
+  expect(screen.queryByText('Imagem salva.')).toBeNull();
+});
+
+it('does not say the picture was saved once the watch data arrives', async () => {
+  const view = await render(<ShareComposer data={workout} />);
+  await press('Salvar imagem', 'link');
+
+  await view.rerender(<ShareComposer data={watched} />);
+
+  expect(screen.queryByText('Imagem salva.')).toBeNull();
+});
+
+it('does not say the picture was saved over another stamp', async () => {
+  await withPhoto();
+  await press('Carimbo', 'tab');
+  await press('Salvar imagem', 'link');
+
+  await press('Trocar carimbo', 'link');
+
+  expect(screen.queryByText('Imagem salva.')).toBeNull();
+});
+
+it('keeps the four styles in two rows with a larger font', async () => {
+  scale.testFontScale = 1.2;
+  await withPhoto();
+
+  const rows = screen.container
+    .queryAll((node) => node.props.accessibilityRole === 'tablist')
+    .map((list) => (StyleSheet.flatten(list.props.style) as ViewStyle).flexWrap);
+  expect(rows.filter((wrap) => wrap === 'wrap')).toHaveLength(1);
+  scale.testFontScale = undefined;
 });
 
 it('SHARE-39: removes the exported picture once the gallery has its copy', async () => {

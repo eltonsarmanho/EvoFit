@@ -14,16 +14,15 @@ export function daysBack(date: string, today: string): number | null {
 /**
  * What the watch adds to the workout of `date`, the same the Diário day shows (SHARE-24, SHARE-25): the calories
  * and the zone of the day, whatever the sport recorded on the watch. The calendar has no duration, so the minutes
- * come from the activity it read (same average and peak, or same calories without heart rate).
+ * come from the activity it read: the same calories, and the same average and peak when the day has them.
  */
 export function dayWatch(activities: readonly Activity[], date: string, day: CalendarDay | null): WatchData | null {
   if (!day) return null;
   const read = activities.filter(
     (activity) =>
       activity.date === date &&
-      (day.avg_hr && day.max_hr
-        ? activity.hr_avg === day.avg_hr && activity.hr_max === day.max_hr
-        : activity.calories === (day.calories ?? 0)),
+      activity.calories === (day.calories ?? 0) &&
+      (!(day.avg_hr && day.max_hr) || (activity.hr_avg === day.avg_hr && activity.hr_max === day.max_hr)),
   );
   const zone = ZONE.exec(day.intensity_zone ?? '')?.[1];
   const watch: WatchData = {

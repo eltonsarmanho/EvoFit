@@ -36,6 +36,10 @@ describe('SHARE-24, SHARE-25: the same data of the Diário', () => {
 
     expect(dayWatch([run, hiit], '2026-12-16', day)?.minutes).toBe(52);
     expect(dayWatch([{ ...hiit, date: '2026-12-15' }], '2026-12-16', day)?.minutes).toBeNull();
+    expect(dayWatch([{ ...hiit, hr_max: 170 }], '2026-12-16', day)?.minutes).toBeNull();
+    expect(dayWatch([{ ...hiit, hr_avg: 120 }], '2026-12-16', day)?.minutes).toBeNull();
+    // Same heart rate, longer and with other calories: it is not the one the Diário read.
+    expect(dayWatch([{ ...hiit, duration: 7200, calories: 700 }, hiit], '2026-12-16', day)?.minutes).toBe(52);
   });
 });
 

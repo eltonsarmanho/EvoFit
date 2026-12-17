@@ -132,8 +132,9 @@ export function useShareDay(date: string): ShareDay {
     setFetching(true);
     setNotice(null);
     const found = await searchWatch(userId, async () => {
-      const [read] = await Promise.all([activities.refetch(), ...reads.map((month) => month.refetch())]);
-      return !read.isError && read.data?.source === 'network';
+      // The kcal and the zone come from the calendar, the minutes from the activities: both have to answer.
+      const answers = await Promise.all([activities.refetch(), ...reads.map((month) => month.refetch())]);
+      return answers.every((read) => !read.isError && read.data?.source === 'network');
     });
     setNotice(found);
     setFetching(false);

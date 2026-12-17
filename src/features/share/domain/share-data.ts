@@ -1,7 +1,7 @@
 import { monthName } from '@/features/diary/domain/calendar';
 import { zoneName } from '@/features/evolution/domain/copy';
 
-/** What a watch measured in the strength activity of the date. A missing value is null, never zero. */
+/** What a watch measured in the activity of the date. A missing value is null, never zero. */
 export type WatchData = {
   minutes: number | null;
   calories: number | null;
@@ -81,7 +81,7 @@ const HEADLINE_MAX = 40;
 /** What the art lists of a name, of the muscle groups or of the activities: the rest is counted. */
 const MAX_ITEMS = 3;
 // A comma, a plus or a slash before a digit is part of a number, and "A/B" is one name.
-const SEPARATORS = /\s*(?:[;|·]|[,+](?!\d)|\/(?!\d)(?=[^\s/]{2})| - | e | & )\s*/i;
+const SEPARATORS = /\s*(?:[;|·]|[,+](?!\d)|\/(?!\s*\d)(?=\s*[^\s/]{2})| - | e | & )\s*/i;
 
 /**
  * The training name as the art shows it, so it stays large and clean (SHARE-18): whole up to 40 characters, then its
@@ -91,7 +91,13 @@ export function headline(name: string): string {
   const whole = name.trim();
   if (whole.length <= HEADLINE_MAX) return whole;
   // What is in parentheses is detail: without it the name may already fit.
-  const text = whole.replace(/\s*\([^)]*\)?/g, '').trim() || whole;
+  // Innermost first, so nested ones leave whole. Then one that was never closed.
+  let text = whole;
+  for (let before = ''; before !== text; ) {
+    before = text;
+    text = text.replace(/\s*\([^()]*\)/g, '');
+  }
+  text = text.replace(/\s*\(.*$/, '').trim() || whole;
   if (text.length <= HEADLINE_MAX) return text;
 
   const items = text.split(SEPARATORS).filter(Boolean);
@@ -102,7 +108,7 @@ export function headline(name: string): string {
 
   const cut = text.slice(0, HEADLINE_MAX - 1);
   const space = cut.lastIndexOf(' ');
-  return `${(space > 0 ? cut.slice(0, space) : cut).replace(/[\s,;:.+-]+$/, '')}…`;
+  return `${(space > 0 ? cut.slice(0, space) : cut).replace(/[\s,;:.+\/-]+$/, '')}…`;
 }
 
 const WIDE = /[A-ZÀ-ÖØ-Þmw]/;

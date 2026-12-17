@@ -73,6 +73,10 @@ describe('share art rules', () => {
     ['41 characters, no longer whole', 'Posterior de coxa, glúteos e panturrilhas', 'Posterior de coxa, glúteos +1'],
     ['decimals kept', 'Força máxima com 3 x 12,5 kg no supino reto', 'Força máxima com 3 x 12,5 kg no supino…'],
     ['"A/B" as one name', 'Divisão A/B de força para membros inferiores', 'Divisão A/B de força para membros…'],
+    ['a list split by " / "', 'Costas / Bíceps / Abdômen / Lombar / Antebraço', 'Costas, Bíceps, Abdômen +2'],
+    ['a list split by "/"', 'Costas/Bíceps/Abdômen/Lombar/Antebraço/Trapézio', 'Costas, Bíceps, Abdômen +3'],
+    ['nested parentheses, left out', 'Pernas (quadríceps (vasto) e posterior) e panturrilha completa', 'Pernas e panturrilha completa'],
+    ['a parenthesis never closed, left out', 'Membros inferiores (quadríceps, posterior e glúteos', 'Membros inferiores'],
     ['what is in parentheses, left out', 'Membros inferiores (quadríceps, posterior, glúteos)', 'Membros inferiores'],
   ])('SHARE-18: the art shows %s', (_, name, shown) => {
     expect(headline(name)).toBe(shown);

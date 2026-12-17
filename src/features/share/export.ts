@@ -49,11 +49,22 @@ async function capture(view: RefObject<ArtView | null>, format: ShareFormat): Pr
   return uri;
 }
 
-/** Opens the share sheet of the device. It does not tell whether the student sent it or gave up. */
-export async function shareArt(view: RefObject<ArtView | null>, format: ShareFormat): Promise<ExportResult> {
+/**
+ * Opens the share sheet of the device. It does not tell whether the student sent it or gave up. `left` says the
+ * screen was closed while the picture was being made: then the picture goes and no sheet opens (SHARE-39).
+ */
+export async function shareArt(
+  view: RefObject<ArtView | null>,
+  format: ShareFormat,
+  left: () => boolean = () => false,
+): Promise<ExportResult> {
   try {
     if (!(await isAvailableAsync())) return 'unavailable';
     const uri = await capture(view, format);
+    if (left()) {
+      release(uri);
+      return 'done';
+    }
     await shareAsync(uri, { mimeType: 'image/png', UTI: 'public.png', dialogTitle: 'Compartilhar treino' });
     return 'done';
   } catch {

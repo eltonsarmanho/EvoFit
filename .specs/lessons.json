@@ -3,7 +3,7 @@
   "promote_threshold": 2,
   "window_days": 45,
   "quarantine_threshold": 2,
-  "next_id": 129,
+  "next_id": 136,
   "lessons": [
     {
       "id": "L-001",
@@ -2311,6 +2311,132 @@
       ],
       "created": "2026-12-17T01:17:03Z",
       "last_seen": "2026-12-17T01:17:03Z"
+    },
+    {
+      "id": "L-129",
+      "key": "ac_gap::after changing size tiers of a fixed layout compare every size with the previous values by rendering the longest capital names",
+      "text": "After changing size tiers of a fixed layout, compare every size with the previous values by rendering the longest capital names",
+      "signal": "ac_gap",
+      "scope": "share-art",
+      "status": "candidate",
+      "features": [
+        "share-completed-workout"
+      ],
+      "recurrence": 1,
+      "harmful": 0,
+      "evidence": [
+        "src/features/share/components/art/performance-art.tsx:28 (share-art)"
+      ],
+      "created": "2026-12-17T01:56:45Z",
+      "last_seen": "2026-12-17T01:56:45Z"
+    },
+    {
+      "id": "L-130",
+      "key": "ac_gap::after tightening a separator or parsing pattern test every separator with and without surrounding spaces",
+      "text": "After tightening a separator or parsing pattern, test every separator with and without surrounding spaces",
+      "signal": "ac_gap",
+      "scope": "share-rules",
+      "status": "candidate",
+      "features": [
+        "share-completed-workout"
+      ],
+      "recurrence": 1,
+      "harmful": 0,
+      "evidence": [
+        "src/features/share/domain/share-data.ts:84 (share-rules)"
+      ],
+      "created": "2026-12-17T01:56:45Z",
+      "last_seen": "2026-12-17T01:56:45Z"
+    },
+    {
+      "id": "L-131",
+      "key": "ac_gap::when a value moves to another data source add that source to the refresh and failure checks that report on it",
+      "text": "When a value moves to another data source, add that source to the refresh and failure checks that report on it",
+      "signal": "ac_gap",
+      "scope": "share-watch",
+      "status": "candidate",
+      "features": [
+        "share-completed-workout"
+      ],
+      "recurrence": 1,
+      "harmful": 0,
+      "evidence": [
+        "src/features/share/use-share-day.ts:135 (share-watch)"
+      ],
+      "created": "2026-12-17T01:56:45Z",
+      "last_seen": "2026-12-17T01:56:45Z"
+    },
+    {
+      "id": "L-132",
+      "key": "ac_gap::when a result message is tied to a snapshot of the inputs include the data itself and keep failures visible after a change during the run",
+      "text": "When a result message is tied to a snapshot of the inputs, include the data itself and keep failures visible after a change during the run",
+      "signal": "ac_gap",
+      "scope": "share-screen",
+      "status": "candidate",
+      "features": [
+        "share-completed-workout"
+      ],
+      "recurrence": 1,
+      "harmful": 0,
+      "evidence": [
+        "src/features/share/components/share-composer.tsx:106 (share-screen)"
+      ],
+      "created": "2026-12-17T01:56:45Z",
+      "last_seen": "2026-12-17T01:56:45Z"
+    },
+    {
+      "id": "L-133",
+      "key": "ac_gap::list every number a visual variant may show including the fallbacks used when a data source is absent",
+      "text": "List every number a visual variant may show, including the fallbacks used when a data source is absent",
+      "signal": "ac_gap",
+      "scope": "share-art",
+      "status": "candidate",
+      "features": [
+        "share-completed-workout"
+      ],
+      "recurrence": 1,
+      "harmful": 0,
+      "evidence": [
+        "src/features/share/domain/photo.ts:140 (share-art)"
+      ],
+      "created": "2026-12-17T01:56:46Z",
+      "last_seen": "2026-12-17T01:56:46Z"
+    },
+    {
+      "id": "L-134",
+      "key": "surviving_mutant::assert drawn content with text queries not with a serialized tree that also holds the accessibility label",
+      "text": "Assert drawn content with text queries, not with a serialized tree that also holds the accessibility label",
+      "signal": "surviving_mutant",
+      "scope": "tests",
+      "status": "candidate",
+      "features": [
+        "share-completed-workout"
+      ],
+      "recurrence": 1,
+      "harmful": 0,
+      "evidence": [
+        "tests/share/photo-art.test.tsx:115 (M37) (tests)"
+      ],
+      "created": "2026-12-17T01:56:46Z",
+      "last_seen": "2026-12-17T01:56:46Z"
+    },
+    {
+      "id": "L-135",
+      "key": "surviving_mutant::when a value is added to an invalidation key test each member by changing only it",
+      "text": "When a value is added to an invalidation key, test each member by changing only it",
+      "signal": "surviving_mutant",
+      "scope": "tests",
+      "status": "candidate",
+      "features": [
+        "share-completed-workout"
+      ],
+      "recurrence": 1,
+      "harmful": 0,
+      "evidence": [
+        "N03 N05 N06 N07 N09 src/features/share/components/share-composer.tsx:99 (tests)"
+      ],
+      "created": "2026-12-17T01:56:46Z",
+      "last_seen": "2026-12-17T01:56:46Z"
     }
   ]
 }

@@ -25,7 +25,7 @@ export function PerformanceArt({ data, format, unit: u, name }: ArtProps) {
     : watch
       ? fit([24, 18])
       : fit([30, 22]);
-  const heroSize = watch ? fit([72, 64]) : fit([112, 96]);
+  const heroSize = watch ? fit([72, 64]) : fit([112, 80]);
 
   const header = <ArtLogo on="dark" width={(story ? 128 : 100) * u} />;
 

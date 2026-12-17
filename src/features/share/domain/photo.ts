@@ -137,7 +137,8 @@ export function photoLines(data: ShareData): { done: string | null; watch: strin
   return {
     done: data.activities ? mainItems(data.activities) : join(counts(data)),
     watch: join(measured(data)),
-    extra: data.watch || !top ? null : words(top),
+    // The sets are already in `done`.
+    extra: data.watch || !top || top.key === 'sets' ? null : words(top),
   };
 }
 

@@ -112,7 +112,8 @@ describe('the photo on the art', () => {
   it('SHARE-35: writes the zone of the watch on the styles with numbers', async () => {
     for (const style of ['footer', 'cover', 'frame'] as const) {
       const view = await render(art(watched, style, 'story'));
-      expect(drawn()).toMatch(/zona 3/i);
+      // A text on the art, not the description, which says the zone too.
+      expect(screen.getByText(/zona 3/i)).toBeTruthy();
       await view.unmount();
     }
   });
@@ -178,6 +179,14 @@ describe('rules of the photo art', () => {
     expect(footerNumbers(workout).map((s) => s.key)).toEqual(['hero', 'sets', 'loads']);
     expect(footerNumbers(watched).map((s) => s.key)).toEqual(['hero', 'sets', 'minutes', 'calories']);
     expect(footerNumbers(bare).map((s) => s.key)).toEqual(['hero']);
+  });
+
+  it('SHARE-35: writes the sets once when there is nothing else to tell', () => {
+    expect(photoLines({ ...workout, loadIncreases: null, weekPosition: null })).toEqual({
+      done: '7 exercícios · 24 séries',
+      watch: null,
+      extra: null,
+    });
   });
 
   it('SHARE-13: has no line for what does not exist', () => {

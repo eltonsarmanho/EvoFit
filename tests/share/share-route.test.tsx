@@ -346,6 +346,18 @@ describe('SHARE-26: fetching the watch', () => {
     expect(await screen.findByText('Nenhum dado do relógio nesta data.')).toBeTruthy();
   });
 
+  it('does not say the watch has nothing when the calendar fails', async () => {
+    connected();
+    await open();
+    await art();
+    getMonth.mockRejectedValue(new AppApiError('http', { status: 500 }));
+
+    await act(async () => fireEvent.press(await screen.findByRole('link', { name: 'Buscar dados do relógio' })));
+
+    expect(await screen.findByText('Não foi possível buscar os dados do relógio. Tente de novo.')).toBeTruthy();
+    expect(screen.queryByText(/Nenhum dado do relógio/)).toBeNull();
+  });
+
   const search = () =>
     act(async () => fireEvent.press(await screen.findByRole('link', { name: 'Buscar dados do relógio' })));
 
