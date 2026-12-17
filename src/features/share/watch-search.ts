@@ -11,7 +11,7 @@ import { queryClient } from '@/services/query/query-client';
 export type WatchNotice = 'none' | 'offline' | 'failed' | 'expired' | 'syncing';
 
 export const WATCH_NOTICE: Record<WatchNotice, string> = {
-  none: 'Nenhum treino de musculação do relógio nesta data.',
+  none: 'Nenhum dado do relógio nesta data.',
   offline: 'Sem conexão. Tente de novo quando houver internet.',
   failed: 'Não foi possível buscar os dados do relógio. Tente de novo.',
   expired: 'A conexão do relógio expirou. Entre de novo pelo Início.',

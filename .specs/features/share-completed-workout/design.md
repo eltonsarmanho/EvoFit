@@ -39,9 +39,8 @@
 
 O servidor guarda por atividade: data, esporte, duração, calorias, FC média, FC máxima e Garmin ou Polar. Não há tempo por zona. Sem mudança no servidor:
 
-- Duração, calorias e esporte vêm de `GET /health-data/raw-data`. Zero quer dizer que não há o dado.
-- A zona vem do calendário do mês, que já a calcula. Só é usada quando a FC média e a máxima do dia são as da atividade escolhida, para não mostrar a zona de outro esporte nem repetir a conta no app.
-- Vale a atividade de musculação da data (`strength_training` no Garmin, `STRENGTH_TRAINING` no Polar, a confirmar com atividades reais). Com mais de uma, a mais longa.
+- Calorias e zona vêm do dia no calendário do mês, o mesmo que o Diário mostra, de qualquer esporte.
+- O calendário não tem duração. Os minutos vêm de `GET /health-data/raw-data`, da atividade com a mesma FC média e máxima do dia (sem FC, com as mesmas calorias).
 - O relógio pode não ter sincronizado. A tela de compartilhar usa a sincronização que o app já faz ao abrir, e na fase 2 oferece buscar de novo.
 
 ## Experiência
@@ -136,7 +135,6 @@ Permissão: o app só pede para "adicionar fotos" no iOS. O texto de leitura tam
 | Arquivo do logo com 600 px | Sobra para os 420 px usados em 1080 | Nenhum |
 | Histórico offline | Só funciona para dias já abertos no aparelho | Dizer "Sem conexão" e não oferecer a arte incompleta |
 | Zona calculada com o pico da própria sessão | Tende a ficar entre 3 e 4 | É a mesma do Diário. Melhorar exige mudar o servidor |
-| Esporte do relógio com outro nome | O bloco não aparece | Conferir com atividades reais na fase 2 |
 | Tela de 320 pt | "Performance" fica justo no seletor | Margem menor já aplicada. Conferir num aparelho pequeno |
 | Treino sem marcar séries | Arte sem séries | Regra da especificação |
 | Professor muda o treino antes da conclusão ser gravada | A arte mostra os exercícios atuais | Mesmo comportamento do Diário |
@@ -146,7 +144,6 @@ Permissão: o app só pede para "adicionar fotos" no iOS. O texto de leitura tam
 - Deslizar a prévia para trocar de modelo.
 - Lembrar o último modelo escolhido.
 - Foto do aluno como fundo, com permissão de câmera.
-- Aceitar no Treino Livre a atividade do relógio de qualquer esporte (hoje só musculação).
 
 ## Foto do aluno e só o principal (SHARE-18, SHARE-27 a SHARE-40)
 

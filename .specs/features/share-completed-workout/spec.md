@@ -32,7 +32,7 @@ O aluno conclui um treino e não tem como mostrá-lo. O app já guarda o que foi
 | Duração do treino | Só quando há atividade do relógio na data. Sem relógio não aparece, nem no Treino Livre | Pedido do responsável | y |
 | Dados do relógio na arte | Só tempo, calorias e zona. Sem FC média e máxima e sem o nome ou a marca do relógio | Pedido do responsável | y |
 | Exibição do relógio | Ligada quando há dados, com "Mostrar dados do relógio" para desligar | Calorias e zona são dados de saúde numa publicação | y |
-| Qual atividade vale | Só atividade de musculação da data. Com mais de uma, a mais longa | Uma corrida do mesmo dia não pode entrar no treino. O nome do esporte precisa ser conferido numa atividade real | y |
+| Qual atividade vale | A que o Diário mostra no dia, de qualquer esporte: kcal e zona do Diário e os minutos da mesma atividade | Pedido do responsável (2026-12-16): o aluno registra a musculação como "HIIT" no relógio, o Diário mostrava a zona e a arte não mostrava nada. Uma corrida do mesmo dia entra se for a atividade que o Diário leu, e o aluno pode desligar o bloco | y |
 | Zona | A mesma do Diário: FC média sobre a máxima da própria atividade | Não há tempo por zona nem a FC máxima do aluno | y |
 | Séries | Soma das séries marcadas, só quando todo exercício concluído tem ao menos uma marcada. Senão a arte não fala de séries | Dá para concluir um exercício sem marcar série, e o total ficaria menor que o real | y |
 | Volume total | Fora | Carga × repetição planejada é estimativa | y |
@@ -83,12 +83,12 @@ O aluno conclui um treino e não tem como mostrá-lo. O app já guarda o que foi
 
 **Acceptance Criteria**:
 
-1. WHERE há atividade de musculação do relógio na data the system SHALL mostrar os minutos, as kcal e a zona, sem o nome do relógio.  <!-- SHARE-21 -->
+1. WHERE o Diário tem dados do relógio na data the system SHALL mostrar os minutos, as kcal e a zona, sem o nome do relógio.  <!-- SHARE-21 -->
 2. IF a atividade não tem frequência cardíaca THEN the system SHALL mostrar minutos e kcal sem zona.  <!-- SHARE-22 -->
 3. WHEN o aluno desliga "Mostrar dados do relógio" THEN the system SHALL tirar o bloco da arte e da imagem gerada.  <!-- SHARE-23 -->
-4. IF não há atividade de musculação na data THEN the system SHALL não mostrar duração, calorias nem zona.  <!-- SHARE-24 -->
-5. WHEN há mais de uma atividade de musculação na data THEN the system SHALL usar a mais longa.  <!-- SHARE-25 -->
-6. WHILE há relógio conectado e a data não tem atividade de musculação the system SHALL oferecer "Buscar dados do relógio", que sincroniza e atualiza a arte, e, quando nada chegar, dizer o motivo (sem conexão, falha na busca, conexão expirada, sincronização em andamento ou nenhum treino nesta data).  <!-- SHARE-26 -->
+4. IF o Diário não tem dados do relógio na data THEN the system SHALL não mostrar duração, calorias nem zona.  <!-- SHARE-24 -->
+5. WHEN há mais de uma atividade na data THEN the system SHALL usar as kcal e a zona do Diário e os minutos da mesma atividade.  <!-- SHARE-25 -->
+6. WHILE há relógio conectado e a data não tem dados do relógio the system SHALL oferecer "Buscar dados do relógio", que sincroniza e atualiza a arte, e, quando nada chegar, dizer o motivo (sem conexão, falha na busca, conexão expirada, sincronização em andamento ou nenhum dado nesta data).  <!-- SHARE-26 -->
 
 ### P1: Privacidade e dados reais ⭐ MVP
 

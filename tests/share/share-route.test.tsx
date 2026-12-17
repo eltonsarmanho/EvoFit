@@ -86,7 +86,7 @@ const day: DayExercises = {
   })),
 };
 const executions = [1, 2].map((id) => ({ exercise_id: id, actual_weight: '40kg', sets_completed: 3 }));
-const activity: Activity = { date: DATE, sport: 'strength_training', duration: 3120, calories: 386, hr_avg: 118, hr_max: 162 };
+const activity: Activity = { date: DATE, duration: 3120, calories: 386, hr_avg: 118, hr_max: 162 };
 
 const getDay = jest.mocked(getDayExercises);
 const getExec = jest.mocked(getExecutions);
@@ -109,9 +109,7 @@ beforeEach(async () => {
   await migrate(mockDb);
   getDay.mockResolvedValue(day);
   getExec.mockResolvedValue(executions);
-  getMonth.mockResolvedValue({
-    days: [{ date: DATE, scheduled_training: 'Peito e tríceps', completed: true, avg_hr: 118, max_hr: 162, intensity_zone: 'Zona 3' }],
-  });
+  getMonth.mockResolvedValue(month);
   getCycles.mockResolvedValue([]);
   activities.mockResolvedValue({ physiological_activities: [] });
   garmin.mockResolvedValue({ has_credentials: false } as never);
@@ -119,6 +117,9 @@ beforeEach(async () => {
 });
 afterEach(() => jest.useRealTimers());
 
+const month = { days: [{ date: DATE, scheduled_training: 'Peito e tríceps', completed: true }] };
+/** The day as the Diário shows it with a watch: what the calendar computed from the activity. */
+const watched = { days: [{ ...month.days[0], avg_hr: 118, max_hr: 162, intensity_zone: 'Zona 3', calories: 386 }] };
 const open = (date = DATE) => renderRoutes(`/compartilhar/${date}`, { session: studentUser });
 const art = () => screen.findByRole('image', { name: /Arte do treino/ });
 
@@ -136,6 +137,7 @@ it('SHARE-03: shows the preview of the concluded day with its real numbers', asy
 });
 
 it('SHARE-21: puts the minutes, kcal and zone of the watch on the art', async () => {
+  getMonth.mockResolvedValue(watched);
   activities.mockResolvedValue({ physiological_activities: [activity, { ...activity, date: '2026-12-01', calories: 999 }] });
   await open();
 
@@ -161,6 +163,7 @@ it('SHARE-09: shares nothing while an exercise is missing', async () => {
 });
 
 it('SHARE-10: builds the art from the stored copy without internet', async () => {
+  getMonth.mockResolvedValue(watched);
   activities.mockResolvedValue({ physiological_activities: [activity] });
   const view = await open();
   await art();
@@ -200,6 +203,7 @@ it('reads the watch again on "Tentar de novo"', async () => {
   await open();
   await screen.findByRole('button', { name: 'Tentar de novo' });
   getDay.mockResolvedValue(day);
+  getMonth.mockResolvedValue(watched);
   activities.mockResolvedValue({ physiological_activities: [activity] });
 
   await act(async () => fireEvent.press(screen.getByRole('button', { name: 'Tentar de novo' })));
@@ -289,6 +293,26 @@ it('marks the retry of a stored copy as secondary, under the one primary action'
   expect(style('Compartilhar').borderWidth ?? 0).toBe(0);
 });
 
+it('SHARE-24: shows a workout the watch recorded as another sport, as the Diário does', async () => {
+  getMonth.mockResolvedValue({ days: [{ ...month.days[0], avg_hr: 104, max_hr: 146, intensity_zone: 'Zona 3', calories: 424 }] });
+  activities.mockResolvedValue({
+    physiological_activities: [{ date: DATE, duration: 5446, calories: 424, hr_avg: 104, hr_max: 146 }],
+  });
+  await open();
+
+  expect((await art()).props.accessibilityLabel).toContain('91 minutos, 424 kcal, Zona 3 moderada');
+});
+
+it('SHARE-24: keeps the kcal and the zone of the Diário when the activities cannot be read', async () => {
+  getMonth.mockResolvedValue(watched);
+  activities.mockRejectedValue(new AppApiError('http', { status: 500 }));
+  await open();
+
+  const label = (await art()).props.accessibilityLabel;
+  expect(label).toContain('386 kcal, Zona 3 moderada');
+  expect(label).not.toMatch(/minutos/);
+});
+
 it('refuses an invalid date', async () => {
   await open('2026-02-30');
 
@@ -302,6 +326,7 @@ describe('SHARE-26: fetching the watch', () => {
     connected();
     await open();
     await art();
+    getMonth.mockResolvedValue(watched);
     activities.mockResolvedValue({ physiological_activities: [activity] });
 
     await act(async () => fireEvent.press(await screen.findByRole('link', { name: 'Buscar dados do relógio' })));
@@ -318,7 +343,7 @@ describe('SHARE-26: fetching the watch', () => {
 
     await act(async () => fireEvent.press(await screen.findByRole('link', { name: 'Buscar dados do relógio' })));
 
-    expect(await screen.findByText('Nenhum treino de musculação do relógio nesta data.')).toBeTruthy();
+    expect(await screen.findByText('Nenhum dado do relógio nesta data.')).toBeTruthy();
   });
 
   const search = () =>
@@ -345,7 +370,7 @@ describe('SHARE-26: fetching the watch', () => {
     await search();
 
     expect(await screen.findByText('Não foi possível buscar os dados do relógio. Tente de novo.')).toBeTruthy();
-    expect(screen.queryByText(/Nenhum treino de musculação/)).toBeNull();
+    expect(screen.queryByText(/Nenhum dado do relógio/)).toBeNull();
   });
 
   it('asks to reconnect a watch with an expired connection', async () => {

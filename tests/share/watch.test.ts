@@ -3,38 +3,39 @@ import { apiClient } from '@/services/api/client';
 import { getActivities, type Activity } from '@/services/endpoints/activities';
 import type { CalendarDay } from '@/services/endpoints/diary';
 
-const strength: Activity = { date: '2026-12-16', sport: 'strength_training', duration: 3120, calories: 385.6, hr_avg: 118, hr_max: 162 };
-const day = { date: '2026-12-16', avg_hr: 118, max_hr: 162, intensity_zone: 'Zona 3' } as CalendarDay;
+const hiit: Activity = { date: '2026-12-16', duration: 3120, calories: 385.6, hr_avg: 118, hr_max: 162 };
+const day = { date: '2026-12-16', avg_hr: 118, max_hr: 162, intensity_zone: 'Zona 3', calories: 385.6 } as CalendarDay;
 
-describe('SHARE-21, SHARE-22: the activity of the watch', () => {
-  it('gives minutes, kcal and the zone of the calendar', () => {
-    expect(dayWatch([strength], '2026-12-16', day)).toEqual({ minutes: 52, calories: 386, zone: 3 });
+describe('SHARE-21, SHARE-22: what the watch adds', () => {
+  it('gives the kcal and the zone of the Diário, and the minutes of the activity it read', () => {
+    expect(dayWatch([hiit], '2026-12-16', day)).toEqual({ minutes: 52, calories: 386, zone: 3 });
   });
 
-  it('reads the Polar sport too', () => {
-    expect(dayWatch([{ ...strength, sport: 'STRENGTH_TRAINING' }], '2026-12-16', day)?.minutes).toBe(52);
+  it('has no zone without heart rate, and finds the minutes by the calories', () => {
+    const noHeartRate = { ...day, avg_hr: null, max_hr: null, intensity_zone: 'Sem FC' };
+
+    expect(dayWatch([{ ...hiit, hr_avg: 0, hr_max: 0 }], '2026-12-16', noHeartRate)).toEqual({ minutes: 52, calories: 386, zone: null });
   });
 
-  it('has no zone without heart rate, or when the calendar read another activity', () => {
-    expect(dayWatch([{ ...strength, hr_avg: 0, hr_max: 0 }], '2026-12-16', { ...day, avg_hr: 0, max_hr: 0 })?.zone).toBeNull();
-    expect(dayWatch([strength], '2026-12-16', { ...day, avg_hr: 150 })?.zone).toBeNull();
-    expect(dayWatch([strength], '2026-12-16', { ...day, intensity_zone: 'Sem FC' })?.zone).toBeNull();
-    expect(dayWatch([strength], '2026-12-16', null)?.zone).toBeNull();
+  it('keeps the kcal and the zone when the activities cannot be read', () => {
+    expect(dayWatch([], '2026-12-16', day)).toEqual({ minutes: null, calories: 386, zone: 3 });
   });
 });
 
-describe('SHARE-24, SHARE-25: which activity', () => {
-  it('has nothing without a strength activity on the date', () => {
-    expect(dayWatch([{ ...strength, sport: 'running' }], '2026-12-16', day)).toBeNull();
-    expect(dayWatch([{ ...strength, date: '2026-12-15' }], '2026-12-16', day)).toBeNull();
-    expect(dayWatch([], '2026-12-16', day)).toBeNull();
-    expect(dayWatch([{ ...strength, duration: 0, calories: 0, hr_avg: 0 }], '2026-12-16', day)).toBeNull();
+describe('SHARE-24, SHARE-25: the same data of the Diário', () => {
+  it('has nothing when the Diário has no watch data on the date', () => {
+    const empty = { ...day, avg_hr: null, max_hr: null, intensity_zone: null, calories: null };
+
+    expect(dayWatch([], '2026-12-16', empty)).toBeNull();
+    expect(dayWatch([hiit], '2026-12-16', empty)).toBeNull();
+    expect(dayWatch([hiit], '2026-12-16', null)).toBeNull();
   });
 
-  it('takes the longest of the strength activities', () => {
-    const short = { ...strength, duration: 600, calories: 80, hr_avg: 100, hr_max: 130 };
+  it('never takes the minutes of another activity or of another date', () => {
+    const run = { ...hiit, duration: 7200, calories: 700, hr_avg: 150, hr_max: 180 };
 
-    expect(dayWatch([short, strength], '2026-12-16', day)).toEqual({ minutes: 52, calories: 386, zone: 3 });
+    expect(dayWatch([run, hiit], '2026-12-16', day)?.minutes).toBe(52);
+    expect(dayWatch([{ ...hiit, date: '2026-12-15' }], '2026-12-16', day)?.minutes).toBeNull();
   });
 });
 
@@ -48,10 +49,10 @@ describe('the read of the activities', () => {
 
   it('keeps only the fields of the art, and refuses an unknown shape', async () => {
     const get = jest.spyOn(apiClient, 'get').mockResolvedValueOnce({
-      data: { physiological_activities: [{ ...strength, device_type: 'garmin' }], workout_activities: [] },
+      data: { physiological_activities: [{ ...hiit, sport: 'hiit', device_type: 'garmin' }], workout_activities: [] },
     });
 
-    await expect(getActivities(7)).resolves.toEqual({ physiological_activities: [strength] });
+    await expect(getActivities(7)).resolves.toEqual({ physiological_activities: [hiit] });
     expect(get).toHaveBeenCalledWith('/health-data/raw-data', { params: { days: 7 } });
 
     get.mockResolvedValueOnce({ data: { physiological_activities: 'no' } });

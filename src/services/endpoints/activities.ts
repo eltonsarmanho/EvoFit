@@ -6,7 +6,6 @@ import { parse } from '@/services/endpoints/parse';
 /** Only what the share art needs of a watch activity. The server sends 0 for what the watch did not measure. */
 const activitySchema = z.object({
   date: z.string(),
-  sport: z.string(),
   /** Seconds. */
   duration: z.number(),
   calories: z.number(),
