@@ -51,9 +51,17 @@
       [
         "expo-media-library",
         {
-          "photosPermission": "O EvoFit só usa suas fotos para salvar a arte do treino que você pedir.",
+          "photosPermission": "O EvoFit só usa suas fotos para salvar a arte do treino que você pedir e para pôr nela a foto que você escolher.",
           "savePhotosPermission": "O EvoFit salva nas suas fotos a arte do treino que você pedir.",
           "granularPermissions": []
+        }
+      ],
+      [
+        "expo-image-picker",
+        {
+          "cameraPermission": "O EvoFit usa a câmera só para tirar a foto da arte do treino que você pedir.",
+          "photosPermission": "O EvoFit só usa suas fotos para salvar a arte do treino que você pedir e para pôr nela a foto que você escolher.",
+          "microphonePermission": false
         }
       ]
     ],

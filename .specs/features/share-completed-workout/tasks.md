@@ -237,9 +237,9 @@ T8 → T9 → T10 → T11 → T12 → T13
 
 **Done when**:
 
-- [ ] Only the picker libraries enter `package.json`
-- [ ] Framing never leaves a gap
-- [ ] Gate check passes: build
+- [x] Only the picker libraries enter `package.json`
+- [x] Framing never leaves a gap
+- [x] Gate check passes: build
 
 **Tests**: unit
 **Gate**: build
