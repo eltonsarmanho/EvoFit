@@ -723,8 +723,8 @@ Seen once or not yet corroborated. Tracked, not trusted.
 ### L-119 - Prove that a fixed size layout keeps every block inside its safe area by measuring it with the longest inputs, not by asserting a container padding
 - signal: `ac_gap` · recurrence: 1 feature(s) · scope: `art` · harmful: 0
 - features: share-completed-workout
-- evidence: SHARE-18, src/features/share/components/art/performance-art.tsx:85 (art)
-- last seen: 2026-12-16T19:49:27Z
+- evidence: SHARE-18, src/features/share/components/art/performance-art.tsx:85 (art) (+1 more)
+- last seen: 2026-12-17T01:17:03Z
 
 ### L-120 - Assert the absence of a value only on a variant that draws it when present
 - signal: `surviving_mutant` · recurrence: 1 feature(s) · scope: `tests` · harmful: 0
@@ -749,6 +749,36 @@ Seen once or not yet corroborated. Tracked, not trusted.
 - features: share-completed-workout
 - evidence: G07, G08 performance-art.tsx:21-28, share-art.test.tsx:51 (SHARE-18) (layout-tests)
 - last seen: 2026-12-16T20:17:03Z
+
+### L-124 - Clear a result message whenever the thing it reports on is replaced or changed, and test success then replace
+- signal: `ac_gap` · recurrence: 1 feature(s) · scope: `ui` · harmful: 0
+- features: share-completed-workout
+- evidence: SHARE-16, src/features/share/components/share-composer.tsx:82 (ui)
+- last seen: 2026-12-17T01:17:03Z
+
+### L-125 - Assert every safe area edge of every visual variant, not only the bottom container
+- signal: `surviving_mutant` · recurrence: 1 feature(s) · scope: `art` · harmful: 0
+- features: share-completed-workout
+- evidence: M11 M12 M13, photo-art.tsx:148 (art)
+- last seen: 2026-12-17T01:17:03Z
+
+### L-126 - Test a numeric limit with the first value past it, not only with far larger inputs
+- signal: `surviving_mutant` · recurrence: 1 feature(s) · scope: `tests` · harmful: 0
+- features: share-completed-workout
+- evidence: M29, share-data.ts:91 (tests)
+- last seen: 2026-12-17T01:17:03Z
+
+### L-127 - Test each state reset and each per variant state by changing it first and then reading it after the switch
+- signal: `surviving_mutant` · recurrence: 1 feature(s) · scope: `tests` · harmful: 0
+- features: share-completed-workout
+- evidence: M05 M08, use-student-photo.ts:64 (tests)
+- last seen: 2026-12-17T01:17:03Z
+
+### L-128 - List every number a visual variant may show, including the fallbacks used when a data source is absent
+- signal: `spec_precision_gap` · recurrence: 1 feature(s) · scope: `spec` · harmful: 0
+- features: share-completed-workout
+- evidence: SHARE-35 (spec)
+- last seen: 2026-12-17T01:17:03Z
 
 ## Quarantined (failed when applied - ignore)
 

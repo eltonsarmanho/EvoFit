@@ -3,7 +3,7 @@
   "promote_threshold": 2,
   "window_days": 45,
   "quarantine_threshold": 2,
-  "next_id": 124,
+  "next_id": 129,
   "lessons": [
     {
       "id": "L-001",
@@ -2144,10 +2144,11 @@
       "recurrence": 1,
       "harmful": 0,
       "evidence": [
-        "SHARE-18, src/features/share/components/art/performance-art.tsx:85 (art)"
+        "SHARE-18, src/features/share/components/art/performance-art.tsx:85 (art)",
+        "validation.md gaps 1 and 3, performance-art.tsx:24, photo-art.tsx:256 (art)"
       ],
       "created": "2026-12-16T19:49:27Z",
-      "last_seen": "2026-12-16T19:49:27Z"
+      "last_seen": "2026-12-17T01:17:03Z"
     },
     {
       "id": "L-120",
@@ -2220,6 +2221,96 @@
       ],
       "created": "2026-12-16T20:17:03Z",
       "last_seen": "2026-12-16T20:17:03Z"
+    },
+    {
+      "id": "L-124",
+      "key": "ac_gap::clear a result message whenever the thing it reports on is replaced or changed and test success then replace",
+      "text": "Clear a result message whenever the thing it reports on is replaced or changed, and test success then replace",
+      "signal": "ac_gap",
+      "scope": "ui",
+      "status": "candidate",
+      "features": [
+        "share-completed-workout"
+      ],
+      "recurrence": 1,
+      "harmful": 0,
+      "evidence": [
+        "SHARE-16, src/features/share/components/share-composer.tsx:82 (ui)"
+      ],
+      "created": "2026-12-17T01:17:03Z",
+      "last_seen": "2026-12-17T01:17:03Z"
+    },
+    {
+      "id": "L-125",
+      "key": "surviving_mutant::assert every safe area edge of every visual variant not only the bottom container",
+      "text": "Assert every safe area edge of every visual variant, not only the bottom container",
+      "signal": "surviving_mutant",
+      "scope": "art",
+      "status": "candidate",
+      "features": [
+        "share-completed-workout"
+      ],
+      "recurrence": 1,
+      "harmful": 0,
+      "evidence": [
+        "M11 M12 M13, photo-art.tsx:148 (art)"
+      ],
+      "created": "2026-12-17T01:17:03Z",
+      "last_seen": "2026-12-17T01:17:03Z"
+    },
+    {
+      "id": "L-126",
+      "key": "surviving_mutant::test a numeric limit with the first value past it not only with far larger inputs",
+      "text": "Test a numeric limit with the first value past it, not only with far larger inputs",
+      "signal": "surviving_mutant",
+      "scope": "tests",
+      "status": "candidate",
+      "features": [
+        "share-completed-workout"
+      ],
+      "recurrence": 1,
+      "harmful": 0,
+      "evidence": [
+        "M29, share-data.ts:91 (tests)"
+      ],
+      "created": "2026-12-17T01:17:03Z",
+      "last_seen": "2026-12-17T01:17:03Z"
+    },
+    {
+      "id": "L-127",
+      "key": "surviving_mutant::test each state reset and each per variant state by changing it first and then reading it after the switch",
+      "text": "Test each state reset and each per variant state by changing it first and then reading it after the switch",
+      "signal": "surviving_mutant",
+      "scope": "tests",
+      "status": "candidate",
+      "features": [
+        "share-completed-workout"
+      ],
+      "recurrence": 1,
+      "harmful": 0,
+      "evidence": [
+        "M05 M08, use-student-photo.ts:64 (tests)"
+      ],
+      "created": "2026-12-17T01:17:03Z",
+      "last_seen": "2026-12-17T01:17:03Z"
+    },
+    {
+      "id": "L-128",
+      "key": "spec_precision_gap::list every number a visual variant may show including the fallbacks used when a data source is absent",
+      "text": "List every number a visual variant may show, including the fallbacks used when a data source is absent",
+      "signal": "spec_precision_gap",
+      "scope": "spec",
+      "status": "candidate",
+      "features": [
+        "share-completed-workout"
+      ],
+      "recurrence": 1,
+      "harmful": 0,
+      "evidence": [
+        "SHARE-35 (spec)"
+      ],
+      "created": "2026-12-17T01:17:03Z",
+      "last_seen": "2026-12-17T01:17:03Z"
     }
   ]
 }
