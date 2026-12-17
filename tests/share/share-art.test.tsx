@@ -52,20 +52,19 @@ describe.each(variants)('%s in %s', (model, format) => {
   it.each([
     ['without the watch', workout],
     ['with the watch', watched],
-  ])('SHARE-18: gives a long training name a smaller title, never cut, %s', async (_, data) => {
-    const long = 'Costas, bíceps e abdômen com alongamento final';
-    const longest = 'Costas, bíceps e abdômen '.repeat(11).slice(0, 255);
+  ])('SHARE-18: shows only the main items of a long name, with a smaller title, %s', async (_, data) => {
+    const long = 'Costas, bíceps, abdômen, lombar, antebraço e alongamento final';
     const size = (name: string) => (StyleSheet.flatten(screen.getByText(name).props.style) as TextStyle).fontSize!;
     const view = await render(art(data, model, format));
     const normal = size(data.trainingName);
 
     await view.rerender(art({ ...data, trainingName: long }, model, format));
-    const middle = size(long);
-    expect(middle).toBeLessThan(normal);
-    expect(screen.getByText(long).props.numberOfLines).toBeUndefined();
 
-    await view.rerender(art({ ...data, trainingName: longest }, model, format));
-    expect(size(longest)).toBeLessThan(middle);
+    expect(size('Costas, bíceps, abdômen +3')).toBeLessThan(normal);
+    expect(screen.queryByText(long)).toBeNull();
+    const described = screen.getByRole('image').props.accessibilityLabel;
+    expect(described).toContain('Costas, bíceps, abdômen +3');
+    expect(described).not.toContain('lombar');
   });
 });
 
@@ -94,7 +93,7 @@ describe('Performance', () => {
     const view = await render(art(data, 'performance', 'story'));
     const normal = size();
 
-    await view.rerender(art({ ...data, trainingName: 'Costas, bíceps e abdômen com alongamento final' }, 'performance', 'story'));
+    await view.rerender(art({ ...data, trainingName: 'Costas, bíceps, abdômen, lombar e alongamento' }, 'performance', 'story'));
 
     expect(size()).toBeLessThan(normal);
   });

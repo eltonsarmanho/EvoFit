@@ -80,13 +80,17 @@ export function dayShare(input: DayShareInput): DayShare {
   const allTicked = rows.every((row) => (setsOf(row) ?? 0) > 0);
   const muscles = rows.map((row) => row.exercise.category?.trim() ?? '').filter((name) => name && !NOT_MUSCLES.test(name));
 
+  // The groups with more exercises come first, since the art only names the main ones (SHARE-27).
+  const perGroup = new Map<string, number>();
+  for (const name of muscles) perGroup.set(name, (perGroup.get(name) ?? 0) + 1);
+
   return {
     status: 'ready',
     data: {
       ...base,
       exerciseCount: rows.length,
       setCount: allTicked ? rows.reduce((sum, row) => sum + setsOf(row)!, 0) : null,
-      muscleGroups: [...new Set(muscles)],
+      muscleGroups: [...perGroup.keys()].sort((a, b) => perGroup.get(b)! - perGroup.get(a)!),
       loadIncreases: rows.filter(loadWentUp).length || null,
       activities: null,
     },

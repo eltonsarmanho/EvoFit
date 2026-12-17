@@ -3,6 +3,7 @@ import {
   PHRASES,
   describeArt,
   firstName,
+  headline,
   heroStat,
   longShareDate,
   phraseFor,
@@ -38,8 +39,10 @@ describe('share art rules', () => {
     expect(subtitle(free)).toBe('Corrida · Alongamento');
   });
 
-  it('lists at most four muscle groups and counts the rest', () => {
-    expect(subtitle({ ...workout, muscleGroups: ['A', 'B', 'C', 'D', 'E', 'F'] })).toBe('A · B · C · D +2');
+  it('SHARE-27: lists the three main muscle groups or activities and counts the rest', () => {
+    expect(subtitle({ ...workout, muscleGroups: ['A', 'B', 'C', 'D', 'E', 'F'] })).toBe('A · B · C +3');
+    expect(subtitle({ ...free, activities: ['A', 'B', 'C', 'D'] })).toBe('A · B · C +1');
+    expect(subtitle({ ...workout, muscleGroups: ['A', 'B', 'C'] })).toBe('A · B · C');
   });
 
   it('SHARE-12: keeps the first name only', () => {
@@ -55,10 +58,30 @@ describe('share art rules', () => {
     expect(PHRASES.filter((phrase) => phrase.length > 34)).toEqual([]);
   });
 
-  it('SHARE-18: picks a smaller size as the name grows, up to the 255 characters of the server', () => {
-    const pick = (length: number) => byNameLength('a'.repeat(length), [5, 4, 3, 2, 1]);
+  it.each([
+    ['a short name, whole', 'Peito e tríceps', 'Peito e tríceps'],
+    ['40 characters, whole', 'Posterior de coxa, glúteos e panturrilha', 'Posterior de coxa, glúteos e panturrilha'],
+    [
+      'a long list, its first three items',
+      'Costas, bíceps, abdômen, lombar, antebraço e alongamento final com mobilidade',
+      'Costas, bíceps, abdômen +3',
+    ],
+    ['items too long for three, fewer', 'Posterior de coxa + Glúteos médios e máximos + Panturrilha', 'Posterior de coxa, Glúteos médios +2'],
+    ['a dash and an ampersand split too', 'Treino A - Membros superiores & abdômen profundo', 'Treino A, Membros superiores +1'],
+    ['a sentence, cut at a word', 'Treino de adaptação para a primeira semana do ciclo novo', 'Treino de adaptação para a primeira…'],
+    ['one huge word, cut', 'M'.repeat(60), `${'M'.repeat(39)}…`],
+  ])('SHARE-18: the art shows %s', (_, name, shown) => {
+    expect(headline(name)).toBe(shown);
+  });
 
-    expect([1, 24, 25, 45, 46, 90, 91, 150, 151, 255].map(pick)).toEqual([5, 5, 4, 4, 3, 3, 2, 2, 1, 1]);
+  it('SHARE-18: never passes 40 characters, up to the 255 the server takes', () => {
+    for (const name of ['Costas, bíceps e abdômen '.repeat(11).slice(0, 255), 'a'.repeat(255), 'ab '.repeat(85), ', '.repeat(127) + 'x']) {
+      expect(headline(name).length).toBeLessThanOrEqual(40);
+    }
+  });
+
+  it('SHARE-18: has a size for one line and one for two', () => {
+    expect([1, 24, 25, 40].map((length) => byNameLength('a'.repeat(length), [2, 1]))).toEqual([2, 2, 1, 1]);
   });
 
   it('SHARE-19: describes what each model draws', () => {

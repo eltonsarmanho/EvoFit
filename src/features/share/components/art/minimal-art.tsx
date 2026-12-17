@@ -14,7 +14,7 @@ export function MinimalArt({ data, format, unit: u, name }: ArtProps) {
   const activities = data.activities ? subtitle(data) : null;
   const watch = data.watch;
   const fit = (sizes: Parameters<typeof byNameLength>[1]) => byNameLength(data.trainingName, sizes);
-  const titleSize = story ? fit([38, 28, 23, 19, 16]) : watch ? fit([24, 18, 16, 14, 12]) : fit([30, 22, 19, 16, 13]);
+  const titleSize = story ? fit([40, 32]) : watch ? fit([24, 20]) : fit([30, 24]);
 
   return (
     <View

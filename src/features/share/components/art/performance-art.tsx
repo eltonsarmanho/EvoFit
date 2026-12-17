@@ -16,16 +16,16 @@ export function PerformanceArt({ data, format, unit: u, name }: ArtProps) {
   const others = stats(data);
   const tags = subtitle(data);
   const watch = data.watch;
-  // The block of the watch and a long name take height, so the title and the big number give it up.
+  // The block of the watch and a name of two lines take height, so the title and the big number give it up.
   const fit = (sizes: Parameters<typeof byNameLength>[1]) => byNameLength(data.trainingName, sizes);
   const titleSize = story
     ? watch
-      ? fit([38, 26, 22, 18, 14])
-      : fit([44, 30, 24, 19, 15])
+      ? fit([38, 26])
+      : fit([44, 34])
     : watch
-      ? fit([24, 18, 15, 13, 11])
-      : fit([30, 22, 18, 15, 12]);
-  const heroSize = watch ? fit([72, 56, 48, 40, 32]) : fit([112, 80, 64, 52, 40]);
+      ? fit([24, 18])
+      : fit([30, 22]);
+  const heroSize = watch ? fit([72, 64]) : fit([112, 96]);
 
   const header = <ArtLogo on="dark" width={(story ? 128 : 100) * u} />;
 

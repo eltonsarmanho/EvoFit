@@ -9,6 +9,7 @@ import {
   CANVAS_WIDTH,
   describeArt,
   firstName,
+  headline,
   type ShareData,
   type ShareFormat,
   type ShareModel,
@@ -41,7 +42,8 @@ type ShareArtProps = {
 
 /** The picture itself, `width` points wide. One element for the screen reader (SHARE-19). */
 export function ShareArt({ data: all, model, format, width, showName, showWatch, phrase, ref }: ShareArtProps) {
-  const data = showWatch ? all : { ...all, watch: null };
+  // One place for what every model leaves out: a long name keeps its main items (SHARE-18).
+  const data = { ...all, trainingName: headline(all.trainingName), watch: showWatch ? all.watch : null };
   const unit = width / CANVAS_WIDTH;
   const name = showName ? firstName(data.studentName) : null;
   const Art = MODELS[model];

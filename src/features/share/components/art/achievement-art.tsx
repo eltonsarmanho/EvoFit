@@ -48,9 +48,9 @@ export function AchievementArt({ data, format, unit: u, name, phrase }: ArtProps
   const top = highlight(data);
   const activities = data.activities ? subtitle(data) : null;
   const watch = data.watch;
-  // A long name takes height, which the ring and the phrase give up.
+  // A name of two lines takes height, which the ring and the phrase give up.
   const fit = (sizes: Parameters<typeof byNameLength>[1]) => byNameLength(data.trainingName, sizes);
-  const titleSize = story ? fit([22, 18, 16, 14, 12]) : fit([18, 14, 13, 12, 11]);
+  const titleSize = story ? fit([26, 22]) : fit([18, 14]);
 
   const pill = top ? (
     <View style={{ backgroundColor: night, borderRadius: 999, paddingHorizontal: 16 * u, paddingVertical: 8 * u }}>
@@ -105,18 +105,18 @@ export function AchievementArt({ data, format, unit: u, name, phrase }: ArtProps
 
   const phraseSize = story
     ? watch
-      ? fit([28, 28, 26, 22, 20])
-      : fit([36, 36, 32, 28, 24])
+      ? 28
+      : 36
     : watch
-      ? fit([23, 19, 18, 16, 15])
-      : fit([30, 30, 24, 18, 16]);
+      ? fit([23, 19])
+      : 30;
   const ringSize = story
     ? watch
-      ? fit([112, 112, 104, 88, 80])
-      : fit([144, 144, 128, 112, 96])
+      ? 112
+      : 144
     : watch
-      ? fit([96, 96, 88, 72, 72])
-      : fit([124, 124, 108, 88, 80]);
+      ? 96
+      : 124;
 
   if (!story) {
     return (

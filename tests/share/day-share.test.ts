@@ -76,6 +76,12 @@ describe('the numbers', () => {
     expect(data({ rows }).muscleGroups).toEqual(['Peito']);
   });
 
+  it('SHARE-27: puts the muscle groups with more exercises first, ties in the order of the workout', () => {
+    const rows = [row(1, 'Ombros', '1'), row(2, 'Peito', '1'), row(3, 'Tríceps', '1'), row(4, 'Tríceps', '1'), row(5, 'Peito', '1'), row(6, 'Tríceps', '1')];
+
+    expect(data({ rows }).muscleGroups).toEqual(['Tríceps', 'Peito', 'Ombros']);
+  });
+
   it('places the workout in its week, Sunday to Saturday, up to its date', () => {
     expect(data().weekPosition).toBe(2);
     expect(data({ doneDates: null }).weekPosition).toBeNull();

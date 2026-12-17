@@ -219,8 +219,8 @@ T8 → T9 → T10 → T11 → T12 → T13
 
 **Done when**:
 
-- [ ] A name over 40 characters shows its first items and "+N" on every model
-- [ ] Gate check passes: quick
+- [x] A name over 40 characters shows its first items and "+N" on every model
+- [x] Gate check passes: quick
 
 **Tests**: unit
 **Gate**: quick

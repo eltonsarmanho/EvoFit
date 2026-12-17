@@ -77,13 +77,33 @@ export function longShareDate(date: string): string {
   return `${day} de ${monthName(month).toLowerCase()} de ${year}`;
 }
 
+const HEADLINE_MAX = 40;
+/** What the art lists of a name, of the muscle groups or of the activities: the rest is counted. */
+const MAX_ITEMS = 3;
+const SEPARATORS = /\s*(?:[,;/|+·]| - | e | & )\s*/i;
+
 /**
- * The size for the length of the training name, from a short one to the 255 characters the server takes: the name
- * always wraps, so the art gives it less height per line instead of cutting it (SHARE-18).
+ * The training name as the art shows it, so it stays large and clean (SHARE-18): whole up to 40 characters, then its
+ * first items and how many are left, or cut at a word when the name is not a list.
  */
-export function byNameLength(name: string, sizes: readonly [number, number, number, number, number]): number {
-  const tier = [24, 45, 90, 150].findIndex((limit) => name.length <= limit);
-  return sizes[tier === -1 ? 4 : tier];
+export function headline(name: string): string {
+  const text = name.trim();
+  if (text.length <= HEADLINE_MAX) return text;
+
+  const items = text.split(SEPARATORS).filter(Boolean);
+  for (let count = Math.min(MAX_ITEMS, items.length - 1); count > 0; count--) {
+    const short = `${items.slice(0, count).join(', ')} +${items.length - count}`;
+    if (short.length <= HEADLINE_MAX) return short;
+  }
+
+  const cut = text.slice(0, HEADLINE_MAX - 1);
+  const space = cut.lastIndexOf(' ');
+  return `${(space > 0 ? cut.slice(0, space) : cut).replace(/[\s,;:.+-]+$/, '')}…`;
+}
+
+/** Two sizes are enough: the name the art shows never passes 40 characters. */
+export function byNameLength(name: string, [short, long]: readonly [number, number]): number {
+  return name.length <= 24 ? short : long;
 }
 
 export function firstName(name: string | null): string | null {
@@ -129,14 +149,12 @@ export function watchStats({ minutes, calories, zone }: WatchData): Stat[] {
   ].filter((stat): stat is Stat => stat !== null);
 }
 
-const MAX_TAGS = 4;
-
 /** "Peito · Tríceps · Ombros +2", or the activities of a free workout. Null when there is nothing to say. */
 export function subtitle(data: ShareData): string | null {
   const tags = data.activities ?? data.muscleGroups;
   if (tags.length === 0) return null;
-  const rest = tags.length - MAX_TAGS;
-  return `${tags.slice(0, MAX_TAGS).join(' · ')}${rest > 0 ? ` +${rest}` : ''}`;
+  const rest = tags.length - MAX_ITEMS;
+  return `${tags.slice(0, MAX_ITEMS).join(' · ')}${rest > 0 ? ` +${rest}` : ''}`;
 }
 
 /** The pill of Conquista: a load that went up is the thing worth showing off, then the week. */
