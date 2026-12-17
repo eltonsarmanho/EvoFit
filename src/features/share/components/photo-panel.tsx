@@ -75,8 +75,8 @@ export function PhotoControls({ student, onPhrase }: { student: StudentPhoto; on
   );
 }
 
-/** "Trocar foto" asks where from in the system dialog; "Remover foto" goes back to the start (SHARE-40). */
-export function PhotoChange({ student }: { student: StudentPhoto }) {
+/** "Trocar foto" asks where from in the system dialog and "Remover foto" goes back to the start (SHARE-40). */
+export function PhotoChange({ student, busy }: { student: StudentPhoto; busy: boolean }) {
   const { spacing } = useTheme();
   const change = () =>
     Alert.alert('Trocar foto', undefined, [
@@ -88,8 +88,8 @@ export function PhotoChange({ student }: { student: StudentPhoto }) {
   return (
     <View>
       <View style={[styles.row, { gap: spacing.lg }]}>
-        <TextAction label="Trocar foto" onPress={change} disabled={student.picking} />
-        <TextAction label="Remover foto" onPress={student.remove} disabled={student.picking} />
+        <TextAction label="Trocar foto" onPress={change} disabled={student.picking || busy} />
+        <TextAction label="Remover foto" onPress={student.remove} disabled={student.picking || busy} />
       </View>
       <Problem problem={student.problem} />
     </View>

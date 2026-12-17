@@ -10,6 +10,7 @@ import {
   FRAMING,
   INKS,
   PHOTO_STYLES,
+  photoBox,
   photoLines,
   shortShareDate,
   stampRing,
@@ -102,10 +103,26 @@ describe.each(PHOTO_STYLES.map((style) => style.id))('%s in story', (style) => {
     await render(art(watched, style, 'story'));
 
     expect(flat<ViewStyle>('art-bottom').bottom).toBeGreaterThanOrEqual(71);
+    // The stamp has its own limits (SHARE-33) and no block at the top.
+    if (style !== 'stamp') expect(flat<ViewStyle>('art-top').top).toBeGreaterThanOrEqual(58);
   });
 });
 
 describe('the photo on the art', () => {
+  it('SHARE-35: writes the zone of the watch on the styles with numbers', async () => {
+    for (const style of ['footer', 'cover', 'frame'] as const) {
+      const view = await render(art(watched, style, 'story'));
+      expect(drawn()).toMatch(/zona 3/i);
+      await view.unmount();
+    }
+  });
+
+  it.each(['story', 'feed'] as const)('SHARE-30: keeps the photo of the Moldura inside its window, in %s', async (format) => {
+    await render(art(workout, 'frame', format));
+
+    expect(flat<ViewStyle>('art-photo-box')).toMatchObject(photoBox('frame', format));
+  });
+
   it('SHARE-31: fills the art and follows the framing', async () => {
     const view = await render(art(workout, 'footer', 'story'));
     // 1000 × 2000 over 360 × 640: 360 wide, 720 tall, centred.

@@ -163,3 +163,11 @@ Permissão: o app só pede para "adicionar fotos" no iOS. O texto de leitura tam
 - Permissão: só a câmera pede. A galeria usa o seletor do sistema. `microphonePermission: false` tira o microfone do build
 - Riscos a conferir no aparelho: a foto e o `TextPath` do carimbo na captura, foto muito grande na memória do Android, a câmera fechar o app num Android com pouca memória (o retorno não é recuperado)
 - Acessibilidade: aproximar por botão e mover por ações do leitor de tela. Mover a foto sem arrastar e sem leitor de tela não tem botão (WCAG 2.5.7), registrado como resíduo
+
+### Ajustes da verificação da foto
+
+- O tamanho do nome conta a largura, não os caracteres: maiúscula, "m" e "w" valem 1,4.
+- A mensagem de salvar ou compartilhar guarda de qual imagem falou e some quando a imagem muda.
+- As imagens exportadas saem do cache: ao salvar, na hora. Ao compartilhar, quando a foto muda ou sai e quando a tela é fechada, porque o outro app pode ainda estar lendo o arquivo.
+- Na "Moldura" em Stories a janela da foto tem 330 de altura, para caber a frase, os números e o nome.
+- Com fonte acima de 1,15, os quatro estilos ficam em duas linhas (`SegmentedControl` com `grid`).

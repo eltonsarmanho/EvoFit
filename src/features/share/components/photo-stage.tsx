@@ -49,6 +49,8 @@ export function PhotoStage({ data, student, photo, format, width, showName, show
     onStamp.current = style === 'stamp' && Math.hypot(locationX / unit - look.stampAt.x, locationY / unit - look.stampAt.y) <= reach;
     fingers.current = [];
     onTouch(true);
+    // Android: the screen under the art may not take the finger to scroll.
+    return true;
   };
 
   const move = ({ nativeEvent }: GestureResponderEvent) => {
@@ -57,7 +59,7 @@ export function PhotoStage({ data, student, photo, format, width, showName, show
     fingers.current = now;
     if (scale !== 1) setFraming((current) => zoomPhoto(current, current.zoom * scale));
     if (dx === 0 && dy === 0) return;
-    if (onStamp.current) placeStamp({ x: look.stampAt.x + dx / unit, y: look.stampAt.y + dy / unit });
+    if (onStamp.current) placeStamp((at) => ({ x: at.x + dx / unit, y: at.y + dy / unit }));
     else pan(dx / unit, dy / unit);
   };
 
@@ -89,6 +91,7 @@ export function PhotoStage({ data, student, photo, format, width, showName, show
         showWatch={showWatch}
         phrase={phrase}
         look={look}
+        onPhotoError={student.fail}
         actions={{
           accessibilityActions: [...MOVES, ...ZOOMS].map(({ name, label }) => ({ name, label })),
           onAccessibilityAction: ({ nativeEvent }) => {

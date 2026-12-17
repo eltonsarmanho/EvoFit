@@ -70,6 +70,10 @@ describe('share art rules', () => {
     ['a dash and an ampersand split too', 'Treino A - Membros superiores & abdômen profundo', 'Treino A, Membros superiores +1'],
     ['a sentence, cut at a word', 'Treino de adaptação para a primeira semana do ciclo novo', 'Treino de adaptação para a primeira…'],
     ['one huge word, cut', 'M'.repeat(60), `${'M'.repeat(39)}…`],
+    ['41 characters, no longer whole', 'Posterior de coxa, glúteos e panturrilhas', 'Posterior de coxa, glúteos +1'],
+    ['decimals kept', 'Força máxima com 3 x 12,5 kg no supino reto', 'Força máxima com 3 x 12,5 kg no supino…'],
+    ['"A/B" as one name', 'Divisão A/B de força para membros inferiores', 'Divisão A/B de força para membros…'],
+    ['what is in parentheses, left out', 'Membros inferiores (quadríceps, posterior, glúteos)', 'Membros inferiores'],
   ])('SHARE-18: the art shows %s', (_, name, shown) => {
     expect(headline(name)).toBe(shown);
   });
@@ -82,6 +86,8 @@ describe('share art rules', () => {
 
   it('SHARE-18: has a size for one line and one for two', () => {
     expect([1, 24, 25, 40].map((length) => byNameLength('a'.repeat(length), [2, 1]))).toEqual([2, 2, 1, 1]);
+    // Capitals take more room: the same 24 characters ask for the smaller size.
+    expect(byNameLength('OMBROS E COSTAS COM CORE', [2, 1])).toBe(1);
   });
 
   it('SHARE-19: describes what each model draws', () => {

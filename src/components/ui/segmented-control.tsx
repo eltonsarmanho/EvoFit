@@ -15,6 +15,8 @@ type SegmentedControlProps<T extends string | number> = {
   value: T;
   onChange: (id: T) => void;
   disabled?: boolean;
+  /** Two per row, for choices whose names would break in a single one. */
+  grid?: boolean;
 };
 
 /** A row of exclusive choices (`tab` role, 44 pt targets), the same look as the Diário mode switch. */
@@ -23,13 +25,14 @@ export function SegmentedControl<T extends string | number>({
   value,
   onChange,
   disabled = false,
+  grid = false,
 }: SegmentedControlProps<T>) {
   const { colors, spacing, radius, typography } = useTheme();
   // Stacked with a large font, so no word breaks in the middle.
   const large = useFontScale() >= largeText;
 
   return (
-    <View accessibilityRole="tablist" style={[!large && styles.row, { gap: spacing.sm }]}>
+    <View accessibilityRole="tablist" style={[!large && styles.row, !large && grid && styles.grid, { gap: spacing.sm }]}>
       {options.map(({ id, label, accessibilityLabel }) => {
         const selected = value === id;
         return (
@@ -43,6 +46,7 @@ export function SegmentedControl<T extends string | number>({
             style={[
               styles.option,
               !large && styles.share,
+              !large && grid && styles.half,
               {
                 backgroundColor: selected ? colors.primary : colors.surface,
                 borderColor: selected ? colors.primary : colors.border,
@@ -70,6 +74,8 @@ export function SegmentedControl<T extends string | number>({
 const styles = StyleSheet.create({
   row: { flexDirection: 'row' },
   share: { flex: 1 },
+  grid: { flexWrap: 'wrap' },
+  half: { flex: 0, flexGrow: 1, flexBasis: '45%' },
   option: {
     alignItems: 'center',
     justifyContent: 'center',

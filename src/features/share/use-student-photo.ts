@@ -68,7 +68,7 @@ export function useStudentPhoto(format: ShareFormat) {
 
   const next = (key: keyof typeof START, length: number) => setChoices((now) => ({ ...now, [key]: (now[key] + 1) % length }));
   const look: PhotoLook = { ...choices, stampAt: spots[format] };
-  const placeStamp = (at: Point) => setSpots((now) => ({ ...now, [format]: clampStamp(format, at) }));
+  const placeStamp = (to: (at: Point) => Point) => setSpots((now) => ({ ...now, [format]: clampStamp(format, to(now[format])) }));
 
   return {
     photo,
@@ -82,7 +82,7 @@ export function useStudentPhoto(format: ShareFormat) {
     moveStamp: () => {
       const corners = stampSpots(format);
       const index = corners.findIndex((corner) => corner.x === look.stampAt.x && corner.y === look.stampAt.y);
-      placeStamp(corners[(index + 1) % corners.length]);
+      placeStamp(() => corners[(index + 1) % corners.length]);
     },
     nextStamp: () => next('stamp', STAMPS.length),
     nextInk: () => next('ink', INKS.length),
@@ -94,6 +94,12 @@ export function useStudentPhoto(format: ShareFormat) {
       keep(null);
       setPhoto(null);
       setProblem(null);
+    },
+    /** The picture could not be drawn: back to the start, saying so (SHARE-38). */
+    fail: () => {
+      keep(null);
+      setPhoto(null);
+      setProblem('failed');
     },
   };
 }

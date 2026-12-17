@@ -3,7 +3,7 @@ import { launchCameraAsync, launchImageLibraryAsync, requestCameraPermissionsAsy
 import { Asset } from 'expo-media-library';
 import { shareAsync } from 'expo-sharing';
 import { Alert, Linking, StyleSheet, type ImageStyle, type ViewStyle } from 'react-native';
-import { captureRef } from 'react-native-view-shot';
+import { captureRef, releaseCapture } from 'react-native-view-shot';
 
 import { ShareComposer } from '@/features/share/components/share-composer';
 import { gestureStep, stampSpots } from '@/features/share/domain/photo';
@@ -14,6 +14,7 @@ import { watched, workout } from './fixtures';
 
 const { deletedFiles } = jest.requireMock('expo-file-system') as { deletedFiles: jest.Mock };
 const hidden = { includeHiddenElements: true };
+const scale = globalThis as { testFontScale?: number };
 
 const press = (name: string, role: 'button' | 'link' | 'tab' | 'switch' = 'button') =>
   act(async () => fireEvent.press(screen.getByRole(role, { name })));
@@ -100,6 +101,119 @@ it('does not leave the message of one picture under another', async () => {
   expect(screen.queryByText('Imagem salva.')).toBeNull();
 });
 
+it.each([
+  ['another style', () => press('Capa', 'tab')],
+  ['another format', () => press('Feed 1:1', 'tab')],
+  ['another zoom', () => press('Aproximar', 'link')],
+  ['the name hidden', () => press('Mostrar meu nome', 'switch')],
+  [
+    'another photo',
+    async () => {
+      const alert = jest.spyOn(Alert, 'alert').mockImplementation((_, __, buttons) => void buttons![1].onPress?.());
+      gives('file:///cache/b.jpg');
+      await press('Trocar foto', 'link');
+      alert.mockRestore();
+    },
+  ],
+])('does not say the picture was saved over %s', async (_, change) => {
+  await withPhoto();
+  await press('Salvar imagem', 'link');
+  expect(screen.getByText('Imagem salva.')).toBeTruthy();
+
+  await change();
+
+  expect(screen.queryByText('Imagem salva.')).toBeNull();
+});
+
+it('SHARE-39: removes the exported picture once the gallery has its copy', async () => {
+  await withPhoto();
+
+  await press('Salvar imagem', 'link');
+
+  expect(jest.mocked(releaseCapture).mock.calls).toEqual([['file:///cache/art.png']]);
+});
+
+it.each([
+  ['the photo is removed', () => press('Remover foto', 'link')],
+  ['the screen is left', () => act(async () => screen.unmount())],
+])('SHARE-39: keeps a shared picture for the other app, and removes it when %s', async (_, leave) => {
+  await withPhoto();
+  await press('Compartilhar');
+  expect(releaseCapture).not.toHaveBeenCalled();
+
+  await leave();
+
+  expect(releaseCapture).toHaveBeenCalledWith('file:///cache/art.png');
+});
+
+it('holds the photo while the picture is being made', async () => {
+  let finish: (uri: string) => void = () => undefined;
+  jest.mocked(captureRef).mockImplementationOnce(() => new Promise((resolve) => (finish = resolve as never)));
+  await withPhoto();
+  await press('Salvar imagem', 'link');
+
+  const off = (name: string) => screen.getByRole('link', { name }).props.accessibilityState.disabled;
+  expect([off('Trocar foto'), off('Remover foto')]).toEqual([true, true]);
+
+  await act(async () => finish('file:///cache/art.png'));
+  expect([off('Trocar foto'), off('Remover foto')]).toEqual([false, false]);
+});
+
+it('SHARE-38: says so when the picked file cannot be drawn', async () => {
+  await withPhoto();
+
+  // The preview takes no touches, so the event is fired as the image would.
+  await act(async () => pictures('art-photo').at(-1)!.props.onError());
+
+  expect(screen.getByText('Coloque sua foto no treino')).toBeTruthy();
+  expect(screen.getByText('Não foi possível abrir a foto. Tente de novo.')).toBeTruthy();
+  expect(deletedFiles.mock.calls).toEqual([['file:///cache/a.jpg']]);
+});
+
+it('SHARE-29: without a photo, offers nothing to send with a large font either', async () => {
+  scale.testFontScale = 2;
+  await render(<ShareComposer data={workout} />);
+  await press('Minha foto', 'tab');
+
+  expect(screen.queryByRole('button', { name: 'Compartilhar' })).toBeNull();
+  scale.testFontScale = undefined;
+});
+
+it('SHARE-30: starts a new photo framed from the middle', async () => {
+  const alert = jest.spyOn(Alert, 'alert').mockImplementation((_, __, buttons) => void buttons![1].onPress?.());
+  await withPhoto();
+  const first = photoAt()[0];
+  await press('Aproximar', 'link');
+
+  gives('file:///cache/b.jpg');
+  await press('Trocar foto', 'link');
+
+  expect(photoAt()[0]).toEqual(first);
+  alert.mockRestore();
+});
+
+it('SHARE-33: each format keeps its own place for the stamp', async () => {
+  await withPhoto();
+  await press('Carimbo', 'tab');
+  const corner = () => {
+    const [style] = both<ViewStyle>('art-stamp');
+    const size = style.width as number;
+    const side = size === 0 ? 1 : size;
+    return { x: (style.left as number) / side, y: (style.top as number) / side };
+  };
+  const story = corner();
+  await press('Mudar de lugar', 'link');
+  const moved = corner();
+  expect(moved).not.toEqual(story);
+
+  await press('Feed 1:1', 'tab');
+  const [feed] = stampSpots('feed');
+  expect(corner()).toEqual({ x: (feed.x - 70) / 140, y: (feed.y - 70) / 140 });
+
+  await press('Stories 9:16', 'tab');
+  expect(corner()).toEqual(moved);
+});
+
 describe('gestures', () => {
   const stage = () => screen.getByTestId('photo-stage');
   const fire = (name: string, nativeEvent: object) => act(async () => fireEvent(stage(), name, { nativeEvent }));
@@ -120,6 +234,43 @@ describe('gestures', () => {
     await drag({ x: 180, y: 100 }, 0, 30);
 
     expect(photoAt().map((at) => at.top)).toEqual([-10, -10]);
+  });
+
+  it('holds the finger against the scroll of the screen, and lets go if the system takes it', async () => {
+    await withPhoto();
+    const scrolls = () => screen.container.queryAll((node) => node.props.scrollEnabled !== undefined)[0].props.scrollEnabled;
+    let held: unknown;
+
+    await act(async () => {
+      held = stage().props.onResponderGrant({ nativeEvent: { locationX: 10, locationY: 10 } });
+    });
+    // True on Android keeps the screen under the art from scrolling.
+    expect(held).toBe(true);
+    expect([stage().props.onStartShouldSetResponder(), stage().props.onMoveShouldSetResponder()]).toEqual([true, true]);
+    expect(stage().props.onResponderTerminationRequest()).toBe(false);
+    expect(scrolls()).toBe(false);
+
+    await fire('responderTerminate', { touches: [] });
+    expect(scrolls()).toBe(true);
+  });
+
+  it('SHARE-33: the stamp follows every step of the finger, however fast they come', async () => {
+    await withPhoto();
+    await press('Carimbo', 'tab');
+    const left = () => Math.round((both<ViewStyle>('art-stamp')[0].left as number) / ((both<ViewStyle>('art-stamp')[0].width as number) / 164));
+    const [start] = stampSpots('story');
+    const u = unit();
+    await fire('responderGrant', { locationX: start.x * u, locationY: start.y * u });
+    await fire('responderMove', { touches: [finger(100, 100)] });
+    const move = stage().props.onResponderMove;
+
+    // Two events before the screen is drawn again.
+    await act(async () => {
+      move({ nativeEvent: { touches: [finger(100 - 20 * u, 100)] } });
+      move({ nativeEvent: { touches: [finger(100 - 40 * u, 100)] } });
+    });
+
+    expect(left()).toBe(start.x - 82 - 40);
   });
 
   it('SHARE-31: zooms with two fingers', async () => {

@@ -21,7 +21,7 @@ export function PerformanceArt({ data, format, unit: u, name }: ArtProps) {
   const titleSize = story
     ? watch
       ? fit([38, 26])
-      : fit([44, 34])
+      : fit([44, 30])
     : watch
       ? fit([24, 18])
       : fit([30, 22]);

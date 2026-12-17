@@ -109,7 +109,10 @@ export function AchievementArt({ data, format, unit: u, name, phrase }: ArtProps
       : 36
     : watch
       ? fit([23, 19])
-      : 30;
+      : // The long activity names of a free workout wrap too.
+        activities
+        ? byNameLength(activities, [30, 24])
+        : 30;
   const ringSize = story
     ? watch
       ? 112

@@ -80,14 +80,18 @@ export function longShareDate(date: string): string {
 const HEADLINE_MAX = 40;
 /** What the art lists of a name, of the muscle groups or of the activities: the rest is counted. */
 const MAX_ITEMS = 3;
-const SEPARATORS = /\s*(?:[,;/|+·]| - | e | & )\s*/i;
+// A comma, a plus or a slash before a digit is part of a number, and "A/B" is one name.
+const SEPARATORS = /\s*(?:[;|·]|[,+](?!\d)|\/(?!\d)(?=[^\s/]{2})| - | e | & )\s*/i;
 
 /**
  * The training name as the art shows it, so it stays large and clean (SHARE-18): whole up to 40 characters, then its
  * first items and how many are left, or cut at a word when the name is not a list.
  */
 export function headline(name: string): string {
-  const text = name.trim();
+  const whole = name.trim();
+  if (whole.length <= HEADLINE_MAX) return whole;
+  // What is in parentheses is detail: without it the name may already fit.
+  const text = whole.replace(/\s*\([^)]*\)?/g, '').trim() || whole;
   if (text.length <= HEADLINE_MAX) return text;
 
   const items = text.split(SEPARATORS).filter(Boolean);
@@ -101,9 +105,15 @@ export function headline(name: string): string {
   return `${(space > 0 ? cut.slice(0, space) : cut).replace(/[\s,;:.+-]+$/, '')}…`;
 }
 
-/** Two sizes are enough: the name the art shows never passes 40 characters. */
+const WIDE = /[A-ZÀ-ÖØ-Þmw]/;
+
+/**
+ * Two sizes are enough, since the name the art shows never passes 40 characters. What counts is the room it takes:
+ * a capital, an "m" or a "w" is about half as wide again.
+ */
 export function byNameLength(name: string, [short, long]: readonly [number, number]): number {
-  return name.length <= 24 ? short : long;
+  const room = [...name].reduce((sum, char) => sum + (WIDE.test(char) ? 1.4 : 1), 0);
+  return room <= 24 ? short : long;
 }
 
 export function firstName(name: string | null): string | null {
@@ -149,12 +159,16 @@ export function watchStats({ minutes, calories, zone }: WatchData): Stat[] {
   ].filter((stat): stat is Stat => stat !== null);
 }
 
+/** The first three of a list and how many are left (SHARE-27). Null when it is empty. */
+export function mainItems(list: string[]): string | null {
+  if (list.length === 0) return null;
+  const rest = list.length - MAX_ITEMS;
+  return `${list.slice(0, MAX_ITEMS).join(' · ')}${rest > 0 ? ` +${rest}` : ''}`;
+}
+
 /** "Peito · Tríceps · Ombros +2", or the activities of a free workout. Null when there is nothing to say. */
 export function subtitle(data: ShareData): string | null {
-  const tags = data.activities ?? data.muscleGroups;
-  if (tags.length === 0) return null;
-  const rest = tags.length - MAX_ITEMS;
-  return `${tags.slice(0, MAX_ITEMS).join(' · ')}${rest > 0 ? ` +${rest}` : ''}`;
+  return mainItems(data.activities ?? data.muscleGroups);
 }
 
 /** The pill of Conquista: a load that went up is the thing worth showing off, then the week. */

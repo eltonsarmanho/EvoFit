@@ -2,7 +2,7 @@ import { Asset, requestPermissionsAsync } from 'expo-media-library';
 import { isAvailableAsync, shareAsync } from 'expo-sharing';
 import type { ComponentRef, RefObject } from 'react';
 import { PixelRatio, Platform, type View } from 'react-native';
-import { captureRef } from 'react-native-view-shot';
+import { captureRef, releaseCapture } from 'react-native-view-shot';
 
 import { CANVAS_HEIGHT, CANVAS_WIDTH, type ShareFormat } from '@/features/share/domain/share-data';
 
@@ -20,10 +20,23 @@ export function exportWidth(): number {
   return EXPORT_WIDTH / PixelRatio.get();
 }
 
+// The pictures left in the cache of the app. With a photo, each one has the student in it.
+const captured = new Set<string>();
+
+function release(uri: string): void {
+  captured.delete(uri);
+  releaseCapture(uri);
+}
+
+/** Removes every picture still in the cache (SHARE-39). */
+export function releaseArt(): void {
+  for (const uri of captured) release(uri);
+}
+
 async function capture(view: RefObject<ArtView | null>, format: ShareFormat): Promise<string> {
   // Android takes the size in pixels, iOS takes points and multiplies them by the screen density.
   const density = Platform.OS === 'ios' ? PixelRatio.get() : 1;
-  return captureRef(view, {
+  const uri = await captureRef(view, {
     format: 'png',
     quality: 1,
     result: 'tmpfile',
@@ -32,6 +45,8 @@ async function capture(view: RefObject<ArtView | null>, format: ShareFormat): Pr
     width: EXPORT_WIDTH / density,
     height: (EXPORT_WIDTH * CANVAS_HEIGHT[format]) / CANVAS_WIDTH / density,
   });
+  captured.add(uri);
+  return uri;
 }
 
 /** Opens the share sheet of the device. It does not tell whether the student sent it or gave up. */
@@ -51,7 +66,10 @@ export async function saveArt(view: RefObject<ArtView | null>, format: ShareForm
   try {
     const permission = await requestPermissionsAsync(true);
     if (!permission.granted) return 'denied';
-    await Asset.create(await capture(view, format));
+    const uri = await capture(view, format);
+    await Asset.create(uri);
+    // The gallery has its own copy. A shared one stays: the other app may still be reading it.
+    release(uri);
     return 'done';
   } catch {
     return 'failed';

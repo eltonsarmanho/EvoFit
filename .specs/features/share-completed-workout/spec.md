@@ -39,7 +39,7 @@ O aluno conclui um treino e não tem como mostrá-lo. O app já guarda o que foi
 | Cargas que subiram | Quantidade de exercícios cuja maior carga passou a da sessão anterior do ciclo. Zero não aparece | O servidor já informa a carga anterior à data do treino, também no histórico | y |
 | Treinos na semana | Posição do treino na semana de domingo a sábado, contando os concluídos até a data dele | Mesma semana da Início | y |
 | Grupos musculares | Os 3 com mais exercícios no treino e depois "+N". No empate vale a ordem do treino | Pedido do responsável, para não poluir a arte | y |
-| Nome de treino longo | Até 40 caracteres aparece inteiro. Acima, os primeiros itens (até 3) e "+N", ou corte numa palavra com "…" quando não é uma lista | Pedido do responsável: só o principal, em letras grandes | y |
+| Nome de treino longo | Até 40 caracteres aparece inteiro. Acima, sai o que está entre parênteses e, se ainda passar, ficam os primeiros itens (até 3) e "+N", ou um corte numa palavra com "…" quando não é uma lista. Vírgula antes de número e "A/B" não dividem o nome | Pedido do responsável: só o principal, em letras grandes | y |
 | Foto do aluno | Opção "Minha foto" ao lado de "Arte EvoFit", que continua sendo a inicial | Aprovado no protótipo | y |
 | Estilos sobre a foto | Rodapé (padrão), Carimbo, Capa e Moldura | Aprovado no protótipo | y |
 | Privacidade da foto | Fica só no aparelho, sem envio nem cópia guardada pelo app. A imagem gerada é desenhada de novo e não leva a localização da foto | A foto é dado pessoal | y |
@@ -126,7 +126,7 @@ O aluno conclui um treino e não tem como mostrá-lo. O app já guarda o que foi
 5. The system SHALL oferecer "Aproximar" e "Afastar" e, para o leitor de tela, as ações de mover a foto.  <!-- SHARE-32 -->
 6. WHERE o estilo é "Carimbo" the system SHALL deixar arrastar o carimbo sem sair da arte nem das faixas do Stories, e oferecer "Mudar de lugar", "Trocar carimbo" e a cor "Branco", "Azul" ou "Ciano".  <!-- SHARE-33 -->
 7. WHERE o estilo é "Capa" ou "Moldura" the system SHALL oferecer "Trocar frase", e na "Moldura" as cores "Azul", "Escura" e "Clara".  <!-- SHARE-34 -->
-8. The system SHALL mostrar em todo estilo a logomarca e a data, e do treino só os dados que a arte já pode mostrar: no "Rodapé" e na "Capa" nome do treino, exercícios, séries e relógio, na "Moldura" os mesmos com a frase, no "Carimbo" exercícios e calorias ou séries.  <!-- SHARE-35 -->
+8. The system SHALL mostrar em todo estilo a logomarca e a data, e do treino só os dados que a arte já pode mostrar: no "Rodapé" e na "Capa" nome do treino, exercícios, séries e relógio (sem relógio, também as cargas que subiram ou o treino da semana), na "Moldura" os mesmos com a frase, no "Carimbo" exercícios e calorias ou séries.  <!-- SHARE-35 -->
 9. WHEN o aluno toca em "Compartilhar" ou "Salvar imagem" com a foto THEN the system SHALL gerar o PNG nos mesmos tamanhos da arte.  <!-- SHARE-36 -->
 10. IF o acesso à câmera é negado THEN the system SHALL explicar como liberar, oferecer "Abrir ajustes" e manter a galeria.  <!-- SHARE-37 -->
 11. IF o aluno desiste de escolher THEN the system SHALL manter o que havia, e IF a foto não abre THEN dizer "Não foi possível abrir a foto. Tente de novo.".  <!-- SHARE-38 -->
@@ -176,20 +176,20 @@ O aluno conclui um treino e não tem como mostrá-lo. O app já guarda o que foi
 | SHARE-24 | P1: Dados do relógio | Execute | Implemented |
 | SHARE-25 | P1: Dados do relógio | Execute | Implemented |
 | SHARE-26 | P1: Dados do relógio | Execute | Implemented |
-| SHARE-27 | Edge cases | Tasks | Pending |
-| SHARE-28 | P1: Minha foto | Tasks | Pending |
-| SHARE-29 | P1: Minha foto | Tasks | Pending |
-| SHARE-30 | P1: Minha foto | Tasks | Pending |
-| SHARE-31 | P1: Minha foto | Tasks | Pending |
-| SHARE-32 | P1: Minha foto | Tasks | Pending |
-| SHARE-33 | P1: Minha foto | Tasks | Pending |
-| SHARE-34 | P1: Minha foto | Tasks | Pending |
-| SHARE-35 | P1: Minha foto | Tasks | Pending |
-| SHARE-36 | P1: Minha foto | Tasks | Pending |
-| SHARE-37 | P1: Minha foto | Tasks | Pending |
-| SHARE-38 | P1: Minha foto | Tasks | Pending |
-| SHARE-39 | P1: Minha foto | Tasks | Pending |
-| SHARE-40 | P1: Minha foto | Tasks | Pending |
+| SHARE-27 | Edge cases | Execute | Implemented |
+| SHARE-28 | P1: Minha foto | Execute | Implemented |
+| SHARE-29 | P1: Minha foto | Execute | Implemented |
+| SHARE-30 | P1: Minha foto | Execute | Implemented |
+| SHARE-31 | P1: Minha foto | Execute | Implemented |
+| SHARE-32 | P1: Minha foto | Execute | Implemented |
+| SHARE-33 | P1: Minha foto | Execute | Implemented |
+| SHARE-34 | P1: Minha foto | Execute | Implemented |
+| SHARE-35 | P1: Minha foto | Execute | Implemented |
+| SHARE-36 | P1: Minha foto | Execute | Implemented |
+| SHARE-37 | P1: Minha foto | Execute | Implemented |
+| SHARE-38 | P1: Minha foto | Execute | Implemented |
+| SHARE-39 | P1: Minha foto | Execute | Implemented |
+| SHARE-40 | P1: Minha foto | Execute | Implemented |
 
 **Coverage:** 40 total, todos em tarefas (`tasks.md`).
 

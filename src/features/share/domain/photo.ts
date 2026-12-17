@@ -6,6 +6,7 @@ import {
   heroStat,
   highlight,
   longShareDate,
+  mainItems,
   stats,
   watchStats,
   type ShareData,
@@ -37,7 +38,7 @@ export type Box = { left: number; top: number; width: number; height: number };
 /** Where the photo goes, in canvas units: the whole art, except inside the Moldura. */
 export function photoBox(style: PhotoStyle, format: ShareFormat): Box {
   if (style !== 'frame') return { left: 0, top: 0, width: CANVAS_WIDTH, height: CANVAS_HEIGHT[format] };
-  return format === 'story' ? { left: 20, top: 96, width: 320, height: 356 } : { left: 14, top: 14, width: 332, height: 208 };
+  return format === 'story' ? { left: 20, top: 96, width: 320, height: 330 } : { left: 14, top: 14, width: 332, height: 208 };
 }
 
 const clamp = (value: number, min: number, max: number) => Math.min(max, Math.max(min, value));
@@ -134,7 +135,7 @@ export function photoLines(data: ShareData): { done: string | null; watch: strin
   const join = (list: Stat[]) => list.map(words).join(' · ') || null;
   const top = highlight(data);
   return {
-    done: data.activities ? data.activities.slice(0, 3).join(' · ') + (data.activities.length > 3 ? ` +${data.activities.length - 3}` : '') : join(counts(data)),
+    done: data.activities ? mainItems(data.activities) : join(counts(data)),
     watch: join(measured(data)),
     extra: data.watch || !top ? null : words(top),
   };

@@ -1,4 +1,4 @@
-import { useRef, useState, type ReactNode } from 'react';
+import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { Linking, Pressable, ScrollView, StyleSheet, Switch, Text, View, useWindowDimensions } from 'react-native';
 
 import { Button } from '@/components/ui/button';
@@ -21,7 +21,7 @@ import {
   type ShareFormat,
   type ShareModel,
 } from '@/features/share/domain/share-data';
-import { exportWidth, saveArt, shareArt, type ArtView, type ExportResult } from '@/features/share/export';
+import { exportWidth, releaseArt, saveArt, shareArt, type ArtView, type ExportResult } from '@/features/share/export';
 import { useStudentPhoto } from '@/features/share/use-student-photo';
 import { largeText, minTouch } from '@/theme/tokens';
 import { useFontScale } from '@/theme/use-font-scale';
@@ -62,7 +62,8 @@ export function ShareComposer({
 }) {
   const { colors, spacing, radius } = useTheme();
   const window = useWindowDimensions();
-  const large = useFontScale() >= largeText;
+  const fontScale = useFontScale();
+  const large = fontScale >= largeText;
   // On a 320 point screen the three model names only fit with a narrower margin.
   const side = window.width < 340 ? spacing.sm : spacing.lg;
   const picture = useRef<ArtView>(null);
@@ -79,7 +80,7 @@ export function ShareComposer({
   const [showWatch, setShowWatch] = useState(true);
   const [turn, setTurn] = useState(0);
   const [running, setRunning] = useState<Action | null>(null);
-  const [result, setResult] = useState<{ action: Action; kind: ExportResult } | null>(null);
+  const [result, setResult] = useState<{ action: Action; kind: ExportResult; of: string } | null>(null);
 
   const student = useStudentPhoto(format);
   const phrase = phraseFor(data.date, turn);
@@ -94,18 +95,26 @@ export function ShareComposer({
   const byHeight = (window.height * 0.52 * CANVAS_WIDTH) / CANVAS_HEIGHT[format];
   const artWidth = Math.floor(Math.min(available, byHeight));
 
+  // Everything that changes the picture: a message about one picture does not stay under another.
+  const drawn = JSON.stringify([
+    tab,
+    showName,
+    showWatch,
+    turn,
+    format,
+    tab === 'art' ? model : [student.photo?.uri, student.style, student.framing, student.look],
+  ]);
+  const said = result?.of === drawn ? result : null;
+
+  // Each exported picture holds the photo: it goes with the photo and with the screen (SHARE-39).
+  useEffect(() => () => releaseArt(), [student.photo?.uri]);
+
   const run = async (action: Action) => {
     setRunning(action);
     setResult(null);
     const kind = await (action === 'share' ? shareArt : saveArt)(picture, format);
-    setResult({ action, kind });
+    setResult({ action, kind, of: drawn });
     setRunning(null);
-  };
-
-  // A message about one picture does not stay under another.
-  const open = (next: typeof tab) => {
-    setTab(next);
-    setResult(null);
   };
 
   const toggles = (
@@ -118,12 +127,12 @@ export function ShareComposer({
   const actions = !pictured ? null : (
     <View style={{ gap: spacing.xs }}>
       <StatusMessage
-        message={result ? messageOf(result.action, result.kind) : null}
-        tone={result?.kind === 'done' ? 'success' : 'danger'}
+        message={said ? messageOf(said.action, said.kind) : null}
+        tone={said?.kind === 'done' ? 'success' : 'danger'}
         variant="caption"
       />
-      {result?.kind === 'failed' ? <TextAction label="Tentar de novo" onPress={() => void run(result.action)} /> : null}
-      {result?.kind === 'denied' ? <TextAction label="Abrir ajustes" onPress={() => void Linking.openSettings()} /> : null}
+      {said?.kind === 'failed' ? <TextAction label="Tentar de novo" onPress={() => void run(said.action)} /> : null}
+      {said?.kind === 'denied' ? <TextAction label="Abrir ajustes" onPress={() => void Linking.openSettings()} /> : null}
       <Button
         label={running === 'share' ? 'Gerando imagem…' : 'Compartilhar'}
         onPress={() => void run('share')}
@@ -161,7 +170,7 @@ export function ShareComposer({
           scrollEnabled={!touching}
           contentContainerStyle={{ paddingHorizontal: side, paddingVertical: spacing.lg, gap: spacing.md }}>
           {header}
-          <SegmentedControl options={TABS} value={tab} onChange={open} />
+          <SegmentedControl options={TABS} value={tab} onChange={setTab} />
           {tab === 'art' ? (
             <>
               <View style={[styles.frame, { borderColor: colors.border, borderRadius: radius.md }]}>
@@ -177,11 +186,11 @@ export function ShareComposer({
               <View style={[styles.frame, { borderColor: colors.border, borderRadius: radius.md }]}>
                 <PhotoStage student={student} photo={photo} width={artWidth} onTouch={setTouching} {...shown} />
               </View>
-              <SegmentedControl options={PHOTO_STYLES} value={student.style} onChange={student.setStyle} />
+              <SegmentedControl options={PHOTO_STYLES} value={student.style} onChange={student.setStyle} grid={fontScale > 1.15} />
               <SegmentedControl options={FORMATS} value={format} onChange={setFormat} />
               <PhotoControls student={student} onPhrase={() => setTurn(turn + 1)} />
               {toggles}
-              <PhotoChange student={student} />
+              <PhotoChange student={student} busy={running !== null} />
             </>
           ) : (
             <PhotoEmpty student={student} />

@@ -1,7 +1,7 @@
 /* global jest */
 // The native modules of the sharing (jest setupFile): the picture, the share sheet, the gallery, the camera and the
 // cached copy of the photo.
-jest.mock('react-native-view-shot', () => ({ captureRef: jest.fn(async () => 'file:///cache/art.png') }));
+jest.mock('react-native-view-shot', () => ({ captureRef: jest.fn(async () => 'file:///cache/art.png'), releaseCapture: jest.fn() }));
 jest.mock('expo-sharing', () => ({ isAvailableAsync: jest.fn(async () => true), shareAsync: jest.fn(async () => undefined) }));
 jest.mock('expo-media-library', () => ({
   requestPermissionsAsync: jest.fn(async () => ({ granted: true })),

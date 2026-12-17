@@ -51,6 +51,7 @@ type PartProps = {
   name: string | null;
   phrase: string;
   look: PhotoLook;
+  onPhotoError?: () => void;
 };
 
 type PhotoArtProps = Omit<PartProps, 'unit' | 'name'> & {
@@ -60,6 +61,8 @@ type PhotoArtProps = Omit<PartProps, 'unit' | 'name'> & {
   showWatch: boolean;
   /** The native view the export takes the picture from. */
   ref?: Ref<ArtView>;
+  /** The picture could not be drawn (SHARE-38). */
+  onPhotoError?: () => void;
   /** What the screen reader can do on the preview: move and zoom the photo (SHARE-32). */
   actions?: Pick<ViewProps, 'accessibilityActions' | 'onAccessibilityAction'>;
 };
@@ -87,11 +90,14 @@ export function PhotoArt({ data: all, style, width, showName, showWatch, ref, ac
   );
 }
 
-function PhotoLayer({ photo, framing, style, format, unit: u }: Pick<PartProps, 'photo' | 'framing' | 'format' | 'unit'> & { style: PhotoStyle }) {
+type LayerProps = Pick<PartProps, 'photo' | 'framing' | 'format' | 'unit' | 'onPhotoError'> & { style: PhotoStyle };
+
+function PhotoLayer({ photo, framing, style, format, unit: u, onPhotoError }: LayerProps) {
   const box = photoBox(style, format);
   const at = coverPhoto(photo, box, framing);
   return (
     <View
+      testID="art-photo-box"
       style={{
         position: 'absolute',
         overflow: 'hidden',
@@ -105,6 +111,7 @@ function PhotoLayer({ photo, framing, style, format, unit: u }: Pick<PartProps, 
         testID="art-photo"
         source={{ uri: photo.uri }}
         fadeDuration={0}
+        onError={onPhotoError}
         style={{ position: 'absolute', left: at.left * u, top: at.top * u, width: at.width * u, height: at.height * u }}
       />
     </View>
@@ -145,7 +152,7 @@ function FooterArt({ data, format, unit: u, name, ...rest }: PartProps) {
       <PhotoLayer {...rest} style="footer" format={format} unit={u} />
       <Scrim top={0} height={story ? 150 : 90} from={0.7} to={0} unit={u} />
       <Scrim top={H * (story ? 0.48 : 0.3)} height={H * (story ? 0.52 : 0.7)} from={0} to={0.95} unit={u} />
-      <View style={{ position: 'absolute', left: 24 * u, top: (story ? 62 : 18) * u }}>
+      <View testID="art-top" style={[styles.block, { left: 24 * u, top: (story ? 62 : 18) * u }]}>
         <ArtLogo on="dark" width={(story ? 118 : 100) * u} />
       </View>
       <View testID="art-bottom" style={[styles.block, { left: 24 * u, right: 24 * u, bottom: (story ? 72 : 14) * u, gap: (story ? 6 : 3) * u }]}>
@@ -206,7 +213,7 @@ function CoverArt({ data, format, unit: u, name, phrase, ...rest }: PartProps) {
       <PhotoLayer {...rest} style="cover" format={format} unit={u} />
       <Scrim top={0} height={story ? 210 : 130} from={0.85} to={0} unit={u} />
       <Scrim top={H * (story ? 0.45 : 0.3)} height={H * (story ? 0.55 : 0.7)} from={0} to={0.92} unit={u} />
-      <View style={[styles.block, styles.center, { left: 24 * u, right: 24 * u, top: (story ? 62 : 14) * u, gap: 6 * u }]}>
+      <View testID="art-top" style={[styles.block, styles.center, { left: 24 * u, right: 24 * u, top: (story ? 62 : 14) * u, gap: 6 * u }]}>
         <ArtLogo on="dark" width={masthead * u} />
         <View style={[styles.row, styles.between, styles.stretch, { borderTopWidth: u, borderColor: soft, paddingTop: 4 * u }]}>
           <ArtText style={[type(10, u, fonts.textSemibold, white), { letterSpacing: 1.5 * u }]}>{`EDIÇÃO DE ${weekdayName(data.date)}`}</ArtText>
@@ -248,13 +255,13 @@ function FrameArt({ data, format, unit: u, name, phrase, look, ...rest }: PartPr
     <View testID="art-ground" style={[StyleSheet.absoluteFill, { backgroundColor: ground }]}>
       <PhotoLayer {...rest} style="frame" format={format} unit={u} />
       {story ? (
-        <View style={[styles.row, styles.between, styles.block, { left: box.left * u, right: box.left * u, top: 60 * u }]}>
+        <View testID="art-top" style={[styles.row, styles.between, styles.block, { left: box.left * u, right: box.left * u, top: 60 * u }]}>
           {brand(104)}
           <ArtText style={[type(11, u, fonts.textSemibold, muted), { letterSpacing: 1.5 * u }]}>{shortShareDate(data.date)}</ArtText>
         </View>
       ) : null}
       <View style={[styles.block, { left: box.left * u, right: box.left * u, top: (box.top + box.height + 8) * u }]}>
-        <ArtText style={type(story ? 22 : 16, u, fonts.display, ink, 1.15)}>{phrase}</ArtText>
+        <ArtText style={type(story ? 20 : 16, u, fonts.display, ink, 1.15)}>{phrase}</ArtText>
         <ArtText style={small}>{story ? data.trainingName : `${data.trainingName} · ${shortShareDate(data.date)}`}</ArtText>
         {lines.done ? <ArtText style={small}>{lines.done}</ArtText> : null}
         {lines.watch ? <ArtText style={small}>{lines.watch}</ArtText> : null}
