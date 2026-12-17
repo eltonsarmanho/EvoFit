@@ -238,7 +238,7 @@ describe('SCHD-12, SCHD-13: scheduling', () => {
 
     expect(schedule).toHaveBeenCalledTimes(1);
     expect(schedule).toHaveBeenCalledWith({ training_date: FUTURE, template_id: 6, cycle_id: 3 });
-    expect(await screen.findByRole('button', { name: 'Abrir treino' })).toBeTruthy();
+    expect(await screen.findByRole('button', { name: 'Iniciar treino' })).toBeTruthy();
     expect(screen.getByText('Treino agendado.')).toBeTruthy();
     expect(screen.queryByText('Agendar treino')).toBeNull();
     expect(getDay.mock.calls.length).toBeGreaterThanOrEqual(2); // SCHD-13: the day was read again
@@ -348,11 +348,11 @@ describe('SCHD-17: days that are not offered', () => {
 });
 
 describe('SCHD-18: a day that has the training', () => {
-  it('offers no choice and keeps "Abrir treino"', async () => {
+  it('offers no choice and keeps "Iniciar treino"', async () => {
     getDay.mockResolvedValue({ ...workout, date: FUTURE });
     await open(FUTURE);
 
-    expect(await screen.findByRole('button', { name: 'Abrir treino' })).toBeTruthy();
+    expect(await screen.findByRole('button', { name: 'Iniciar treino' })).toBeTruthy();
     expect(screen.queryByText('Agendar treino')).toBeNull();
     expect(screen.queryByRole('radio')).toBeNull();
   });

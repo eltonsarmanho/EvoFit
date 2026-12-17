@@ -78,11 +78,11 @@ describe('DIARY-15..18: workout and loads', () => {
   });
 });
 
-describe('DIARY-23: "Abrir treino"', () => {
+describe('DIARY-23: "Iniciar treino"', () => {
   it('navigates with the date, also for a past date', async () => {
     const onOpen = jest.fn();
     await show(ready(), '2026-01-05', onOpen);
-    await fireEvent.press(screen.getByRole('button', { name: 'Abrir treino' }));
+    await fireEvent.press(screen.getByRole('button', { name: 'Iniciar treino' }));
 
     expect(onOpen).toHaveBeenCalledWith('2026-01-05');
   });
@@ -97,7 +97,7 @@ describe('DIARY-20, DIARY-21: no workout', () => {
     });
 
     expect(screen.getByText('Nenhum treino agendado para este dia.')).toBeTruthy();
-    expect(screen.queryByRole('button', { name: 'Abrir treino' })).toBeNull();
+    expect(screen.queryByRole('button', { name: 'Iniciar treino' })).toBeNull();
     expect(screen.getByText('FC média 132 bpm · máxima 171 bpm')).toBeTruthy();
   });
 
@@ -137,7 +137,7 @@ describe('DIARY-25: day failure', () => {
     await show({ status: 'error', heartRate: null, refetch });
 
     expect(screen.getByText('Não foi possível carregar o dia. Tente de novo.')).toBeTruthy();
-    expect(screen.queryByRole('button', { name: 'Abrir treino' })).toBeNull();
+    expect(screen.queryByRole('button', { name: 'Iniciar treino' })).toBeNull();
     await fireEvent.press(screen.getByRole('button', { name: 'Tentar de novo' }));
     expect(refetch).toHaveBeenCalledTimes(1);
   });
@@ -161,15 +161,15 @@ describe('DIARY-36: stored copy', () => {
 describe('DUNS-02..05: remove action', () => {
   const colors = palette.light;
 
-  it('removable: the destructive button comes after "Abrir treino" and calls onRemove', async () => {
+  it('removable: the destructive button comes after "Iniciar treino" and calls onRemove', async () => {
     const removal = removalOf();
     await show(ready(), '2026-12-02', jest.fn(), removal);
 
     const labels = screen.getAllByRole('button').map((node) => node.props.accessibilityLabel);
-    expect(labels.indexOf('Remover agendamento')).toBe(labels.indexOf('Abrir treino') + 1);
+    expect(labels.indexOf('Remover agendamento')).toBe(labels.indexOf('Iniciar treino') + 1);
     const button = screen.getByRole('button', { name: 'Remover agendamento' });
     expect(StyleSheet.flatten(button.props.style).borderColor).toBe(colors.danger);
-    expect(StyleSheet.flatten(screen.getByRole('button', { name: 'Abrir treino' }).props.style).backgroundColor).toBe(colors.primary);
+    expect(StyleSheet.flatten(screen.getByRole('button', { name: 'Iniciar treino' }).props.style).backgroundColor).toBe(colors.primary);
     await fireEvent.press(button);
     expect(removal.onRemove).toHaveBeenCalledTimes(1);
   });

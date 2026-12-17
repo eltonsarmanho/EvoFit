@@ -48,7 +48,7 @@ const REMOVAL_NOTICES: Partial<Record<DayRemoval['state'], string>> = {
 
 const FREE_CONCLUDED = 'Este treino já foi registrado. Não pode ser desagendado.';
 
-/** The day of the diary: workout with registered loads, heart-rate block and "Abrir treino" (DIARY-15..25). */
+/** The day of the diary: workout with registered loads, heart-rate block and "Iniciar treino" (DIARY-15..25). */
 export function DayDetail({ date, detail, onOpenTraining, removal, scheduling, share }: DayDetailProps) {
   const { colors, spacing, typography } = useTheme();
   const header = (
@@ -119,7 +119,7 @@ export function DayDetail({ date, detail, onOpenTraining, removal, scheduling, s
         day={detail.heartRate}
         trained={Boolean(detail.free?.record) || detail.rows.some((row) => row.load.kind === 'registered' || row.load.kind === 'pending')}
       />
-      <Button label="Abrir treino" onPress={() => onOpenTraining(date)} />
+      <Button label="Iniciar treino" onPress={() => onOpenTraining(date)} />
       {share?.state === 'done' ? <Button label="Compartilhar treino" variant="secondary" onPress={share.onShare} /> : null}
       {share?.state === 'partial' ? (
         <Text style={[typography.body, { color: colors.textMuted }]}>Conclua todos os exercícios para compartilhar.</Text>

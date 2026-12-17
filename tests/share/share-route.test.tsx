@@ -406,10 +406,10 @@ describe('the entry in the day of the Diário', () => {
   const openDay = () => renderRoutes(`/diario/${DATE}`, { session: studentUser });
   const labels = () => screen.getAllByRole('button').map((button) => button.props.accessibilityLabel);
 
-  it('SHARE-01: offers it below "Abrir treino" and opens the preview of that date', async () => {
+  it('SHARE-01: offers it below "Iniciar treino" and opens the preview of that date', async () => {
     await openDay();
     await screen.findByRole('button', { name: 'Compartilhar treino' });
-    expect(labels().indexOf('Compartilhar treino')).toBeGreaterThan(labels().indexOf('Abrir treino'));
+    expect(labels().indexOf('Compartilhar treino')).toBeGreaterThan(labels().indexOf('Iniciar treino'));
 
     await act(async () => fireEvent.press(screen.getByRole('button', { name: 'Compartilhar treino' })));
 
@@ -451,7 +451,7 @@ describe('the entry in the day of the Diário', () => {
     getMonth.mockResolvedValue({ days: [] });
     await openDay();
 
-    await screen.findByRole('button', { name: 'Abrir treino' });
+    await screen.findByRole('button', { name: 'Iniciar treino' });
     expect(screen.queryByText(/compartilhar/i)).toBeNull();
   });
 
@@ -460,7 +460,7 @@ describe('the entry in the day of the Diário', () => {
     getMonth.mockResolvedValue({ days: [] });
     await openDay();
 
-    await screen.findByRole('button', { name: 'Abrir treino' });
+    await screen.findByRole('button', { name: 'Iniciar treino' });
     expect(screen.queryByText(/compartilhar/i)).toBeNull();
   });
 });
