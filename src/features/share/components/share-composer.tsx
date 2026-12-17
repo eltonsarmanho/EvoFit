@@ -5,7 +5,11 @@ import { Button } from '@/components/ui/button';
 import { SegmentedControl } from '@/components/ui/segmented-control';
 import { StatusMessage } from '@/components/ui/status-message';
 import { TextAction } from '@/components/ui/text-action';
+import { PhotoArt } from '@/features/share/components/art/photo/photo-art';
 import { ShareArt } from '@/features/share/components/art/share-art';
+import { PhotoChange, PhotoControls, PhotoEmpty } from '@/features/share/components/photo-panel';
+import { PhotoStage } from '@/features/share/components/photo-stage';
+import { PHOTO_STYLES } from '@/features/share/domain/photo';
 import {
   CANVAS_HEIGHT,
   CANVAS_WIDTH,
@@ -18,11 +22,17 @@ import {
   type ShareModel,
 } from '@/features/share/domain/share-data';
 import { exportWidth, saveArt, shareArt, type ArtView, type ExportResult } from '@/features/share/export';
+import { useStudentPhoto } from '@/features/share/use-student-photo';
 import { largeText, minTouch } from '@/theme/tokens';
 import { useFontScale } from '@/theme/use-font-scale';
 import { useTheme } from '@/theme/use-theme';
 
 type Action = 'share' | 'save';
+
+const TABS = [
+  { id: 'art', label: 'Arte EvoFit' },
+  { id: 'photo', label: 'Minha foto' },
+] as const;
 
 const NAME_LABEL = 'Mostrar meu nome';
 const WATCH_LABEL = 'Mostrar dados do relógio';
@@ -38,7 +48,7 @@ function messageOf(action: Action, result: ExportResult): string | null {
   return action === 'save' ? 'Não foi possível salvar a imagem.' : 'Não foi possível gerar a imagem.';
 }
 
-/** Preview, model, format, name, watch and the two actions, over a hidden full-size copy for the export. */
+/** The EvoFit art or the photo of the student: preview, choices and the two actions, over a hidden full-size copy. */
 export function ShareComposer({
   data,
   header,
@@ -57,6 +67,8 @@ export function ShareComposer({
   const side = window.width < 340 ? spacing.sm : spacing.lg;
   const picture = useRef<ArtView>(null);
 
+  const [tab, setTab] = useState<(typeof TABS)[number]['id']>('art');
+  const [touching, setTouching] = useState(false);
   const [model, setModel] = useState<ShareModel>('achievement');
   const [format, setFormat] = useState<ShareFormat>('story');
   const [showName, setShowName] = useState(initialShowName);
@@ -69,7 +81,13 @@ export function ShareComposer({
   const [running, setRunning] = useState<Action | null>(null);
   const [result, setResult] = useState<{ action: Action; kind: ExportResult } | null>(null);
 
-  const art = { data, model, format, showName, showWatch, phrase: phraseFor(data.date, turn) };
+  const student = useStudentPhoto(format);
+  const phrase = phraseFor(data.date, turn);
+  const art = { data, model, format, showName, showWatch, phrase };
+  // The photo art exists only with a photo: without one there is nothing to send or save.
+  const photo = tab === 'photo' ? student.photo : null;
+  const pictured = tab === 'art' || photo !== null;
+  const shown = { data, format, showName, showWatch, phrase };
 
   // The whole picture fits on the screen: a story is limited by the height, a square by the width.
   const available = Math.min(window.width - spacing.lg * 2, 420);
@@ -84,7 +102,20 @@ export function ShareComposer({
     setRunning(null);
   };
 
-  const actions = (
+  // A message about one picture does not stay under another.
+  const open = (next: typeof tab) => {
+    setTab(next);
+    setResult(null);
+  };
+
+  const toggles = (
+    <>
+      {firstName(data.studentName) ? <ToggleRow label={NAME_LABEL} value={showName} onChange={toggleName} /> : null}
+      {data.watch ? <ToggleRow label={WATCH_LABEL} value={showWatch} onChange={setShowWatch} /> : null}
+    </>
+  );
+
+  const actions = !pictured ? null : (
     <View style={{ gap: spacing.xs }}>
       <StatusMessage
         message={result ? messageOf(result.action, result.kind) : null}
@@ -111,22 +142,53 @@ export function ShareComposer({
         accessibilityElementsHidden
         importantForAccessibility="no-hide-descendants"
         style={styles.offstage}>
-        <ShareArt ref={picture} width={exportWidth()} {...art} />
+        {photo ? (
+          <PhotoArt
+            ref={picture}
+            width={exportWidth()}
+            photo={photo}
+            framing={student.framing}
+            style={student.style}
+            look={student.look}
+            {...shown}
+          />
+        ) : tab === 'art' ? (
+          <ShareArt ref={picture} width={exportWidth()} {...art} />
+        ) : null}
       </View>
       <View style={[styles.fill, { backgroundColor: colors.background }]}>
-        <ScrollView contentContainerStyle={{ paddingHorizontal: side, paddingVertical: spacing.lg, gap: spacing.md }}>
+        <ScrollView
+          scrollEnabled={!touching}
+          contentContainerStyle={{ paddingHorizontal: side, paddingVertical: spacing.lg, gap: spacing.md }}>
           {header}
-          <View style={[styles.frame, { borderColor: colors.border, borderRadius: radius.md }]}>
-            <ShareArt width={artWidth} {...art} />
-          </View>
-          <SegmentedControl options={MODELS} value={model} onChange={setModel} />
-          <SegmentedControl options={FORMATS} value={format} onChange={setFormat} />
-          {model === 'achievement' ? <TextAction label="Trocar frase" onPress={() => setTurn(turn + 1)} /> : null}
-          {firstName(data.studentName) ? <ToggleRow label={NAME_LABEL} value={showName} onChange={toggleName} /> : null}
-          {data.watch ? <ToggleRow label={WATCH_LABEL} value={showWatch} onChange={setShowWatch} /> : null}
+          <SegmentedControl options={TABS} value={tab} onChange={open} />
+          {tab === 'art' ? (
+            <>
+              <View style={[styles.frame, { borderColor: colors.border, borderRadius: radius.md }]}>
+                <ShareArt width={artWidth} {...art} />
+              </View>
+              <SegmentedControl options={MODELS} value={model} onChange={setModel} />
+              <SegmentedControl options={FORMATS} value={format} onChange={setFormat} />
+              {model === 'achievement' ? <TextAction label="Trocar frase" onPress={() => setTurn(turn + 1)} /> : null}
+              {toggles}
+            </>
+          ) : photo ? (
+            <>
+              <View style={[styles.frame, { borderColor: colors.border, borderRadius: radius.md }]}>
+                <PhotoStage student={student} photo={photo} width={artWidth} onTouch={setTouching} {...shown} />
+              </View>
+              <SegmentedControl options={PHOTO_STYLES} value={student.style} onChange={student.setStyle} />
+              <SegmentedControl options={FORMATS} value={format} onChange={setFormat} />
+              <PhotoControls student={student} onPhrase={() => setTurn(turn + 1)} />
+              {toggles}
+              <PhotoChange student={student} />
+            </>
+          ) : (
+            <PhotoEmpty student={student} />
+          )}
           {large ? actions : null}
         </ScrollView>
-        {large ? null : (
+        {large || !pictured ? null : (
           <View style={{ paddingHorizontal: side, paddingTop: spacing.sm, borderTopWidth: StyleSheet.hairlineWidth, borderColor: colors.border }}>
             {actions}
           </View>

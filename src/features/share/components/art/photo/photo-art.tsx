@@ -1,5 +1,5 @@
 import type { Ref } from 'react';
-import { Image, StyleSheet, View, type TextStyle } from 'react-native';
+import { Image, StyleSheet, View, type TextStyle, type ViewProps } from 'react-native';
 import Svg, { Defs, LinearGradient, Rect, Stop } from 'react-native-svg';
 
 import { ArtLogo, ArtText, SpeedBars } from '@/features/share/components/art/parts';
@@ -60,10 +60,12 @@ type PhotoArtProps = Omit<PartProps, 'unit' | 'name'> & {
   showWatch: boolean;
   /** The native view the export takes the picture from. */
   ref?: Ref<ArtView>;
+  /** What the screen reader can do on the preview: move and zoom the photo (SHARE-32). */
+  actions?: Pick<ViewProps, 'accessibilityActions' | 'onAccessibilityAction'>;
 };
 
 /** The art over the photo of the student, `width` points wide. One element for the screen reader (SHARE-19). */
-export function PhotoArt({ data: all, style, width, showName, showWatch, ref, ...rest }: PhotoArtProps) {
+export function PhotoArt({ data: all, style, width, showName, showWatch, ref, actions, ...rest }: PhotoArtProps) {
   const data = { ...all, watch: showWatch ? all.watch : null };
   const unit = width / CANVAS_WIDTH;
   const name = showName ? firstName(data.studentName) : null;
@@ -78,6 +80,7 @@ export function PhotoArt({ data: all, style, width, showName, showWatch, ref, ..
       accessibilityRole="image"
       accessibilityLabel={describePhotoArt(data, { style, format, name, phrase, stamp: look.stamp })}
       collapsable={false}
+      {...actions}
       style={{ width, height: CANVAS_HEIGHT[format] * unit, overflow: 'hidden', backgroundColor: night }}>
       <Art data={{ ...data, trainingName: headline(data.trainingName) }} unit={unit} name={name} {...rest} />
     </View>

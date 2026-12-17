@@ -171,3 +171,23 @@ export function describePhotoArt(data: ShareData, { style, name, phrase, stamp }
   const label = PHOTO_STYLES.find((option) => option.id === style)!.label;
   return ['Sua foto com a arte do treino concluído da EvoFit', `estilo ${label}`, ...drawn, name].filter(Boolean).join(', ');
 }
+
+export type Touch = { pageX: number; pageY: number };
+
+const middle = (touches: Touch[]) => ({
+  x: touches.reduce((sum, touch) => sum + touch.pageX, 0) / touches.length,
+  y: touches.reduce((sum, touch) => sum + touch.pageY, 0) / touches.length,
+});
+const spread = ([a, b]: Touch[]) => Math.hypot(a.pageX - b.pageX, a.pageY - b.pageY);
+
+/**
+ * What the fingers did between two events: how far their middle went and, with two, how much they opened. A finger
+ * that arrives or leaves moves nothing, so the photo does not jump.
+ */
+export function gestureStep(before: Touch[], now: Touch[]): { dx: number; dy: number; scale: number } {
+  if (now.length === 0 || before.length !== now.length) return { dx: 0, dy: 0, scale: 1 };
+  const from = middle(before);
+  const to = middle(now);
+  const scale = now.length > 1 && spread(before) > 0 ? spread(now) / spread(before) : 1;
+  return { dx: to.x - from.x, dy: to.y - from.y, scale };
+}

@@ -274,8 +274,8 @@ T8 → T9 → T10 → T11 → T12 → T13
 
 **Done when**:
 
-- [ ] The flow works from the empty state to share and save
-- [ ] Gate check passes: build
+- [x] The flow works from the empty state to share and save
+- [x] Gate check passes: build
 
 **Tests**: component
 **Gate**: build
