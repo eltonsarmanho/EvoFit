@@ -77,6 +77,12 @@ describe('share art rules', () => {
     ['a list split by "/"', 'Costas/Bíceps/Abdômen/Lombar/Antebraço/Trapézio', 'Costas, Bíceps, Abdômen +3'],
     ['nested parentheses, left out', 'Pernas (quadríceps (vasto) e posterior) e panturrilha completa', 'Pernas e panturrilha completa'],
     ['a parenthesis never closed, left out', 'Membros inferiores (quadríceps, posterior e glúteos', 'Membros inferiores'],
+    ['"p/" as a word', 'Adaptação p/ iniciantes com ênfase em core', 'Adaptação p/ iniciantes com ênfase em…'],
+    ['"c/" as a word of an item', 'Peito e tríceps c/ drop set e bi-set final', 'Peito, tríceps c/ drop set +1'],
+    ['"P/" in capitals', 'TREINO DE FORÇA P/ MEMBROS INFERIORES E GLÚTEOS', 'TREINO DE FORÇA P/ MEMBROS INFERIORES +1'],
+    ['no "p/" left hanging at the cut', 'Fortalecimento de base para corrida c/ escada', 'Fortalecimento de base para corrida…'],
+    ['no slash left hanging at the cut', 'Fortalecimento de base para corrida de/ rua', 'Fortalecimento de base para corrida…'],
+    ['a slash before a number', 'Semana 3/4 de força máxima para membros inferiores', 'Semana 3/4 de força máxima para…'],
     ['what is in parentheses, left out', 'Membros inferiores (quadríceps, posterior, glúteos)', 'Membros inferiores'],
   ])('SHARE-18: the art shows %s', (_, name, shown) => {
     expect(headline(name)).toBe(shown);

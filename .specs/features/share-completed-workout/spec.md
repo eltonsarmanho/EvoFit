@@ -70,7 +70,7 @@ O aluno conclui um treino e não tem como mostrá-lo. O app já guarda o que foi
 4. The system SHALL oferecer os modelos "Conquista", "Performance" e "Minimalista" nos formatos "Stories" e "Feed".  <!-- SHARE-04 -->
 5. WHEN o aluno toca em "Compartilhar" THEN the system SHALL gerar um PNG de 1080 × 1920 no Stories ou 1080 × 1080 no Feed e abrir a folha de compartilhamento do aparelho.  <!-- SHARE-05 -->
 6. WHILE a imagem está sendo gerada the system SHALL mostrar "Gerando imagem…" (ou "Salvando…", ao salvar) e impedir um segundo toque.  <!-- SHARE-06 -->
-7. IF a geração ou o compartilhamento falha THEN the system SHALL mostrar o erro e o botão "Tentar de novo".  <!-- SHARE-07 -->
+7. IF a geração ou o compartilhamento falha THEN the system SHALL mostrar o erro e o botão "Tentar de novo", e WHILE a imagem é gerada SHALL travar as escolhas que a mudam.  <!-- SHARE-07 -->
 8. WHEN a pré-visualização abre THEN the system SHALL começar no modelo "Conquista" em "Stories".  <!-- SHARE-08 -->
 9. IF falta algum exercício do dia THEN the system SHALL não oferecer "Compartilhar treino".  <!-- SHARE-09 -->
 10. WHILE o aparelho está sem internet e tem os dados do dia guardados the system SHALL gerar a arte com eles.  <!-- SHARE-10 -->

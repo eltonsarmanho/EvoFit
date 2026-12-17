@@ -122,19 +122,22 @@ export function ShareComposer({
     };
   }, []);
 
+  // While a picture is being made, nothing that changes it can be touched.
+  const busy = running !== null;
+
   const run = async (action: Action) => {
     setRunning(action);
     setResult(null);
     const kind = await (action === 'share' ? shareArt(picture, format, () => left.current) : saveArt(picture, format));
-    // Said when it ends, so a change made meanwhile does not swallow it. The next change takes it away.
-    setResult({ action, kind, of: latest.current });
+    // "Imagem salva." belongs to the picture that was saved. A failure is said over whatever is on screen by then.
+    setResult({ action, kind, of: kind === 'done' ? drawn : latest.current });
     setRunning(null);
   };
 
   const toggles = (
     <>
-      {firstName(data.studentName) ? <ToggleRow label={NAME_LABEL} value={showName} onChange={toggleName} /> : null}
-      {data.watch ? <ToggleRow label={WATCH_LABEL} value={showWatch} onChange={setShowWatch} /> : null}
+      {firstName(data.studentName) ? <ToggleRow label={NAME_LABEL} value={showName} onChange={toggleName} disabled={busy} /> : null}
+      {data.watch ? <ToggleRow label={WATCH_LABEL} value={showWatch} onChange={setShowWatch} disabled={busy} /> : null}
     </>
   );
 
@@ -151,9 +154,9 @@ export function ShareComposer({
         label={running === 'share' ? 'Gerando imagem…' : 'Compartilhar'}
         onPress={() => void run('share')}
         loading={running === 'share'}
-        disabled={running !== null}
+        disabled={busy}
       />
-      <TextAction label={running === 'save' ? 'Salvando…' : 'Salvar imagem'} onPress={() => void run('save')} disabled={running !== null} />
+      <TextAction label={running === 'save' ? 'Salvando…' : 'Salvar imagem'} onPress={() => void run('save')} disabled={busy} />
     </View>
   );
 
@@ -184,27 +187,33 @@ export function ShareComposer({
           scrollEnabled={!touching}
           contentContainerStyle={{ paddingHorizontal: side, paddingVertical: spacing.lg, gap: spacing.md }}>
           {header}
-          <SegmentedControl options={TABS} value={tab} onChange={setTab} />
+          <SegmentedControl options={TABS} value={tab} onChange={setTab} disabled={busy} />
           {tab === 'art' ? (
             <>
               <View style={[styles.frame, { borderColor: colors.border, borderRadius: radius.md }]}>
                 <ShareArt width={artWidth} {...art} />
               </View>
-              <SegmentedControl options={MODELS} value={model} onChange={setModel} />
-              <SegmentedControl options={FORMATS} value={format} onChange={setFormat} />
-              {model === 'achievement' ? <TextAction label="Trocar frase" onPress={() => setTurn(turn + 1)} /> : null}
+              <SegmentedControl options={MODELS} value={model} onChange={setModel} disabled={busy} />
+              <SegmentedControl options={FORMATS} value={format} onChange={setFormat} disabled={busy} />
+              {model === 'achievement' ? <TextAction label="Trocar frase" onPress={() => setTurn(turn + 1)} disabled={busy} /> : null}
               {toggles}
             </>
           ) : photo ? (
             <>
               <View style={[styles.frame, { borderColor: colors.border, borderRadius: radius.md }]}>
-                <PhotoStage student={student} photo={photo} width={artWidth} onTouch={setTouching} {...shown} />
+                <PhotoStage student={student} photo={photo} width={artWidth} onTouch={setTouching} locked={busy} {...shown} />
               </View>
-              <SegmentedControl options={PHOTO_STYLES} value={student.style} onChange={student.setStyle} grid={fontScale > 1.15} />
-              <SegmentedControl options={FORMATS} value={format} onChange={setFormat} />
-              <PhotoControls student={student} onPhrase={() => setTurn(turn + 1)} />
+              <SegmentedControl
+                options={PHOTO_STYLES}
+                value={student.style}
+                onChange={student.setStyle}
+                grid={fontScale > 1.15}
+                disabled={busy}
+              />
+              <SegmentedControl options={FORMATS} value={format} onChange={setFormat} disabled={busy} />
+              <PhotoControls student={student} onPhrase={() => setTurn(turn + 1)} busy={busy} />
               {toggles}
-              <PhotoChange student={student} busy={running !== null} />
+              <PhotoChange student={student} busy={busy} />
             </>
           ) : (
             <PhotoEmpty student={student} />
@@ -221,18 +230,21 @@ export function ShareComposer({
   );
 }
 
+type ToggleRowProps = { label: string; value: boolean; onChange: (value: boolean) => void; disabled: boolean };
+
 /** The whole row is the target, as in the Configurações of the Perfil. */
-function ToggleRow({ label, value, onChange }: { label: string; value: boolean; onChange: (value: boolean) => void }) {
+function ToggleRow({ label, value, onChange, disabled }: ToggleRowProps) {
   const { colors, spacing, typography } = useTheme();
   return (
     <Pressable
       accessibilityRole="switch"
       accessibilityLabel={label}
-      accessibilityState={{ checked: value }}
+      accessibilityState={{ checked: value, disabled }}
+      disabled={disabled}
       onPress={() => onChange(!value)}
       style={[styles.row, { gap: spacing.md }]}>
       <Text style={[typography.body, styles.fill, { color: colors.text }]}>{label}</Text>
-      <Switch value={value} onValueChange={onChange} trackColor={{ true: colors.primary }} />
+      <Switch value={value} onValueChange={onChange} disabled={disabled} trackColor={{ true: colors.primary }} />
     </Pressable>
   );
 }

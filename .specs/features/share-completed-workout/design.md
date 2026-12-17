@@ -164,7 +164,7 @@ Permissão: o app só pede para "adicionar fotos" no iOS. O texto de leitura tam
 ### Ajustes da verificação da foto
 
 - O tamanho do nome conta a largura, não os caracteres: maiúscula, "m" e "w" valem 1,4.
-- A mensagem de salvar ou compartilhar aparece quando a exportação termina, mesmo que a imagem tenha mudado enquanto isso, e some na mudança seguinte.
+- As escolhas que mudam a imagem ficam travadas enquanto ela é gerada. "Imagem salva." pertence à imagem salva e uma falha aparece mesmo que os dados do relógio tenham chegado enquanto isso.
 - As imagens exportadas saem do cache: ao salvar, na hora. Ao compartilhar, quando a foto muda ou sai e quando a tela é fechada, porque o outro app pode ainda estar lendo o arquivo.
 - Na "Moldura" em Stories a janela da foto tem 330 de altura, para caber a frase, os números e o nome.
 - Com fonte acima de 1,15, os quatro estilos ficam em duas linhas (`SegmentedControl` com `grid`).

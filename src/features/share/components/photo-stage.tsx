@@ -32,10 +32,12 @@ type PhotoStageProps = {
   phrase: string;
   /** True while a finger is on the art, so the screen does not scroll under it. */
   onTouch: (touching: boolean) => void;
+  /** True while the picture is being made: neither the fingers nor the screen reader move it. */
+  locked: boolean;
 };
 
 /** The preview with the photo, moved and zoomed by the fingers or by the screen reader (SHARE-31, SHARE-32). */
-export function PhotoStage({ data, student, photo, format, width, showName, showWatch, phrase, onTouch }: PhotoStageProps) {
+export function PhotoStage({ data, student, photo, format, width, showName, showWatch, phrase, onTouch, locked }: PhotoStageProps) {
   const { style, look, framing, setFraming, placeStamp } = student;
   const unit = width / CANVAS_WIDTH;
   const fingers = useRef<Touch[]>([]);
@@ -73,8 +75,8 @@ export function PhotoStage({ data, student, photo, format, width, showName, show
       testID="photo-stage"
       // The art under the fingers does not take the touch, so its position is measured from the stage.
       pointerEvents="box-only"
-      onStartShouldSetResponder={() => true}
-      onMoveShouldSetResponder={() => true}
+      onStartShouldSetResponder={() => !locked}
+      onMoveShouldSetResponder={() => !locked}
       onResponderTerminationRequest={() => false}
       onResponderGrant={grab}
       onResponderMove={move}
@@ -95,6 +97,7 @@ export function PhotoStage({ data, student, photo, format, width, showName, show
         actions={{
           accessibilityActions: [...MOVES, ...ZOOMS].map(({ name, label }) => ({ name, label })),
           onAccessibilityAction: ({ nativeEvent }) => {
+            if (locked) return;
             const step = MOVES.find((action) => action.name === nativeEvent.actionName);
             const zoom = ZOOMS.find((action) => action.name === nativeEvent.actionName);
             if (step) pan(step.dx, step.dy);

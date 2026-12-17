@@ -80,8 +80,9 @@ export function longShareDate(date: string): string {
 const HEADLINE_MAX = 40;
 /** What the art lists of a name, of the muscle groups or of the activities: the rest is counted. */
 const MAX_ITEMS = 3;
-// A comma, a plus or a slash before a digit is part of a number, and "A/B" is one name.
-const SEPARATORS = /\s*(?:[;|·]|[,+](?!\d)|\/(?!\s*\d)(?=\s*[^\s/]{2})| - | e | & )\s*/i;
+// A comma, a plus or a slash before a digit is part of a number. "A/B" is one name, and a lone letter before a
+// slash is an abbreviation ("p/", "c/").
+const SEPARATORS = /\s*(?:[;|·]|[,+](?!\d)|(?<!(?:^|\s)[^\s/])\/(?!\s*\d)(?=\s*[^\s/]{2})| - | e | & )\s*/i;
 
 /**
  * The training name as the art shows it, so it stays large and clean (SHARE-18): whole up to 40 characters, then its
@@ -108,7 +109,7 @@ export function headline(name: string): string {
 
   const cut = text.slice(0, HEADLINE_MAX - 1);
   const space = cut.lastIndexOf(' ');
-  return `${(space > 0 ? cut.slice(0, space) : cut).replace(/[\s,;:.+\/-]+$/, '')}…`;
+  return `${(space > 0 ? cut.slice(0, space) : cut).replace(/(?:\s[^\s/]\/|[\s,;:.+\/-])+$/, '')}…`;
 }
 
 const WIDE = /[A-ZÀ-ÖØ-Þmw]/;

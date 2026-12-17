@@ -139,29 +139,76 @@ function pending() {
   return { done: () => act(async () => done('file:///cache/art.png')), fail: () => act(async () => fail()) };
 }
 
+// The choices are held, so only new data, as from "Buscar dados do relógio", changes a picture being made.
 it('SHARE-07: says a failure even if the picture changed while it was being made', async () => {
-  await withPhoto();
+  const view = await withPhoto();
   const capture = pending();
   await press('Compartilhar');
 
-  await press('Feed 1:1', 'tab');
+  await view.rerender(<ShareComposer data={watched} />);
   await capture.fail();
 
   expect(screen.getByText('Não foi possível gerar a imagem.')).toBeTruthy();
   expect(screen.getByRole('link', { name: 'Tentar de novo' })).toBeTruthy();
 });
 
-it('says the picture was saved even if another is on screen by then, until the next change', async () => {
-  await withPhoto();
+it('does not say the picture was saved if the data changed while it was being made', async () => {
+  const view = await withPhoto();
   const capture = pending();
   await press('Salvar imagem', 'link');
 
-  await press('Feed 1:1', 'tab');
+  await view.rerender(<ShareComposer data={watched} />);
   await capture.done();
-  expect(screen.getByText('Imagem salva.')).toBeTruthy();
 
-  await press('Stories 9:16', 'tab');
   expect(screen.queryByText('Imagem salva.')).toBeNull();
+});
+
+/** Each choice on the screen and whether it can be touched. */
+const choices = () =>
+  screen.container
+    .queryAll((node) => ['tab', 'switch', 'link'].includes(node.props.accessibilityRole))
+    // The native switch inside a row says it with its own prop.
+    .map((node) => Boolean(node.props.accessibilityState?.disabled ?? node.props.disabled));
+
+it('holds every choice of the EvoFit art while the picture is being made', async () => {
+  await render(<ShareComposer data={watched} />);
+  const capture = pending();
+  await press('Compartilhar');
+
+  expect(choices().length).toBeGreaterThan(8);
+  expect(choices()).not.toContain(false);
+
+  await capture.done();
+  expect(choices()).not.toContain(true);
+});
+
+it.each(['Rodapé', 'Carimbo', 'Capa', 'Moldura'])('holds every choice of the photo art, %s, while the picture is being made', async (style) => {
+  await withPhoto(watched);
+  await press(style, 'tab');
+  await press('Aproximar', 'link');
+  const capture = pending();
+  await press('Compartilhar');
+
+  expect(choices()).not.toContain(false);
+
+  await capture.done();
+  // All back, the zoom ones too, as the photo is between the two ends.
+  expect(choices()).not.toContain(true);
+});
+
+it('moves nothing by finger or screen reader while the picture is being made', async () => {
+  await withPhoto();
+  const before = photoAt();
+  const capture = pending();
+  await press('Compartilhar');
+
+  const stage = screen.getByTestId('photo-stage').props;
+  expect([stage.onStartShouldSetResponder(), stage.onMoveShouldSetResponder()]).toEqual([false, false]);
+  await act(async () => fireEvent(preview(), 'accessibilityAction', { nativeEvent: { actionName: 'down' } }));
+  expect(photoAt()).toEqual(before);
+
+  await capture.done();
+  expect(screen.getByTestId('photo-stage').props.onStartShouldSetResponder()).toBe(true);
 });
 
 it('SHARE-39: opens no sheet and keeps no picture when the screen is left while it is being made', async () => {

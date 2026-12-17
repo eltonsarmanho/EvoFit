@@ -48,7 +48,7 @@ export function PhotoEmpty({ student }: { student: StudentPhoto }) {
 }
 
 /** What adjusts the photo and the chosen style, each a single tap (SHARE-32, SHARE-33, SHARE-34). */
-export function PhotoControls({ student, onPhrase }: { student: StudentPhoto; onPhrase: () => void }) {
+export function PhotoControls({ student, onPhrase, busy }: { student: StudentPhoto; onPhrase: () => void; busy: boolean }) {
   const { colors, spacing, typography } = useTheme();
   const { style, look, framing, setFraming } = student;
   const zoom = (by: number) => setFraming((current) => zoomPhoto(current, current.zoom + by));
@@ -57,19 +57,19 @@ export function PhotoControls({ student, onPhrase }: { student: StudentPhoto; on
     <View style={{ gap: spacing.xs }}>
       <Text style={[typography.caption, styles.centered, { color: colors.textMuted }]}>{HINTS[style]}</Text>
       <View style={[styles.row, { gap: spacing.lg }]}>
-        <TextAction label="Afastar" onPress={() => zoom(-ZOOM_STEP)} disabled={framing.zoom <= 1} />
-        <TextAction label="Aproximar" onPress={() => zoom(ZOOM_STEP)} disabled={framing.zoom >= MAX_ZOOM} />
+        <TextAction label="Afastar" onPress={() => zoom(-ZOOM_STEP)} disabled={busy || framing.zoom <= 1} />
+        <TextAction label="Aproximar" onPress={() => zoom(ZOOM_STEP)} disabled={busy || framing.zoom >= MAX_ZOOM} />
       </View>
       <View style={[styles.row, { columnGap: spacing.lg }]}>
         {style === 'stamp' ? (
           <>
-            <TextAction label="Trocar carimbo" onPress={student.nextStamp} />
-            <TextAction label={`Cor: ${INKS[look.ink].label}`} onPress={student.nextInk} />
-            <TextAction label="Mudar de lugar" onPress={student.moveStamp} />
+            <TextAction label="Trocar carimbo" onPress={student.nextStamp} disabled={busy} />
+            <TextAction label={`Cor: ${INKS[look.ink].label}`} onPress={student.nextInk} disabled={busy} />
+            <TextAction label="Mudar de lugar" onPress={student.moveStamp} disabled={busy} />
           </>
         ) : null}
-        {style === 'cover' || style === 'frame' ? <TextAction label="Trocar frase" onPress={onPhrase} /> : null}
-        {style === 'frame' ? <TextAction label={`Moldura: ${FRAMES[look.frame].label}`} onPress={student.nextFrame} /> : null}
+        {style === 'cover' || style === 'frame' ? <TextAction label="Trocar frase" onPress={onPhrase} disabled={busy} /> : null}
+        {style === 'frame' ? <TextAction label={`Moldura: ${FRAMES[look.frame].label}`} onPress={student.nextFrame} disabled={busy} /> : null}
       </View>
     </View>
   );
