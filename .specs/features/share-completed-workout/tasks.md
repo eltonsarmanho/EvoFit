@@ -256,8 +256,8 @@ T8 → T9 → T10 → T11 → T12 → T13
 
 **Done when**:
 
-- [ ] Each style draws only the allowed data, inside the story bands
-- [ ] Gate check passes: quick
+- [x] Each style draws only the allowed data, inside the story bands
+- [x] Gate check passes: quick
 
 **Tests**: component
 **Gate**: quick
