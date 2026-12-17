@@ -9,7 +9,7 @@ Implement these tasks with the `tlc-spec-driven` skill: **activate it by name an
 ---
 
 **Design**: `.specs/features/share-completed-workout/design.md`
-**Status**: Done
+**Status**: Fase 4 em andamento
 
 ---
 
@@ -51,6 +51,12 @@ T4 → T5 → T6
 
 ```
 T6 → T7 → T8
+```
+
+### Phase 4: Student photo and main items only
+
+```
+T8 → T9 → T10 → T11 → T12 → T13
 ```
 
 ---
@@ -201,3 +207,93 @@ T6 → T7 → T8
 **Tests**: component
 **Gate**: build
 **Commit**: `feat(diary): offer to share a concluded workout`
+
+---
+
+### T9: Only the main items on the art
+
+**What**: Short headline, three muscle groups by number of exercises, three activities.
+**Where**: `src/features/share/domain/share-data.ts`
+**Depends on**: T8
+**Requirement**: SHARE-18, SHARE-19, SHARE-27
+
+**Done when**:
+
+- [ ] A name over 40 characters shows its first items and "+N" on every model
+- [ ] Gate check passes: quick
+
+**Tests**: unit
+**Gate**: quick
+**Commit**: `feat(share): show only the main items on the art`
+
+---
+
+### T10: Camera and gallery
+
+**What**: Picker library, permissions, the framing rules and the removal of the cached copy.
+**Where**: `src/features/share/photo-source.ts`
+**Depends on**: T9
+**Requirement**: SHARE-31, SHARE-37, SHARE-38, SHARE-39
+
+**Done when**:
+
+- [ ] Only the picker libraries enter `package.json`
+- [ ] Framing never leaves a gap
+- [ ] Gate check passes: build
+
+**Tests**: unit
+**Gate**: build
+**Commit**: `feat(share): pick a photo and frame it`
+
+---
+
+### T11: The four photo styles
+
+**What**: Rodapé, Carimbo, Capa and Moldura over the photo, with their text alternative.
+**Where**: `src/features/share/components/art/photo/photo-art.tsx`
+**Depends on**: T10
+**Requirement**: SHARE-30, SHARE-33, SHARE-35
+
+**Done when**:
+
+- [ ] Each style draws only the allowed data, inside the story bands
+- [ ] Gate check passes: quick
+
+**Tests**: component
+**Gate**: quick
+**Commit**: `feat(share): draw the four styles over the photo`
+
+---
+
+### T12: Minha foto on the screen
+
+**What**: The switch, the empty state, the gestures, the controls and the export of the photo art.
+**Where**: `src/features/share/components/share-composer.tsx`
+**Depends on**: T11
+**Requirement**: SHARE-28, SHARE-29, SHARE-30, SHARE-31, SHARE-32, SHARE-33, SHARE-34, SHARE-36, SHARE-37, SHARE-38, SHARE-39, SHARE-40
+
+**Done when**:
+
+- [ ] The flow works from the empty state to share and save
+- [ ] Gate check passes: build
+
+**Tests**: component
+**Gate**: build
+**Commit**: `feat(share): put the student photo on the workout art`
+
+---
+
+### T13: Records
+
+**What**: Design notes, project guide and decision log.
+**Where**: `.specs/features/share-completed-workout/design.md`
+**Depends on**: T12
+**Requirement**: SHARE-39
+
+**Done when**:
+
+- [ ] The guide describes the photo option and the main items rule
+
+**Tests**: none
+**Gate**: build
+**Commit**: `docs(share): record the photo option`

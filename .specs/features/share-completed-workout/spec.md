@@ -1,6 +1,6 @@
 # share-completed-workout Specification
 
-**Status: aprovada em 2026-12-16 (protótipo e modelos com relógio).** Muda só o app.
+**Status: aprovada em 2026-12-16 (protótipo, modelos com relógio e, depois, a foto do aluno com quatro estilos e o corte do que passa do principal).** Muda só o app.
 
 ## Problem Statement
 
@@ -18,7 +18,7 @@ O aluno conclui um treino e não tem como mostrá-lo. O app já guarda o que foi
 | ------- | ------ |
 | Volume total movimentado | O app não registra repetições feitas, só as planejadas |
 | Publicar direto numa rede social | Nada é publicado sem o aluno escolher no aparelho |
-| Foto do aluno ou da câmera no fundo | Não foi pedido, traz permissão de câmera e mais privacidade a tratar |
+| Filtros, figurinhas e edição da foto | A foto só é enquadrada e aproximada |
 | Carga levantada, batimentos (FC), composição corporal | Dado sensível ou pessoal demais para uma publicação |
 | Link ou QR code na arte | Não há página pública do app para apontar |
 | Vídeo ou animação | A arte é uma imagem parada |
@@ -38,7 +38,11 @@ O aluno conclui um treino e não tem como mostrá-lo. O app já guarda o que foi
 | Volume total | Fora | Carga × repetição planejada é estimativa | y |
 | Cargas que subiram | Quantidade de exercícios cuja maior carga passou a da sessão anterior do ciclo. Zero não aparece | O servidor já informa a carga anterior à data do treino, também no histórico | y |
 | Treinos na semana | Posição do treino na semana de domingo a sábado, contando os concluídos até a data dele | Mesma semana da Início | y |
-| Grupos musculares | Categorias distintas dos exercícios, até 4 e depois "+N" | A categoria vem do servidor e pode faltar | y |
+| Grupos musculares | Os 3 com mais exercícios no treino e depois "+N". No empate vale a ordem do treino | Pedido do responsável, para não poluir a arte | y |
+| Nome de treino longo | Até 40 caracteres aparece inteiro. Acima, os primeiros itens (até 3) e "+N", ou corte numa palavra com "…" quando não é uma lista | Pedido do responsável: só o principal, em letras grandes | y |
+| Foto do aluno | Opção "Minha foto" ao lado de "Arte EvoFit", que continua sendo a inicial | Aprovado no protótipo | y |
+| Estilos sobre a foto | Rodapé (padrão), Carimbo, Capa e Moldura | Aprovado no protótipo | y |
+| Privacidade da foto | Fica só no aparelho, sem envio nem cópia guardada pelo app. A imagem gerada é desenhada de novo e não leva a localização da foto | A foto é dado pessoal | y |
 | Nome do aluno | Só o primeiro nome, com opção de ocultar. A escolha fica no aparelho | Pedido do responsável | y |
 | Modelos | Conquista (padrão), Performance e Minimalista | Pedido do responsável | y |
 | Frases | As iniciais mais as de rede social ("Treino pago.", "Hoje foi pela disciplina."), em até 34 caracteres, com "Trocar frase" | Pedido do responsável. O limite mantém a frase dentro da arte | y |
@@ -109,9 +113,34 @@ O aluno conclui um treino e não tem como mostrá-lo. O app já guarda o que foi
 
 ---
 
+### P1: Minha foto ⭐ MVP
+
+**User Story**: As a aluno, I want pôr a minha foto na arte so that eu publique o meu treino com o meu rosto.
+
+**Acceptance Criteria**:
+
+1. The system SHALL oferecer "Arte EvoFit" e "Minha foto" na tela de compartilhar, começando em "Arte EvoFit".  <!-- SHARE-28 -->
+2. WHILE não há foto em "Minha foto" the system SHALL oferecer "Tirar foto" e "Escolher da galeria", dizer que a foto fica no aparelho e não oferecer "Compartilhar" nem "Salvar imagem".  <!-- SHARE-29 -->
+3. WHEN a foto chega THEN the system SHALL mostrá-la no estilo "Rodapé" e oferecer "Rodapé", "Carimbo", "Capa" e "Moldura" em "Stories" e "Feed".  <!-- SHARE-30 -->
+4. WHEN o aluno arrasta a foto ou faz a pinça THEN the system SHALL movê-la ou aproximá-la de 1 a 3 vezes, sem deixar vão no quadro dela.  <!-- SHARE-31 -->
+5. The system SHALL oferecer "Aproximar" e "Afastar" e, para o leitor de tela, as ações de mover a foto.  <!-- SHARE-32 -->
+6. WHERE o estilo é "Carimbo" the system SHALL deixar arrastar o carimbo sem sair da arte nem das faixas do Stories, e oferecer "Mudar de lugar", "Trocar carimbo" e a cor "Branco", "Azul" ou "Ciano".  <!-- SHARE-33 -->
+7. WHERE o estilo é "Capa" ou "Moldura" the system SHALL oferecer "Trocar frase", e na "Moldura" as cores "Azul", "Escura" e "Clara".  <!-- SHARE-34 -->
+8. The system SHALL mostrar em todo estilo a logomarca e a data, e do treino só os dados que a arte já pode mostrar: no "Rodapé" e na "Capa" nome do treino, exercícios, séries e relógio, na "Moldura" os mesmos com a frase, no "Carimbo" exercícios e calorias ou séries.  <!-- SHARE-35 -->
+9. WHEN o aluno toca em "Compartilhar" ou "Salvar imagem" com a foto THEN the system SHALL gerar o PNG nos mesmos tamanhos da arte.  <!-- SHARE-36 -->
+10. IF o acesso à câmera é negado THEN the system SHALL explicar como liberar, oferecer "Abrir ajustes" e manter a galeria.  <!-- SHARE-37 -->
+11. IF o aluno desiste de escolher THEN the system SHALL manter o que havia, e IF a foto não abre THEN dizer "Não foi possível abrir a foto. Tente de novo.".  <!-- SHARE-38 -->
+12. The system SHALL nunca enviar a foto a um servidor e SHALL apagar a cópia dela no cache do app ao trocar, remover ou sair da tela.  <!-- SHARE-39 -->
+13. The system SHALL oferecer "Trocar foto" e "Remover foto".  <!-- SHARE-40 -->
+
+**Independent Test**: num dia concluído, tocar em "Minha foto", tirar uma foto, trocar de estilo, mover a foto e salvar.
+
+---
+
 ## Edge Cases
 
-- WHEN o nome do treino é longo THEN the system SHALL quebrar em linhas e manter todos os blocos dentro da arte, até os 255 caracteres que o servidor aceita.  <!-- SHARE-18 -->
+- WHEN o nome do treino passa de 40 caracteres THEN the system SHALL mostrar só os itens principais (os primeiros, até 3) e "+N", ou cortar numa palavra com "…" quando não é uma lista, em todo modelo e estilo.  <!-- SHARE-18 -->
+- WHEN há mais de 3 grupos musculares ou atividades THEN the system SHALL mostrar os 3 principais e "+N".  <!-- SHARE-27 -->
 - The system SHALL manter o texto da arte no mesmo tamanho com a fonte do aparelho grande, e descrever para o leitor de tela o que o modelo e o formato mostrados desenham.  <!-- SHARE-19 -->
 - WHEN o treino é livre THEN the system SHALL mostrar, nos três modelos, os nomes das atividades em português no lugar de exercícios e séries.  <!-- SHARE-20 -->
 
@@ -147,8 +176,22 @@ O aluno conclui um treino e não tem como mostrá-lo. O app já guarda o que foi
 | SHARE-24 | P1: Dados do relógio | Execute | Implemented |
 | SHARE-25 | P1: Dados do relógio | Execute | Implemented |
 | SHARE-26 | P1: Dados do relógio | Execute | Implemented |
+| SHARE-27 | Edge cases | Tasks | Pending |
+| SHARE-28 | P1: Minha foto | Tasks | Pending |
+| SHARE-29 | P1: Minha foto | Tasks | Pending |
+| SHARE-30 | P1: Minha foto | Tasks | Pending |
+| SHARE-31 | P1: Minha foto | Tasks | Pending |
+| SHARE-32 | P1: Minha foto | Tasks | Pending |
+| SHARE-33 | P1: Minha foto | Tasks | Pending |
+| SHARE-34 | P1: Minha foto | Tasks | Pending |
+| SHARE-35 | P1: Minha foto | Tasks | Pending |
+| SHARE-36 | P1: Minha foto | Tasks | Pending |
+| SHARE-37 | P1: Minha foto | Tasks | Pending |
+| SHARE-38 | P1: Minha foto | Tasks | Pending |
+| SHARE-39 | P1: Minha foto | Tasks | Pending |
+| SHARE-40 | P1: Minha foto | Tasks | Pending |
 
-**Coverage:** 26 total, todos em tarefas (`tasks.md`).
+**Coverage:** 40 total, todos em tarefas (`tasks.md`).
 
 ---
 
