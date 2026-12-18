@@ -8,6 +8,8 @@ import { DayDetail } from '@/features/diary/components/day-detail';
 import { useDayRemoval } from '@/features/diary/use-day-removal';
 import { useDayScheduling } from '@/features/diary/use-day-scheduling';
 import { useDayDetail } from '@/features/diary/use-day-detail';
+import { useDoneDates } from '@/features/diary/use-done-dates';
+import { dayConclusion } from '@/features/share/domain/day-share';
 import { OfflineBanner } from '@/features/training/components/offline-banner';
 import { useTheme } from '@/theme/use-theme';
 
@@ -17,7 +19,18 @@ export default function DayRoute() {
   const detail = useDayDetail(date);
   const removal = useDayRemoval(date, detail);
   const scheduling = useDayScheduling(date, detail);
+  const doneDates = useDoneDates();
   const { colors, spacing, typography } = useTheme();
+
+  const conclusion =
+    detail.status === 'ready'
+      ? dayConclusion({ date, rows: detail.rows, free: detail.free, completed: detail.heartRate?.completed === true, doneDates })
+      : null;
+  // Without the loads the app cannot say that an exercise is missing.
+  const share =
+    conclusion !== null && (conclusion === 'done' || (detail.status === 'ready' && !detail.loadsFailed))
+      ? { state: conclusion, onShare: () => router.push(`/compartilhar/${date}`) }
+      : undefined;
 
   // Coming back from `training/<date>` reloads the day; the first focus is the mount, which already loads it.
   const latest = useRef(detail);
@@ -52,6 +65,7 @@ export default function DayRoute() {
         detail={detail}
         removal={removal}
         scheduling={scheduling}
+        share={share}
         onOpenTraining={(value) => router.push(`/training/${value}`)}
       />
     );

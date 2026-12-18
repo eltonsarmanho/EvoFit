@@ -1,6 +1,7 @@
+import { router, type Href } from 'expo-router';
 import { Eye, EyeOff } from 'lucide-react-native';
 import { useEffect, useRef, useState } from 'react';
-import { AppState, KeyboardAvoidingView, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { AppState, KeyboardAvoidingView, Pressable, ScrollView, StyleSheet, Text } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { AppLogo } from '@/components/brand/app-logo';
@@ -10,10 +11,16 @@ import { TextField, type TextFieldRef } from '@/components/ui/text-field';
 import { messages } from '@/features/auth/messages';
 import { useSession } from '@/features/auth/session';
 import { useLogin } from '@/features/auth/use-login';
-import { minTouch } from '@/theme/tokens';
+import { fonts, minTouch } from '@/theme/tokens';
 import { useTheme } from '@/theme/use-theme';
 
-/** Login screen content (AUTH-01, 03..05, 38, 40..42, 44..46, 56, 57, 59). */
+/** The request screen, with the typed e-mail in the address so the field starts filled (PWRESET-01). */
+function forgotPasswordHref(email: string): Href {
+  const typed = email.trim();
+  return (typed ? `/forgot-password?email=${encodeURIComponent(typed)}` : '/forgot-password') as Href;
+}
+
+/** Login screen content (AUTH-01, 03..05, 38, 40..42, 44..46, 56, 57, 59, PWRESET-01). */
 export function LoginForm() {
   const { colors, spacing, typography } = useTheme();
   const login = useLogin();
@@ -82,9 +89,13 @@ export function LoginForm() {
           />
           <StatusMessage message={login.message} tone="danger" />
           <Button label="Entrar" onPress={() => void login.submit()} loading={login.busy} disabled={login.submitDisabled} />
-          <View>
-            <Text style={[typography.caption, styles.help, { color: colors.textMuted }]}>{messages.forgotPassword}</Text>
-          </View>
+          <Pressable
+            accessibilityRole="link"
+            accessibilityLabel={messages.forgotLink}
+            onPress={() => router.push(forgotPasswordHref(login.email))}
+            style={styles.help}>
+            <Text style={[typography.body, { color: colors.link, fontFamily: fonts.textSemibold }]}>{messages.forgotLink}</Text>
+          </Pressable>
         </ScrollView>
       </KeyboardAvoidingView>
     </SafeAreaView>
@@ -95,5 +106,5 @@ const styles = StyleSheet.create({
   eye: { minWidth: minTouch, minHeight: minTouch, alignItems: 'center', justifyContent: 'center' },
   fill: { flex: 1 },
   content: { flexGrow: 1, justifyContent: 'center' },
-  help: { textAlign: 'center' },
+  help: { minHeight: minTouch, alignItems: 'center', justifyContent: 'center' },
 });

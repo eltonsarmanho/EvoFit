@@ -34,7 +34,8 @@ jest.mock('@/features/home/use-home', () => ({
   }),
 }));
 
-// The watch card reads its own state (tests/garmin).
+// The watches card reads its own states (tests/watches).
+jest.mock('@/features/home/components/watches-card', () => ({ WatchesCard: () => null }));
 jest.mock('@/features/garmin/components/garmin-card', () => ({ GarminCard: () => null }));
 
 // "Sair" lives in the Perfil (PROF-07); the data of that screen has tests of its own (tests/profile).

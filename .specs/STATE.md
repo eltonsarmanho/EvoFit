@@ -74,7 +74,56 @@
 - **Date**: 2026-12-07
 - **Status**: active
 
+### AD-010
+- **Decision**: Só um relógio fica conectado por vez e o último conectado é o principal. Ao conectar um, o app desconecta o outro depois da confirmação do servidor, e a Início mostra o relógio conectado ou o convite "Conecte seu relógio".
+- **Reason**: Decisão do responsável. Os dois relógios gravam em `activities` sem deduplicar entre fontes, então o mesmo treino registrado nos dois seria contado duas vezes nos gráficos.
+- **Trade-off**: Só o app aplica a regra, o servidor e o site continuam aceitando os dois (o app mostra os dois com um aviso). Regra no servidor e deduplicação entre fontes dependem de autorização.
+- **Scope**: `src/features/watches`, `src/features/garmin/sync.ts`, `src/features/profile/polar.ts` e telas dos relógios.
+- **Date**: 2026-12-16
+- **Status**: active
+
+### AD-011
+- **Decision**: A arte de compartilhamento do treino é gerada no aparelho, a partir das leituras que o app já faz mais `GET /health-data/raw-data`. Ela é oferecida só no dia concluído do Diário e nunca mostra carga, batimentos, marca do relógio ou número estimado.
+- **Reason**: Não há outro backend, a imagem funciona offline e a publicação sai do app, onde o aluno vê antes o que vai.
+- **Trade-off**: Duração, calorias e zona só existem com relógio. A captura depende do desenho de cada plataforma. A zona é a do calendário e só aparece quando ele leu a mesma atividade.
+- **Scope**: `src/features/share`, `src/app/compartilhar`, o dia do Diário.
+- **Date**: 2026-12-16
+- **Status**: active
+
+### AD-012
+- **Decision**: A foto do aluno é opcional na arte, fica só no aparelho e em memória, e a cópia do cache é apagada ao trocar, remover ou sair. A arte mostra só o principal quando há texto demais.
+- **Reason**: Decisão do responsável: a arte precisa da pessoa e de impacto, sem poluição visual. A foto é dado pessoal.
+- **Trade-off**: A foto escolhida se perde ao sair da tela. Um nome longo aparece cortado.
+- **Scope**: `src/features/share` e qualquer foto do aluno no app.
+- **Date**: 2026-12-16
+- **Status**: active
+
 ## Handoff
+
+- **Feature**: `.specs/features/share-completed-workout`
+- **Phase / Task**: T1 a T13 e a troca para os dados do relógio do Diário implementadas. PASS na quarta verificação (2026-12-17, `4fb6a74..af14c98`)
+- **Completed**: três modelos, quatro estilos sobre a foto, dados do relógio, compartilhar e salvar. Testado pelo responsável no Expo Go: foto tirada e escolhida e dados do relógio corretos
+- **Next step**: build nova e teste no aparelho do que falta (folha de compartilhamento, galeria, gestos, leitor de tela, Android e iPhone). Push e PR só com o aval do responsável
+- **UX ideas (opcionais, em `validation.md`)**: travar "Buscar dados do relógio" durante a exportação, "p /" com espaço num nome longo, asserções mais fortes em três testes
+- **Blockers**: none
+- **Uncommitted files**: prints do protótipo. `package.json` e o lock já tinham uma dependência (`convex`) fora desta feature
+- **Branch**: feat/share-completed-workout
+
+---
+
+### Handoff anterior (watch-home e password-reset)
+
+- **Feature**: `.specs/features/watch-home` e `.specs/features/password-reset`
+- **Phase / Task**: implementadas e verificadas (PASS, 2026-12-16)
+- **Completed**: relógio conectado na Início com um relógio por vez, tela de escolha, Perfil sem relógios e "Esqueci minha senha" no login
+- **Next step**: teste no aparelho (TalkBack, VoiceOver, teclado, fonte grande, tema escuro). Sem push e sem build
+- **UX ideas (fora do spec, não implementadas)**: o botão "Relógio Garmin" do vazio da Evolução abrir `/relogios`. Aviso de pasta de spam e de que o reenvio invalida o link anterior
+- **Blockers**: none
+- **Branch**: main
+
+---
+
+### Handoff anterior (polar-connection)
 
 - **Feature**: `.specs/features/polar-connection` (e `polar-mobile-connect` no repositório privado)
 - **Phase / Task**: implementadas e verificadas na segunda rodada (PASS, 2026-12-07). `profile-devices` PASS na terceira rodada

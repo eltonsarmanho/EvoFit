@@ -65,12 +65,16 @@ describe('HARD-06: a font twice the default', () => {
     expect(screen.getByRole('button', { name: 'Próximo mês' })).toBeTruthy();
   });
 
-  it('no screen cuts a text or stops it from growing, except the axis of the bar chart', () => {
+  // The share art is a picture of a fixed size with a text alternative, not interface text (share-completed-workout).
+  it('no screen cuts a text or stops it from growing, except the axis of the bar chart and the share art', () => {
     const root = path.join(__dirname, '..', '..', 'src');
     const cutting = (fs.readdirSync(root, { recursive: true }) as string[])
       .filter((file) => /\.tsx?$/.test(file))
       .filter((file) => /numberOfLines|allowFontScaling=\{false\}|maxFontSizeMultiplier/.test(fs.readFileSync(path.join(root, file), 'utf8')));
 
-    expect(cutting).toEqual([path.join('components', 'charts', 'stacked-bars.tsx')]);
+    expect(cutting.sort()).toEqual([
+      path.join('components', 'charts', 'stacked-bars.tsx'),
+      path.join('features', 'share', 'components', 'art', 'parts.tsx'),
+    ]);
   });
 });

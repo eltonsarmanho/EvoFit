@@ -14,13 +14,13 @@ beforeEach(async () => {
 });
 
 describe('login route (AUTH-01)', () => {
-  it('at /login the real route shows the form: fields, Entrar button and the help text', async () => {
+  it('at /login the real route shows the form: fields, Entrar button and the forgot password link', async () => {
     await renderRoutes('/login');
 
     expect(screen).toHavePathname('/login');
     expect(screen.getByLabelText('E-mail')).toBeTruthy();
     expect(screen.getByLabelText('Senha')).toBeTruthy();
     expect(screen.getByRole('button', { name: 'Entrar' })).toBeTruthy();
-    expect(screen.getByText(messages.forgotPassword)).toBeTruthy();
+    expect(screen.getByRole('link', { name: messages.forgotLink })).toBeTruthy();
   });
 });

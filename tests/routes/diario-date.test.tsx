@@ -156,7 +156,7 @@ describe('DIARY-14: invalid date', () => {
 });
 
 describe('DIARY-15..23: the day', () => {
-  it('shows the workout in order, registered load, no suggested weight, heart rate and "Abrir treino"', async () => {
+  it('shows the workout in order, registered load, no suggested weight, heart rate and "Iniciar treino"', async () => {
     await open('2026-12-02');
 
     expect(await screen.findByText('quarta-feira, 2 de dezembro de 2026')).toBeTruthy();
@@ -171,10 +171,10 @@ describe('DIARY-15..23: the day', () => {
     expect(getExec).toHaveBeenCalledWith(10);
   });
 
-  it('"Abrir treino" goes to training/<date> with the date as the only parameter, also for a past date', async () => {
+  it('"Iniciar treino" goes to training/<date> with the date as the only parameter, also for a past date', async () => {
     getDay.mockResolvedValue({ ...workout, date: '2025-01-05' });
     await open('2025-01-05');
-    await fireEvent.press(await screen.findByRole('button', { name: 'Abrir treino' }));
+    await fireEvent.press(await screen.findByRole('button', { name: 'Iniciar treino' }));
 
     expect(screen).toHavePathname('/training/2025-01-05');
     expect(JSON.parse(screen.getByTestId('training-params').props.children)).toEqual({ date: '2025-01-05' });
@@ -185,7 +185,7 @@ describe('DIARY-15..23: the day', () => {
     await open('2026-12-02');
 
     expect(await screen.findByText('Nenhum treino agendado para este dia.')).toBeTruthy();
-    expect(screen.queryByRole('button', { name: 'Abrir treino' })).toBeNull();
+    expect(screen.queryByRole('button', { name: 'Iniciar treino' })).toBeNull();
     expect(await screen.findByText('FC média 132 bpm · máxima 171 bpm')).toBeTruthy();
   });
 });
@@ -382,7 +382,7 @@ describe('DIARY-26, edge: coming back from the training reloads the day', () => 
     expect(getDay).toHaveBeenCalledTimes(1);
     expect(getExec).toHaveBeenCalledTimes(1);
 
-    await fireEvent.press(screen.getByRole('button', { name: 'Abrir treino' }));
+    await fireEvent.press(screen.getByRole('button', { name: 'Iniciar treino' }));
     expect(screen).toHavePathname('/training/2026-12-02');
     expect(getDay).toHaveBeenCalledTimes(1);
 
@@ -433,12 +433,12 @@ describe('DUNS-02..15: removing the schedule from the day', () => {
     await fireEvent.press(await screen.findByRole('button', REMOVE));
   }
 
-  it('shows the button after "Abrir treino" and asks with the specified alert', async () => {
+  it('shows the button after "Iniciar treino" and asks with the specified alert', async () => {
     await open(DATE);
     await press();
 
     const labels = screen.getAllByRole('button').map((node) => node.props.accessibilityLabel);
-    expect(labels.indexOf('Remover agendamento')).toBe(labels.indexOf('Abrir treino') + 1);
+    expect(labels.indexOf('Remover agendamento')).toBe(labels.indexOf('Iniciar treino') + 1);
     expect(alertSpy).toHaveBeenCalledWith(
       'Remover agendamento?',
       'O treino Treino A de quarta-feira, 2 de dezembro de 2026 deixa de estar agendado. Você pode agendar de novo depois.',
@@ -704,7 +704,7 @@ describe('DUNS-02..15: removing the schedule from the day', () => {
   it('cycle-trainings still loading: no button and no text', async () => {
     getCycles.mockReturnValue(new Promise(() => undefined));
     await open(DATE);
-    await screen.findByText('Abrir treino');
+    await screen.findByText('Iniciar treino');
 
     expect(screen.queryByRole('button', REMOVE)).toBeNull();
     expect(screen.queryByText('Remover agendamento ainda não está disponível.')).toBeNull();

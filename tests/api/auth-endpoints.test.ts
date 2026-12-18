@@ -1,6 +1,6 @@
 import { REQUEST_TIMEOUT_MS, apiClient } from '@/services/api/client';
 import { AppApiError } from '@/services/api/errors';
-import { getMe, login, logout, refreshTokens } from '@/services/endpoints/auth';
+import { getMe, login, logout, refreshTokens, requestPasswordReset } from '@/services/endpoints/auth';
 
 import { FAKE_ADAPTER_LIMIT_MESSAGE, installFakeAdapter, type FakeAdapter } from '../support/fake-adapter';
 
@@ -233,5 +233,22 @@ describe('fake adapter', () => {
     fake.on('GET', '/once', { data: 1 });
     await apiClient.get('/once');
     await expect(apiClient.get('/once')).rejects.toThrow('fake adapter: limite de chamadas excedido');
+  });
+});
+
+describe('requestPasswordReset (PWRESET-04, 07)', () => {
+  it('POSTs only the e-mail to the open route and sends no Authorization header', async () => {
+    fake.on('POST', '/auth/forgot-password', { data: { message: 'Se houver uma conta...' } });
+    await expect(requestPasswordReset('ana@example.com')).resolves.toBeUndefined();
+
+    expect(fake.calls).toHaveLength(1);
+    expect(fake.calls[0].url).toBe('http://api.test/api/auth/forgot-password');
+    expect(fake.calls[0].json).toEqual({ email: 'ana@example.com' });
+    expect(fake.calls[0].headers).not.toHaveProperty('authorization');
+  });
+
+  it('rejects when the server refuses, so the caller shows its own fixed text (AppApiError is made by the interceptors, AD-003)', async () => {
+    fake.on('POST', '/auth/forgot-password', { status: 429, headers: { 'retry-after': '45' } });
+    await expect(requestPasswordReset('ana@example.com')).rejects.toBeDefined();
   });
 });

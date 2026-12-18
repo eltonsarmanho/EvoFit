@@ -11,6 +11,7 @@ import { longDate } from '@/features/diary/domain/calendar';
 import type { RemovalState } from '@/features/diary/domain/removal';
 import type { DayDetail as DayDetailState } from '@/features/diary/use-day-detail';
 import type { DayScheduling } from '@/features/diary/use-day-scheduling';
+import type { Conclusion } from '@/features/share/domain/day-share';
 import { useTheme } from '@/theme/use-theme';
 
 type DayDetailProps = {
@@ -22,6 +23,8 @@ type DayDetailProps = {
   removal?: DayRemoval;
   /** Scheduling an empty day (SCHD-10 to SCHD-20); absent means the day offers none. */
   scheduling?: DayScheduling;
+  /** Sharing the concluded workout (SHARE-01); absent means the day offers none. */
+  share?: { state: Conclusion; onShare: () => void };
 };
 
 export type DayRemoval = {
@@ -45,8 +48,8 @@ const REMOVAL_NOTICES: Partial<Record<DayRemoval['state'], string>> = {
 
 const FREE_CONCLUDED = 'Este treino já foi registrado. Não pode ser desagendado.';
 
-/** The day of the diary: workout with registered loads, heart-rate block and "Abrir treino" (DIARY-15..25). */
-export function DayDetail({ date, detail, onOpenTraining, removal, scheduling }: DayDetailProps) {
+/** The day of the diary: workout with registered loads, heart-rate block and "Iniciar treino" (DIARY-15..25). */
+export function DayDetail({ date, detail, onOpenTraining, removal, scheduling, share }: DayDetailProps) {
   const { colors, spacing, typography } = useTheme();
   const header = (
     <Text accessibilityRole="header" style={[typography.heading, { color: colors.text }]}>
@@ -116,7 +119,11 @@ export function DayDetail({ date, detail, onOpenTraining, removal, scheduling }:
         day={detail.heartRate}
         trained={Boolean(detail.free?.record) || detail.rows.some((row) => row.load.kind === 'registered' || row.load.kind === 'pending')}
       />
-      <Button label="Abrir treino" onPress={() => onOpenTraining(date)} />
+      <Button label="Iniciar treino" onPress={() => onOpenTraining(date)} />
+      {share?.state === 'done' ? <Button label="Compartilhar treino" variant="secondary" onPress={share.onShare} /> : null}
+      {share?.state === 'partial' ? (
+        <Text style={[typography.body, { color: colors.textMuted }]}>Conclua todos os exercícios para compartilhar.</Text>
+      ) : null}
       {removal?.state === 'removable' ? (
         <View style={{ gap: spacing.sm }}>
           <Button

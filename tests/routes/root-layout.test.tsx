@@ -197,20 +197,44 @@ describe('initial route by stored session (AUTH-15, AUTH-16, AUTH-20)', () => {
     // every other call is a read of the Início: the month calendar, the cycles, the watch state and the
     // profile (the trainer's name, HOME-20), never a workout (HOME-19), and of the student's settings (CONF-10)
     const others = fake.calls.map((call) => call.url).filter((url) => !url.includes('/auth/'));
-    expect(others.every((url) => /\/diary\/calendar\/(month|cycle-trainings)|\/devices\/garmin\/credentials|\/users\/(profile|settings)/.test(url))).toBe(true);
+    expect(others.every((url) => /\/diary\/calendar\/(month|cycle-trainings)|\/devices\/(garmin|polar)\/credentials|\/users\/(profile|settings)/.test(url))).toBe(true);
     gate.resolve();
   });
 
   it('garmin-connection: signed in, the tabs mount the automatic sync and the Início shows the watch card', async () => {
     await seedStoredSession();
     fake.on('GET', ME, { data: user });
+    fake.on('GET', '/devices/garmin/credentials', { data: { has_credentials: true, is_token_valid: true } });
+    fake.on('GET', '/devices/polar/credentials', { data: { is_authorized: false } });
 
     await renderApp('/');
     await waitFor(() => expect(homeVisible()).toBe(true));
 
     expect(useGarminAutoSync).toHaveBeenCalled();
     expect(usePolarAutoSync).toHaveBeenCalled();
-    expect(screen.getByRole('button', { name: /^Relógio Garmin\./ })).toBeTruthy();
+    // WATCH-01: the Início shows the connected watch (here the Garmin), no longer a fixed Garmin card
+    expect(await screen.findByRole('button', { name: /^Relógio Garmin\./ })).toBeTruthy();
+  });
+
+  it('watch-home: signed in, /relogios shows the choice with its native bar', async () => {
+    await seedStoredSession();
+    fake.on('GET', ME, { data: user });
+    fake.on('GET', '/devices/garmin/credentials', { data: { has_credentials: false } });
+    fake.on('GET', '/devices/polar/credentials', { data: { is_authorized: false } });
+
+    await renderApp('/relogios');
+
+    expect(await screen.findByText('Escolha qual relógio conectar para ver seus treinos no EvoFit.')).toBeTruthy();
+    expect(shownTitles()).toEqual(['Relógios']);
+    // WATCH-06: with no screen before it, back goes to the Início.
+    await fireEvent.press(screen.getByRole('button', { name: 'Voltar' }));
+    await waitFor(() => expect(screen).toHavePathname('/'));
+  });
+
+  it('watch-home: the choice screen needs a session', async () => {
+    await renderApp('/relogios');
+
+    await waitFor(() => expect(screen).toHavePathname('/login'));
   });
 
   it('garmin-connection: the watch screen needs a session', async () => {

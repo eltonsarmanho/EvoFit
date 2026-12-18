@@ -36,3 +36,8 @@ export async function getMe(signal?: AbortSignal): Promise<SessionUser> {
 export async function deleteAccount(password: string): Promise<void> {
   await apiClient.post('/auth/mobile/delete-account', { password });
 }
+
+/** Asks the server to e-mail a link to set a new password. It answers the same whether the account exists or not. */
+export async function requestPasswordReset(email: string): Promise<void> {
+  await apiClient.post('/auth/forgot-password', { email });
+}

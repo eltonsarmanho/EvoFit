@@ -5,11 +5,14 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { StatusMessage } from '@/components/ui/status-message';
 import { StackHeader } from '@/components/navigation/stack-header';
 import { Button } from '@/components/ui/button';
-import { GARMIN_COPY, lastSyncText, newActivitiesText } from '@/features/garmin/domain';
+import { connectionOf, GARMIN_COPY, lastSyncText, newActivitiesText } from '@/features/garmin/domain';
 import { useForegroundTime } from '@/features/garmin/hooks';
+import { useGarminState } from '@/features/garmin/sync';
 import { clearPolarNotice, usePolar, usePolarState, type PolarLink } from '@/features/profile/polar';
 import { POLAR_COPY } from '@/features/profile/polar-copy';
 import { useIsOnline } from '@/features/training/connectivity';
+import { WatchNotice } from '@/features/watches/components/watch-notice';
+import { WATCH_COPY } from '@/features/watches/copy';
 import { useTheme } from '@/theme/use-theme';
 
 const CONNECT_NOTICE: Partial<Record<PolarLink, string>> = {
@@ -24,6 +27,7 @@ export function PolarScreen() {
   const { colors, spacing, typography } = useTheme();
   const online = useIsOnline();
   const state = usePolarState();
+  const garmin = useGarminState();
   const { phase, newCount, link, sync, connect, disconnect } = usePolar();
   const now = useForegroundTime();
   const connected = state.data?.is_authorized;
@@ -38,9 +42,13 @@ export function PolarScreen() {
           ? POLAR_COPY.syncFailed
           : null;
   const notice = connected
-    ? (syncNotice ?? (link === 'connected' ? GARMIN_COPY.connectedNow : null))
+    ? link === 'otherStays'
+      ? WATCH_COPY.otherStays('Garmin')
+      : (syncNotice ?? (link === 'connected' ? GARMIN_COPY.connectedNow : null))
     : (CONNECT_NOTICE[link] ?? null);
-  const failed = connected ? phase === 'failed' : link !== 'canceled';
+  const failed = connected ? phase === 'failed' || link === 'otherStays' : link !== 'canceled';
+  // Connecting this watch disconnects the Garmin, so the student is told before (WATCH-07).
+  const garminConnected = garmin.data !== undefined && connectionOf(garmin.data) !== 'disconnected';
   const disconnectError = connected && link === 'disconnectFailed' ? POLAR_COPY.disconnectFailed : null;
   useEffect(() => clearPolarNotice, []);
 
@@ -103,6 +111,7 @@ export function PolarScreen() {
         ) : (
           <>
             <Text style={body}>{POLAR_COPY.intro}</Text>
+            {garminConnected ? <WatchNotice /> : null}
             {status}
             {offline}
             <Button
@@ -120,7 +129,7 @@ export function PolarScreen() {
 
   return (
     <SafeAreaView edges={['left', 'right', 'bottom']} style={[styles.fill, { backgroundColor: colors.background }]}>
-      <StackHeader title={POLAR_COPY.title} parent="/perfil" backTitle="Voltar" />
+      <StackHeader title={POLAR_COPY.title} parent="/" backTitle="Voltar" />
       <ScrollView contentContainerStyle={{ padding: spacing.lg, gap: spacing.md }}>{content()}</ScrollView>
     </SafeAreaView>
   );

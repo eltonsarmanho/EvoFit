@@ -76,10 +76,9 @@ describe('home route replaces the connectivity screen (AUTH-55, AUTH-39)', () =>
   });
 });
 
-it('the Perfil lists the watches, the Garmin one opening its screen (PROF-13)', async () => {
+it('the Perfil has no watch entries (WATCH-12)', async () => {
   await renderRoutes('/perfil', { session: studentUser });
 
-  expect(screen.getByRole('header', { name: 'Meus relógios' })).toBeTruthy();
-  await fireEvent.press(screen.getByRole('button', { name: /^Relógio Garmin/ }));
-  expect(screen).toHavePathname('/relogio');
+  expect(screen.queryByRole('header', { name: 'Meus relógios' })).toBeNull();
+  expect(screen.queryByRole('button', { name: /^Relógio/ })).toBeNull();
 });

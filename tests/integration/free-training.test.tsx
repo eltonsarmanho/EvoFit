@@ -304,7 +304,7 @@ describe('FREE-14, FREE-15: the day in the diary', () => {
 
     expect(screen.getByText('Nada registrado ainda.')).toBeTruthy();
     await waitFor(() => expect(button('Remover agendamento')).toBeTruthy());
-    expect(button('Abrir treino')).toBeTruthy();
+    expect(button('Iniciar treino')).toBeTruthy();
   });
 
   it('a record waiting to be sent shows as pending and blocks the removal', async () => {
@@ -435,7 +435,7 @@ describe('FREE-10: concluding from the day of the diary', () => {
     }
     await renderRouter({ appDir: APP_DIR, overrides: { _layout: Layout } }, { initialUrl: `/diario/${DATE}` });
     await screen.findByText('Nada registrado ainda.');
-    await fireEvent.press(button('Abrir treino'));
+    await fireEvent.press(button('Iniciar treino'));
     await screen.findByText('O que você fez?');
     await setConnection(false);
     await fill();

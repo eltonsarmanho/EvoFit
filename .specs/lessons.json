@@ -3,7 +3,7 @@
   "promote_threshold": 2,
   "window_days": 45,
   "quarantine_threshold": 2,
-  "next_id": 110,
+  "next_id": 139,
   "lessons": [
     {
       "id": "L-001",
@@ -1968,6 +1968,530 @@
       ],
       "created": "2026-12-08T14:31:43Z",
       "last_seen": "2026-12-08T14:31:43Z"
+    },
+    {
+      "id": "L-110",
+      "key": "surviving_mutant::assert the navigation stack state router cangoback or router state not only the pathname when a spec action must pop a screen",
+      "text": "Assert the navigation stack state (router.canGoBack or router state), not only the pathname, when a spec action must pop a screen",
+      "signal": "surviving_mutant",
+      "scope": "routes",
+      "status": "candidate",
+      "features": [
+        "password-reset"
+      ],
+      "recurrence": 1,
+      "harmful": 0,
+      "evidence": [
+        "password-reset M24 M33 (routes)"
+      ],
+      "created": "2026-12-16T16:45:11Z",
+      "last_seen": "2026-12-16T16:45:11Z"
+    },
+    {
+      "id": "L-111",
+      "key": "spec_precision_gap::state in the spec what a resend wait blocks same input or any input and what the disabled button shows",
+      "text": "State in the spec what a resend wait blocks (same input or any input) and what the disabled button shows",
+      "signal": "spec_precision_gap",
+      "scope": "forms",
+      "status": "candidate",
+      "features": [
+        "password-reset"
+      ],
+      "recurrence": 1,
+      "harmful": 0,
+      "evidence": [
+        "password-reset PWRESET-06 (forms)"
+      ],
+      "created": "2026-12-16T16:45:11Z",
+      "last_seen": "2026-12-16T16:45:11Z"
+    },
+    {
+      "id": "L-112",
+      "key": "surviving_mutant::assert the logical parent passed to the stack header on every new pushed screen not only its title",
+      "text": "Assert the logical parent passed to the stack header on every new pushed screen, not only its title.",
+      "signal": "surviving_mutant",
+      "scope": "routes",
+      "status": "candidate",
+      "features": [
+        "watch-home"
+      ],
+      "recurrence": 1,
+      "harmful": 0,
+      "evidence": [
+        "M25 watches-screen.tsx:21 (WATCH-06) (routes)"
+      ],
+      "created": "2026-12-16T16:50:26Z",
+      "last_seen": "2026-12-16T16:50:26Z"
+    },
+    {
+      "id": "L-113",
+      "key": "surviving_mutant::for a criterion about returning to an earlier state render the first state change the data and assert the screen after the change",
+      "text": "For a criterion about returning to an earlier state, render the first state, change the data and assert the screen after the change.",
+      "signal": "surviving_mutant",
+      "scope": "ui",
+      "status": "candidate",
+      "features": [
+        "watch-home"
+      ],
+      "recurrence": 1,
+      "harmful": 0,
+      "evidence": [
+        "M24 watches-card.tsx:26 (WATCH-11) (ui)"
+      ],
+      "created": "2026-12-16T16:50:26Z",
+      "last_seen": "2026-12-16T16:50:26Z"
+    },
+    {
+      "id": "L-114",
+      "key": "spec_precision_gap::state whether an offline rule covers only the running session or also a cold start when the data is not persisted",
+      "text": "State whether an offline rule covers only the running session or also a cold start when the data is not persisted.",
+      "signal": "spec_precision_gap",
+      "scope": "offline-cache",
+      "status": "candidate",
+      "features": [
+        "watch-home"
+      ],
+      "recurrence": 1,
+      "harmful": 0,
+      "evidence": [
+        "watch-home edge case offline, spec.md Edge Cases (offline-cache)"
+      ],
+      "created": "2026-12-16T16:50:26Z",
+      "last_seen": "2026-12-16T16:50:26Z"
+    },
+    {
+      "id": "L-115",
+      "key": "ac_gap::use values in the server s real format in test fixtures such as activity codes never the display label",
+      "text": "Use values in the server's real format in test fixtures, such as activity codes, never the display label",
+      "signal": "ac_gap",
+      "scope": "tests",
+      "status": "candidate",
+      "features": [
+        "share-completed-workout"
+      ],
+      "recurrence": 1,
+      "harmful": 0,
+      "evidence": [
+        "SHARE-20, src/features/share/domain/day-share.ts:72 (tests)"
+      ],
+      "created": "2026-12-16T19:30:17Z",
+      "last_seen": "2026-12-16T19:30:17Z"
+    },
+    {
+      "id": "L-116",
+      "key": "ac_gap::assert each visual variant s text alternative against what that variant actually draws",
+      "text": "Assert each visual variant's text alternative against what that variant actually draws",
+      "signal": "ac_gap",
+      "scope": "accessibility",
+      "status": "candidate",
+      "features": [
+        "share-completed-workout"
+      ],
+      "recurrence": 1,
+      "harmful": 0,
+      "evidence": [
+        "SHARE-19, src/features/share/domain/share-data.ts:133 (accessibility)"
+      ],
+      "created": "2026-12-16T19:30:17Z",
+      "last_seen": "2026-12-16T19:30:17Z"
+    },
+    {
+      "id": "L-117",
+      "key": "surviving_mutant::when a hidden view is captured or exported assert which node and size the capture receives",
+      "text": "When a hidden view is captured or exported, assert which node and size the capture receives",
+      "signal": "surviving_mutant",
+      "scope": "tests",
+      "status": "candidate",
+      "features": [
+        "share-completed-workout"
+      ],
+      "recurrence": 1,
+      "harmful": 0,
+      "evidence": [
+        "M6 M7, src/features/share/components/share-composer.tsx:100 (tests)"
+      ],
+      "created": "2026-12-16T19:30:17Z",
+      "last_seen": "2026-12-16T19:30:17Z"
+    },
+    {
+      "id": "L-118",
+      "key": "spec_precision_gap::state in the spec whether a user choice is remembered across openings or only for the current screen",
+      "text": "State in the spec whether a user choice is remembered across openings or only for the current screen",
+      "signal": "spec_precision_gap",
+      "scope": "spec",
+      "status": "candidate",
+      "features": [
+        "share-completed-workout"
+      ],
+      "recurrence": 1,
+      "harmful": 0,
+      "evidence": [
+        "validation.md, share-composer.tsx:52 (spec)"
+      ],
+      "created": "2026-12-16T19:30:17Z",
+      "last_seen": "2026-12-16T19:30:17Z"
+    },
+    {
+      "id": "L-119",
+      "key": "ac_gap::prove that a fixed size layout keeps every block inside its safe area by measuring it with the longest inputs not by asserting a container padding",
+      "text": "Prove that a fixed size layout keeps every block inside its safe area by measuring it with the longest inputs, not by asserting a container padding",
+      "signal": "ac_gap",
+      "scope": "art",
+      "status": "candidate",
+      "features": [
+        "share-completed-workout"
+      ],
+      "recurrence": 1,
+      "harmful": 0,
+      "evidence": [
+        "SHARE-18, src/features/share/components/art/performance-art.tsx:85 (art)",
+        "validation.md gaps 1 and 3, performance-art.tsx:24, photo-art.tsx:256 (art)"
+      ],
+      "created": "2026-12-16T19:49:27Z",
+      "last_seen": "2026-12-17T01:17:03Z"
+    },
+    {
+      "id": "L-120",
+      "key": "surviving_mutant::assert the absence of a value only on a variant that draws it when present",
+      "text": "Assert the absence of a value only on a variant that draws it when present",
+      "signal": "surviving_mutant",
+      "scope": "tests",
+      "status": "candidate",
+      "features": [
+        "share-completed-workout"
+      ],
+      "recurrence": 1,
+      "harmful": 0,
+      "evidence": [
+        "F08, tests/share/share-route.test.tsx:239 (tests)"
+      ],
+      "created": "2026-12-16T19:49:27Z",
+      "last_seen": "2026-12-16T19:49:27Z"
+    },
+    {
+      "id": "L-121",
+      "key": "surviving_mutant::give every guard added by a fix its own test that fails without the guard",
+      "text": "Give every guard added by a fix its own test that fails without the guard",
+      "signal": "surviving_mutant",
+      "scope": "tests",
+      "status": "candidate",
+      "features": [
+        "share-completed-workout"
+      ],
+      "recurrence": 1,
+      "harmful": 0,
+      "evidence": [
+        "F11 src/features/share/use-share-day.ts:93, F29 src/app/(tabs)/diario/[date].tsx:31 (tests)",
+        "F13 F16 src/features/share/domain/share-data.ts:84 (share-rules)"
+      ],
+      "created": "2026-12-16T19:49:27Z",
+      "last_seen": "2026-12-17T02:18:31Z"
+    },
+    {
+      "id": "L-122",
+      "key": "spec_precision_gap::state in the spec the longest server text a fixed size layout must hold",
+      "text": "State in the spec the longest server text a fixed size layout must hold",
+      "signal": "spec_precision_gap",
+      "scope": "spec",
+      "status": "candidate",
+      "features": [
+        "share-completed-workout"
+      ],
+      "recurrence": 1,
+      "harmful": 0,
+      "evidence": [
+        "SHARE-18, spec.md edge cases (spec)"
+      ],
+      "created": "2026-12-16T19:49:27Z",
+      "last_seen": "2026-12-16T19:49:27Z"
+    },
+    {
+      "id": "L-123",
+      "key": "surviving_mutant::run a size or layout assertion on every data variant that takes a different branch not only on the fullest fixture",
+      "text": "Run a size or layout assertion on every data variant that takes a different branch, not only on the fullest fixture",
+      "signal": "surviving_mutant",
+      "scope": "layout-tests",
+      "status": "candidate",
+      "features": [
+        "share-completed-workout"
+      ],
+      "recurrence": 1,
+      "harmful": 0,
+      "evidence": [
+        "G07, G08 performance-art.tsx:21-28, share-art.test.tsx:51 (SHARE-18) (layout-tests)"
+      ],
+      "created": "2026-12-16T20:17:03Z",
+      "last_seen": "2026-12-16T20:17:03Z"
+    },
+    {
+      "id": "L-124",
+      "key": "ac_gap::clear a result message whenever the thing it reports on is replaced or changed and test success then replace",
+      "text": "Clear a result message whenever the thing it reports on is replaced or changed, and test success then replace",
+      "signal": "ac_gap",
+      "scope": "ui",
+      "status": "candidate",
+      "features": [
+        "share-completed-workout"
+      ],
+      "recurrence": 1,
+      "harmful": 0,
+      "evidence": [
+        "SHARE-16, src/features/share/components/share-composer.tsx:82 (ui)"
+      ],
+      "created": "2026-12-17T01:17:03Z",
+      "last_seen": "2026-12-17T01:17:03Z"
+    },
+    {
+      "id": "L-125",
+      "key": "surviving_mutant::assert every safe area edge of every visual variant not only the bottom container",
+      "text": "Assert every safe area edge of every visual variant, not only the bottom container",
+      "signal": "surviving_mutant",
+      "scope": "art",
+      "status": "candidate",
+      "features": [
+        "share-completed-workout"
+      ],
+      "recurrence": 1,
+      "harmful": 0,
+      "evidence": [
+        "M11 M12 M13, photo-art.tsx:148 (art)"
+      ],
+      "created": "2026-12-17T01:17:03Z",
+      "last_seen": "2026-12-17T01:17:03Z"
+    },
+    {
+      "id": "L-126",
+      "key": "surviving_mutant::test a numeric limit with the first value past it not only with far larger inputs",
+      "text": "Test a numeric limit with the first value past it, not only with far larger inputs",
+      "signal": "surviving_mutant",
+      "scope": "tests",
+      "status": "candidate",
+      "features": [
+        "share-completed-workout"
+      ],
+      "recurrence": 1,
+      "harmful": 0,
+      "evidence": [
+        "M29, share-data.ts:91 (tests)"
+      ],
+      "created": "2026-12-17T01:17:03Z",
+      "last_seen": "2026-12-17T01:17:03Z"
+    },
+    {
+      "id": "L-127",
+      "key": "surviving_mutant::test each state reset and each per variant state by changing it first and then reading it after the switch",
+      "text": "Test each state reset and each per variant state by changing it first and then reading it after the switch",
+      "signal": "surviving_mutant",
+      "scope": "tests",
+      "status": "candidate",
+      "features": [
+        "share-completed-workout"
+      ],
+      "recurrence": 1,
+      "harmful": 0,
+      "evidence": [
+        "M05 M08, use-student-photo.ts:64 (tests)"
+      ],
+      "created": "2026-12-17T01:17:03Z",
+      "last_seen": "2026-12-17T01:17:03Z"
+    },
+    {
+      "id": "L-128",
+      "key": "spec_precision_gap::list every number a visual variant may show including the fallbacks used when a data source is absent",
+      "text": "List every number a visual variant may show, including the fallbacks used when a data source is absent",
+      "signal": "spec_precision_gap",
+      "scope": "spec",
+      "status": "candidate",
+      "features": [
+        "share-completed-workout"
+      ],
+      "recurrence": 1,
+      "harmful": 0,
+      "evidence": [
+        "SHARE-35 (spec)"
+      ],
+      "created": "2026-12-17T01:17:03Z",
+      "last_seen": "2026-12-17T01:17:03Z"
+    },
+    {
+      "id": "L-129",
+      "key": "ac_gap::after changing size tiers of a fixed layout compare every size with the previous values by rendering the longest capital names",
+      "text": "After changing size tiers of a fixed layout, compare every size with the previous values by rendering the longest capital names",
+      "signal": "ac_gap",
+      "scope": "share-art",
+      "status": "candidate",
+      "features": [
+        "share-completed-workout"
+      ],
+      "recurrence": 1,
+      "harmful": 0,
+      "evidence": [
+        "src/features/share/components/art/performance-art.tsx:28 (share-art)"
+      ],
+      "created": "2026-12-17T01:56:45Z",
+      "last_seen": "2026-12-17T01:56:45Z"
+    },
+    {
+      "id": "L-130",
+      "key": "ac_gap::after tightening a separator or parsing pattern test every separator with and without surrounding spaces",
+      "text": "After tightening a separator or parsing pattern, test every separator with and without surrounding spaces",
+      "signal": "ac_gap",
+      "scope": "share-rules",
+      "status": "candidate",
+      "features": [
+        "share-completed-workout"
+      ],
+      "recurrence": 1,
+      "harmful": 0,
+      "evidence": [
+        "src/features/share/domain/share-data.ts:84 (share-rules)"
+      ],
+      "created": "2026-12-17T01:56:45Z",
+      "last_seen": "2026-12-17T01:56:45Z"
+    },
+    {
+      "id": "L-131",
+      "key": "ac_gap::when a value moves to another data source add that source to the refresh and failure checks that report on it",
+      "text": "When a value moves to another data source, add that source to the refresh and failure checks that report on it",
+      "signal": "ac_gap",
+      "scope": "share-watch",
+      "status": "candidate",
+      "features": [
+        "share-completed-workout"
+      ],
+      "recurrence": 1,
+      "harmful": 0,
+      "evidence": [
+        "src/features/share/use-share-day.ts:135 (share-watch)"
+      ],
+      "created": "2026-12-17T01:56:45Z",
+      "last_seen": "2026-12-17T01:56:45Z"
+    },
+    {
+      "id": "L-132",
+      "key": "ac_gap::when a result message is tied to a snapshot of the inputs include the data itself and keep failures visible after a change during the run",
+      "text": "When a result message is tied to a snapshot of the inputs, include the data itself and keep failures visible after a change during the run",
+      "signal": "ac_gap",
+      "scope": "share-screen",
+      "status": "candidate",
+      "features": [
+        "share-completed-workout"
+      ],
+      "recurrence": 1,
+      "harmful": 0,
+      "evidence": [
+        "src/features/share/components/share-composer.tsx:106 (share-screen)"
+      ],
+      "created": "2026-12-17T01:56:45Z",
+      "last_seen": "2026-12-17T01:56:45Z"
+    },
+    {
+      "id": "L-133",
+      "key": "ac_gap::list every number a visual variant may show including the fallbacks used when a data source is absent",
+      "text": "List every number a visual variant may show, including the fallbacks used when a data source is absent",
+      "signal": "ac_gap",
+      "scope": "share-art",
+      "status": "candidate",
+      "features": [
+        "share-completed-workout"
+      ],
+      "recurrence": 1,
+      "harmful": 0,
+      "evidence": [
+        "src/features/share/domain/photo.ts:140 (share-art)"
+      ],
+      "created": "2026-12-17T01:56:46Z",
+      "last_seen": "2026-12-17T01:56:46Z"
+    },
+    {
+      "id": "L-134",
+      "key": "surviving_mutant::assert drawn content with text queries not with a serialized tree that also holds the accessibility label",
+      "text": "Assert drawn content with text queries, not with a serialized tree that also holds the accessibility label",
+      "signal": "surviving_mutant",
+      "scope": "tests",
+      "status": "candidate",
+      "features": [
+        "share-completed-workout"
+      ],
+      "recurrence": 1,
+      "harmful": 0,
+      "evidence": [
+        "tests/share/photo-art.test.tsx:115 (M37) (tests)"
+      ],
+      "created": "2026-12-17T01:56:46Z",
+      "last_seen": "2026-12-17T01:56:46Z"
+    },
+    {
+      "id": "L-135",
+      "key": "surviving_mutant::when a value is added to an invalidation key test each member by changing only it",
+      "text": "When a value is added to an invalidation key, test each member by changing only it",
+      "signal": "surviving_mutant",
+      "scope": "tests",
+      "status": "candidate",
+      "features": [
+        "share-completed-workout"
+      ],
+      "recurrence": 1,
+      "harmful": 0,
+      "evidence": [
+        "N03 N05 N06 N07 N09 src/features/share/components/share-composer.tsx:99 (tests)"
+      ],
+      "created": "2026-12-17T01:56:46Z",
+      "last_seen": "2026-12-17T01:56:46Z"
+    },
+    {
+      "id": "L-136",
+      "key": "ac_gap::when widening a text separator test it against the abbreviations users type such as p c and e ou",
+      "text": "When widening a text separator, test it against the abbreviations users type, such as p/, c/ and e/ou",
+      "signal": "ac_gap",
+      "scope": "share-rules",
+      "status": "candidate",
+      "features": [
+        "share-completed-workout"
+      ],
+      "recurrence": 1,
+      "harmful": 0,
+      "evidence": [
+        "src/features/share/domain/share-data.ts:84 (share-rules)"
+      ],
+      "created": "2026-12-17T02:18:31Z",
+      "last_seen": "2026-12-17T02:18:31Z"
+    },
+    {
+      "id": "L-137",
+      "key": "surviving_mutant::run a new parsing test with the rule it names removed since an earlier cut or guard can make the input pass without that rule",
+      "text": "Run a new parsing test with the rule it names removed, since an earlier cut or guard can make the input pass without that rule",
+      "signal": "surviving_mutant",
+      "scope": "tests",
+      "status": "candidate",
+      "features": [
+        "share-completed-workout"
+      ],
+      "recurrence": 1,
+      "harmful": 0,
+      "evidence": [
+        "R04 R06, tests/share/share-data.test.ts:84-85 (tests)"
+      ],
+      "created": "2026-12-17T03:16:13Z",
+      "last_seen": "2026-12-17T03:16:13Z"
+    },
+    {
+      "id": "L-138",
+      "key": "surviving_mutant::press a locked control and assert that nothing changed since a disabled accessibility state does not prove the press is blocked",
+      "text": "Press a locked control and assert that nothing changed, since a disabled accessibility state does not prove the press is blocked",
+      "signal": "surviving_mutant",
+      "scope": "ui",
+      "status": "candidate",
+      "features": [
+        "share-completed-workout"
+      ],
+      "recurrence": 1,
+      "harmful": 0,
+      "evidence": [
+        "C15, src/features/share/components/share-composer.tsx:243 (ui)"
+      ],
+      "created": "2026-12-17T03:16:13Z",
+      "last_seen": "2026-12-17T03:16:13Z"
     }
   ]
 }

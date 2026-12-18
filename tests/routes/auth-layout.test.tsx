@@ -19,7 +19,7 @@ describe('(auth) layout (AUTH-18 support)', () => {
 
     expect(screen).toHavePathname('/login');
     expect(screen.getByLabelText('E-mail')).toBeTruthy();
-    expect(screen.getByText(messages.forgotPassword)).toBeTruthy();
+    expect(screen.getByRole('link', { name: messages.forgotLink })).toBeTruthy();
 
     // the native stack always mounts a header config for the screen; "no header" means it is hidden
     const headers = screen.container.queryAll((node) => node.type === 'RNSScreenStackHeaderConfig');

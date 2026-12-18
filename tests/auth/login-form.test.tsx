@@ -92,20 +92,8 @@ describe('content (AUTH-01, AUTH-44)', () => {
     expect(emailInput()).toBeTruthy();
     expect(passwordInput()).toBeTruthy();
     expect(screen.getByRole('button', { name: 'Entrar' })).toBeTruthy();
-    expect(screen.getByText('Esqueceu a senha? Crie uma nova no site do EvoFit, em "Esqueceu a senha?".')).toBeTruthy();
-    expect(messages.forgotPassword).toBe('Esqueceu a senha? Crie uma nova no site do EvoFit, em "Esqueceu a senha?".');
-  });
-
-  it('the help text is plain text: no touchable ancestor and no button or link with that name', async () => {
-    await render(<LoginForm />);
-
-    const help = screen.getByText(messages.forgotPassword);
-    // the scroll container responds to scrolling; what matters is the text and its direct wrappers
-    const wrappers = ancestors(help).filter((node) => node.type !== 'RCTScrollView');
-    const touchable = wrappers.filter((node) => node.props.onClick || node.props.onStartShouldSetResponder);
-    expect(touchable.map((node) => node.type)).toEqual([]);
-    expect(screen.queryAllByRole('button', { name: messages.forgotPassword })).toHaveLength(0);
-    expect(screen.queryAllByRole('link')).toHaveLength(0);
+    expect(screen.getByRole('link', { name: 'Esqueci minha senha' })).toBeTruthy();
+    expect(messages.forgotLink).toBe('Esqueci minha senha');
   });
 });
 

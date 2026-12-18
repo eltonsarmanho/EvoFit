@@ -666,6 +666,180 @@ Seen once or not yet corroborated. Tracked, not trusted.
 - evidence: R3 R5 round 2 free-training (tests)
 - last seen: 2026-12-08T14:31:43Z
 
+### L-110 - Assert the navigation stack state (router.canGoBack or router state), not only the pathname, when a spec action must pop a screen
+- signal: `surviving_mutant` · recurrence: 1 feature(s) · scope: `routes` · harmful: 0
+- features: password-reset
+- evidence: password-reset M24 M33 (routes)
+- last seen: 2026-12-16T16:45:11Z
+
+### L-111 - State in the spec what a resend wait blocks (same input or any input) and what the disabled button shows
+- signal: `spec_precision_gap` · recurrence: 1 feature(s) · scope: `forms` · harmful: 0
+- features: password-reset
+- evidence: password-reset PWRESET-06 (forms)
+- last seen: 2026-12-16T16:45:11Z
+
+### L-112 - Assert the logical parent passed to the stack header on every new pushed screen, not only its title.
+- signal: `surviving_mutant` · recurrence: 1 feature(s) · scope: `routes` · harmful: 0
+- features: watch-home
+- evidence: M25 watches-screen.tsx:21 (WATCH-06) (routes)
+- last seen: 2026-12-16T16:50:26Z
+
+### L-113 - For a criterion about returning to an earlier state, render the first state, change the data and assert the screen after the change.
+- signal: `surviving_mutant` · recurrence: 1 feature(s) · scope: `ui` · harmful: 0
+- features: watch-home
+- evidence: M24 watches-card.tsx:26 (WATCH-11) (ui)
+- last seen: 2026-12-16T16:50:26Z
+
+### L-114 - State whether an offline rule covers only the running session or also a cold start when the data is not persisted.
+- signal: `spec_precision_gap` · recurrence: 1 feature(s) · scope: `offline-cache` · harmful: 0
+- features: watch-home
+- evidence: watch-home edge case offline, spec.md Edge Cases (offline-cache)
+- last seen: 2026-12-16T16:50:26Z
+
+### L-115 - Use values in the server's real format in test fixtures, such as activity codes, never the display label
+- signal: `ac_gap` · recurrence: 1 feature(s) · scope: `tests` · harmful: 0
+- features: share-completed-workout
+- evidence: SHARE-20, src/features/share/domain/day-share.ts:72 (tests)
+- last seen: 2026-12-16T19:30:17Z
+
+### L-116 - Assert each visual variant's text alternative against what that variant actually draws
+- signal: `ac_gap` · recurrence: 1 feature(s) · scope: `accessibility` · harmful: 0
+- features: share-completed-workout
+- evidence: SHARE-19, src/features/share/domain/share-data.ts:133 (accessibility)
+- last seen: 2026-12-16T19:30:17Z
+
+### L-117 - When a hidden view is captured or exported, assert which node and size the capture receives
+- signal: `surviving_mutant` · recurrence: 1 feature(s) · scope: `tests` · harmful: 0
+- features: share-completed-workout
+- evidence: M6 M7, src/features/share/components/share-composer.tsx:100 (tests)
+- last seen: 2026-12-16T19:30:17Z
+
+### L-118 - State in the spec whether a user choice is remembered across openings or only for the current screen
+- signal: `spec_precision_gap` · recurrence: 1 feature(s) · scope: `spec` · harmful: 0
+- features: share-completed-workout
+- evidence: validation.md, share-composer.tsx:52 (spec)
+- last seen: 2026-12-16T19:30:17Z
+
+### L-119 - Prove that a fixed size layout keeps every block inside its safe area by measuring it with the longest inputs, not by asserting a container padding
+- signal: `ac_gap` · recurrence: 1 feature(s) · scope: `art` · harmful: 0
+- features: share-completed-workout
+- evidence: SHARE-18, src/features/share/components/art/performance-art.tsx:85 (art) (+1 more)
+- last seen: 2026-12-17T01:17:03Z
+
+### L-120 - Assert the absence of a value only on a variant that draws it when present
+- signal: `surviving_mutant` · recurrence: 1 feature(s) · scope: `tests` · harmful: 0
+- features: share-completed-workout
+- evidence: F08, tests/share/share-route.test.tsx:239 (tests)
+- last seen: 2026-12-16T19:49:27Z
+
+### L-121 - Give every guard added by a fix its own test that fails without the guard
+- signal: `surviving_mutant` · recurrence: 1 feature(s) · scope: `tests` · harmful: 0
+- features: share-completed-workout
+- evidence: F11 src/features/share/use-share-day.ts:93, F29 src/app/(tabs)/diario/[date].tsx:31 (tests) (+1 more)
+- last seen: 2026-12-17T02:18:31Z
+
+### L-122 - State in the spec the longest server text a fixed size layout must hold
+- signal: `spec_precision_gap` · recurrence: 1 feature(s) · scope: `spec` · harmful: 0
+- features: share-completed-workout
+- evidence: SHARE-18, spec.md edge cases (spec)
+- last seen: 2026-12-16T19:49:27Z
+
+### L-123 - Run a size or layout assertion on every data variant that takes a different branch, not only on the fullest fixture
+- signal: `surviving_mutant` · recurrence: 1 feature(s) · scope: `layout-tests` · harmful: 0
+- features: share-completed-workout
+- evidence: G07, G08 performance-art.tsx:21-28, share-art.test.tsx:51 (SHARE-18) (layout-tests)
+- last seen: 2026-12-16T20:17:03Z
+
+### L-124 - Clear a result message whenever the thing it reports on is replaced or changed, and test success then replace
+- signal: `ac_gap` · recurrence: 1 feature(s) · scope: `ui` · harmful: 0
+- features: share-completed-workout
+- evidence: SHARE-16, src/features/share/components/share-composer.tsx:82 (ui)
+- last seen: 2026-12-17T01:17:03Z
+
+### L-125 - Assert every safe area edge of every visual variant, not only the bottom container
+- signal: `surviving_mutant` · recurrence: 1 feature(s) · scope: `art` · harmful: 0
+- features: share-completed-workout
+- evidence: M11 M12 M13, photo-art.tsx:148 (art)
+- last seen: 2026-12-17T01:17:03Z
+
+### L-126 - Test a numeric limit with the first value past it, not only with far larger inputs
+- signal: `surviving_mutant` · recurrence: 1 feature(s) · scope: `tests` · harmful: 0
+- features: share-completed-workout
+- evidence: M29, share-data.ts:91 (tests)
+- last seen: 2026-12-17T01:17:03Z
+
+### L-127 - Test each state reset and each per variant state by changing it first and then reading it after the switch
+- signal: `surviving_mutant` · recurrence: 1 feature(s) · scope: `tests` · harmful: 0
+- features: share-completed-workout
+- evidence: M05 M08, use-student-photo.ts:64 (tests)
+- last seen: 2026-12-17T01:17:03Z
+
+### L-128 - List every number a visual variant may show, including the fallbacks used when a data source is absent
+- signal: `spec_precision_gap` · recurrence: 1 feature(s) · scope: `spec` · harmful: 0
+- features: share-completed-workout
+- evidence: SHARE-35 (spec)
+- last seen: 2026-12-17T01:17:03Z
+
+### L-129 - After changing size tiers of a fixed layout, compare every size with the previous values by rendering the longest capital names
+- signal: `ac_gap` · recurrence: 1 feature(s) · scope: `share-art` · harmful: 0
+- features: share-completed-workout
+- evidence: src/features/share/components/art/performance-art.tsx:28 (share-art)
+- last seen: 2026-12-17T01:56:45Z
+
+### L-130 - After tightening a separator or parsing pattern, test every separator with and without surrounding spaces
+- signal: `ac_gap` · recurrence: 1 feature(s) · scope: `share-rules` · harmful: 0
+- features: share-completed-workout
+- evidence: src/features/share/domain/share-data.ts:84 (share-rules)
+- last seen: 2026-12-17T01:56:45Z
+
+### L-131 - When a value moves to another data source, add that source to the refresh and failure checks that report on it
+- signal: `ac_gap` · recurrence: 1 feature(s) · scope: `share-watch` · harmful: 0
+- features: share-completed-workout
+- evidence: src/features/share/use-share-day.ts:135 (share-watch)
+- last seen: 2026-12-17T01:56:45Z
+
+### L-132 - When a result message is tied to a snapshot of the inputs, include the data itself and keep failures visible after a change during the run
+- signal: `ac_gap` · recurrence: 1 feature(s) · scope: `share-screen` · harmful: 0
+- features: share-completed-workout
+- evidence: src/features/share/components/share-composer.tsx:106 (share-screen)
+- last seen: 2026-12-17T01:56:45Z
+
+### L-133 - List every number a visual variant may show, including the fallbacks used when a data source is absent
+- signal: `ac_gap` · recurrence: 1 feature(s) · scope: `share-art` · harmful: 0
+- features: share-completed-workout
+- evidence: src/features/share/domain/photo.ts:140 (share-art)
+- last seen: 2026-12-17T01:56:46Z
+
+### L-134 - Assert drawn content with text queries, not with a serialized tree that also holds the accessibility label
+- signal: `surviving_mutant` · recurrence: 1 feature(s) · scope: `tests` · harmful: 0
+- features: share-completed-workout
+- evidence: tests/share/photo-art.test.tsx:115 (M37) (tests)
+- last seen: 2026-12-17T01:56:46Z
+
+### L-135 - When a value is added to an invalidation key, test each member by changing only it
+- signal: `surviving_mutant` · recurrence: 1 feature(s) · scope: `tests` · harmful: 0
+- features: share-completed-workout
+- evidence: N03 N05 N06 N07 N09 src/features/share/components/share-composer.tsx:99 (tests)
+- last seen: 2026-12-17T01:56:46Z
+
+### L-136 - When widening a text separator, test it against the abbreviations users type, such as p/, c/ and e/ou
+- signal: `ac_gap` · recurrence: 1 feature(s) · scope: `share-rules` · harmful: 0
+- features: share-completed-workout
+- evidence: src/features/share/domain/share-data.ts:84 (share-rules)
+- last seen: 2026-12-17T02:18:31Z
+
+### L-137 - Run a new parsing test with the rule it names removed, since an earlier cut or guard can make the input pass without that rule
+- signal: `surviving_mutant` · recurrence: 1 feature(s) · scope: `tests` · harmful: 0
+- features: share-completed-workout
+- evidence: R04 R06, tests/share/share-data.test.ts:84-85 (tests)
+- last seen: 2026-12-17T03:16:13Z
+
+### L-138 - Press a locked control and assert that nothing changed, since a disabled accessibility state does not prove the press is blocked
+- signal: `surviving_mutant` · recurrence: 1 feature(s) · scope: `ui` · harmful: 0
+- features: share-completed-workout
+- evidence: C15, src/features/share/components/share-composer.tsx:243 (ui)
+- last seen: 2026-12-17T03:16:13Z
+
 ## Quarantined (failed when applied - ignore)
 
 A confirmed lesson that recurred alongside failure. Kept for the maintainer to review.

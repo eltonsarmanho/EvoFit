@@ -9,18 +9,18 @@ import { greeting } from '@/features/auth/greeting';
 import { useSession } from '@/features/auth/session';
 import { RecentList } from '@/features/home/components/recent-list';
 import { TodayCard } from '@/features/home/components/today-card';
+import { WatchesCard } from '@/features/home/components/watches-card';
 import { WeekCard } from '@/features/home/components/week-card';
 import { useHome } from '@/features/home/use-home';
 import { useProfile } from '@/features/profile/queries';
-import { GarminCard } from '@/features/garmin/components/garmin-card';
 import { autoSyncGarmin } from '@/features/garmin/use-garmin-auto-sync';
 import { autoSyncPolar } from '@/features/profile/polar';
 import { OfflineBanner } from '@/features/training/components/offline-banner';
 import { useTheme } from '@/theme/use-theme';
 
 /**
- * The Início: greeting, the responsible trainer, today's workout, the week and the latest workouts, with pull to refresh. "Sair"
- * lives in the Perfil tab (PROF-07).
+ * The Início: greeting, the responsible trainer, today's workout, the week, the latest workouts and the student's watch, with
+ * pull to refresh. "Sair" lives in the Perfil tab (PROF-07).
  */
 export function HomeScreen() {
   const { colors, spacing, typography } = useTheme();
@@ -36,7 +36,7 @@ export function HomeScreen() {
     try {
       // The name rarely changes, so a slow profile read never holds the indicator.
       void profile.refetch();
-      // The watches sync too, in the background. The Garmin card here tells its progress, the Polar's is in the Perfil.
+      // The watches sync too, in the background. The card of the connected watch tells its progress.
       if (userId !== null) {
         void autoSyncGarmin(userId, true);
         void autoSyncPolar(userId, true);
@@ -64,7 +64,7 @@ export function HomeScreen() {
         <TodayCard status={home.status.today} card={home.todayCard} today={home.today} next={home.next} onRetry={home.retry} />
         <WeekCard status={home.status.week} week={home.week} onRetry={home.retry} />
         <RecentList recent={home.recent} />
-        <GarminCard />
+        <WatchesCard />
       </ScrollView>
     </SafeAreaView>
   );

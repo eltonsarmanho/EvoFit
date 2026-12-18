@@ -9,8 +9,8 @@ type ButtonProps = {
   /** Shows an indicator and blocks the tap (also reported as busy to screen readers). */
   loading?: boolean;
   disabled?: boolean;
-  /** `destructive` is the secondary, outlined style for irreversible actions. */
-  variant?: 'primary' | 'destructive';
+  /** `secondary` is the outlined action below the main one, `destructive` the outlined irreversible one. */
+  variant?: 'primary' | 'secondary' | 'destructive';
   /** Tells apart buttons with the same label on one screen, for the screen reader. */
   hint?: string;
 };
@@ -19,9 +19,10 @@ export function Button({ label, onPress, loading = false, disabled = false, vari
   const { colors, spacing, radius, typography } = useTheme();
   const blocked = disabled || loading;
   const destructive = variant === 'destructive';
-  // The outline adds to the box, so the padding gives it back: both variants keep the same size (DUNS-05).
-  const border = destructive ? 1 : 0;
-  const tint = destructive ? colors.danger : colors.onPrimary;
+  const outlined = variant !== 'primary';
+  // The outline adds to the box, so the padding gives it back: every variant keeps the same size (DUNS-05).
+  const border = outlined ? 1 : 0;
+  const tint = destructive ? colors.danger : outlined ? colors.link : colors.onPrimary;
 
   return (
     <Pressable
@@ -34,8 +35,8 @@ export function Button({ label, onPress, loading = false, disabled = false, vari
       style={[
         styles.base,
         {
-          backgroundColor: destructive ? 'transparent' : colors.primary,
-          borderColor: colors.danger,
+          backgroundColor: outlined ? 'transparent' : colors.primary,
+          borderColor: destructive ? colors.danger : colors.borderStrong,
           borderWidth: border,
           borderRadius: radius.md,
           paddingVertical: spacing.md - border,

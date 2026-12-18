@@ -8,7 +8,7 @@ import { createStore } from 'zustand/vanilla';
 
 import { sessionManager, useSession } from '@/features/auth/session';
 import { syncIsDue } from '@/features/garmin/domain';
-import { refreshCharts } from '@/features/garmin/sync';
+import { dropGarmin, refreshCharts, type DropResult } from '@/features/garmin/sync';
 import { getLocalDb } from '@/features/training/outbox';
 import { isOnline } from '@/features/training/connectivity';
 import { shouldRetry } from '@/features/training/queries';
@@ -42,6 +42,8 @@ export type PolarLink =
   | 'consent'
   | 'failed'
   | 'unconfirmed'
+  /** Connected, but the Garmin could not be disconnected (WATCH-09). */
+  | 'otherStays'
   | 'disconnecting'
   | 'disconnectFailed';
 type Status = PolarSync & { link: PolarLink };
@@ -54,6 +56,12 @@ const IDLE: Status = { phase: 'idle', newCount: 0, link: 'idle' };
 const store = createStore<Status & { generation: number | null }>(() => ({ ...IDLE, generation: null }));
 const syncing = new Set<number>();
 const linking = new Set<number>();
+
+/** Plain read of the sync of the signed-in student, for tests and non-React code. */
+export function polarSyncStatus(): PolarSync['phase'] {
+  const { generation, phase } = store.getState();
+  return generation !== null && isCurrent(generation) ? phase : 'idle';
+}
 
 export function resetPolarSync(): void {
   store.setState({ ...IDLE, generation: null });
@@ -146,6 +154,8 @@ async function changeLink(
   during: PolarLink,
   action: (generation: number) => Promise<PolarLink>,
   failure: (error: unknown) => PolarLink,
+  /** Runs once the server confirmed the connection: the answer is the link to show. */
+  afterConnected?: () => Promise<PolarLink>,
 ): Promise<void> {
   const generation = sessionOf(userId);
   if (generation === null || linking.has(generation)) return;
@@ -158,7 +168,7 @@ async function changeLink(
     await client.invalidateQueries({ queryKey: polarKeys.state, refetchType: 'all' }).catch(() => undefined);
     if (outcome !== 'connected') return write(generation, { link: outcome });
     const confirmed = client.getQueryData<PolarState>(polarKeys.state)?.is_authorized;
-    write(generation, { link: confirmed ? 'connected' : 'unconfirmed' });
+    write(generation, { link: confirmed ? ((await afterConnected?.()) ?? 'connected') : 'unconfirmed' });
   } finally {
     linking.delete(generation);
   }
@@ -171,7 +181,23 @@ export function connectPolar(userId: string, client: QueryClient): Promise<void>
     'connecting',
     authorize,
     (error) => (error instanceof AppApiError && error.status === 403 ? 'consent' : 'failed'),
+    // Only one watch stays connected: the Garmin goes after the Polar was confirmed, never before (WATCH-08, 10).
+    async () => ((await dropGarmin()) === 'failed' ? 'otherStays' : 'connected'),
   );
+}
+
+/**
+ * Disconnects the Polar when another watch was just connected (WATCH-08). Reads the server first, then removes and
+ * reads again: `dropped` only when the server says it is gone.
+ */
+export async function dropPolar(userId: string, client: QueryClient): Promise<DropResult> {
+  const state = await client
+    .fetchQuery({ queryKey: polarKeys.state, queryFn: getPolarState, staleTime: 0 })
+    .catch(() => null);
+  if (state === null) return 'failed';
+  if (!state.is_authorized) return 'none';
+  await removePolar(userId, client);
+  return client.getQueryData<PolarState>(polarKeys.state)?.is_authorized === false ? 'dropped' : 'failed';
 }
 
 export function removePolar(userId: string, client: QueryClient): Promise<void> {

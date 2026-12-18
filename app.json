@@ -2,7 +2,7 @@
   "expo": {
     "name": "EvoFit",
     "slug": "evofit",
-    "version": "1.0.3",
+    "version": "1.0.5",
     "orientation": "portrait",
     "icon": "./assets/images/icon.png",
     "scheme": "evofit",
@@ -23,7 +23,11 @@
         "monochromeImage": "./assets/images/android-icon-monochrome.png"
       },
       "predictiveBackGestureEnabled": false,
-      "package": "com.eltonsarmanho.evofit"
+      "package": "com.eltonsarmanho.evofit",
+      "blockedPermissions": [
+        "android.permission.READ_EXTERNAL_STORAGE",
+        "android.permission.READ_MEDIA_VISUAL_USER_SELECTED"
+      ]
     },
     "web": {
       "favicon": "./assets/images/favicon.png"
@@ -43,7 +47,23 @@
         }
       ],
       "expo-secure-store",
-      "expo-sqlite"
+      "expo-sqlite",
+      [
+        "expo-media-library",
+        {
+          "photosPermission": "O EvoFit só usa suas fotos para salvar a arte do treino que você pedir e para pôr nela a foto que você escolher.",
+          "savePhotosPermission": "O EvoFit salva nas suas fotos a arte do treino que você pedir.",
+          "granularPermissions": []
+        }
+      ],
+      [
+        "expo-image-picker",
+        {
+          "cameraPermission": "O EvoFit usa a câmera só para tirar a foto da arte do treino que você pedir.",
+          "photosPermission": "O EvoFit só usa suas fotos para salvar a arte do treino que você pedir e para pôr nela a foto que você escolher.",
+          "microphonePermission": false
+        }
+      ]
     ],
     "experiments": {
       "typedRoutes": true,
