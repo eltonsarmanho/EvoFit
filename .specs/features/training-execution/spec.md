@@ -58,7 +58,7 @@ O backend não muda. O app usa as rotas de `diary` já existentes; o envio é um
 | Séries marcáveis | Número de séries = quantidade de valores da pirâmide, senão `planned_sets`; se `planned_sets` é nulo, 1 | Sem série planejada ainda é possível registrar a carga | n |
 | Exercícios de aquecimento e alongamento (`is_aquecimento`, `is_alongamento`) | Têm o mesmo cartão e a mesma regra; carga vazia vale peso corporal | O backend aceita upsert para qualquer exercício do template | n |
 | Pré-carga do treino de hoje | Com sessão e conexão, o app busca `GET /diary/exercises/{hoje}` em segundo plano e guarda o resultado (404 ignorado) | Permite abrir o treino na academia sem sinal | n |
-| Tempo de descanso | Extraído de `details` pelo trecho `<n>seg`; sem o trecho, não há timer | O backend não tem campo próprio de descanso | n |
+| Tempo de descanso | Extraído de `details` (`<n>seg`, `Descanso: 60s`, `2 min de Descanso`, como o site e a IA gravam); sem o trecho, não há timer | O backend não tem campo próprio de descanso | n |
 | Reenvio | Espera de 5 s, 15 s, 45 s, 2 min e 5 min (teto), reiniciada ao voltar a conexão e ao voltar ao primeiro plano | Não martela o backend com rede ruim | n |
 | Erros do backend sem nova tentativa | 400, 404 e 422 viram "precisa de atenção"; 401 de token segue o refresh do `mobile-auth`; demais 4xx também viram "precisa de atenção"; 408, 429 e 5xx são repetidos | Repetir um 4xx definitivo nunca resolve | n |
 | Escopo por usuário | Rascunho, fila e cache guardam o `user.id`; só o usuário da sessão atual os vê e envia; ao entrar um usuário diferente, os de outro usuário são apagados | Aparelho compartilhado não mistura nem vaza dados | n |
@@ -176,7 +176,7 @@ O backend não muda. O app usa as rotas de `diary` já existentes; o envio é um
 
 **Acceptance Criteria**:
 
-1. WHERE `details` contém o trecho `<n>seg` (por exemplo "45seg de Descanso") THEN the system SHALL usar n segundos como tempo de descanso do exercício; caso contrário SHALL NOT exibir o timer.  <!-- TRAIN-44 -->
+1. WHERE `details` traz o descanso escrito como `<n>seg`, `Descanso: 60s`, `2min de Descanso` ou `45-60s` (número sem unidade vale segundos, faixa vale o maior tempo) THEN the system SHALL usar esse tempo como descanso do exercício; caso contrário SHALL NOT exibir o timer.  <!-- TRAIN-44 -->
 2. WHEN o aluno marca uma série que não é a última do exercício THEN the system SHALL iniciar a contagem regressiva e exibir os segundos restantes.  <!-- TRAIN-45 -->
 3. The system SHALL calcular os segundos restantes a partir do instante final do descanso, nunca contando os ticks do relógio.  <!-- TRAIN-46 -->
 4. WHEN a contagem chega a 0 THEN the system SHALL vibrar uma vez e exibir "Descanso concluído".  <!-- TRAIN-47 -->

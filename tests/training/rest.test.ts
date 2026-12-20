@@ -10,6 +10,30 @@ describe('parseRestSeconds (TRAIN-44)', () => {
     expect(parseRestSeconds('60SEG')).toBe(60);
   });
 
+  // The server also writes the rest as "60s" (plans of the AI, the editor options) and "2 min", as the website reads them.
+  it.each([
+    ['the AI plan, labeled', 'Series: 3 | Reps: 10 a 12 | Descanso: 60s | Metodo: x | Obs: y', 60],
+    ['the AI plan with a note', 'Series: 4 | Reps: 8 | Descanso: 120s | Obs: Referencia ciclo anterior: 45kg', 120],
+    ['minutes, labeled', 'Series: 3 | Reps: 12 | Descanso: 2 min', 120],
+    ['minutes, counted', '3 Séries, 12 Repetições, 2min de Descanso', 120],
+    ['seconds, counted', '3 Séries, 12 Repetições, 45s de Descanso', 45],
+    ['a bare number is seconds', 'Series: 3 | Reps: 12 | Descanso: 90', 90],
+    ['a range takes the larger', 'Series: 3 | Reps: 12 | Descanso: 45-60s', 60],
+    ['the word seconds', '3 Séries, 12 Repetições, 30 segundos de Descanso', 30],
+    ['a lone time part', '3 Séries, 12 Repetições, 60s', 60],
+  ])('TRAIN-44: reads the rest of %s', (_, details, seconds) => {
+    expect(parseRestSeconds(details)).toBe(seconds);
+  });
+
+  it('TRAIN-44: does not take the sets, the repetitions or a note for the rest', () => {
+    expect(parseRestSeconds('3 Séries, 12 Repetições')).toBeNull();
+    expect(parseRestSeconds('Series: 3 | Reps: 12')).toBeNull();
+    expect(parseRestSeconds('Series: 3 | Reps: 30s')).toBeNull();
+    expect(parseRestSeconds('Series: 3 | Reps: 15m | Obs: 5 min de aquecimento')).toBeNull();
+    expect(parseRestSeconds('Series: 3 | Reps: 12 | Descanso: sem')).toBeNull();
+    expect(parseRestSeconds('Series: 3 | Reps: 12 | Descanso: 0s')).toBeNull();
+  });
+
   it('is null without the segment', () => {
     expect(parseRestSeconds('4 Séries, 12 repetições')).toBeNull();
   });

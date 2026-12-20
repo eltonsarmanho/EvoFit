@@ -264,6 +264,17 @@ describe('TRAIN-45, TRAIN-48: rest after a set', () => {
     expect(screen.getByText('01:30')).toBeTruthy();
   });
 
+  it.each([
+    ['Series: 3 | Reps: 12 | Descanso: 60s | Obs: Referencia ciclo anterior: 45kg', '01:00'],
+    ['3 Séries, 12 Repetições, 2min de Descanso', '02:00'],
+  ])('TRAIN-44: the rest written as "%s" counts down', async (details, clock) => {
+    await render(<ExerciseCard exercise={{ ...exercise, details }} />);
+
+    await fireEvent.press(screen.getByRole('checkbox', { name: 'Série 1' }));
+
+    expect(screen.getByText(clock)).toBeTruthy();
+  });
+
   it('ticking the last set starts no rest', async () => {
     await render(<ExerciseCard exercise={exercise} />);
 
