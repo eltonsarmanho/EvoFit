@@ -63,6 +63,7 @@ beforeEach(() => mockRegister.mockReset().mockResolvedValue({ ok: true, message:
 
 async function open() {
   await render(<MeasurementForm onRegistered={jest.fn()} onCancel={jest.fn()} />);
+  await press('Outra data, gordura, cintura e bioimpedância');
 }
 
 it('starts closed and opens with the nine fields (BIOA-01, BIOA-02)', async () => {
@@ -104,7 +105,7 @@ it('opens the closed section to show its error (BIOA-03)', async () => {
   await fireEvent.changeText(screen.getByLabelText('Gordura visceral (nível)'), '99');
   await press('Bioimpedância (opcional)');
 
-  await press('Salvar medição');
+  await press('Salvar 84 kg');
 
   expect(toggle().props.accessibilityState.expanded).toBe(true);
   expect(screen.getByText('O valor deve ficar entre 0 e 60.')).toBeTruthy();

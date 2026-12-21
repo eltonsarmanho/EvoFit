@@ -338,12 +338,13 @@ describe('EVO-12, EVO-14, EVO-15: registering from Corpo', () => {
   it('opens the form with today, sends once, closes with "Medição registrada." and reloads the history', async () => {
     createMock.mockResolvedValue(undefined);
     await openForm();
+    await fireEvent.press(screen.getByRole('button', { name: 'Outra data, gordura, cintura e bioimpedância' }));
     expect(chosenDate()).toBe('2026-12-04');
     historyMock.mockClear();
     historyMock.mockResolvedValue(oneMeasurement);
 
     await fireEvent.changeText(screen.getByLabelText('Peso (kg)'), '72,5');
-    await fireEvent.press(screen.getByRole('button', { name: 'Salvar medição' }));
+    await fireEvent.press(screen.getByRole('button', { name: /^Salvar (medição|[\d,]+ kg)$/ }));
 
     expect(await screen.findByText('Medição registrada.')).toBeTruthy();
     expect(createMock).toHaveBeenCalledTimes(1);
@@ -357,7 +358,7 @@ describe('EVO-12, EVO-14, EVO-15: registering from Corpo', () => {
     await openForm();
 
     await fireEvent.changeText(screen.getByLabelText('Peso (kg)'), '0');
-    await fireEvent.press(screen.getByRole('button', { name: 'Salvar medição' }));
+    await fireEvent.press(screen.getByRole('button', { name: /^Salvar (medição|[\d,]+ kg)$/ }));
 
     expect(screen.getByText('O peso deve ser maior que 0 e até 500 kg.')).toBeTruthy();
     expect(createMock).not.toHaveBeenCalled();
@@ -370,13 +371,13 @@ describe('EVO-12, EVO-14, EVO-15: registering from Corpo', () => {
     await fireEvent.press(await screen.findByRole('button', { name: 'Registrar medição' }));
 
     expect(screen.getByText('Registrar precisa de internet.')).toBeTruthy();
-    expect(screen.getByRole('button', { name: 'Salvar medição' }).props.accessibilityState.disabled).toBe(true);
+    expect(screen.getByRole('button', { name: /^Salvar (medição|[\d,]+ kg)$/ }).props.accessibilityState.disabled).toBe(true);
   });
 
-  it('"Cancelar" returns to Corpo without a call', async () => {
+  it('"Fechar" returns to Corpo without a call', async () => {
     await openForm();
 
-    await fireEvent.press(screen.getByRole('button', { name: 'Cancelar' }));
+    await fireEvent.press(screen.getByRole('button', { name: 'Fechar' }));
 
     expect(await screen.findByText('Nenhuma medição registrada ainda.')).toBeTruthy();
     expect(createMock).not.toHaveBeenCalled();
@@ -514,13 +515,14 @@ describe('ECL-08..14: editing and deleting from Corpo', () => {
     expect(JSON.stringify(spies.flatMap((spy) => spy.mock.calls))).not.toMatch(/71[.,]5/);
   });
 
-  it('a new measurement opened after an edit starts clean', async () => {
+  it('UXS-32: a new measurement opened after an edit starts from the last weight, not from the edit', async () => {
     await openEdit();
     await fireEvent.press(screen.getByRole('button', { name: 'Cancelar' }));
 
     await fireEvent.press(await screen.findByRole('button', { name: 'Registrar medição' }));
 
-    expect(screen.getByLabelText('Peso (kg)').props.value).toBe('');
+    expect(screen.getByRole('button', { name: /^Salvar [\d,]+ kg$/ })).toBeTruthy();
+    await fireEvent.press(screen.getByRole('button', { name: 'Outra data, gordura, cintura e bioimpedância' }));
     expect(chosenDate()).toBe('2026-12-04');
     expect(screen.queryByRole('button', { name: 'Excluir medição' })).toBeNull();
   });
@@ -546,6 +548,8 @@ describe('ECL-08..14: editing and deleting from Corpo', () => {
       await fireEvent.press(screen.getByRole('button', { name: 'Cancelar' }));
       await fireEvent.press(await screen.findByRole('button', { name: 'Registrar medição' }));
     }
+    // The new form closes by "Fechar", the edit one by "Cancelar".
+    const close = action === 'register' ? 'Fechar' : 'Cancelar';
     // A change first, so "Salvar alterações" would be enabled if the running call did not hold it.
     await fireEvent.changeText(screen.getByLabelText('Peso (kg)'), '71,5');
     if (action === 'delete') {
@@ -553,13 +557,13 @@ describe('ECL-08..14: editing and deleting from Corpo', () => {
       await act(async () => alert.mock.calls[0][2]![1].onPress!());
     } else {
       await fireEvent.press(
-        screen.getByRole('button', { name: action === 'save' ? 'Salvar alterações' : 'Salvar medição' }),
+        screen.getByRole('button', { name: action === 'save' ? 'Salvar alterações' : /^Salvar (medição|[\d,]+ kg)$/ }),
       );
     }
 
     expect(tabsDisabled()).toEqual([true, true]);
     const isDisabled = (name: string) => screen.getByRole('button', { name }).props.accessibilityState.disabled;
-    expect(isDisabled('Cancelar')).toBe(true);
+    expect(isDisabled(close)).toBe(true);
     if (action === 'delete') expect(isDisabled('Salvar alterações')).toBe(true);
     for (const name of TABS) await fireEvent.press(screen.getByRole('tab', { name }));
     let handled: unknown;

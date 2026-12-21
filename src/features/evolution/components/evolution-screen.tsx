@@ -14,6 +14,7 @@ import { StatusMessage } from '@/components/ui/status-message';
 import { SegmentedControl } from '@/components/ui/segmented-control';
 import { StaleLabel } from '@/features/diary/components/stale-label';
 import { BodyView } from '@/features/evolution/components/body-view';
+import { sortMeasurements } from '@/features/evolution/domain/body';
 import {
   EditMeasurementForm,
   MeasurementForm,
@@ -117,6 +118,8 @@ export function EvolutionScreen() {
 
   // Only a fresh answer of the server proves a measurement is gone, never the stored copy.
   const editing = form?.measurement ?? null;
+  const weighed = sortMeasurements(body.data?.data.measurements ?? []).find((m) => m.weight != null);
+  const last = weighed?.weight != null ? { weight: weighed.weight, date: weighed.measurement_date } : null;
   const gone =
     editing !== null &&
     body.data?.source === 'network' &&
@@ -165,12 +168,6 @@ export function EvolutionScreen() {
               onCancel={() => closeForm(null)}
               onBusyChange={setBusy}
             />
-          ) : form ? (
-            <MeasurementForm
-              onCancel={() => closeForm(null)}
-              onRegistered={(message) => onDone(message, true)}
-              onBusyChange={setBusy}
-            />
           ) : (
             <>
               <StatusMessage message={notice?.text} tone={notice?.ok ? 'success' : 'danger'} />
@@ -179,6 +176,14 @@ export function EvolutionScreen() {
                 onRegister={() => openForm(null)}
                 onEdit={openForm}
               />
+              {form ? (
+                <MeasurementForm
+                  last={last}
+                  onCancel={() => closeForm(null)}
+                  onRegistered={(message) => onDone(message, true)}
+                  onBusyChange={setBusy}
+                />
+              ) : null}
             </>
           )}
         </ScrollView>

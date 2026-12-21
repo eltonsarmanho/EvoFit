@@ -1,28 +1,10 @@
-import { Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
+import { StyleSheet, Text, TextInput, View } from 'react-native';
 
+import { STEP_SIZE, StepButton } from '@/components/ui/step-button';
 import { SetNumbers } from '@/features/training/components/set-numbers';
 import type { SetTableProps } from '@/features/training/components/set-table';
 import { INVALID_LOAD_MESSAGE, MAX_LOAD, previousText, stepLoad, validateLoad } from '@/features/training/domain/loads';
 import { useTheme } from '@/theme/use-theme';
-
-const STEP_WIDTH = 52;
-
-type StepButtonProps = { label: string; sign: string; disabled: boolean; onPress: () => void };
-
-function StepButton({ label, sign, disabled, onPress }: StepButtonProps) {
-  const { colors, radius, typography } = useTheme();
-  return (
-    <Pressable
-      accessibilityRole="button"
-      accessibilityLabel={label}
-      accessibilityState={{ disabled }}
-      disabled={disabled}
-      onPress={onPress}
-      style={[styles.step, { borderColor: colors.borderStrong, borderRadius: radius.md, opacity: disabled ? 0.4 : 1 }]}>
-      <Text style={[typography.heading, { color: colors.text }]}>{sign}</Text>
-    </Pressable>
-  );
-}
 
 /** A normal exercise: one load with "−" and "+" for every set, then the numbered buttons (SINGLE-01 to SINGLE-10). */
 export function SingleLoad({ loads, checked, previous, previousDate, onLoadAllChange, onToggle, disabled = false }: SetTableProps) {
@@ -91,6 +73,5 @@ export function SingleLoad({ loads, checked, previous, previousDate, onLoadAllCh
 const styles = StyleSheet.create({
   center: { alignItems: 'center' },
   stepper: { flexDirection: 'row', alignItems: 'center' },
-  step: { width: STEP_WIDTH, minHeight: STEP_WIDTH, borderWidth: 2, alignItems: 'center', justifyContent: 'center' },
-  input: { flex: 1, minHeight: STEP_WIDTH, borderWidth: 1, textAlign: 'center' },
+  input: { flex: 1, minHeight: STEP_SIZE, borderWidth: 1, textAlign: 'center' },
 });

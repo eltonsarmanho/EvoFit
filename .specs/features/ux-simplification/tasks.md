@@ -107,7 +107,7 @@ T11 → T12 → T13 → T14 → T15 → T16
 **Done when**: os critérios UXS-32, UXS-33 têm teste que afirma o resultado da spec e o gate passa
 **Tests**: unit (`tests/evolution/measurement-form.test.tsx`)
 **Gate**: build
-**Status**: Pending
+**Status**: Done
 
 ### T7: Perfil em lista
 
