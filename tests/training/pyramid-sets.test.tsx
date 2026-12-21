@@ -69,7 +69,10 @@ describe('SETLAY-10: one field per repetition', () => {
   it('"Anterior" sits on the label row, after the label, both centered over the box (UXS-43)', async () => {
     await render(<SetTable {...props} />);
 
-    const row = screen.getByText('Repetição 1').parent as unknown as { props: { style?: unknown }; children: { props: { children?: unknown } }[] };
+    const row = screen.getByText('Repetição 1').parent as unknown as {
+      props: { style?: unknown };
+      children: { props: { children?: unknown } }[];
+    };
     expect(flat(row)).toMatchObject({ flexDirection: 'row', justifyContent: 'center' });
     expect(flat(screen.getByText('Repetição 1'))).toMatchObject({ textAlign: 'center' });
     expect(flat(screen.getByText('Anterior: 15 kg'))).toMatchObject({ textAlign: 'center' });
@@ -77,7 +80,15 @@ describe('SETLAY-10: one field per repetition', () => {
   });
 
   it('has as many fields as the pyramid has values', async () => {
-    await render(<SetTable {...props} exercise={{ planned_sets: 9, planned_reps: '15-12' }} loads={['10', '12']} checked={[false, false]} previous={['', '']} />);
+    await render(
+      <SetTable
+        {...props}
+        exercise={{ planned_sets: 9, planned_reps: '15-12' }}
+        loads={['10', '12']}
+        checked={[false, false]}
+        previous={['', '']}
+      />,
+    );
 
     expect(screen.getAllByLabelText(/^Repetição \d, carga em kg/)).toHaveLength(2);
     expect(screen.getAllByRole('checkbox')).toHaveLength(2);
@@ -96,7 +107,12 @@ describe('SETLAY-11, SETLAY-12: the numbered buttons', () => {
   it('shows buttons 1 to 4 in a row centered on the screen, and tapping one reports its set', async () => {
     await render(<SetTable {...props} />);
 
-    expect(screen.getAllByRole('checkbox').map((node) => node.props.accessibilityLabel)).toEqual(['Série 1', 'Série 2', 'Série 3', 'Série 4']);
+    expect(screen.getAllByRole('checkbox').map((node) => node.props.accessibilityLabel)).toEqual([
+      'Série 1',
+      'Série 2',
+      'Série 3',
+      'Série 4',
+    ]);
     ['1', '2', '3', '4'].forEach((digit) => expect(screen.getByText(digit)).toBeTruthy());
     const row = flat(screen.getByTestId('pyramid-numbers'));
     expect(row).toMatchObject({ flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'center' });
@@ -185,7 +201,10 @@ describe('UXS-42: − and + beside each load', () => {
     await render(<SetTable {...props} />);
 
     expect(flat(screen.getByLabelText('Repetição 1, carga em kg'))).toMatchObject({ maxWidth: 88, flex: 1 });
-    expect(flat(screen.getByLabelText('Repetição 1, carga em kg').parent as never)).toMatchObject({ flexDirection: 'row', justifyContent: 'center' });
+    expect(flat(screen.getByLabelText('Repetição 1, carga em kg').parent as never)).toMatchObject({
+      flexDirection: 'row',
+      justifyContent: 'center',
+    });
   });
 });
 
@@ -218,20 +237,26 @@ describe('SETLAY-15: an invalid load', () => {
   });
 });
 
-describe('SETLAY-16: the next set', () => {
-  it('the field of the first set not concluded has the thick primary border', async () => {
-    await render(<SetTable {...props} checked={[true, false, false, false]} />);
-
-    const next = flat(screen.getByLabelText('Repetição 2, carga em kg'));
-    expect(next).toMatchObject({ borderColor: palette.light.primary, borderWidth: 2 });
-    expect(flat(screen.getByLabelText('Repetição 1, carga em kg')).borderWidth).toBe(1);
-    expect(flat(screen.getByLabelText('Repetição 3, carga em kg')).borderWidth).toBe(1);
+describe('UXS-45: no field is highlighted as the next set', () => {
+  it('concluding a set does not mark any field, in any order', async () => {
+    const view = await render(<SetTable {...props} checked={[false, false, false, false]} />);
+    for (const checked of [
+      [true, false, false, false],
+      [true, true, false, false],
+      [true, true, true, false],
+    ]) {
+      await view.rerender(<SetTable {...props} checked={checked} />);
+      for (const n of [1, 2, 3, 4]) {
+        const field = flat(screen.getByLabelText(`Repetição ${n}, carga em kg`));
+        expect(field).toMatchObject({ borderWidth: 1, borderColor: palette.light.borderStrong });
+      }
+    }
   });
 
-  it('with every set concluded no field is highlighted', async () => {
-    await render(<SetTable {...props} checked={[true, true, true, true]} />);
+  it('a field with an invalid load still shows the danger border', async () => {
+    await render(<SetTable {...props} loads={['abc', '', '', '']} checked={[false, false, false, false]} />);
 
-    expect(flat(screen.getByLabelText('Repetição 4, carga em kg')).borderWidth).toBe(1);
+    expect(flat(screen.getByLabelText('Repetição 1, carga em kg')).borderColor).toBe(palette.light.danger);
   });
 });
 
@@ -255,7 +280,15 @@ describe('large text and tokens', () => {
 
 describe('SETLAY-10, SINGLE-01: only a pyramid has a field per repetition', () => {
   it('an exercise that is not a pyramid has one load field and no "Repetição N"', async () => {
-    await render(<SetTable {...props} exercise={{ planned_sets: 3, planned_reps: '10 a 12' }} loads={['20', '20', '20']} checked={[false, false, false]} previous={['', '', '']} />);
+    await render(
+      <SetTable
+        {...props}
+        exercise={{ planned_sets: 3, planned_reps: '10 a 12' }}
+        loads={['20', '20', '20']}
+        checked={[false, false, false]}
+        previous={['', '', '']}
+      />,
+    );
 
     expect(screen.getAllByLabelText('Carga (kg)')).toHaveLength(1);
     expect(screen.queryByLabelText(/^Repetição \d, carga em kg/)).toBeNull();

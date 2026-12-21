@@ -14,7 +14,6 @@ export const GRID_PYRAMID = [3, 4];
 /** A pyramid: one load per repetition (two columns for three or four), then the numbered buttons centered (SETLAY-10 to SETLAY-17, UXS-40). */
 export function PyramidSets({ loads, checked, previous, previousDate, onLoadChange, onToggle, disabled = false }: SetTableProps) {
   const { colors, spacing, radius, typography } = useTheme();
-  const firstOpen = checked.findIndex((flag) => !flag);
   const invalid = loads.flatMap((load, index) => (validateLoad(load).ok ? [] : [index]));
   // Large text needs the whole width for a field.
   const roomy = useFontScale() < largeText;
@@ -48,7 +47,6 @@ export function PyramidSets({ loads, checked, previous, previousDate, onLoadChan
                 const next = stepLoad(load, direction, [previous[index] ?? '']);
                 if (next !== null) onLoadChange(index, next);
               };
-              const open = !disabled && index === firstOpen;
               return (
                 <View key={index} testID={`pyramid-field-${index}`} style={[{ gap: spacing.xs }, grid && styles.cell]}>
                   <View style={[styles.label, { columnGap: spacing.sm }]}>
@@ -83,8 +81,8 @@ export function PyramidSets({ loads, checked, previous, previousDate, onLoadChan
                         {
                           color: colors.text,
                           backgroundColor: colors.surface,
-                          borderColor: bad ? colors.danger : open ? colors.link : colors.borderStrong,
-                          borderWidth: open && !bad ? 2 : 1,
+                          borderColor: bad ? colors.danger : colors.borderStrong,
+                          borderWidth: 1,
                           borderRadius: radius.md,
                           paddingHorizontal: spacing.xs,
                         },

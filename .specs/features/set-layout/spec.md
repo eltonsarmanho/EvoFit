@@ -65,7 +65,7 @@ A pirâmide (por exemplo "12-10-10-8") usa a mesma tabela do treino normal, com 
 4. WHILE a série N está concluída THEN the system SHALL exibir o botão N preenchido de verde (`success`), com o número visível e uma marca de confirmação no canto, e o campo N SHALL continuar editável como em TRAIN-16.  <!-- SETLAY-13 -->
 5. WHILE a carga N está vazia THEN the system SHALL mostrar como dica a carga digitada mais próxima acima, ou "Corpo", com a mesma dica de leitura de SETROW-05.  <!-- SETLAY-14 -->
 6. IF a carga N é inválida THEN the system SHALL exibir "Repetição N: informe uma carga válida (0 a 999 kg).", destacar o campo e SHALL NOT permitir concluir o exercício (SETROW-04).  <!-- SETLAY-15 -->
-7. The system SHALL dar ao campo o rótulo de acessibilidade "Carga da repetição N (kg)" e ao botão "Série N" com o estado concluído, e a primeira série não concluída SHALL ter o campo com a borda de destaque (`primary`, mais grossa).  <!-- SETLAY-16 -->
+7. The system SHALL dar ao campo o rótulo de acessibilidade "Carga da repetição N (kg)" e ao botão "Série N" com o estado concluído, e a primeira série não concluída SHALL ter o campo com a borda de destaque (`primary`, mais grossa). *Substituído por UXS-45 (ux-simplification): nenhum campo de pirâmide é mais destacado.*  <!-- SETLAY-16 -->
 8. The system SHALL manter a carga, o rascunho e o envio da pirâmide como em `workout-table` (SETROW-06, SETROW-07, SETROW-12).  <!-- SETLAY-17 -->
 
 **Independent Test**: abrir "Mesa flexora" 12-10-10-8, ver quatro campos e os botões 1 a 4 no centro, digitar a carga da repetição 2 e tocar no botão 1.
