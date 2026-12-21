@@ -9,17 +9,19 @@ type SetNumberProps = {
   index: number;
   checked: boolean;
   onToggle: () => void;
+  disabled?: boolean;
 };
 
 /** The numbered button that concludes one set of a pyramid (SETLAY-11 to SETLAY-13, SETLAY-16). */
-export function SetNumber({ index, checked, onToggle }: SetNumberProps) {
+export function SetNumber({ index, checked, onToggle, disabled = false }: SetNumberProps) {
   const { colors, radius, typography } = useTheme();
 
   return (
     <Pressable
       accessibilityRole="checkbox"
       accessibilityLabel={`Série ${index + 1}`}
-      accessibilityState={{ checked }}
+      accessibilityState={{ checked, disabled }}
+      disabled={disabled}
       onPress={onToggle}
       style={[
         styles.box,
@@ -27,6 +29,7 @@ export function SetNumber({ index, checked, onToggle }: SetNumberProps) {
           borderRadius: radius.md,
           borderColor: checked ? colors.success : colors.borderStrong,
           backgroundColor: checked ? colors.success : colors.surface,
+          opacity: disabled ? 0.4 : 1,
         },
       ]}>
       <Text style={[typography.body, { color: checked ? colors.onSuccess : colors.text, fontFamily: fonts.textSemibold }]}>{index + 1}</Text>

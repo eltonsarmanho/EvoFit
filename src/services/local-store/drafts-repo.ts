@@ -21,15 +21,16 @@ export function getDrafts(db: LocalDb, userId: string, scheduleId: number): Prom
 export async function upsertDraft(db: LocalDb, userId: string, row: DraftInput): Promise<void> {
   await db.run(
     `INSERT INTO drafts (user_id, schedule_id, exercise_id, workout_date, loads, checked,
-       concluded_version, saved_version, dirty, updated_at)
-     VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+       concluded_version, saved_version, dirty, updated_at, skip_reason)
+     VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
      ON CONFLICT (user_id, schedule_id, exercise_id) DO UPDATE SET
        workout_date = excluded.workout_date,
        loads = excluded.loads,
        checked = excluded.checked,
        concluded_version = excluded.concluded_version,
        dirty = excluded.dirty,
-       updated_at = excluded.updated_at`,
+       updated_at = excluded.updated_at,
+       skip_reason = excluded.skip_reason`,
     [
       userId,
       row.schedule_id,
@@ -41,6 +42,7 @@ export async function upsertDraft(db: LocalDb, userId: string, row: DraftInput):
       row.saved_version,
       row.dirty,
       row.updated_at,
+      row.skip_reason ?? null,
     ],
   );
 }

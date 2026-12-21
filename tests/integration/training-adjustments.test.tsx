@@ -346,7 +346,7 @@ describe('SCHD-12, SCHD-13, UNSCH-08: schedule and remove from the diary, and th
 
     expect(serverCalls('DELETE schedule')).toHaveLength(1);
     expect(await screen.findByText('Este treino já tem cargas registradas e não pode ser desagendado.')).toBeTruthy();
-    expect(screen.getByRole('button', { name: 'Iniciar treino' })).toBeTruthy();
+    expect(screen.getByRole('button', { name: 'Abrir treino' })).toBeTruthy();
     expect(await draftsOn('7', OTHER)).toBe(1);
     expect(await cacheRows('7', `exercises:${OTHER}`)).toBe(1);
     expect(await draftsOn('8', OTHER)).toBe(1);

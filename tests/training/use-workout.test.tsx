@@ -290,3 +290,32 @@ describe('states of the query', () => {
     expect(result.current.exercises).toEqual([]);
   });
 });
+
+describe('partial-finish: what the hook tells', () => {
+  async function ready(response: DayExercises) {
+    getDay.mockResolvedValue(response);
+    const hook = await renderHook(() => useWorkout('2026-12-04'), { wrapper });
+    await waitFor(() => expect(hook.result.current.status).toBe('ready'));
+    return hook;
+  }
+
+  it('SHOW-06: can skip only when the server says so', async () => {
+    expect((await ready(day)).result.current.canSkip).toBe(false);
+    client.clear();
+    closeWorkout();
+    expect((await ready({ ...day, can_skip: true })).result.current.canSkip).toBe(true);
+  });
+
+  it('PART-06: a skipped exercise concludes the workout and does not count as done', async () => {
+    await upsertDraft(mockDb, '7', draftRow(1, { concluded_version: 1, saved_version: 1 }));
+    await upsertDraft(mockDb, '7', draftRow(2, { concluded_version: 1, saved_version: 1, skip_reason: '' }));
+    await upsertDraft(mockDb, '7', draftRow(3, { concluded_version: 1, saved_version: 1, skip_reason: 'pain' }));
+
+    const { result } = await ready(day);
+
+    await waitFor(() => expect(result.current.skipped).toBe(2));
+    expect(result.current.progress).toEqual({ done: 1, total: 3, text: '1 de 3 exercícios' });
+    expect(result.current.concluded).toBe(true);
+    expect(result.current.allSaved).toBe(true);
+  });
+});

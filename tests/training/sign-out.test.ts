@@ -1,4 +1,4 @@
-import { draftStore, openWorkout } from '@/features/training/draft-store';
+import { closeWorkout, concludeExercise, draftStore, openWorkout } from '@/features/training/draft-store';
 import { inspectBeforeSignOut, signOutDiscarding } from '@/features/training/sign-out';
 import { upsertDraft } from '@/services/local-store/drafts-repo';
 import { migrate } from '@/services/local-store/migrations';
@@ -123,5 +123,40 @@ describe('TRAIN-42: signOutDiscarding', () => {
 
     expect(draftStore.getState().userId).toBeNull();
     expect(draftStore.getState().items).toEqual({});
+  });
+});
+
+describe('partial-finish: signing out forgets the held conclusion', () => {
+  const one = {
+    userId: '7',
+    scheduleId: 10,
+    workoutDate: '2026-12-04',
+    exercises: [
+      {
+        id: 1,
+        exercise_name: 'Supino',
+        category: null,
+        details: null,
+        weight: '40',
+        last_session_weight: null,
+        last_session_date: null,
+        planned_sets: 3,
+        planned_reps: '10',
+        urls: null,
+        order: 1,
+      },
+    ],
+  };
+
+  it('the same account signing in again does not find it', async () => {
+    await openWorkout(one);
+    await concludeExercise(1);
+    expect(draftStore.getState().held).toBe(1);
+    closeWorkout();
+
+    await signOutDiscarding('7');
+    await openWorkout(one);
+
+    expect(draftStore.getState().held).toBeNull();
   });
 });

@@ -88,6 +88,9 @@ function pinned(overrides: Partial<WorkoutView>): WorkoutView {
     fetchedAt: null,
     progress: { done: 0, total: 0, text: '0 de 0 exercícios' },
     allSaved: false,
+    concluded: false,
+    skipped: 0,
+    canSkip: false,
     refetch: jest.fn(),
     ...overrides,
   } as WorkoutView;
@@ -277,8 +280,13 @@ describe('TRAIN-10, TRAIN-11, TRAIN-12: one exercise at a time', () => {
     expect(screen.getByText('Exercício 2 de 3')).toBeTruthy();
     await fireEvent.press(screen.getByRole('button', { name: 'Próximo' }));
     expect(screen.getByText('Exercício 3 de 3')).toBeTruthy();
+    // The summary is one page after the last exercise (PART-01).
+    await fireEvent.press(screen.getByRole('button', { name: 'Próximo' }));
+    expect(screen.getAllByText('Resumo do treino').length).toBeGreaterThan(0);
     expect(screen.getByRole('button', { name: 'Próximo' }).props.accessibilityState).toMatchObject({ disabled: true });
 
+    await fireEvent.press(screen.getByRole('button', { name: 'Anterior' }));
+    expect(screen.getByText('Exercício 3 de 3')).toBeTruthy();
     await fireEvent.press(screen.getByRole('button', { name: 'Anterior' }));
     expect(screen.getByText('Exercício 2 de 3')).toBeTruthy();
   });
@@ -318,7 +326,7 @@ describe('TRAIN-10, TRAIN-11, TRAIN-12: one exercise at a time', () => {
       await settle();
 
       // One per page of the pager, only the one in view is read.
-      expect(screen.getAllByRole('button', { name: 'Próximo', includeHiddenElements: true })).toHaveLength(3);
+      expect(screen.getAllByRole('button', { name: 'Próximo', includeHiddenElements: true })).toHaveLength(4);
       expect(screen.getAllByRole('button', { name: 'Próximo' })).toHaveLength(1);
     } finally {
       (globalThis as { testFontScale?: number }).testFontScale = undefined;
@@ -338,7 +346,7 @@ describe('TRAIN-10, TRAIN-11, TRAIN-12: one exercise at a time', () => {
     jest.mocked(AccessibilityInfo.isReduceMotionEnabled).mockResolvedValue(false);
   });
 
-  it('TOG-16: concluding an exercise queues it and stays on it', async () => {
+  it('TOG-16, NEXT-02: concluding an exercise queues it and goes to the next pending one', async () => {
     await openReady();
     await settle();
 
@@ -346,13 +354,12 @@ describe('TRAIN-10, TRAIN-11, TRAIN-12: one exercise at a time', () => {
     await settle();
 
     await waitFor(() => expect(screen.getByText('1 de 3 exercícios')).toBeTruthy());
-    expect(screen.getByText('Exercício 1 de 3')).toBeTruthy();
-    expect(screen.getByRole('button', { name: 'Desmarcar exercício' })).toBeTruthy();
+    expect(await screen.findByText('Exercício 2 de 3')).toBeTruthy();
     expect(await getOutboxItem(mockDb, '7', 10, 1)).toMatchObject({ status: 'pending' });
     expect(mockKick).toHaveBeenCalled();
   });
 
-  it('concluding the last exercise stays on it', async () => {
+  it('NEXT-02: concluding the last exercise goes back to the first pending one', async () => {
     await openReady();
     await settle();
     await swipeTo(2);
@@ -361,7 +368,7 @@ describe('TRAIN-10, TRAIN-11, TRAIN-12: one exercise at a time', () => {
     await settle();
 
     expect(await getOutboxItem(mockDb, '7', 10, 3)).toMatchObject({ status: 'pending' });
-    expect(screen.getByText('Exercício 3 de 3')).toBeTruthy();
+    expect(await screen.findByText('Exercício 1 de 3')).toBeTruthy();
   });
 
   it('TOG-04: after unmarking, the day is read from the server again', async () => {
@@ -573,7 +580,9 @@ describe('navigation-ux: the native bar of the workout', () => {
   });
 
   it('NAV-19: "Treino concluído" keeps "Revisar exercícios" and has no "Voltar" in the body', async () => {
-    useWorkout.mockReturnValue(pinned({ ...ready, allSaved: true, progress: { done: 3, total: 3, text: '3 de 3 exercícios' } }));
+    useWorkout.mockReturnValue(
+      pinned({ ...ready, concluded: true, allSaved: true, progress: { done: 3, total: 3, text: '3 de 3 exercícios' } }),
+    );
     await open(`/training/${DATE}`, StackLayout);
 
     expect(screen.getByText('Treino concluído')).toBeTruthy();
@@ -604,5 +613,279 @@ describe('navigation-ux: the native bar of the workout', () => {
     await waitFor(() => expect(screen).toHavePathname('/'));
     expect(alert).not.toHaveBeenCalled();
     expect(await mockDb.all('SELECT exercise_id FROM drafts')).toEqual([{ exercise_id: 1 }]);
+  });
+});
+
+describe('partial-finish: the workout screen', () => {
+  const can: DayExercises = { ...day, can_skip: true };
+  const conclude = async (position: number) =>
+    fireEvent.press(screen.getAllByRole('button', { name: 'Concluir exercício', includeHiddenElements: true })[position]);
+  const pause = async (ms: number) => act(async () => void (await jest.advanceTimersByTimeAsync(ms)));
+  const next = async () => fireEvent.press(screen.getByRole('button', { name: 'Próximo' }));
+  const goToSummary = async () => {
+    await next();
+    await next();
+    await next();
+  };
+  const queued = async (id: number) => JSON.parse((await getOutboxItem(mockDb, '7', 10, id))?.payload ?? 'null');
+
+  async function openReady(response: DayExercises = can) {
+    getDay.mockResolvedValue(response);
+    await open();
+    await screen.findByText('Exercício 1 de 3');
+    await settle();
+  }
+
+  /** Presses a button of the last dialog. */
+  async function answer(alert: jest.SpyInstance, label: string) {
+    const buttons = alert.mock.calls.at(-1)?.[2] as { text: string; onPress?: () => void }[];
+    await act(async () => buttons.find((button) => button.text === label)?.onPress?.());
+    await settle();
+  }
+
+  let alert: jest.SpyInstance;
+  beforeEach(() => {
+    alert = jest.spyOn(Alert, 'alert').mockImplementation(() => undefined);
+  });
+  afterEach(() => alert.mockRestore());
+
+  it('NEXT-08, NEXT-04: waits before moving, shows no message or button, and only tells the screen reader', async () => {
+    const spoken = jest.spyOn(AccessibilityInfo, 'announceForAccessibilityWithOptions');
+    await openReady();
+
+    await conclude(0);
+    await settle();
+    expect(screen.getByText('Exercício 1 de 3')).toBeTruthy();
+
+    await pause(500);
+    expect(screen.getByText('Exercício 2 de 3')).toBeTruthy();
+    expect(screen.queryByRole('button', { name: 'Desfazer' })).toBeNull();
+    expect(screen.queryByText(/concluído\. Próximo/, { includeHiddenElements: true })).toBeNull();
+    expect(spoken).toHaveBeenCalledWith('Próximo: Exercício 2.', { queue: true });
+    spoken.mockRestore();
+  });
+
+  it('NEXT-09: a move by hand during the wait wins', async () => {
+    await openReady();
+
+    await conclude(0);
+    await next();
+    await next();
+    await pause(500);
+
+    expect(screen.getByText('Exercício 3 de 3')).toBeTruthy();
+  });
+
+  it('NEXT-02: skips the one already concluded', async () => {
+    await openReady();
+    await next();
+    await conclude(1);
+    await pause(500);
+    await fireEvent.press(screen.getByRole('button', { name: 'Anterior' }));
+    await fireEvent.press(screen.getByRole('button', { name: 'Anterior' }));
+
+    await conclude(0);
+    await pause(500);
+
+    expect(screen.getByText('Exercício 3 de 3')).toBeTruthy();
+  });
+
+  it('NEXT-05: going back and unmarking takes the conclusion back', async () => {
+    await openReady();
+    await conclude(0);
+    await pause(500);
+
+    await fireEvent.press(screen.getByRole('button', { name: 'Anterior' }));
+    await fireEvent.press(screen.getByRole('button', { name: 'Desmarcar exercício' }));
+    await settle();
+    await pause(500);
+
+    expect(screen.getByText('Exercício 1 de 3')).toBeTruthy();
+    expect(screen.getByText('0 de 3 exercícios')).toBeTruthy();
+    expect(await getOutboxItem(mockDb, '7', 10, 1)).toBeNull();
+  });
+
+  it('PART-09, NEXT-03: the last one goes to the summary and nothing is written for it', async () => {
+    await openReady();
+    // A concluded card loses its button, so the first one left is always the next exercise.
+    for (let step = 0; step < 3; step += 1) {
+      await conclude(0);
+      await pause(500);
+    }
+
+    expect(screen.getByText('Treino completo! Você fez os 3 exercícios.')).toBeTruthy();
+    expect(await getOutboxItem(mockDb, '7', 10, 3)).toBeNull();
+    expect(screen.queryByText('Treino concluído')).toBeNull();
+
+    await fireEvent.press(screen.getByRole('button', { name: 'Concluir treino' }));
+    expect(alert.mock.calls.at(-1)?.[0]).toBe('Concluir o treino?');
+    await answer(alert, 'Concluir treino');
+
+    expect((await queued(3)).status).toBeUndefined();
+    expect(await screen.findByText('Treino concluído')).toBeTruthy();
+    expect(screen.queryByText(/como não feito/)).toBeNull();
+  });
+
+  it('PART-03, PART-06, PART-11, SKIP-03: ends with two pending, each with its record and reason', async () => {
+    await openReady();
+    await conclude(0);
+    await pause(500);
+    await next();
+    await next();
+    expect(screen.getByText('Você chegou ao fim do treino. Fez 1 de 3 exercícios.')).toBeTruthy();
+
+    await fireEvent.press(screen.getAllByRole('button', { name: 'Abrir' })[1]);
+    expect(screen.getByText('Exercício 3 de 3')).toBeTruthy();
+    await next();
+
+    await fireEvent.press(screen.getAllByRole('checkbox', { name: 'Dor' })[0]);
+    await fireEvent.press(screen.getByRole('button', { name: 'Encerrar treino com pendências' }));
+    expect(await getOutboxItem(mockDb, '7', 10, 2)).toBeNull();
+    await answer(alert, 'Encerrar treino');
+
+    expect(await queued(2)).toMatchObject({ status: 'skipped', skip_reason: 'pain', sets_completed: 0 });
+    expect(await queued(3)).toMatchObject({ status: 'skipped', skip_reason: null });
+    expect(await screen.findByText('Treino concluído')).toBeTruthy();
+    expect(screen.getByText('2 exercícios ficaram como não feitos.')).toBeTruthy();
+    expect(screen.getByText('Pendente de envio')).toBeTruthy();
+
+    await fireEvent.press(screen.getByRole('button', { name: 'Revisar exercícios' }));
+    await settle();
+    expect(screen.getByText('1 de 3 exercícios')).toBeTruthy();
+    expect(screen.queryByRole('button', { name: 'Encerrar treino com pendências', includeHiddenElements: true })).toBeNull();
+  });
+
+  it('SHOW-07: a concluded day opened again says how many were not done', async () => {
+    const done = { actual_weight: '40', sets_completed: 3, status: 'done' };
+    const left = { actual_weight: '', sets_completed: 0, status: 'skipped', skip_reason: null };
+    getDay.mockResolvedValue({ ...can, exercises: day.exercises.map((item, index) => ({ ...item, recorded: index === 2 ? left : done })) });
+    await open();
+
+    expect(await screen.findByText('Treino concluído')).toBeTruthy();
+    expect(screen.getByText('1 exercício ficou como não feito.')).toBeTruthy();
+    expect(screen.queryByText('Pendente de envio')).toBeNull();
+  });
+
+  it('SHOW-06: with an older server the workout cannot be ended with pending exercises', async () => {
+    await openReady(day);
+    await goToSummary();
+
+    expect(screen.getByText('Disponível depois da atualização do servidor.')).toBeTruthy();
+    expect(screen.getByRole('button', { name: 'Encerrar treino com pendências' }).props.accessibilityState).toMatchObject({
+      disabled: true,
+    });
+    expect(screen.queryByRole('checkbox', { name: 'Dor' })).toBeNull();
+  });
+
+  it('"Voltar aos exercícios" goes to the first pending one', async () => {
+    await openReady();
+    await conclude(0);
+    await pause(500);
+    await next();
+    await next();
+
+    await fireEvent.press(screen.getByRole('button', { name: 'Voltar aos exercícios' }));
+
+    expect(screen.getByText('Exercício 2 de 3')).toBeTruthy();
+  });
+
+  const swipeStarts = async () => fireEvent(screen.getByTestId('exercise-pager'), 'scrollBeginDrag');
+  const concludeAll = async () => {
+    for (let step = 0; step < 3; step += 1) {
+      await conclude(0);
+      await pause(500);
+    }
+  };
+
+  it('NEXT-09: a swipe that starts during the wait cancels the move', async () => {
+    await openReady();
+
+    await conclude(0);
+    await swipeStarts();
+    await pause(500);
+
+    expect(screen.getByText('Exercício 1 de 3')).toBeTruthy();
+  });
+
+  it('NEXT-08: it has not moved 400 ms after the conclusion', async () => {
+    await openReady();
+
+    await conclude(0);
+    await pause(400);
+
+    expect(screen.getByText('Exercício 1 de 3')).toBeTruthy();
+    await pause(60);
+    expect(screen.getByText('Exercício 2 de 3')).toBeTruthy();
+  });
+
+  it('unmarking during the wait leaves the screen where it is', async () => {
+    await openReady();
+
+    await conclude(0);
+    await settle();
+    await fireEvent.press(screen.getByRole('button', { name: 'Desmarcar exercício' }));
+    await settle();
+    await pause(500);
+
+    expect(screen.getByText('Exercício 1 de 3')).toBeTruthy();
+  });
+
+  it('NEXT-05, PART-09: unmarking the last one releases the held conclusion', async () => {
+    await openReady();
+    await concludeAll();
+
+    await fireEvent.press(screen.getByRole('button', { name: 'Anterior' }));
+    await fireEvent.press(screen.getByRole('button', { name: 'Desmarcar exercício' }));
+    await settle();
+
+    expect(screen.getByText('2 de 3 exercícios')).toBeTruthy();
+    expect(screen.queryByText('Falta confirmar no resumo do treino.', { includeHiddenElements: true })).toBeNull();
+    expect(await getOutboxItem(mockDb, '7', 10, 3)).toBeNull();
+  });
+
+  it('a held load that became invalid takes the student back to its card', async () => {
+    await openReady();
+    await concludeAll();
+    await fireEvent.press(screen.getByRole('button', { name: 'Anterior' }));
+    await fireEvent.changeText(screen.getAllByLabelText('Carga (kg)', { includeHiddenElements: true })[2], 'abc');
+    await settle();
+    await next();
+
+    await fireEvent.press(screen.getByRole('button', { name: 'Concluir treino' }));
+    await answer(alert, 'Concluir treino');
+
+    expect(screen.getByText('Exercício 3 de 3')).toBeTruthy();
+    expect(screen.getByText('Corrija a carga de Exercício 3 antes de encerrar.')).toBeTruthy();
+    expect(await getOutboxItem(mockDb, '7', 10, 3)).toBeNull();
+  });
+
+  it('a refused record blocks the end of the workout', async () => {
+    await openReady();
+    await conclude(0);
+    await pause(500);
+    const { draftStore } = jest.requireActual('@/features/training/draft-store');
+    await act(async () =>
+      draftStore.setState((state: { items: Record<number, object> }) => ({
+        items: { ...state.items, 1: { ...state.items[1], outbox: 'attention' } },
+      })),
+    );
+    await next();
+    await next();
+
+    expect(screen.getByText('Resolva antes o exercício que não pôde ser salvo.')).toBeTruthy();
+    expect(screen.getByRole('button', { name: 'Encerrar treino com pendências' }).props.accessibilityState).toMatchObject({
+      disabled: true,
+    });
+  });
+
+  it('PART-09: leaving and coming back keeps the last one done, so it is not ended as skipped', async () => {
+    await openReady();
+    await concludeAll();
+    await act(async () => screen.unmount());
+
+    await openReady();
+    await goToSummary();
+
+    expect(screen.getByText('Treino completo! Você fez os 3 exercícios.')).toBeTruthy();
   });
 });

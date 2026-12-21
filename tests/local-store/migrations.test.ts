@@ -25,10 +25,10 @@ const outboxInsert =
   "INSERT INTO outbox (user_id, schedule_id, exercise_id, payload, version, status, next_attempt_at, enqueued_at) VALUES ('u1', 1, 2, '{}', 1, ?, 0, 0)";
 
 describe('migrate (TRAIN-16, TRAIN-18)', () => {
-  it('creates drafts, outbox and response_cache and sets user_version to 2', async () => {
+  it('creates drafts, outbox and response_cache and sets user_version to 3', async () => {
     await migrate(db);
     expect(await tables()).toEqual(['drafts', 'outbox', 'response_cache']);
-    expect(await db.first('PRAGMA user_version')).toEqual({ user_version: 2 });
+    expect(await db.first('PRAGMA user_version')).toEqual({ user_version: 3 });
   });
 
   it('keys drafts and outbox by (user_id, schedule_id, exercise_id) and response_cache by (user_id, key)', async () => {
@@ -50,7 +50,7 @@ describe('migrate (TRAIN-16, TRAIN-18)', () => {
     await db.run(outboxInsert, ['pending']);
     await expect(migrate(db)).resolves.toBeUndefined();
     expect(await tables()).toEqual(['drafts', 'outbox', 'response_cache']);
-    expect(await db.first('PRAGMA user_version')).toEqual({ user_version: 2 });
+    expect(await db.first('PRAGMA user_version')).toEqual({ user_version: 3 });
     expect(await db.all('SELECT * FROM outbox')).toHaveLength(1);
   });
 
@@ -119,6 +119,7 @@ describe('migrate from the first schema (TOG-04)', () => {
   it('keeps the drafts and counts the concluded ones as possibly sent', async () => {
     await migrate(db);
     await db.run('ALTER TABLE drafts DROP COLUMN tried');
+    await db.run('ALTER TABLE drafts DROP COLUMN skip_reason');
     await db.run('PRAGMA user_version = 1');
     await db.run(
       "INSERT INTO drafts (user_id, schedule_id, exercise_id, workout_date, loads, checked, concluded_version, updated_at) VALUES ('u1', 1, 2, '2026-12-01', '[]', '[]', 1, 0), ('u1', 1, 3, '2026-12-01', '[]', '[]', 0, 0)",
@@ -129,6 +130,23 @@ describe('migrate from the first schema (TOG-04)', () => {
     expect(await db.all('SELECT exercise_id, tried FROM drafts ORDER BY exercise_id')).toEqual([
       { exercise_id: 2, tried: 1 },
       { exercise_id: 3, tried: 0 },
+    ]);
+  });
+});
+
+describe('migrate from the second schema (PART-11)', () => {
+  it('adds skip_reason as null and keeps the drafts', async () => {
+    await migrate(db);
+    await db.run('ALTER TABLE drafts DROP COLUMN skip_reason');
+    await db.run('PRAGMA user_version = 2');
+    await db.run(
+      "INSERT INTO drafts (user_id, schedule_id, exercise_id, workout_date, loads, checked, concluded_version, tried, updated_at) VALUES ('u1', 1, 2, '2026-12-01', '[]', '[]', 1, 0, 0)",
+    );
+
+    await migrate(db);
+
+    expect(await db.all('SELECT exercise_id, tried, skip_reason FROM drafts')).toEqual([
+      { exercise_id: 2, tried: 0, skip_reason: null },
     ]);
   });
 });

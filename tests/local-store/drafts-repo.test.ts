@@ -33,6 +33,7 @@ function draft(overrides: Partial<DraftInput> = {}): DraftInput {
     saved_version: 0,
     dirty: 0,
     updated_at: 1000,
+    skip_reason: null,
     ...overrides,
   };
 }
@@ -228,5 +229,26 @@ describe('deleteUnconcludedDraftsOnDate (UNSCH-08)', () => {
       [11, 1],
     ]);
     expect(await all('u2')).toHaveLength(1);
+  });
+});
+
+describe('skip_reason (PART-11)', () => {
+  it('stores the reason of a skipped exercise, empty without one, and null for a normal draft', async () => {
+    await upsertDraft(db, 'u1', draft({ exercise_id: 1, skip_reason: 'pain' }));
+    await upsertDraft(db, 'u1', draft({ exercise_id: 2, skip_reason: '' }));
+    await upsertDraft(db, 'u1', draft({ exercise_id: 3, skip_reason: undefined }));
+
+    expect((await getDrafts(db, 'u1', 10)).map((row) => row.skip_reason)).toEqual(['pain', '', null]);
+  });
+});
+
+describe('partial-finish: skipped records waiting to be sent (SHOW-02)', () => {
+  it('count for concluding the date on the device', async () => {
+    for (const [exercise, reason] of [[1, null], [2, ''], [3, 'pain']] as const) {
+      await enqueue(db, 'u1', { schedule_id: 10, exercise_id: exercise, payload: '{}', now: 1 });
+      await upsertDraft(db, 'u1', draft({ exercise_id: exercise, workout_date: '2026-12-07', concluded_version: 1, skip_reason: reason }));
+    }
+
+    expect([...(await concludedDraftCounts(db, 'u1'))]).toEqual([['2026-12-07', 3]]);
   });
 });

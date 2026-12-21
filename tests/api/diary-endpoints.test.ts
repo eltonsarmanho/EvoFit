@@ -459,3 +459,22 @@ describe('LOAD-03, TOG-09: the record of the date survives parsing', () => {
     expect((await getDayExercises('2026-12-04')).exercises[0].recorded).toBeUndefined();
   });
 });
+
+describe('postExecution of a skipped exercise (SKIP-03, PART-06)', () => {
+  const skipped = {
+    schedule_id: 10,
+    exercise_id: 5,
+    actual_weight: '',
+    sets_completed: 0,
+    reps_completed: null,
+    notes: null,
+    status: 'skipped' as const,
+  };
+
+  it.each(['no_time', 'equipment_busy', 'pain', 'other', null] as const)('sends status skipped with skip_reason %s', async (reason) => {
+    fake.on('POST', '/diary/exercise-executions', { data: { message: 'ok' } });
+    await postExecution({ ...skipped, skip_reason: reason });
+
+    expect(fake.calls[0].json).toEqual({ ...skipped, skip_reason: reason });
+  });
+});

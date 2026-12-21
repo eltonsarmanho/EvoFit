@@ -1,6 +1,7 @@
 import { StyleSheet, Text, View } from 'react-native';
 
 import type { ExerciseStatus } from '@/features/training/domain/exercise-status';
+import { skippedLabel } from '@/features/training/domain/skip';
 import { useTheme } from '@/theme/use-theme';
 import { fonts } from '@/theme/tokens';
 
@@ -16,7 +17,16 @@ export const STATUS_LABELS: Record<ExerciseStatus, string> = {
  * The state of one exercise; only `saved` says "Salvo no servidor" (TRAIN-26). With `concluded` (the workout card) the
  * label says yes in green or no in gray (TOG-14, TOG-15) and the send state goes below. A refused record keeps its own.
  */
-export function StatusBadge({ status, concluded }: { status: ExerciseStatus; concluded?: boolean }) {
+export function StatusBadge({
+  status,
+  concluded,
+  skipped,
+}: {
+  status: ExerciseStatus;
+  concluded?: boolean;
+  /** The reason of a skipped exercise, empty without one (PART-10). */
+  skipped?: string | null;
+}) {
   const { colors, spacing, radius, typography } = useTheme();
   const tone: Record<ExerciseStatus, string> = {
     not_done: colors.textMuted,
@@ -26,8 +36,9 @@ export function StatusBadge({ status, concluded }: { status: ExerciseStatus; con
     attention: colors.danger,
   };
   const yesNo = concluded !== undefined && status !== 'attention';
-  const label = !yesNo ? STATUS_LABELS[status] : concluded ? 'Concluído' : 'Não concluído';
-  const color = !yesNo ? tone[status] : concluded ? colors.success : colors.textMuted;
+  const left = yesNo && typeof skipped === 'string';
+  const label = left ? skippedLabel(skipped) : !yesNo ? STATUS_LABELS[status] : concluded ? 'Concluído' : 'Não concluído';
+  const color = !yesNo ? tone[status] : concluded && !left ? colors.success : colors.textMuted;
   const detail = yesNo && concluded && status !== 'not_done' ? STATUS_LABELS[status] : null;
 
   return (

@@ -7,7 +7,7 @@ import { minTouch } from '@/theme/tokens';
 import { useTheme } from '@/theme/use-theme';
 
 /** A pyramid: one load per repetition, then the numbered buttons centered (SETLAY-10 to SETLAY-17). */
-export function PyramidSets({ loads, checked, previous, onLoadChange, onToggle }: SetTableProps) {
+export function PyramidSets({ loads, checked, previous, onLoadChange, onToggle, disabled = false }: SetTableProps) {
   const { colors, spacing, radius, typography } = useTheme();
   const firstOpen = checked.findIndex((flag) => !flag);
   const invalid = loads.flatMap((load, index) => (validateLoad(load).ok ? [] : [index]));
@@ -17,8 +17,9 @@ export function PyramidSets({ loads, checked, previous, onLoadChange, onToggle }
       {loads.map((load, index) => {
         const bad = invalid.includes(index);
         const before = loadText(previous[index] ?? '');
-        const placeholder = index === 0 ? 'Corpo' : (loads.slice(0, index).reverse().find((value) => value.trim()) ?? 'Corpo');
-        const open = index === firstOpen;
+        const above = index === 0 ? 'Corpo' : (loads.slice(0, index).reverse().find((value) => value.trim()) ?? 'Corpo');
+        const placeholder = disabled ? '—' : above;
+        const open = !disabled && index === firstOpen;
         return (
           <View key={index} testID={`pyramid-field-${index}`} style={{ gap: spacing.xs }}>
             <View style={[styles.label, { columnGap: spacing.sm }]}>
@@ -29,7 +30,11 @@ export function PyramidSets({ loads, checked, previous, onLoadChange, onToggle }
             </View>
             <TextInput
               accessibilityLabel={`Carga da repetição ${index + 1} (kg)`}
-              accessibilityHint={index === 0 ? 'Deixe vazio para peso corporal.' : 'Vazio vale a carga da repetição de cima.'}
+              accessibilityHint={
+                disabled ? undefined : index === 0 ? 'Deixe vazio para peso corporal.' : 'Vazio vale a carga da repetição de cima.'
+              }
+              accessibilityState={{ disabled }}
+              editable={!disabled}
               value={load}
               onChangeText={(text) => onLoadChange(index, text)}
               placeholder={placeholder}
@@ -51,7 +56,7 @@ export function PyramidSets({ loads, checked, previous, onLoadChange, onToggle }
           </View>
         );
       })}
-      <SetNumbers testID="pyramid-numbers" checked={checked} onToggle={onToggle} />
+      <SetNumbers testID="pyramid-numbers" checked={checked} onToggle={onToggle} disabled={disabled} />
       {invalid.map((index) => (
         <Text key={index} accessibilityRole="alert" style={[typography.caption, { color: colors.danger }]}>
           {`Repetição ${index + 1}: ${INVALID_LOAD_MESSAGE}`}

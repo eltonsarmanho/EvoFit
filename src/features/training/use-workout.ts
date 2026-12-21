@@ -2,7 +2,15 @@ import { useEffect, useMemo } from 'react';
 import { useStore } from 'zustand';
 
 import { useSession } from '@/features/auth/session';
-import { draftStore, openWorkout, refreshWorkout, selectAllSaved, selectConcluded, selectStatus } from '@/features/training/draft-store';
+import {
+  draftStore,
+  openWorkout,
+  refreshWorkout,
+  selectAllSaved,
+  selectDone,
+  selectSkipped,
+  selectWorkoutConcluded,
+} from '@/features/training/draft-store';
 import { getOutbox } from '@/features/training/outbox';
 import { useDayExercises } from '@/features/training/queries';
 import { AppApiError } from '@/services/api/errors';
@@ -45,12 +53,13 @@ export function useWorkout(date: string) {
 
   const opened = useStore(draftStore, (state) => day !== null && state.userId === userId && state.scheduleId === day.schedule_id);
   const done = useStore(draftStore, (state) =>
-    // What the card shows as "Concluído" counts, sent or not (TOG-14).
-    day === null
-      ? 0
-      : day.exercises.filter((exercise) => selectConcluded(state, exercise.id) && selectStatus(state, exercise.id) !== 'attention')
-          .length,
+    // What the card shows as "Concluído" counts, sent or not (TOG-14). A skipped one was not done.
+    day === null ? 0 : day.exercises.filter((exercise) => selectDone(state, exercise.id)).length,
   );
+  const skipped = useStore(draftStore, (state) =>
+    day === null ? 0 : day.exercises.filter((exercise) => selectSkipped(state, exercise.id) !== null).length,
+  );
+  const concluded = useStore(draftStore, (state) => opened && selectWorkoutConcluded(state));
   const allSaved = useStore(draftStore, (state) => opened && selectAllSaved(state));
 
   const exercises = useMemo(
@@ -80,6 +89,10 @@ export function useWorkout(date: string) {
     fetchedAt: result?.status === 'ok' ? result.fetchedAt : null,
     progress: { done, total, text: `${done} de ${total} exercícios` },
     allSaved,
+    /** Every exercise has a record, done or skipped, sent or not. */
+    concluded,
+    skipped,
+    canSkip: day?.can_skip === true,
     refetch: query.refetch,
   };
 }

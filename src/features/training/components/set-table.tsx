@@ -13,6 +13,8 @@ export type SetTableProps = {
   /** The same text for every set, for an exercise that is not a pyramid (SINGLE-03). */
   onLoadAllChange: (text: string) => void;
   onToggle: (index: number) => void;
+  /** Only shows: nothing can be typed or ticked (PART-10). */
+  disabled?: boolean;
 };
 
 /** The sets of an exercise: a pyramid has a load per repetition (SETLAY-10), the others one load for all (SINGLE-01). */

@@ -5,6 +5,10 @@ import { UNREAD_ERROR, selectSaveError,
   closeWorkout,
   concludeExercise,
   discardExercise,
+  finishWorkout,
+  releaseHeld,
+  selectDone,
+  selectSkipped,
   draftStore,
   openWorkout,
   refreshWorkout,
@@ -1047,5 +1051,338 @@ describe('TOG-09: the wait after a discard ends', () => {
     await unmarkExercise(2);
 
     expect((await concludeExercise(2, true)).ok).toBe(true);
+  });
+});
+
+describe('partial-finish: ending the workout with pending exercises', () => {
+  const row = exercise({ id: 3, exercise_name: 'Remada', weight: '30', planned_sets: 1, planned_reps: '10', order: 3 });
+  const three = () => ({ ...workout(), exercises: [exercise(), squat, row] });
+  const queued = async (id: number) => JSON.parse((await getOutboxItem(mockDb, '7', 10, id))?.payload ?? 'null');
+
+  it('PART-06: queues a skipped record for each pending one and leaves the done one as it was', async () => {
+    await openWorkout(three());
+    await concludeExercise(1);
+    const done = await queued(1);
+
+    await act(async () => expect(await finishWorkout({ 2: 'pain' })).toEqual({ ok: true, skipped: 2 }));
+
+    expect(await queued(1)).toEqual(done);
+    expect(await queued(2)).toEqual({
+      schedule_id: 10,
+      exercise_id: 2,
+      actual_weight: '',
+      sets_completed: 0,
+      reps_completed: null,
+      notes: null,
+      status: 'skipped',
+      skip_reason: 'pain',
+    });
+    expect((await queued(3)).skip_reason).toBeNull();
+    const rows = await getDrafts(mockDb, '7', 10);
+    expect(rows.map((draft) => draft.skip_reason)).toEqual([null, 'pain', '']);
+    expect(selectSkipped(draftStore.getState(), 2)).toBe('pain');
+    expect(selectSkipped(draftStore.getState(), 3)).toBe('');
+    expect([1, 2, 3].map((id) => selectDone(draftStore.getState(), id))).toEqual([true, false, false]);
+    expect(selectWorkoutConcluded(draftStore.getState())).toBe(true);
+    expect(mockKick).toHaveBeenCalled();
+  });
+
+  it('PART-06: ticked sets of a skipped exercise are not stored', async () => {
+    await openWorkout(three());
+    await toggleSet(2, 0);
+
+    await finishWorkout();
+
+    expect(item(2).checked).toEqual([false, false]);
+    expect((await queued(2)).sets_completed).toBe(0);
+  });
+
+  it('PART-09: the conclusion that would end the workout is held, not written', async () => {
+    await openWorkout(three());
+    await concludeExercise(1);
+    await concludeExercise(2);
+
+    expect(await concludeExercise(3)).toEqual({ ok: false, reason: 'confirm', total: 3 });
+
+    expect(draftStore.getState().held).toBe(3);
+    expect(selectDone(draftStore.getState(), 3)).toBe(true);
+    expect(selectWorkoutConcluded(draftStore.getState())).toBe(false);
+    expect(await getOutboxItem(mockDb, '7', 10, 3)).toBeNull();
+  });
+
+  it('PART-08: the confirmation writes the held conclusion as done, with nothing skipped', async () => {
+    await openWorkout(three());
+    await concludeExercise(1);
+    await concludeExercise(2);
+    await concludeExercise(3);
+
+    expect(await finishWorkout()).toEqual({ ok: true, skipped: 0 });
+
+    expect((await queued(3)).actual_weight).toBe('30');
+    expect((await queued(3)).status).toBeUndefined();
+    expect(draftStore.getState().held).toBeNull();
+    expect(selectWorkoutConcluded(draftStore.getState())).toBe(true);
+  });
+
+  it('PART-09: releasing the held one ("Desmarcar") leaves it pending and writes nothing', async () => {
+    await openWorkout(three());
+    await concludeExercise(1);
+    await concludeExercise(2);
+    await concludeExercise(3);
+
+    await releaseHeld();
+
+    expect(selectDone(draftStore.getState(), 3)).toBe(false);
+    expect(await getOutboxItem(mockDb, '7', 10, 3)).toBeNull();
+  });
+
+  it('writes nothing when one of the records cannot be written', async () => {
+    await openWorkout(three());
+    upsertSpy.mockImplementationOnce(actualUpsert).mockRejectedValueOnce(new Error('disk full'));
+
+    expect(await finishWorkout()).toEqual({ ok: false, reason: 'save' });
+
+    expect(await getOutboxItem(mockDb, '7', 10, 1)).toBeNull();
+    expect(await getDrafts(mockDb, '7', 10)).toEqual([]);
+    expect(selectWorkoutConcluded(draftStore.getState())).toBe(false);
+    expect(draftStore.getState().saveError).toBe(SAVE_ERROR);
+  });
+
+  it('refuses while a record of the workout needs attention', async () => {
+    await openWorkout(three());
+    await concludeExercise(1);
+    await markSending(mockDb, '7', 10, 1);
+    await markAttention(mockDb, '7', 10, 1, 422);
+    await refreshWorkout();
+
+    expect(await finishWorkout()).toEqual({ ok: false, reason: 'attention' });
+    expect(await getOutboxItem(mockDb, '7', 10, 2)).toBeNull();
+  });
+
+  it('PART-10: a skipped exercise cannot be edited', async () => {
+    await openWorkout(three());
+    await finishWorkout();
+
+    await setLoad(2, 0, '80');
+    await toggleSet(2, 0);
+
+    expect(item(2)).toMatchObject({ loads: ['60', '60'], checked: [false, false] });
+  });
+
+  it('PART-10: a record the server marks as skipped opens as skipped, with its reason', async () => {
+    await openWorkout({
+      ...workout(),
+      exercises: [{ ...squat, recorded: { actual_weight: '', sets_completed: 0, status: 'skipped', skip_reason: 'no_time' } }],
+    });
+
+    expect(selectSkipped(draftStore.getState(), 2)).toBe('no_time');
+    expect(selectDone(draftStore.getState(), 2)).toBe(false);
+    expect(selectStatus(draftStore.getState(), 2)).toBe('saved');
+  });
+});
+
+describe('partial-finish: what a newer read and a closed screen do', () => {
+  const skippedRecord = { actual_weight: '', sets_completed: 0, status: 'skipped', skip_reason: 'pain' };
+  const doneRecord = { actual_weight: '60', sets_completed: 2, status: 'done' };
+  const day = (recorded: DayExercise['recorded'], readAt = 0) => ({
+    ...workout(),
+    exercises: [exercise(), { ...squat, recorded }],
+    readAt,
+  });
+  const later = () => Date.now() + 60_000;
+
+  /** A skipped record of exercise 2, confirmed by the server. */
+  async function skippedAndSent() {
+    await openWorkout(day(null));
+    await finishWorkout({ 2: 'no_time' });
+    for (const id of [1, 2]) {
+      await markDraftSaved(mockDb, '7', 10, id, 1, Date.now());
+      await markSending(mockDb, '7', 10, id);
+      await remove(mockDb, '7', 10, id, 1);
+    }
+    await refreshWorkout();
+  }
+
+  it.each(['with the screen open', 'opening it again'])('a done record on the server replaces the skip, %s', async (when) => {
+    await skippedAndSent();
+    if (when === 'opening it again') closeWorkout();
+
+    await openWorkout(day(doneRecord, later()));
+
+    expect(selectSkipped(draftStore.getState(), 2)).toBeNull();
+    expect(selectDone(draftStore.getState(), 2)).toBe(true);
+    expect(item(2).checked).toEqual([true, true]);
+  });
+
+  it('a record the server removed is not skipped any more', async () => {
+    await skippedAndSent();
+
+    await openWorkout(day(null, later()));
+
+    expect(selectSkipped(draftStore.getState(), 2)).toBeNull();
+    expect(selectConcluded(draftStore.getState(), 2)).toBe(false);
+  });
+
+  it('PART-09: the held conclusion survives leaving the screen, so a done exercise is not saved as skipped', async () => {
+    await openWorkout(workout());
+    await concludeExercise(1);
+    await toggleSet(2, 0);
+    await toggleSet(2, 1);
+    await concludeExercise(2);
+    closeWorkout();
+
+    await openWorkout(workout());
+
+    expect(draftStore.getState().held).toBe(2);
+    await finishWorkout();
+    expect(JSON.parse((await getOutboxItem(mockDb, '7', 10, 2))?.payload ?? 'null')).toMatchObject({ sets_completed: 2 });
+    expect(selectSkipped(draftStore.getState(), 2)).toBeNull();
+  });
+
+  it('PART-09: the day read again keeps the held conclusion', async () => {
+    await openWorkout(workout());
+    await concludeExercise(1);
+    await concludeExercise(2);
+
+    await openWorkout(workout());
+
+    expect(draftStore.getState().held).toBe(2);
+  });
+
+  it('PART-09: a released one does not come back', async () => {
+    await openWorkout(workout());
+    await concludeExercise(1);
+    await concludeExercise(2);
+    await releaseHeld();
+    closeWorkout();
+
+    await openWorkout(workout());
+
+    expect(draftStore.getState().held).toBeNull();
+  });
+
+  it('PART-10: nothing stays held once the server has the record', async () => {
+    await openWorkout(workout());
+    await concludeExercise(1);
+    await concludeExercise(2);
+
+    await openWorkout(day(doneRecord, later()));
+
+    expect(draftStore.getState().held).toBeNull();
+    expect(selectConcluded(draftStore.getState(), 2)).toBe(true);
+  });
+
+  it('PART-06: an unread draft stops the end of the workout and nothing is written', async () => {
+    await openWorkout(workout());
+    draftStore.setState((state) => ({ items: { ...state.items, 2: { ...state.items[2], unread: 1 } } }));
+
+    expect(await finishWorkout()).toEqual({ ok: false, reason: 'save' });
+
+    expect(await getOutboxItem(mockDb, '7', 10, 1)).toBeNull();
+    expect(draftStore.getState().saveError).toBe(UNREAD_ERROR);
+  });
+
+  it('PART-09: a held load that became invalid stops the end of the workout', async () => {
+    await openWorkout(workout());
+    await concludeExercise(1);
+    await concludeExercise(2);
+    await setLoad(2, 0, 'abc');
+
+    expect(await finishWorkout()).toEqual({ ok: false, reason: 'invalid', exerciseId: 2 });
+    expect(await getOutboxItem(mockDb, '7', 10, 2)).toBeNull();
+  });
+});
+
+describe('partial-finish: a skip that was taken back leaves nothing behind', () => {
+  const row = exercise({ id: 3, exercise_name: 'Remada', weight: '30', planned_sets: 1, planned_reps: '10', order: 3 });
+  const three = () => ({ ...workout(), exercises: [exercise(), squat, row] });
+  const later = () => Date.now() + 60_000;
+  const skipped = { actual_weight: '', sets_completed: 0, status: 'skipped', skip_reason: 'pain' };
+  const withRecord = (recorded: DayExercise['recorded'], readAt: number) => ({
+    ...workout(),
+    exercises: [exercise(), { ...squat, recorded }],
+    readAt,
+  });
+
+  async function refuse(id: number) {
+    await markSending(mockDb, '7', 10, id);
+    await markAttention(mockDb, '7', 10, id, 422);
+    await refreshWorkout();
+  }
+
+  it('an unmarked skipped exercise takes ticks again and is sent as done with them', async () => {
+    await openWorkout(three());
+    await finishWorkout({ 2: 'pain' });
+    await refuse(3);
+    await discardExercise(3);
+
+    expect(await unmarkExercise(2)).toEqual({ ok: true });
+    await toggleSet(2, 0);
+    expect(item(2).checked).toEqual([true, false]);
+    await concludeExercise(2);
+
+    const payload = JSON.parse((await getOutboxItem(mockDb, '7', 10, 2))?.payload ?? 'null');
+    expect(payload).toMatchObject({ sets_completed: 1 });
+    expect(payload.status).toBeUndefined();
+    expect((await getDrafts(mockDb, '7', 10)).find((draft) => draft.exercise_id === 2)?.skip_reason).toBeNull();
+    expect(selectSkipped(draftStore.getState(), 2)).toBeNull();
+  });
+
+  it('a skip the server removed is erased from the stored draft, so an older copy of the day does not lock it', async () => {
+    await openWorkout(withRecord(skipped, later()));
+    await toggleSet(1, 0); // something stored for the day
+    closeWorkout();
+    await upsertDraft(mockDb, '7', {
+      schedule_id: 10,
+      exercise_id: 2,
+      workout_date: '2026-12-04',
+      loads: '["60","60"]',
+      checked: '[false,false]',
+      concluded_version: 1,
+      saved_version: 1,
+      dirty: 0,
+      updated_at: 1,
+      skip_reason: 'pain',
+    });
+
+    await openWorkout(withRecord(null, later()));
+    expect(item(2).skipReason).toBeNull();
+    closeWorkout();
+    await openWorkout({ ...workout(), exercises: [exercise(), squat] });
+    await toggleSet(2, 0);
+
+    expect((await getDrafts(mockDb, '7', 10)).find((draft) => draft.exercise_id === 2)?.skip_reason).toBeNull();
+    expect(item(2).checked).toEqual([true, false]);
+  });
+
+  it.each([
+    [
+      'the server had the record and then lost it',
+      async () => {
+        await openWorkout(withRecord({ actual_weight: '60', sets_completed: 2 }, later()));
+        closeWorkout();
+        await openWorkout(withRecord(null, later() + 1));
+      },
+    ],
+    [
+      'the workout was ended and the record later discarded',
+      async () => {
+        await finishWorkout();
+        await refuse(2);
+        await discardExercise(2);
+        closeWorkout();
+        await openWorkout(workout());
+      },
+    ],
+  ])('a held conclusion does not come back after %s', async (_name, then) => {
+    await openWorkout(workout());
+    await concludeExercise(1);
+    await concludeExercise(2);
+    closeWorkout();
+    await openWorkout(workout());
+
+    await then();
+
+    expect(draftStore.getState().held).toBeNull();
   });
 });

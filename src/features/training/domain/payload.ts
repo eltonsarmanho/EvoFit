@@ -1,4 +1,5 @@
 import { isPyramid, resolveLoads, type PlannedVolume } from '@/features/training/domain/loads';
+import type { SkipReason } from '@/services/endpoints/diary';
 
 export type ExecutionPayload = {
   schedule_id: number;
@@ -7,6 +8,9 @@ export type ExecutionPayload = {
   sets_completed: number;
   reps_completed: string | null;
   notes: null;
+  /** Only on an exercise left out: a done one is sent as before. */
+  status?: 'skipped';
+  skip_reason?: SkipReason | null;
 };
 
 /** Body of `POST /diary/exercise-executions` for a concluded exercise (TRAIN-13). */

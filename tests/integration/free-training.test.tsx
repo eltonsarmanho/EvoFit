@@ -171,6 +171,8 @@ describe('FREE-08, FREE-09: concluding', () => {
     await open();
     await fill();
 
+    // The free workout has one record: no summary of pending exercises (partial-finish edge case).
+    expect(screen.queryByText('Resumo do treino', { includeHiddenElements: true })).toBeNull();
     await fireEvent.press(button('Concluir treino'));
     await flush();
     expect(alert.mock.calls[0][0]).toBe('Concluir o treino?');

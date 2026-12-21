@@ -48,6 +48,8 @@ type Draft = {
   concluded: boolean;
   removing: boolean;
   workoutConcluded: boolean;
+  skipped: string | null;
+  held: boolean;
 };
 const actions = {
   setLoad: jest.fn(),
@@ -57,6 +59,7 @@ const actions = {
   unmark: jest.fn(),
   retry: jest.fn(),
   discard: jest.fn(),
+  release: jest.fn(),
 };
 function draft(overrides: Partial<Draft> = {}) {
   jest.mocked(useExerciseDraft).mockReturnValue({
@@ -68,6 +71,8 @@ function draft(overrides: Partial<Draft> = {}) {
     concluded: (overrides.status ?? 'not_done') !== 'not_done',
     removing: false,
     workoutConcluded: false,
+    skipped: null,
+    held: false,
     ...overrides,
     ...actions,
   });
@@ -247,6 +252,15 @@ describe('TRAIN-45, TRAIN-48: rest after a set', () => {
     expect(screen.queryByText('01:00')).toBeNull();
   });
 
+  it('NEXT-01: the tick that concludes the exercise starts no rest', async () => {
+    draft({ checked: [false, true, true] });
+    await render(<ExerciseCard exercise={exercise} />);
+
+    await fireEvent.press(screen.getByRole('checkbox', { name: 'Série 1' }));
+
+    expect(screen.queryByText('01:00')).toBeNull();
+  });
+
   it('SETLAY-12: tapping the number of a pyramid toggles that set and starts the rest', async () => {
     await render(<ExerciseCard exercise={{ ...pyramid, details: 'Series: 3 | Reps: 15-12-10 | 90seg' }} />);
 
@@ -349,47 +363,128 @@ describe('TRAIN-08, TRAIN-12: concluding', () => {
   });
 });
 
-describe('TOG-10 to TOG-12: asking before the workout ends', () => {
-  afterEach(() => jest.mocked(Alert.alert).mockRestore?.());
-
-  const ask = async (total: number) => {
-    actions.conclude.mockResolvedValueOnce({ ok: false, reason: 'confirm', total }).mockResolvedValue({ ok: true });
+describe('partial-finish: the last one of the workout goes to the summary (PART-09)', () => {
+  it('a held conclusion asks nothing on the card and tells the screen', async () => {
+    actions.conclude.mockResolvedValue({ ok: false, reason: 'confirm', total: 8 });
     const alert = jest.spyOn(Alert, 'alert').mockImplementation(() => undefined);
-    await render(<ExerciseCard exercise={exercise} />);
+    const onConcluded = jest.fn();
+    await render(<ExerciseCard exercise={exercise} onConcluded={onConcluded} />);
+
     await fireEvent.press(screen.getByRole('button', { name: 'Concluir exercício' }));
-    return alert;
-  };
 
-  it('asks with the exact title, text and buttons', async () => {
-    const alert = await ask(8);
-
-    const [title, text, buttons, options] = alert.mock.calls[0];
-    expect(title).toBe('Concluir o treino?');
-    expect(text).toBe('Você marcou os 8 exercícios. Depois de confirmar, não dá para desmarcar. As cargas ainda podem ser corrigidas.');
-    expect(buttons?.map((button) => button.text)).toEqual(['Voltar', 'Concluir treino']);
-    expect(options).toEqual({ cancelable: true });
+    expect(onConcluded).toHaveBeenCalledTimes(1);
+    expect(alert).not.toHaveBeenCalled();
     expect(actions.conclude).toHaveBeenCalledTimes(1);
+    alert.mockRestore();
   });
 
-  it('"Concluir treino" concludes as confirmed', async () => {
-    const alert = await ask(8);
+  it('while held it shows as concluded, says it is not confirmed and can be unmarked without the server', async () => {
+    draft({ held: true });
+    await render(<ExerciseCard exercise={exercise} />);
 
-    await act(async () => alert.mock.calls[0][2]?.[1].onPress?.());
+    expect(screen.getByText('Concluído')).toBeTruthy();
+    expect(screen.getByText('Falta confirmar no resumo do treino.')).toBeTruthy();
+    expect(screen.queryByRole('button', { name: 'Concluir exercício' })).toBeNull();
+    await fireEvent.press(screen.getByRole('button', { name: 'Desmarcar exercício' }));
+    expect(actions.release).toHaveBeenCalled();
+    expect(actions.unmark).not.toHaveBeenCalled();
+  });
+});
 
-    expect(actions.conclude).toHaveBeenLastCalledWith(true);
+describe('NEXT-01, NEXT-07: the last tick concludes', () => {
+  const tick = async (set: number) => fireEvent.press(screen.getByRole('checkbox', { name: `Série ${set}` }));
+
+  it.each([
+    ['in order', [true, true, false], 3],
+    ['out of order', [false, true, true], 1],
+  ])('ticking the only open set (%s) concludes it and tells the screen', async (_name, checked, set) => {
+    draft({ checked: checked as boolean[] });
+    const onConcluded = jest.fn();
+    await render(<ExerciseCard exercise={exercise} onConcluded={onConcluded} />);
+
+    await tick(set);
+
+    expect(actions.toggleSet).toHaveBeenCalledWith(set - 1);
+    expect(actions.conclude).toHaveBeenCalledWith(false);
+    expect(onConcluded).toHaveBeenCalledTimes(1);
   });
 
-  it('"Voltar" does nothing', async () => {
-    const alert = await ask(8);
+  it('with another set still open nothing is concluded', async () => {
+    draft({ checked: [true, false, false] });
+    await render(<ExerciseCard exercise={exercise} />);
 
-    expect(alert.mock.calls[0][2]?.[0].onPress).toBeUndefined();
-    expect(actions.conclude).toHaveBeenCalledTimes(1);
+    await tick(2);
+
+    expect(actions.conclude).not.toHaveBeenCalled();
   });
 
-  it('words a workout of one exercise', async () => {
-    const alert = await ask(1);
+  it('unticking concludes nothing', async () => {
+    draft({ checked: [true, true, true] });
+    await render(<ExerciseCard exercise={exercise} />);
 
-    expect(alert.mock.calls[0][1]).toMatch(/^Você marcou o único exercício\./);
+    await tick(3);
+
+    expect(actions.conclude).not.toHaveBeenCalled();
+  });
+
+  it('NEXT-07: on an exercise already concluded the tick neither concludes nor moves', async () => {
+    draft({ checked: [true, true, false], status: 'saved' });
+    const onConcluded = jest.fn();
+    await render(<ExerciseCard exercise={exercise} onConcluded={onConcluded} />);
+
+    await tick(3);
+
+    expect(actions.conclude).not.toHaveBeenCalled();
+    expect(onConcluded).not.toHaveBeenCalled();
+  });
+
+  it('an invalid load stops the conclusion by the tick', async () => {
+    draft({ loads: ['abc', 'abc', 'abc'], checked: [true, true, false] });
+    await render(<ExerciseCard exercise={exercise} />);
+
+    await tick(3);
+
+    expect(actions.conclude).not.toHaveBeenCalled();
+  });
+
+  it('a conclusion that fails to be saved does not move', async () => {
+    actions.conclude.mockResolvedValue({ ok: false, reason: 'save' });
+    const onConcluded = jest.fn();
+    await render(<ExerciseCard exercise={exercise} onConcluded={onConcluded} />);
+
+    await fireEvent.press(screen.getByRole('button', { name: 'Concluir exercício' }));
+
+    expect(onConcluded).not.toHaveBeenCalled();
+  });
+});
+
+describe('PART-10: a skipped exercise is only shown', () => {
+  it.each([
+    ['pain', 'Não feito · Dor'],
+    ['', 'Não feito'],
+  ])('with reason "%s" it says "%s", with no button and no typing', async (skipped, label) => {
+    draft({ skipped, status: 'saved', loads: ['', '', ''], workoutConcluded: true });
+    await render(<ExerciseCard exercise={exercise} />);
+
+    expect(screen.getByText(label)).toBeTruthy();
+    expect(screen.queryByText('Concluído')).toBeNull();
+    for (const name of ['Concluir exercício', 'Desmarcar exercício', 'Salvar alteração']) {
+      expect(screen.queryByRole('button', { name })).toBeNull();
+    }
+    const field = screen.getByLabelText('Carga (kg)');
+    expect(field.props.editable).toBe(false);
+    expect(field.props.accessibilityState).toMatchObject({ disabled: true });
+    for (const box of screen.getAllByRole('checkbox')) expect(box.props.accessibilityState).toMatchObject({ disabled: true });
+    for (const name of ['Diminuir carga em 2,5 kg', 'Aumentar carga em 2,5 kg']) {
+      expect(screen.getByRole('button', { name }).props.accessibilityState).toMatchObject({ disabled: true });
+    }
+  });
+
+  it('a pyramid is locked too', async () => {
+    draft({ skipped: '', status: 'saved' });
+    await render(<ExerciseCard exercise={pyramid} />);
+
+    for (const set of [1, 2, 3]) expect(screen.getByLabelText(`Carga da repetição ${set} (kg)`).props.editable).toBe(false);
   });
 });
 

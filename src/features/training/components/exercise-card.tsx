@@ -26,6 +26,8 @@ type ExerciseCardProps = {
   exercise: DayExercise;
   /** Called after an unmark or a discard: what was read from the server about the exercise is old. */
   onUnmarked?: () => void;
+  /** Called when the exercise gets concluded here, by the last tick or by the button. */
+  onConcluded?: () => void;
   /** False when the card is not the page in view: an open video is closed (VID-04). */
   active?: boolean;
 };
@@ -37,7 +39,7 @@ function formatDate(value: string): string {
 }
 
 /** One exercise of the workout (TRAIN-04, TRAIN-05, TRAIN-12, TRAIN-15): presentation over the draft hook. */
-export function ExerciseCard({ exercise, onUnmarked, active = true }: ExerciseCardProps) {
+export function ExerciseCard({ exercise, onUnmarked, onConcluded, active = true }: ExerciseCardProps) {
   const { colors, spacing, radius, typography } = useTheme();
   const draft = useExerciseDraft(exercise.id);
   // Off by default: without the choice there is no countdown, vibration or screen kept on (CONF-06).
@@ -60,10 +62,18 @@ export function ExerciseCard({ exercise, onUnmarked, active = true }: ExerciseCa
   const sets = setCount(exercise);
   const hasInvalidLoad = draft.loads.some((load) => !validateLoad(load).ok);
 
+  // A held conclusion (PART-09) shows as concluded, though nothing is written until the summary confirms it.
+  const concluded = draft.concluded || draft.held;
+  const skipped = draft.skipped !== null;
+
   const toggle = (index: number) => {
+    const ticking = !draft.checked[index];
+    // The tick of the last open set concludes the exercise (NEXT-01), never one already concluded (NEXT-07).
+    const completes = ticking && !concluded && draft.checked.every((done, position) => done || position === index);
     // A rest starts after ticking a set that is not the last one (TRAIN-45).
-    if (!draft.checked[index] && index < sets - 1) timer.start();
+    if (ticking && !completes && index < sets - 1) timer.start();
     void draft.toggleSet(index);
+    if (completes && !hasInvalidLoad) void conclude();
   };
 
   // Spoken only for what the student sent here. Queued, so on iOS it does not cut another announcement. Whether the
@@ -76,11 +86,13 @@ export function ExerciseCard({ exercise, onUnmarked, active = true }: ExerciseCa
     });
   }, [draft.status, exercise.exercise_name]);
 
-  const conclude = async (confirmed = false) => {
+  const conclude = async () => {
+    const already = concluded;
     sent.current = true;
     setNotice(null);
-    const result = await draft.conclude(confirmed);
-    if (!result.ok && result.reason === 'confirm') askFinish(result.total);
+    const result = await draft.conclude(false);
+    // `confirm` is the last one of the workout: it is held and confirmed in the summary.
+    if (!already && (result.ok || result.reason === 'confirm')) onConcluded?.();
   };
 
   const unmark = async () => {
@@ -92,18 +104,6 @@ export function ExerciseCard({ exercise, onUnmarked, active = true }: ExerciseCa
       onUnmarked?.();
     } else if (result.reason !== 'ignored') setNotice(UNMARK_MESSAGES[result.reason]);
   };
-
-  // Nothing is written until the student confirms; "Voltar", back and a tap outside change nothing (TOG-12).
-  const askFinish = (total: number) =>
-    Alert.alert(
-      'Concluir o treino?',
-      `${total === 1 ? 'Você marcou o único exercício.' : `Você marcou os ${total} exercícios.`} Depois de confirmar, não dá para desmarcar. As cargas ainda podem ser corrigidas.`,
-      [
-        { text: 'Voltar', style: 'cancel' },
-        { text: 'Concluir treino', onPress: () => void conclude(true) },
-      ],
-      { cancelable: true },
-    );
 
   const details = exercise.details ? describeDetails(exercise.details) : '';
   const last = exercise.last_session_weight
@@ -123,7 +123,10 @@ export function ExerciseCard({ exercise, onUnmarked, active = true }: ExerciseCa
         {last ? <Text style={[typography.caption, { color: colors.textMuted }]}>{last}</Text> : null}
       </View>
 
-      <StatusBadge status={draft.status} concluded={draft.concluded} />
+      <StatusBadge status={draft.status} concluded={concluded} skipped={draft.skipped} />
+      {draft.held ? (
+        <Text style={[typography.caption, { color: colors.textMuted }]}>Falta confirmar no resumo do treino.</Text>
+      ) : null}
       {draft.concluded && draft.dirty ? (
         <Text style={[typography.caption, { color: colors.warning }]}>Alterado: toque em Salvar alteração</Text>
       ) : null}
@@ -136,6 +139,7 @@ export function ExerciseCard({ exercise, onUnmarked, active = true }: ExerciseCa
         onLoadChange={(index, text) => void draft.setLoad(index, text)}
         onLoadAllChange={(text) => void draft.setAllLoads(text)}
         onToggle={toggle}
+        disabled={skipped}
       />
 
       <RestTimer seconds={restSeconds} timer={timer} />
@@ -155,10 +159,11 @@ export function ExerciseCard({ exercise, onUnmarked, active = true }: ExerciseCa
 
       <StatusMessage message={notice} tone="danger" variant="caption" />
 
-      {!draft.concluded ? <Button label="Concluir exercício" onPress={() => void conclude()} disabled={hasInvalidLoad} /> : null}
+      {!concluded ? <Button label="Concluir exercício" onPress={() => void conclude()} disabled={hasInvalidLoad} /> : null}
       {draft.concluded && draft.dirty ? (
         <Button label="Salvar alteração" onPress={() => void conclude()} disabled={hasInvalidLoad || draft.removing} />
       ) : null}
+      {draft.held ? <Button label="Desmarcar exercício" onPress={draft.release} /> : null}
       {draft.concluded && !draft.workoutConcluded && draft.status !== 'attention' ? (
         <Button label="Desmarcar exercício" onPress={() => void unmark()} disabled={draft.status === 'sending' || draft.removing} />
       ) : null}

@@ -13,7 +13,16 @@ const exerciseSchema = z.object({
   last_session_weight: z.string().nullable(),
   last_session_date: z.string().nullable(),
   /** The record of this date, null without one. Absent on a server that does not tell. */
-  recorded: z.object({ actual_weight: z.string(), sets_completed: z.number().int().nullable() }).nullable().optional(),
+  recorded: z
+    .object({
+      actual_weight: z.string(),
+      sets_completed: z.number().int().nullable(),
+      /** `skipped` when the workout was ended without it. */
+      status: z.string().optional(),
+      skip_reason: z.string().nullable().optional(),
+    })
+    .nullable()
+    .optional(),
   planned_sets: z.number().int().nullable(),
   planned_reps: z.string().nullable(),
   urls: z.array(z.string()).nullable(),
@@ -36,6 +45,8 @@ export const dayExercisesSchema = z.object({
   training_type: z.string(),
   date: z.string(),
   exercises: z.array(exerciseSchema),
+  /** The server stores skipped exercises, so the workout can be ended with some pending. */
+  can_skip: z.boolean().optional(),
   /** Only on a free workout. */
   free: z.object({ record: freeRecordSchema.nullable() }).optional(),
 });
@@ -57,7 +68,12 @@ export type ExecutionRequest = {
   sets_completed: number;
   reps_completed: string | null;
   notes: string | null;
+  status?: 'skipped';
+  skip_reason?: SkipReason | null;
 };
+
+/** Why an exercise was skipped (SKIP-03). */
+export type SkipReason = 'no_time' | 'equipment_busy' | 'pain' | 'other';
 
 /**
  * Idempotent upsert keyed by `(schedule_id, exercise_id)`. Any 2xx confirms (TRAIN-26):
@@ -71,6 +87,7 @@ export async function postExecution(payload: ExecutionRequest): Promise<void> {
     sets_completed: payload.sets_completed,
     reps_completed: payload.reps_completed,
     notes: payload.notes,
+    ...(payload.status ? { status: payload.status, skip_reason: payload.skip_reason ?? null } : {}),
   });
 }
 
@@ -216,6 +233,8 @@ export const executionSchema = z.object({
   exercise_id: z.number().int(),
   actual_weight: z.string().nullable().optional(),
   sets_completed: z.number().int().nullable().optional(),
+  status: z.string().optional(),
+  skip_reason: z.string().nullable().optional(),
 });
 
 export const executionsSchema = z.array(executionSchema);

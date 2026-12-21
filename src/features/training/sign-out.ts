@@ -1,5 +1,5 @@
 import { sessionManager } from '@/features/auth/session';
-import { closeWorkout } from '@/features/training/draft-store';
+import { closeWorkout, forgetHeld } from '@/features/training/draft-store';
 import { getLocalDb } from '@/features/training/outbox';
 import { countUnsent } from '@/services/local-store/outbox-repo';
 import { eraseUser } from '@/services/local-store/user-data';
@@ -15,6 +15,7 @@ export async function inspectBeforeSignOut(userId: string): Promise<{ unsent: nu
  */
 export async function signOutDiscarding(userId: string): Promise<void> {
   closeWorkout(); // memory of the open workout would otherwise outlive the erased rows
+  forgetHeld();
   try {
     await eraseUser(getLocalDb(), userId);
   } catch {

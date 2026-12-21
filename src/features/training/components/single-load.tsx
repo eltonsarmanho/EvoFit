@@ -25,13 +25,13 @@ function StepButton({ label, sign, disabled, onPress }: StepButtonProps) {
 }
 
 /** A normal exercise: one load with "−" and "+" for every set, then the numbered buttons (SINGLE-01 to SINGLE-10). */
-export function SingleLoad({ loads, checked, previous, onLoadAllChange, onToggle }: SetTableProps) {
+export function SingleLoad({ loads, checked, previous, onLoadAllChange, onToggle, disabled = false }: SetTableProps) {
   const { colors, spacing, radius, typography } = useTheme();
   const load = loads[0] ?? '';
   const valid = validateLoad(load);
   const amount = valid.ok && valid.value !== '' ? Number(valid.value) : 0;
   const before = previousText(previous);
-  const open = load.trim() === '' && checked.some((flag) => !flag);
+  const open = !disabled && load.trim() === '' && checked.some((flag) => !flag);
   const step = (direction: 1 | -1) => {
     const next = stepLoad(load, direction, previous);
     if (next !== null) onLoadAllChange(next);
@@ -47,13 +47,15 @@ export function SingleLoad({ loads, checked, previous, onLoadAllChange, onToggle
           </Text>
         </View>
         <View style={[styles.stepper, { gap: spacing.sm }]}>
-          <StepButton label="Diminuir carga em 2,5 kg" sign="−" disabled={!valid.ok || amount <= 0} onPress={() => step(-1)} />
+          <StepButton label="Diminuir carga em 2,5 kg" sign="−" disabled={disabled || !valid.ok || amount <= 0} onPress={() => step(-1)} />
           <TextInput
             accessibilityLabel="Carga (kg)"
-            accessibilityHint="Vale para todas as séries. Deixe vazio para peso corporal."
+            accessibilityHint={disabled ? undefined : 'Vale para todas as séries. Deixe vazio para peso corporal.'}
+            accessibilityState={{ disabled }}
+            editable={!disabled}
             value={load}
             onChangeText={onLoadAllChange}
-            placeholder="Corpo"
+            placeholder={disabled ? '—' : 'Corpo'}
             placeholderTextColor={colors.textMuted}
             keyboardType="decimal-pad"
             style={[
@@ -69,11 +71,13 @@ export function SingleLoad({ loads, checked, previous, onLoadAllChange, onToggle
               },
             ]}
           />
-          <StepButton label="Aumentar carga em 2,5 kg" sign="+" disabled={!valid.ok || amount >= MAX_LOAD} onPress={() => step(1)} />
+          <StepButton label="Aumentar carga em 2,5 kg" sign="+" disabled={disabled || !valid.ok || amount >= MAX_LOAD} onPress={() => step(1)} />
         </View>
-        <Text style={[typography.caption, { color: colors.textMuted, textAlign: 'center' }]}>Vale para todas as séries. Vazio é peso corporal.</Text>
+        {disabled ? null : (
+          <Text style={[typography.caption, { color: colors.textMuted, textAlign: 'center' }]}>Vale para todas as séries. Vazio é peso corporal.</Text>
+        )}
       </View>
-      <SetNumbers testID="set-numbers" checked={checked} onToggle={onToggle} />
+      <SetNumbers testID="set-numbers" checked={checked} onToggle={onToggle} disabled={disabled} />
       {valid.ok ? null : (
         <Text accessibilityRole="alert" style={[typography.caption, { color: colors.danger }]}>
           {`Carga: ${INVALID_LOAD_MESSAGE}`}

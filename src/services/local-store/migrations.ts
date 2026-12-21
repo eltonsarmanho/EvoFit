@@ -1,6 +1,6 @@
 import type { LocalDb } from '@/services/local-store/local-db';
 
-const SCHEMA_VERSION = 2;
+const SCHEMA_VERSION = 3;
 
 /** One statement per entry: `LocalDb.run` executes a single statement. */
 const V1_STATEMENTS = [
@@ -46,13 +46,17 @@ const V2_STATEMENTS = [
   'UPDATE drafts SET tried = 1 WHERE concluded_version > 0',
 ];
 
+/** `skip_reason`: null is not skipped, empty is skipped without a reason. */
+const V3_STATEMENTS = ['ALTER TABLE drafts ADD COLUMN skip_reason TEXT'];
+
 /** Brings the database to the current schema; running it again changes nothing. */
 export async function migrate(db: LocalDb): Promise<void> {
   const current = await db.first<{ user_version: number }>('PRAGMA user_version');
   const version = current?.user_version ?? 0;
   if (version >= SCHEMA_VERSION) return;
   await db.transaction(async (tx) => {
-    for (const statement of [...(version < 1 ? V1_STATEMENTS : []), ...V2_STATEMENTS]) await tx.run(statement);
+    const pending = [...(version < 1 ? V1_STATEMENTS : []), ...(version < 2 ? V2_STATEMENTS : []), ...V3_STATEMENTS];
+    for (const statement of pending) await tx.run(statement);
     await tx.run(`PRAGMA user_version = ${SCHEMA_VERSION}`);
   });
 }

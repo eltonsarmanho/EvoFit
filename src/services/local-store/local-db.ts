@@ -28,6 +28,8 @@ export interface DraftRow {
   dirty: number;
   updated_at: number;
   tried: number;
+  /** Null when not skipped, empty when skipped without a reason. */
+  skip_reason?: string | null;
 }
 
 /** Row of `outbox`; `payload` holds the JSON body of the POST. */
