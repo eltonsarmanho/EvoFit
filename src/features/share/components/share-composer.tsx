@@ -29,11 +29,6 @@ import { useTheme } from '@/theme/use-theme';
 
 type Action = 'share' | 'save';
 
-const TABS = [
-  { id: 'art', label: 'Arte EvoFit' },
-  { id: 'photo', label: 'Minha foto' },
-] as const;
-
 const NAME_LABEL = 'Mostrar meu nome';
 const WATCH_LABEL = 'Mostrar dados do relógio';
 
@@ -68,7 +63,9 @@ export function ShareComposer({
   const side = window.width < 340 ? spacing.sm : spacing.lg;
   const picture = useRef<ArtView>(null);
 
-  const [tab, setTab] = useState<(typeof TABS)[number]['id']>('art');
+  const [tab, setTab] = useState<'art' | 'photo'>('art');
+  // The art comes ready: the choices stay closed until the student asks for them (UXS-35).
+  const [custom, setCustom] = useState(false);
   const [touching, setTouching] = useState(false);
   const [model, setModel] = useState<ShareModel>('achievement');
   const [format, setFormat] = useState<ShareFormat>('story');
@@ -141,6 +138,25 @@ export function ShareComposer({
     </>
   );
 
+  // The way between the two arts and into the choices, side by side or stacked with a large font.
+  const ways = (
+    <View style={[!large && styles.ways, { gap: spacing.sm }]}>
+      <View style={!large && styles.fill}>
+        <Button
+          label={tab === 'art' ? 'Usar minha foto' : 'Voltar à arte EvoFit'}
+          variant="secondary"
+          onPress={() => setTab(tab === 'art' ? 'photo' : 'art')}
+          disabled={busy}
+        />
+      </View>
+      {pictured ? (
+        <View style={!large && styles.fill}>
+          <Button label={custom ? 'Fechar opções' : 'Personalizar'} variant="secondary" onPress={() => setCustom(!custom)} disabled={busy} />
+        </View>
+      ) : null}
+    </View>
+  );
+
   const actions = !pictured ? null : (
     <View style={{ gap: spacing.xs }}>
       <StatusMessage
@@ -187,36 +203,48 @@ export function ShareComposer({
           scrollEnabled={!touching}
           contentContainerStyle={{ paddingHorizontal: side, paddingVertical: spacing.lg, gap: spacing.md }}>
           {header}
-          <SegmentedControl options={TABS} value={tab} onChange={setTab} disabled={busy} />
           {tab === 'art' ? (
             <>
               <View style={[styles.frame, { borderColor: colors.border, borderRadius: radius.md }]}>
                 <ShareArt width={artWidth} {...art} />
               </View>
-              <SegmentedControl options={MODELS} value={model} onChange={setModel} disabled={busy} />
-              <SegmentedControl options={FORMATS} value={format} onChange={setFormat} disabled={busy} />
-              {model === 'achievement' ? <TextAction label="Trocar frase" onPress={() => setTurn(turn + 1)} disabled={busy} /> : null}
-              {toggles}
+              {ways}
+              {custom ? (
+                <>
+                  <SegmentedControl options={MODELS} value={model} onChange={setModel} disabled={busy} />
+                  <SegmentedControl options={FORMATS} value={format} onChange={setFormat} disabled={busy} />
+                  {model === 'achievement' ? <TextAction label="Trocar frase" onPress={() => setTurn(turn + 1)} disabled={busy} /> : null}
+                  {toggles}
+                </>
+              ) : null}
             </>
           ) : photo ? (
             <>
               <View style={[styles.frame, { borderColor: colors.border, borderRadius: radius.md }]}>
                 <PhotoStage student={student} photo={photo} width={artWidth} onTouch={setTouching} locked={busy} {...shown} />
               </View>
-              <SegmentedControl
-                options={PHOTO_STYLES}
-                value={student.style}
-                onChange={student.setStyle}
-                grid={fontScale > 1.15}
-                disabled={busy}
-              />
-              <SegmentedControl options={FORMATS} value={format} onChange={setFormat} disabled={busy} />
-              <PhotoControls student={student} onPhrase={() => setTurn(turn + 1)} busy={busy} />
-              {toggles}
               <PhotoChange student={student} busy={busy} />
+              {ways}
+              {custom ? (
+                <>
+                  <SegmentedControl
+                    options={PHOTO_STYLES}
+                    value={student.style}
+                    onChange={student.setStyle}
+                    grid={fontScale > 1.15}
+                    disabled={busy}
+                  />
+                  <SegmentedControl options={FORMATS} value={format} onChange={setFormat} disabled={busy} />
+                  <PhotoControls student={student} onPhrase={() => setTurn(turn + 1)} busy={busy} />
+                  {toggles}
+                </>
+              ) : null}
             </>
           ) : (
-            <PhotoEmpty student={student} />
+            <>
+              <PhotoEmpty student={student} />
+              {ways}
+            </>
           )}
           {large ? actions : null}
         </ScrollView>
@@ -255,4 +283,5 @@ const styles = StyleSheet.create({
   offstage: { position: 'absolute', top: 0, left: 0 },
   frame: { alignSelf: 'center', borderWidth: 1, overflow: 'hidden' },
   row: { flexDirection: 'row', alignItems: 'center', minHeight: minTouch },
+  ways: { flexDirection: 'row' },
 });
