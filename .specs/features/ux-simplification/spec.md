@@ -56,7 +56,7 @@ O app faz o que promete, mas algumas tarefas pedem passos que não ajudam o alun
 6. WHEN o aluno toca em "Marcar todas as séries" THEN the system SHALL marcar e concluir o exercício e oferecer "Desfazer", que devolve as séries como estavam. <!-- UXS-06 -->
 7. WHERE o exercício tem descanso na prescrição the system SHALL mostrar o interruptor "Contar descanso (N s)", que grava a mesma preferência do Perfil, e WHEN o aluno liga THEN SHALL dizer "Ligado. A contagem começa quando você marcar uma série.". <!-- UXS-07 -->
 8. WHILE o descanso conta the system SHALL mostrar "Descanso mm:ss", "+15 s" e "Pular" junto ao botão principal. <!-- UXS-08 -->
-9. WHILE o treino não está concluído e um exercício está em tela the system SHALL oferecer "Encerrar" na barra do topo, que leva ao resumo. <!-- UXS-09 -->
+9. The system SHALL NOT oferecer "Encerrar" na barra do topo, e WHEN o aluno toca em "Exercício seguinte" no último exercício THEN the system SHALL abrir o resumo. <!-- UXS-09 -->
 
 **Independent Test**: abrir o treino de hoje e concluir um exercício só com o botão do rodapé.
 

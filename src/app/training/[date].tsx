@@ -17,7 +17,6 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { StackHeader } from '@/components/navigation/stack-header';
 import { Button } from '@/components/ui/button';
 import { StatusMessage } from '@/components/ui/status-message';
-import { TextAction } from '@/components/ui/text-action';
 import { UndoToast } from '@/components/ui/undo-toast';
 import { useReduceMotion } from '@/components/ui/use-reduce-motion';
 import { FreeWorkout } from '@/features/free-training/components/free-workout';
@@ -204,15 +203,12 @@ export default function TrainingRoute() {
 
   // Every block pads itself horizontally: the pager must span the full screen width to page correctly.
   // The native bar covers the top inset (NAV-23); leaving needs no dialog, the drafts stay on the device (NAV-22).
-  // "Encerrar" goes to the summary from any exercise of a workout still open (UXS-09).
-  const ending = workout.status === 'ready' && !workout.free && !finished && !workout.concluded && current < total;
   const shell = (children: ReactNode) => (
     <SafeAreaView edges={['left', 'right', 'bottom']} style={[styles.fill, { backgroundColor: colors.background }]}>
       <StackHeader
         title={workout.training?.type ?? 'Treino'}
         parent="/"
         backTitle="Voltar"
-        action={ending ? <TextAction role="button" label="Encerrar" onPress={() => move(total)} /> : undefined}
       />
       <View style={[styles.fill, { paddingVertical: spacing.lg, gap: spacing.md }]}>{children}</View>
     </SafeAreaView>

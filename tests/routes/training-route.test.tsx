@@ -949,7 +949,7 @@ describe('UXS-01, UXS-06: the one button of the workout screen', () => {
   });
 });
 
-describe('UXS-03, UXS-09: the segments and "Encerrar"', () => {
+describe('UXS-03, UXS-09: the segments and the way to the summary', () => {
   async function openReady() {
     getDay.mockResolvedValue({ ...day, can_skip: true });
     await open();
@@ -969,37 +969,16 @@ describe('UXS-03, UXS-09: the segments and "Encerrar"', () => {
     expect(screen.getByLabelText('1 de 3 exercícios feitos')).toBeTruthy();
   });
 
-  it('UXS-09: a concluded workout offers no "Encerrar", not even while its loads are corrected', async () => {
-    for (const id of [1, 2, 3]) {
-      await upsertDraft(mockDb, '7', {
-        schedule_id: 10,
-        exercise_id: id,
-        workout_date: DATE,
-        loads: '["40"]',
-        checked: '[true,true,true]',
-        concluded_version: 1,
-        saved_version: 1,
-        dirty: 0,
-        updated_at: 1,
-      });
-    }
-    getDay.mockResolvedValue({ ...day, can_skip: true });
-    await open(`/training/${DATE}`, StackLayout);
-    await fireEvent.press(await screen.findByRole('button', { name: 'Corrigir cargas' }));
-
-    expect(await screen.findByText('Exercício 1 de 3')).toBeTruthy();
-    expect(screen.queryByRole('button', { name: 'Encerrar' })).toBeNull();
-  });
-
-  it('UXS-09: "Encerrar" goes to the summary and is gone there', async () => {
+  it('UXS-09: there is no "Encerrar" in the bar, and "Exercício seguinte" on the last exercise opens the summary', async () => {
     getDay.mockResolvedValue({ ...day, can_skip: true });
     await open(`/training/${DATE}`, StackLayout);
     await screen.findByText('Exercício 1 de 3');
     await settle();
 
-    await fireEvent.press(screen.getByRole('button', { name: 'Encerrar' }));
+    expect(screen.queryByRole('button', { name: 'Encerrar', includeHiddenElements: true })).toBeNull();
+    await fireEvent.press(screen.getByRole('button', { name: 'Exercício 3: Exercício 3' }));
+    await fireEvent.press(screen.getByRole('button', { name: 'Exercício seguinte' }));
 
     expect(screen.getAllByText('Resumo do treino').length).toBeGreaterThan(0);
-    expect(screen.queryByRole('button', { name: 'Encerrar' })).toBeNull();
   });
 });
