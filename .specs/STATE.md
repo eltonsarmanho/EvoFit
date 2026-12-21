@@ -108,6 +108,19 @@
 
 ## Handoff
 
+- **Feature**: `.specs/features/ux-simplification` (só o app, nenhuma mudança de servidor, API ou banco)
+- **Phase / Task**: T1 a T16 implementadas, PASS na primeira verificação com uma rodada de correção (2026-12-21)
+- **Completed**: treino com um botão principal, resumo e fim do treino mais curtos, agendar com um toque e "Desfazer", calendário e Meus treinos na mesma aba, folha do dia, Evolução em Cargas, Esforço e Corpo, Perfil em lista, Compartilhar com "Personalizar", Início enxuto. Versão do app 1.0.7
+- **Next step**: o responsável testa no Expo Go (Android e iPhone) e aprova. Push, PR e build só com o aval dele. Vídeo próprio no servidor ficou para outro momento
+- **UX ideas (em `validation.md`)**: devolver o foco do leitor de tela ao abrir a folha fechada, testar o aviso com fonte 2.0, limitar as barrinhas com 12 ou mais exercícios, avisar "Toque de novo para confirmar" ao leitor de tela
+- **Blockers**: none
+- **Uncommitted files**: `design/prototipos/` (diagnóstico e protótipos, não vai para o repositório público)
+- **Branch**: feat/ux-simplification
+
+---
+
+### Handoff anterior (partial-finish)
+
 - **Feature**: `.specs/features/partial-finish` (app e repositório privado)
 - **Phase / Task**: T1 a T27 implementadas, PASS na terceira verificação (2026-12-20)
 - **Completed**: encerrar com pendências pelo resumo, pulado com motivo guardado no servidor, ida ao próximo pendente sem aviso na tela (a barra "Desfazer" saiu em 2026-12-21)

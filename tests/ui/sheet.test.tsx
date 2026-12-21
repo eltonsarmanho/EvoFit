@@ -1,5 +1,5 @@
 import { act, fireEvent, render, screen } from '@testing-library/react-native';
-import { AccessibilityInfo, Text } from 'react-native';
+import { AccessibilityInfo, StyleSheet, Text } from 'react-native';
 
 import { Sheet } from '@/components/ui/sheet';
 import { UndoToast } from '@/components/ui/undo-toast';
@@ -42,6 +42,40 @@ describe('UXS-39: the sheet', () => {
   });
 });
 
+describe('UXS-39: the sheet follows the accessibility settings', () => {
+  it('has a "Fechar" target of at least 44 pt', async () => {
+    await render(
+      <Sheet title="Peso" onClose={jest.fn()}>
+        <Text>x</Text>
+      </Sheet>,
+    );
+
+    const style = StyleSheet.flatten(screen.getByRole('button', { name: 'Fechar' }).props.style);
+    expect(style.width).toBeGreaterThanOrEqual(44);
+    expect(style.height).toBeGreaterThanOrEqual(44);
+  });
+
+  it('fades in by default and with no animation when the system asks to reduce motion', async () => {
+    const view = await render(
+      <Sheet title="Peso" onClose={jest.fn()}>
+        <Text>x</Text>
+      </Sheet>,
+    );
+    expect(screen.getByTestId('sheet').props.animationType).toBe('fade');
+    await view.unmount();
+
+    jest.mocked(AccessibilityInfo.isReduceMotionEnabled).mockResolvedValue(true);
+    await render(
+      <Sheet title="Peso" onClose={jest.fn()}>
+        <Text>x</Text>
+      </Sheet>,
+    );
+    await act(async () => undefined);
+    expect(screen.getByTestId('sheet').props.animationType).toBe('none');
+    jest.mocked(AccessibilityInfo.isReduceMotionEnabled).mockResolvedValue(false);
+  });
+});
+
 describe('UXS-20: the notice with "Desfazer"', () => {
   it('says what happened and undoes by the action', async () => {
     const onUndo = jest.fn();
@@ -51,6 +85,12 @@ describe('UXS-20: the notice with "Desfazer"', () => {
     await act(async () => fireEvent.press(screen.getByRole('button', { name: 'Desfazer' })));
 
     expect(onUndo).toHaveBeenCalledTimes(1);
+  });
+
+  it('UXS-39: the action has a touch target of at least 44 pt', async () => {
+    await render(<UndoToast message="Treino A: 23/12." onUndo={jest.fn()} />);
+
+    expect(StyleSheet.flatten(screen.getByRole('button', { name: 'Desfazer' }).props.style).minHeight).toBeGreaterThanOrEqual(44);
   });
 
   it('shows nothing without a message, and no action without one to run', async () => {

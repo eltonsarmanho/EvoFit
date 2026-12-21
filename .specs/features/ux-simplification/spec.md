@@ -34,6 +34,9 @@ O app faz o que promete, mas algumas tarefas pedem passos que não ajudam o alun
 | Peso rápido igual ao último | Pede o segundo toque só sem outro campo opcional preenchido | O risco é salvar o valor que veio pronto | s |
 | Zona do último treino nas listas | Só quando o dia está no mês atual ou no anterior já lidos | Sem leitura nova no servidor | s |
 | Cartões do app | Não usam o dado de vídeo próprio | Só YouTube toca no app, como hoje | s |
+| "Encerrar" no Treino Livre | Não aparece | O Treino Livre não tem lista de exercícios para resumir | s |
+| Textos que saem | "Voltar aos exercícios" do resumo, "Nenhum treino concluído ainda." do Início | As barrinhas, as setas e a linha escondida cobrem o mesmo caminho | s |
+| Folha do dia | Também oferece "Ver exercícios do dia" e "Ver detalhes do dia" (dia só com frequência cardíaca) | Mantém o acesso ao dia completo | s |
 
 **Open questions:** none - all resolved or logged above.
 
@@ -127,45 +130,45 @@ O app faz o que promete, mas algumas tarefas pedem passos que não ajudam o alun
 
 | Requirement ID | Story | Phase | Status |
 | -------------- | ----- | ----- | ------ |
-| UXS-01 | Treino | Execute | Pending |
-| UXS-02 | Treino | Execute | Pending |
-| UXS-03 | Treino | Execute | Pending |
-| UXS-04 | Treino | Execute | Pending |
-| UXS-05 | Treino | Execute | Pending |
-| UXS-06 | Treino | Execute | Pending |
-| UXS-07 | Treino | Execute | Pending |
-| UXS-08 | Treino | Execute | Pending |
-| UXS-09 | Treino | Execute | Pending |
-| UXS-10 | Fim | Execute | Pending |
-| UXS-11 | Fim | Execute | Pending |
-| UXS-12 | Fim | Execute | Pending |
-| UXS-13 | Fim | Execute | Pending |
-| UXS-14 | Começar | Execute | Pending |
-| UXS-15 | Começar | Execute | Pending |
-| UXS-16 | Começar | Execute | Pending |
-| UXS-17 | Começar | Execute | Pending |
-| UXS-18 | Começar | Execute | Pending |
-| UXS-19 | Começar | Execute | Pending |
-| UXS-20 | Começar | Execute | Pending |
-| UXS-21 | Começar | Execute | Pending |
-| UXS-22 | Começar | Execute | Pending |
-| UXS-23 | Começar | Execute | Pending |
-| UXS-24 | Começar | Execute | Pending |
-| UXS-25 | Abas | Execute | Pending |
-| UXS-26 | Abas | Execute | Pending |
-| UXS-27 | Abas | Execute | Pending |
-| UXS-28 | Início | Execute | Pending |
-| UXS-29 | Início | Execute | Pending |
-| UXS-30 | Início | Execute | Pending |
-| UXS-31 | Início | Execute | Pending |
-| UXS-32 | Peso | Execute | Pending |
-| UXS-33 | Peso | Execute | Pending |
-| UXS-34 | Perfil | Execute | Pending |
-| UXS-35 | Compartilhar | Execute | Pending |
-| UXS-36 | Edge | Execute | Pending |
-| UXS-37 | Edge | Execute | Pending |
-| UXS-38 | Edge | Execute | Pending |
-| UXS-39 | Edge | Execute | Pending |
+| UXS-01 | Treino | Execute | Verified |
+| UXS-02 | Treino | Execute | Verified |
+| UXS-03 | Treino | Execute | Verified |
+| UXS-04 | Treino | Execute | Verified |
+| UXS-05 | Treino | Execute | Verified |
+| UXS-06 | Treino | Execute | Verified |
+| UXS-07 | Treino | Execute | Verified |
+| UXS-08 | Treino | Execute | Verified |
+| UXS-09 | Treino | Execute | Verified |
+| UXS-10 | Fim | Execute | Verified |
+| UXS-11 | Fim | Execute | Verified |
+| UXS-12 | Fim | Execute | Verified |
+| UXS-13 | Fim | Execute | Verified |
+| UXS-14 | Começar | Execute | Verified |
+| UXS-15 | Começar | Execute | Verified |
+| UXS-16 | Começar | Execute | Verified |
+| UXS-17 | Começar | Execute | Verified |
+| UXS-18 | Começar | Execute | Verified |
+| UXS-19 | Começar | Execute | Verified |
+| UXS-20 | Começar | Execute | Verified |
+| UXS-21 | Começar | Execute | Verified |
+| UXS-22 | Começar | Execute | Verified |
+| UXS-23 | Começar | Execute | Verified |
+| UXS-24 | Começar | Execute | Verified |
+| UXS-25 | Abas | Execute | Verified |
+| UXS-26 | Abas | Execute | Verified |
+| UXS-27 | Abas | Execute | Verified |
+| UXS-28 | Início | Execute | Verified |
+| UXS-29 | Início | Execute | Verified |
+| UXS-30 | Início | Execute | Verified |
+| UXS-31 | Início | Execute | Verified |
+| UXS-32 | Peso | Execute | Verified |
+| UXS-33 | Peso | Execute | Verified |
+| UXS-34 | Perfil | Execute | Verified |
+| UXS-35 | Compartilhar | Execute | Verified |
+| UXS-36 | Edge | Execute | Verified |
+| UXS-37 | Edge | Execute | Verified |
+| UXS-38 | Edge | Execute | Verified |
+| UXS-39 | Edge | Execute | Verified |
 
 ## Success Criteria
 

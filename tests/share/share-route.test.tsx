@@ -419,10 +419,11 @@ describe('the entry in the day of the Diário', () => {
   const openDay = () => renderRoutes(`/diario/${DATE}`, { session: studentUser });
   const labels = () => screen.getAllByRole('button').map((button) => button.props.accessibilityLabel);
 
-  it('SHARE-01: offers it below "Iniciar treino" and opens the preview of that date', async () => {
+  it('SHARE-01, UXS-22: offers it above "Abrir treino" and opens the preview of that date', async () => {
     await openDay();
     await screen.findByRole('button', { name: 'Compartilhar treino' });
-    expect(labels().indexOf('Compartilhar treino')).toBeGreaterThan(labels().indexOf('Iniciar treino'));
+    expect(labels().indexOf('Abrir treino')).toBeGreaterThan(-1);
+    expect(labels().indexOf('Compartilhar treino')).toBeLessThan(labels().indexOf('Abrir treino'));
 
     await act(async () => fireEvent.press(screen.getByRole('button', { name: 'Compartilhar treino' })));
 

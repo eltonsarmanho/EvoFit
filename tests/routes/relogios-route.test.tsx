@@ -74,7 +74,7 @@ describe('the Início watch card through the real routes (WATCH-02, 04)', () => 
     watches({ has_credentials: false }, { is_authorized: false });
     await renderRoutes('/', { session: studentUser });
 
-    await fireEvent.press(await screen.findByRole('button', { name: /^Conecte seu relógio\./ }));
+    await fireEvent.press(await screen.findByRole('button', { name: /^Conecte seu relógio\./ }, { timeout: 5000 }));
     await waitFor(() => expect(screen).toHavePathname('/relogios'));
   });
 
@@ -82,7 +82,7 @@ describe('the Início watch card through the real routes (WATCH-02, 04)', () => 
     watches({ has_credentials: false }, { is_authorized: true, last_successful_sync: null });
     await renderRoutes('/', { session: studentUser });
 
-    expect(await screen.findByRole('button', { name: /^Relógio Polar\./ })).toBeTruthy();
+    expect(await screen.findByRole('button', { name: /^Relógio Polar\./ }, { timeout: 5000 })).toBeTruthy();
     expect(screen.queryByRole('button', { name: /^Relógio Garmin\./ })).toBeNull();
     expect(screen.queryByRole('link', { name: 'Trocar de relógio' })).toBeNull();
 

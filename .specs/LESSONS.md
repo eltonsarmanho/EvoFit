@@ -900,6 +900,36 @@ Seen once or not yet corroborated. Tracked, not trusted.
 - evidence: src/features/training/draft-store.ts parkedByDb, src/features/training/sign-out.ts (session/memory)
 - last seen: 2026-12-21T01:36:51Z
 
+### L-149 - When a feature reorders or renames a control, rewrite the old position assertion and make sure it cannot pass on index -1 by asserting both labels exist.
+- signal: `surviving_mutant` · recurrence: 1 feature(s) · scope: `tests/share` · harmful: 0
+- features: ux-simplification
+- evidence: M3 day-detail.tsx:124 (tests/share)
+- last seen: 2026-12-21T20:13:10Z
+
+### L-150 - Test the hidden state of a conditional control in each state that hides it, not only the state where it shows.
+- signal: `surviving_mutant` · recurrence: 1 feature(s) · scope: `routes` · harmful: 0
+- features: ux-simplification
+- evidence: M9 training/[date].tsx:208 (routes)
+- last seen: 2026-12-21T20:13:10Z
+
+### L-151 - A spec rule on touch targets or reduced motion needs a test that asserts the style or prop value, since a role and label test does not catch a regression.
+- signal: `surviving_mutant` · recurrence: 1 feature(s) · scope: `ui` · harmful: 0
+- features: ux-simplification
+- evidence: M17 sheet.tsx:30, M18 sheet.tsx:68 (ui)
+- last seen: 2026-12-21T20:13:10Z
+
+### L-152 - When a criterion covers every new component, list the components and test each one for the property, not one representative.
+- signal: `spec_precision_gap` · recurrence: 1 feature(s) · scope: `ui` · harmful: 0
+- features: ux-simplification
+- evidence: UXS-39 (ui)
+- last seen: 2026-12-21T20:13:10Z
+
+### L-153 - When a criterion states a position or an order on screen, assert the order in the rendered tree, not only that each piece exists.
+- signal: `spec_precision_gap` · recurrence: 1 feature(s) · scope: `training` · harmful: 0
+- features: ux-simplification
+- evidence: UXS-08, UXS-27 (training)
+- last seen: 2026-12-21T20:13:10Z
+
 ## Quarantined (failed when applied - ignore)
 
 A confirmed lesson that recurred alongside failure. Kept for the maintainer to review.

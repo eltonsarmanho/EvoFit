@@ -88,6 +88,32 @@ describe('DIARY-23: "Iniciar treino"', () => {
   });
 });
 
+describe('UXS-22: a concluded day shares first and opens second', () => {
+  const backgroundOf = (name: string) => StyleSheet.flatten(screen.getByRole('button', { name }).props.style).backgroundColor;
+
+  it('"Compartilhar treino" is the main button and "Abrir treino" comes below it, as the secondary one', async () => {
+    const onShare = jest.fn();
+    await render(
+      <DayDetail date="2026-12-02" detail={ready()} concluded share={{ state: 'done', onShare }} onOpenTraining={jest.fn()} />,
+    );
+
+    const labels = screen.getAllByRole('button').map((node) => node.props.accessibilityLabel);
+    expect(labels.indexOf('Compartilhar treino')).toBeGreaterThan(-1);
+    expect(labels.indexOf('Abrir treino')).toBe(labels.indexOf('Compartilhar treino') + 1);
+    expect(backgroundOf('Compartilhar treino')).toBe(palette.light.primary);
+    expect(backgroundOf('Compartilhar treino')).not.toBe(backgroundOf('Abrir treino'));
+    await fireEvent.press(screen.getByRole('button', { name: 'Compartilhar treino' }));
+    expect(onShare).toHaveBeenCalledTimes(1);
+  });
+
+  it('without a share the day button stays the main one', async () => {
+    await render(<DayDetail date="2026-12-02" detail={ready()} concluded onOpenTraining={jest.fn()} />);
+
+    expect(screen.queryByRole('button', { name: 'Compartilhar treino' })).toBeNull();
+    expect(backgroundOf('Abrir treino')).toBeTruthy();
+  });
+});
+
 describe('the button of a concluded workout', () => {
   it('says "Abrir treino" instead of "Iniciar treino", and still opens the date', async () => {
     const onOpen = jest.fn();

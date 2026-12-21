@@ -3,7 +3,7 @@
   "promote_threshold": 2,
   "window_days": 45,
   "quarantine_threshold": 2,
-  "next_id": 149,
+  "next_id": 154,
   "lessons": [
     {
       "id": "L-001",
@@ -2672,6 +2672,96 @@
       ],
       "created": "2026-12-21T01:36:51Z",
       "last_seen": "2026-12-21T01:36:51Z"
+    },
+    {
+      "id": "L-149",
+      "key": "surviving_mutant::when a feature reorders or renames a control rewrite the old position assertion and make sure it cannot pass on index 1 by asserting both labels exist",
+      "text": "When a feature reorders or renames a control, rewrite the old position assertion and make sure it cannot pass on index -1 by asserting both labels exist.",
+      "signal": "surviving_mutant",
+      "scope": "tests/share",
+      "status": "candidate",
+      "features": [
+        "ux-simplification"
+      ],
+      "recurrence": 1,
+      "harmful": 0,
+      "evidence": [
+        "M3 day-detail.tsx:124 (tests/share)"
+      ],
+      "created": "2026-12-21T20:13:10Z",
+      "last_seen": "2026-12-21T20:13:10Z"
+    },
+    {
+      "id": "L-150",
+      "key": "surviving_mutant::test the hidden state of a conditional control in each state that hides it not only the state where it shows",
+      "text": "Test the hidden state of a conditional control in each state that hides it, not only the state where it shows.",
+      "signal": "surviving_mutant",
+      "scope": "routes",
+      "status": "candidate",
+      "features": [
+        "ux-simplification"
+      ],
+      "recurrence": 1,
+      "harmful": 0,
+      "evidence": [
+        "M9 training/[date].tsx:208 (routes)"
+      ],
+      "created": "2026-12-21T20:13:10Z",
+      "last_seen": "2026-12-21T20:13:10Z"
+    },
+    {
+      "id": "L-151",
+      "key": "surviving_mutant::a spec rule on touch targets or reduced motion needs a test that asserts the style or prop value since a role and label test does not catch a regression",
+      "text": "A spec rule on touch targets or reduced motion needs a test that asserts the style or prop value, since a role and label test does not catch a regression.",
+      "signal": "surviving_mutant",
+      "scope": "ui",
+      "status": "candidate",
+      "features": [
+        "ux-simplification"
+      ],
+      "recurrence": 1,
+      "harmful": 0,
+      "evidence": [
+        "M17 sheet.tsx:30, M18 sheet.tsx:68 (ui)"
+      ],
+      "created": "2026-12-21T20:13:10Z",
+      "last_seen": "2026-12-21T20:13:10Z"
+    },
+    {
+      "id": "L-152",
+      "key": "spec_precision_gap::when a criterion covers every new component list the components and test each one for the property not one representative",
+      "text": "When a criterion covers every new component, list the components and test each one for the property, not one representative.",
+      "signal": "spec_precision_gap",
+      "scope": "ui",
+      "status": "candidate",
+      "features": [
+        "ux-simplification"
+      ],
+      "recurrence": 1,
+      "harmful": 0,
+      "evidence": [
+        "UXS-39 (ui)"
+      ],
+      "created": "2026-12-21T20:13:10Z",
+      "last_seen": "2026-12-21T20:13:10Z"
+    },
+    {
+      "id": "L-153",
+      "key": "spec_precision_gap::when a criterion states a position or an order on screen assert the order in the rendered tree not only that each piece exists",
+      "text": "When a criterion states a position or an order on screen, assert the order in the rendered tree, not only that each piece exists.",
+      "signal": "spec_precision_gap",
+      "scope": "training",
+      "status": "candidate",
+      "features": [
+        "ux-simplification"
+      ],
+      "recurrence": 1,
+      "harmful": 0,
+      "evidence": [
+        "UXS-08, UXS-27 (training)"
+      ],
+      "created": "2026-12-21T20:13:10Z",
+      "last_seen": "2026-12-21T20:13:10Z"
     }
   ]
 }
