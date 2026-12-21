@@ -297,45 +297,12 @@ describe('DIARY-06: focus reloads cycle-trainings', () => {
   });
 });
 
-describe('DIARY-27: Calendário | Progressão', () => {
-  const tab = (name: string) => screen.getByRole('tab', { name });
-
-  it('starts on the calendar and switches to the progression list and back, keeping the chosen month', async () => {
+describe('UXS-26: the Diário is the calendar', () => {
+  it('has no view selector, the progression lives in Evolução', async () => {
     await open();
-    await fireEvent.press(await screen.findByRole('button', { name: 'Mês anterior' }));
-    await screen.findByText('Novembro de 2026');
-    expect(tab('Calendário').props.accessibilityState).toEqual(expect.objectContaining({ selected: true }));
 
-    await fireEvent.press(tab('Progressão'));
-    expect(await screen.findByText('Ciclo Força')).toBeTruthy();
-    expect(screen.getByText('01/12/2026 a 31/12/2026')).toBeTruthy();
-    expect(screen.getByText('Treino A — 1 de 2 concluídos')).toBeTruthy();
-    expect(screen.queryByText('Novembro de 2026')).toBeNull();
-    expect(tab('Progressão').props.accessibilityState).toEqual(expect.objectContaining({ selected: true }));
-
-    await fireEvent.press(tab('Calendário'));
-    expect(await screen.findByText('Novembro de 2026')).toBeTruthy();
-    expect(screen.getByText('Treinos agendados: 3')).toBeTruthy();
-  });
-
-  it('shows the error state with "Tentar de novo" when cycle-trainings fails without a copy', async () => {
-    getCycles.mockRejectedValue(new AppApiError('http', { status: 400 }));
-    await open();
-    await fireEvent.press(await screen.findByRole('tab', { name: 'Progressão' }));
-
-    expect(await screen.findByText('Não foi possível carregar a progressão. Tente de novo.')).toBeTruthy();
-    getCycles.mockResolvedValue(cycles);
-    await fireEvent.press(screen.getByRole('button', { name: 'Tentar de novo' }));
-    expect(await screen.findByText('Ciclo Força')).toBeTruthy();
-  });
-
-  it('shows "Atualizado há" for cycle-trainings read from the stored copy', async () => {
-    await putResponse(mockDb, '7', 'cycle-trainings', cycles, NOW.getTime() - 5 * 60_000);
-    getCycles.mockRejectedValue(new AppApiError('network'));
-    await open();
-    await fireEvent.press(await screen.findByRole('tab', { name: 'Progressão' }));
-
-    expect(await screen.findByText('Ciclo Força')).toBeTruthy();
-    expect(screen.getByText('Atualizado há 5 min')).toBeTruthy();
+    expect(await screen.findByText('Dezembro de 2026')).toBeTruthy();
+    expect(screen.queryByRole('tab', { name: 'Calendário' })).toBeNull();
+    expect(screen.queryByRole('tab', { name: 'Progressão' })).toBeNull();
   });
 });

@@ -3,7 +3,7 @@ import fs from 'fs';
 import path from 'path';
 
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
-import { Slot } from 'expo-router';
+import { Slot, router } from 'expo-router';
 import { act, fireEvent, renderRouter, screen, waitFor } from 'expo-router/testing-library';
 import { AccessibilityInfo, Alert, BackHandler, ScrollView } from 'react-native';
 
@@ -44,6 +44,10 @@ jest.mock('@/features/training/outbox', () => ({
   getOutbox: () => ({ kick: jest.fn(), subscribe: () => () => undefined }),
 }));
 jest.mock('@/features/training/connectivity', () => ({ useIsOnline: () => mockOnline, isOnline: () => mockOnline }));
+jest.mock('@/services/endpoints/diary', () => ({
+  ...jest.requireActual('@/services/endpoints/diary'),
+  getCycleTrainings: jest.fn(async () => []),
+}));
 jest.mock('@/services/endpoints/charts', () => ({
   ...jest.requireActual('@/services/endpoints/charts'),
   getLoadSeries: jest.fn(),
@@ -99,7 +103,10 @@ async function open(initialUrl = '/evolucao', userId = 7) {
     },
     true,
   );
-  return renderRouter({ appDir: APP_DIR, overrides: { _layout: Layout } }, { initialUrl });
+  const view = await renderRouter({ appDir: APP_DIR, overrides: { _layout: Layout } }, { initialUrl });
+  // These cases are about Esforço and Corpo: Cargas, the first view, has its own tests.
+  if (initialUrl === '/evolucao') await fireEvent.press(await screen.findByRole('tab', { name: 'Esforço' }));
+  return view;
 }
 
 const control = () => screen.getByTestId('evolution-scroll').props.refreshControl;
@@ -133,14 +140,26 @@ describe('EVO-01, EVO-21: the tab and its selector', () => {
     expect(labels).toEqual(['Início', 'Treinos', 'Diário', 'Evolução']);
   });
 
-  it('opens on Treino with 30 days, the tab selector and no native bar', async () => {
+  it('UXS-26: opens on Cargas, with Esforço and Corpo beside it', async () => {
+    await open('/');
+    await screen.findByText('Olá, Maria!');
+    await act(async () => router.push('/evolucao'));
+
+    expect(await screen.findByText('Nenhum ciclo ativo.')).toBeTruthy();
+    expect(screen.getByRole('tab', { name: 'Cargas' }).props.accessibilityState.selected).toBe(true);
+    expect(screen.getByRole('tab', { name: 'Esforço' }).props.accessibilityState.selected).toBe(false);
+    expect(screen.getByRole('tab', { name: 'Corpo' }).props.accessibilityState.selected).toBe(false);
+  });
+
+  it('UXS-27: Esforço reads 30 days, with the period one tap away and no native bar', async () => {
     await open();
 
     expect(await screen.findByText('Ritmo equilibrado')).toBeTruthy();
     expect(screen).toHavePathname('/evolucao');
     expect(screen.getByRole('header', { name: 'Evolução' })).toBeTruthy();
-    expect(screen.getByRole('tab', { name: 'Treino' }).props.accessibilityState.selected).toBe(true);
+    expect(screen.getByRole('tab', { name: 'Esforço' }).props.accessibilityState.selected).toBe(true);
     expect(screen.getByRole('tab', { name: 'Corpo' }).props.accessibilityState.selected).toBe(false);
+    await fireEvent.press(screen.getByRole('button', { name: 'Ver intensidade, semanas e período' }));
     expect(screen.getByRole('tab', { name: '30 dias' }).props.accessibilityState.selected).toBe(true);
     expect(loadMock).toHaveBeenCalledWith(30);
     expect(shownTitles()).toEqual([]);
@@ -283,7 +302,8 @@ describe('EVO-20: another user', () => {
     for (const mock of [loadMock, intensityMock, weeklyMock]) mock.mockRejectedValue(new AppApiError('network'));
     await open('/evolucao', 7);
 
-    expect(await screen.findAllByText('Não foi possível carregar este gráfico.')).toHaveLength(3);
+    await fireEvent.press(await screen.findByRole('button', { name: 'Ver intensidade, semanas e período' }));
+      expect(await screen.findAllByText('Não foi possível carregar este gráfico.')).toHaveLength(3);
     expect(screen.queryByText('Ritmo equilibrado')).toBeNull();
     expect(screen.queryByText('Atualizado há', { exact: false })).toBeNull();
   });
@@ -313,6 +333,7 @@ describe('EVO-20: signing in as another user on the same device', () => {
       for (const mock of [loadMock, intensityMock, weeklyMock, historyMock]) mock.mockRejectedValue(new AppApiError('network'));
       await open('/evolucao', 8);
 
+      await fireEvent.press(await screen.findByRole('button', { name: 'Ver intensidade, semanas e período' }));
       expect(await screen.findAllByText('Não foi possível carregar este gráfico.')).toHaveLength(3);
       expect(screen.queryByText('Esforço muito acima do habitual')).toBeNull();
       expect(screen.queryByText('Atualizado há', { exact: false })).toBeNull();
@@ -419,7 +440,7 @@ describe('ECL-08..14: editing and deleting from Corpo', () => {
     expect(screen.queryByText('72,5 kg')).toBeNull();
     expect(await getResponse(mockDb, '7', 'body-composition:history')).toMatchObject({ body: edited });
     // The form that closed released the selector.
-    expect(tabsDisabled()).toEqual([false, false]);
+    expect(tabsDisabled()).toEqual([false, false, false]);
   });
 
   it('deletes after the confirmation: "Medição excluída." and the row is gone', async () => {
@@ -470,7 +491,9 @@ describe('ECL-08..14: editing and deleting from Corpo', () => {
 
   it('a stored copy without the measurement does not prove it is gone: the form stays', async () => {
     await openEdit();
-    await waitFor(async () => expect(await getResponse(mockDb, '7', 'body-composition:history')).not.toBeNull());
+    // The stored copy is written after the answer. An async `waitFor` here would overlap the act of the next step.
+    await act(async () => undefined);
+    expect(await getResponse(mockDb, '7', 'body-composition:history')).not.toBeNull();
     await putResponse(mockDb, '7', 'body-composition:history', emptyHistory, Date.now());
     historyMock.mockRejectedValue(new AppApiError('network'));
 
@@ -527,7 +550,7 @@ describe('ECL-08..14: editing and deleting from Corpo', () => {
     expect(screen.queryByRole('button', { name: 'Excluir medição' })).toBeNull();
   });
 
-  const TABS = ['Treino', 'Corpo'];
+  const TABS = ['Cargas', 'Esforço', 'Corpo'];
   const tabsDisabled = () => TABS.map((name) => screen.getByRole('tab', { name }).props.accessibilityState.disabled);
 
   it.each([
@@ -561,7 +584,7 @@ describe('ECL-08..14: editing and deleting from Corpo', () => {
       );
     }
 
-    expect(tabsDisabled()).toEqual([true, true]);
+    expect(tabsDisabled()).toEqual([true, true, true]);
     const isDisabled = (name: string) => screen.getByRole('button', { name }).props.accessibilityState.disabled;
     expect(isDisabled(close)).toBe(true);
     if (action === 'delete') expect(isDisabled('Salvar alterações')).toBe(true);

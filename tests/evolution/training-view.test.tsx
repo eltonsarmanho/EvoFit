@@ -143,6 +143,14 @@ function answer(
   weeklyMock.mockResolvedValue(bodies.weekly);
 }
 
+const MORE = 'Ver intensidade, semanas e período';
+/** Renders with the whole view open (UXS-27). */
+async function show() {
+  const view = await render(<Harness />, { wrapper });
+  await fireEvent.press(screen.getByRole('button', { name: MORE }));
+  return view;
+}
+
 const happy = { load: load30, intensity: intensity30, weekly: weekly30 };
 
 /** Only the clock is faked: the day decides whether the last record is recent. */
@@ -179,10 +187,30 @@ afterEach(() => {
   jest.useRealTimers();
 });
 
+describe("UXS-27: the situation first, the rest on request", () => {
+  it("shows the status and its chart, and the other blocks and the period only after asking", async () => {
+    answer(30, happy);
+    await render(<Harness />, { wrapper });
+
+    expect(await screen.findByText("Ritmo equilibrado")).toBeTruthy();
+    expect(screen.queryByRole("tab", { name: "30 dias" })).toBeNull();
+    expect(screen.queryByRole("header", { name: /^Intensidade/ })).toBeNull();
+    expect(screen.queryByRole("header", { name: /^Esforço por semana/ })).toBeNull();
+
+    await fireEvent.press(screen.getByRole("button", { name: MORE }));
+    expect(screen.getByRole("tab", { name: "30 dias" })).toBeTruthy();
+    expect(screen.getByRole("header", { name: /^Intensidade/ })).toBeTruthy();
+    expect(screen.getByRole("header", { name: /^Esforço por semana/ })).toBeTruthy();
+
+    await fireEvent.press(screen.getByRole("button", { name: "Mostrar menos" }));
+    expect(screen.queryByRole("tab", { name: "30 dias" })).toBeNull();
+  });
+});
+
 describe("TrainingView with data (EVO-02..04, EVO-07)", () => {
   it("shows the status of the last day, the ratio as times the habitual with one decimal and the advice line", async () => {
     answer(30, happy);
-    await render(<Harness />, { wrapper });
+    await show();
 
     expect(await screen.findByText("Ritmo equilibrado")).toBeTruthy();
     expect(
@@ -200,7 +228,7 @@ describe("TrainingView with data (EVO-02..04, EVO-07)", () => {
 
   it("draws the intensity zones from 0 to 5 with their name and the quantity in sessions for the screen reader", async () => {
     answer(30, happy);
-    await render(<Harness />, { wrapper });
+    await show();
 
     expect(
       await screen.findByLabelText("Zona 1 · Muito leve: 2 sessões"),
@@ -218,7 +246,7 @@ describe("TrainingView with data (EVO-02..04, EVO-07)", () => {
 
   it("draws the weekly stacks with the total of each week in the label, not over the bar", async () => {
     answer(30, happy);
-    await render(<Harness />, { wrapper });
+    await show();
 
     expect(
       await screen.findByLabelText(
@@ -230,7 +258,7 @@ describe("TrainingView with data (EVO-02..04, EVO-07)", () => {
 
   it("gives each chart a text alternative with period, extremes and last value", async () => {
     answer(30, happy);
-    await render(<Harness />, { wrapper });
+    await show();
 
     await screen.findByText("Ritmo equilibrado");
     const image = screen.getByRole("image");
@@ -255,7 +283,7 @@ describe("TrainingView with data (EVO-02..04, EVO-07)", () => {
       ...happy,
       load: { data: [point("2026-12-01", 5, 4, null, "unknown")] },
     });
-    await render(<Harness />, { wrapper });
+    await show();
 
     expect(await screen.findByText("Ainda sem referência")).toBeTruthy();
     expect(
@@ -295,7 +323,7 @@ describe("TrainingView with data (EVO-02..04, EVO-07)", () => {
         ...happy,
         load: { data: [point("2026-12-01", 5, 4, 1.1, status)] },
       });
-      await render(<Harness />, { wrapper });
+      await show();
 
       expect(await screen.findByText(text)).toBeTruthy();
       expect(screen.getByText(message)).toBeTruthy();
@@ -316,7 +344,7 @@ describe("TrainingView status and the age of the last record (ECL-02)", () => {
       ...happy,
       load: { data: [point("2026-11-24", 5, 4, 1.0, "optimal")] },
     });
-    await render(<Harness />, { wrapper });
+    await show();
 
     const title = await screen.findByText(OUTDATED);
     expect(
@@ -340,7 +368,7 @@ describe("TrainingView status and the age of the last record (ECL-02)", () => {
       ...happy,
       load: { data: [point("2026-11-25", 5, 4, 1.0, "optimal")] },
     });
-    await render(<Harness />, { wrapper });
+    await show();
 
     expect(await screen.findByText("Ritmo equilibrado")).toBeTruthy();
     expect(screen.getByText("até o seu último treino, em 25/11")).toBeTruthy();
@@ -351,7 +379,7 @@ describe("TrainingView status and the age of the last record (ECL-02)", () => {
 describe("TrainingView zone colors and point cap (EVO-03, EVO-23)", () => {
   it("paints each intensity bar with the token of its own zone", async () => {
     answer(30, happy);
-    await render(<Harness />, { wrapper });
+    await show();
 
     await screen.findByLabelText("Zona 2 · Leve: 4 sessões");
     expect(screen.getByTestId("bar-1")).toHaveStyle({
@@ -371,7 +399,7 @@ describe("TrainingView zone colors and point cap (EVO-03, EVO-23)", () => {
       ),
     };
     answer(30, { ...happy, load: long });
-    await render(<Harness />, { wrapper });
+    await show();
 
     await screen.findByText("Ritmo equilibrado");
     expect(screen.getAllByTestId("point-Últimos 7 dias")).toHaveLength(120);
@@ -394,7 +422,7 @@ describe("TrainingView states (EVO-06)", () => {
       intensity: { distribution: [] },
       weekly: { data: [] },
     });
-    await render(<Harness />, { wrapper });
+    await show();
 
     await waitFor(() =>
       expect(screen.getAllByText(EMPTY_TEXT)).toHaveLength(3),
@@ -425,7 +453,7 @@ describe("TrainingView states (EVO-06)", () => {
         ],
       },
     });
-    await render(<Harness />, { wrapper });
+    await show();
 
     await waitFor(() =>
       expect(screen.getAllByText(EMPTY_TEXT)).toHaveLength(2),
@@ -437,7 +465,7 @@ describe("TrainingView states (EVO-06)", () => {
     loadMock.mockReturnValue(pending.promise);
     intensityMock.mockRejectedValue(new AppApiError("http", { status: 400 }));
     weeklyMock.mockResolvedValue(weekly30);
-    await render(<Harness />, { wrapper });
+    await show();
 
     expect(
       await screen.findByText("Não foi possível carregar este gráfico."),
@@ -455,7 +483,7 @@ describe("TrainingView states (EVO-06)", () => {
       .mockRejectedValueOnce(new AppApiError("http", { status: 400 }))
       .mockResolvedValue(intensity30);
     weeklyMock.mockResolvedValue(weekly30);
-    await render(<Harness />, { wrapper });
+    await show();
     await screen.findByText("Não foi possível carregar este gráfico.");
 
     await fireEvent.press(screen.getByText("Tentar de novo"));
@@ -474,7 +502,7 @@ describe("TrainingView states (EVO-06)", () => {
     loadMock.mockResolvedValue(load30);
     intensityMock.mockRejectedValue(new AppApiError("invalid_response"));
     weeklyMock.mockResolvedValue(weekly30);
-    await render(<Harness />, { wrapper });
+    await show();
 
     expect(await screen.findByRole("alert")).toBeTruthy();
     expect(screen.queryByLabelText(/Zona 2 · Leve: \d+ sessões?/)).toBeNull();
@@ -484,7 +512,7 @@ describe("TrainingView states (EVO-06)", () => {
 describe("TrainingView period (EVO-01, EVO-05)", () => {
   it("starts on 30 days and offers 7, 30 and 90 as tabs", async () => {
     answer(30, happy);
-    await render(<Harness />, { wrapper });
+    await show();
 
     expect(screen.getAllByRole("tab")).toHaveLength(3);
     expect(
@@ -513,7 +541,7 @@ describe("TrainingView period (EVO-01, EVO-05)", () => {
       intensity: deferred<Intensity>(),
       weekly: deferred<WeeklyLoad>(),
     };
-    await render(<Harness />, { wrapper });
+    await show();
     await screen.findByLabelText("Zona 2 · Leve: 4 sessões");
 
     await fireEvent.press(screen.getByRole("tab", { name: "90 dias" }));
@@ -582,7 +610,7 @@ describe("TrainingView period (EVO-01, EVO-05)", () => {
     weeklyMock.mockImplementation((days) =>
       days === 90 ? gate.weekly.promise : Promise.resolve(weekly30),
     );
-    await render(<Harness />, { wrapper });
+    await show();
     await screen.findByLabelText("Zona 2 · Leve: 4 sessões");
 
     await fireEvent.press(screen.getByRole("tab", { name: "90 dias" }));
@@ -623,7 +651,7 @@ describe("TrainingView period (EVO-01, EVO-05)", () => {
         ? gate.weekly.promise
         : Promise.reject(new AppApiError("network")),
     );
-    await render(<Harness />, { wrapper });
+    await show();
     expect(await screen.findByText("Atualizado há 5 min")).toBeTruthy();
 
     await fireEvent.press(screen.getByRole("tab", { name: "90 dias" }));
@@ -652,7 +680,7 @@ describe("TrainingView period (EVO-01, EVO-05)", () => {
     );
     intensityMock.mockResolvedValue(intensity30);
     weeklyMock.mockResolvedValue(weekly30);
-    await render(<Harness />, { wrapper });
+    await show();
     await screen.findByText("Ritmo equilibrado");
 
     await fireEvent.press(screen.getByRole("tab", { name: "90 dias" }));
@@ -711,7 +739,7 @@ const FORBIDDEN =
 describe("TrainingView plain language (ECL-01, ECL-02, ECL-04, ECL-05)", () => {
   it("names the three blocks and says what each one shows, with the unit", async () => {
     answer(30, { ...happy, weekly: weekly3 });
-    await render(<Harness />, { wrapper });
+    await show();
     await screen.findByText("Ritmo equilibrado");
 
     for (const [title, subtitle] of [
@@ -745,7 +773,7 @@ describe("TrainingView plain language (ECL-01, ECL-02, ECL-04, ECL-05)", () => {
         load: { data: [point("2026-12-01", 5, 4, 1.6, status)] },
         weekly: weekly3,
       });
-      await render(<Harness />, { wrapper });
+      await show();
       await screen.findByText(statusTitle[status]);
 
       expect(JSON.stringify(screen.toJSON())).not.toMatch(FORBIDDEN);
@@ -757,7 +785,7 @@ describe("TrainingView plain language (ECL-01, ECL-02, ECL-04, ECL-05)", () => {
       ...happy,
       load: { data: [point("2026-12-01", 5, 4, 1.6, "high")] },
     });
-    await render(<Harness />, { wrapper });
+    await show();
 
     const title = await screen.findByText("Esforço muito acima do habitual");
     const row = title.parent!;
@@ -779,7 +807,7 @@ describe("TrainingView: the glyph of each status (ECL-02)", () => {
       ...happy,
       load: { data: [point("2026-12-01", 5, 4, 1.0, status)] },
     });
-    await render(<Harness />, { wrapper });
+    await show();
 
     await screen.findByText(statusTitle[status]);
     expect(screen.getByTestId(glyph)).toBeTruthy();
@@ -797,7 +825,7 @@ const statusTitle = {
 describe('TrainingView "Como ler" (ECL-03, ECL-04)', () => {
   it("each block has a closed help button; opening it shows the explanation with the technical term", async () => {
     answer(30, { ...happy, weekly: weekly3 });
-    await render(<Harness />, { wrapper });
+    await show();
     await screen.findByText("Ritmo equilibrado");
 
     const buttons = screen.getAllByRole("button", { name: /^Como ler/ });
@@ -836,7 +864,7 @@ describe('TrainingView "Como ler" (ECL-03, ECL-04)', () => {
 describe("TrainingView weekly detail (ECL-05, ECL-06, ECL-07)", () => {
   it("starts on the most recent week, in progress, and lists only the zones with points", async () => {
     answer(30, { ...happy, weekly: weekly3 });
-    await render(<Harness />, { wrapper });
+    await show();
 
     expect(await screen.findByText(LATEST_HEADING)).toBeTruthy();
     expect(screen.getByText("(semana em andamento)")).toBeTruthy();
@@ -849,7 +877,7 @@ describe("TrainingView weekly detail (ECL-05, ECL-06, ECL-07)", () => {
 
   it("a tap on another week changes the card, the selection and drops the in-progress note", async () => {
     answer(30, { ...happy, weekly: weekly3 });
-    await render(<Harness />, { wrapper });
+    await show();
     await screen.findByText(LATEST_HEADING);
 
     await fireEvent.press(screen.getByTestId("column-2026-11-23"));
@@ -869,7 +897,7 @@ describe("TrainingView weekly detail (ECL-05, ECL-06, ECL-07)", () => {
 
   it("the previous and next buttons (44 pt) move the selection and stop at the ends", async () => {
     answer(30, { ...happy, weekly: weekly3 });
-    await render(<Harness />, { wrapper });
+    await show();
     await screen.findByText(LATEST_HEADING);
 
     expect(
@@ -904,7 +932,7 @@ describe("TrainingView weekly detail (ECL-05, ECL-06, ECL-07)", () => {
 
   it("a single week shows its bar and its card, with both step buttons disabled", async () => {
     answer(30, happy);
-    await render(<Harness />, { wrapper });
+    await show();
 
     expect(await screen.findByText(LATEST_HEADING)).toBeTruthy();
     expect(screen.getAllByTestId(/^column-/)).toHaveLength(1);
@@ -924,7 +952,7 @@ describe("TrainingView weekly detail (ECL-05, ECL-06, ECL-07)", () => {
 
   it("shows the weeks without training as empty bars up to today, each saying so", async () => {
     answer(30, { ...happy, weekly: { data: [weekly3.data[0]] } });
-    await render(<Harness />, { wrapper });
+    await show();
 
     expect(
       await screen.findByText("Semana de 30/11 a 06/12: 0 pontos"),
@@ -955,7 +983,7 @@ describe("TrainingView weekly detail (ECL-05, ECL-06, ECL-07)", () => {
     );
     answer(30, happy);
     weeklyMock.mockRejectedValue(new AppApiError("network"));
-    await render(<Harness />, { wrapper });
+    await show();
 
     expect(
       await screen.findByText("Semana de 23/11 a 29/11: 0 pontos"),
@@ -965,7 +993,7 @@ describe("TrainingView weekly detail (ECL-05, ECL-06, ECL-07)", () => {
 
   it("labels each column for the screen reader with the full term and the unit", async () => {
     answer(30, { ...happy, weekly: weekly3 });
-    await render(<Harness />, { wrapper });
+    await show();
     await screen.findByText(LATEST_HEADING);
 
     expect(
@@ -990,7 +1018,7 @@ describe("TrainingView weekly detail (ECL-05, ECL-06, ECL-07)", () => {
           : weekly3,
       ),
     );
-    await render(<Harness />, { wrapper });
+    await show();
     await screen.findByText(LATEST_HEADING);
     await fireEvent.press(screen.getByTestId("column-2026-11-16"));
     expect(screen.getByText("Semana de 16/11 a 22/11: 40 pontos")).toBeTruthy();
@@ -1021,7 +1049,7 @@ describe("TrainingView weekly detail (ECL-05, ECL-06, ECL-07)", () => {
       })),
     };
     answer(30, { ...happy, weekly: many });
-    await render(<Harness />, { wrapper });
+    await show();
     await screen.findAllByTestId(/^column-/);
 
     expect(screen.getAllByTestId(/^column-/)).toHaveLength(14);

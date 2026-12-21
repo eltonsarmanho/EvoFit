@@ -26,6 +26,7 @@ import { StackedBars } from '@/components/charts/stacked-bars';
 import { Button } from '@/components/ui/button';
 import { HowToRead } from '@/components/ui/how-to-read';
 import { SegmentedControl } from '@/components/ui/segmented-control';
+import { TextAction } from '@/components/ui/text-action';
 import { StaleLabel } from '@/features/diary/components/stale-label';
 import {
   downsample,
@@ -203,7 +204,7 @@ type TrainingViewProps = {
   reads: TrainingReads;
 };
 
-/** The Treino view: period, load (acute x chronic with status), intensity and weekly load (EVO-02..07). */
+/** The Esforço view: the situation and load chart first, then period, intensity and weekly load (EVO-02..07, UXS-27). */
 export function TrainingView({ days, onChangeDays, reads }: TrainingViewProps) {
   const { spacing } = useTheme();
   const load = useShown(reads.load, days);
@@ -219,19 +220,14 @@ export function TrainingView({ days, onChangeDays, reads }: TrainingViewProps) {
       [reads.load, reads.intensity, reads.weekly].map((read) => read.refetch()),
     );
 
+  // The situation and its chart answer "how am I doing". The rest is one tap away (UXS-27).
+  const [more, setMore] = useState(false);
+
   return (
     <View style={{ gap: spacing.lg }}>
       {stale !== null ? (
         <StaleLabel key={stale} fetchedAt={stale} onRetry={reload} />
       ) : null}
-      <SegmentedControl
-        options={PERIODS.map((period) => ({
-          id: period,
-          label: `${period} dias`,
-        }))}
-        value={days}
-        onChange={onChangeDays}
-      />
       <Block
         title="Esforço dos seus treinos"
         subtitle="Compara os últimos 7 dias com a sua média das últimas 4 semanas."
@@ -253,6 +249,11 @@ export function TrainingView({ days, onChangeDays, reads }: TrainingViewProps) {
           return {
             node: (
               <View style={{ gap: spacing.md }}>
+                <StatusBlock
+                  status={last.acwr === null ? 'unknown' : last.status}
+                  date={last.date}
+                  ratio={last.acwr}
+                />
                 <LineChart
                   series={[
                     {
@@ -279,11 +280,6 @@ export function TrainingView({ days, onChangeDays, reads }: TrainingViewProps) {
                   integerAxis
                   unit="pontos de esforço"
                 />
-                <StatusBlock
-                  status={last.acwr === null ? 'unknown' : last.status}
-                  date={last.date}
-                  ratio={last.acwr}
-                />
                 <HowToRead
                   text={LOAD_HELP}
                   subject="esforço dos seus treinos"
@@ -293,68 +289,83 @@ export function TrainingView({ days, onChangeDays, reads }: TrainingViewProps) {
           };
         }}
       />
-      <Block
-        title="Intensidade"
-        subtitle="Quantas sessões em cada nível de esforço do coração."
-        query={reads.intensity}
-        shown={intensity}
-        render={(data, period) => {
-          const rows = intensityRows(data.distribution);
-          if (rows.length === 0) return null;
-          const sessions = (count: number) =>
-            `${formatNumber(count, 0)} ${count === 1 ? 'sessão' : 'sessões'}`;
-          return {
-            summary: intensitySummary(rows, period),
-            node: (
-              <View style={{ gap: spacing.md }}>
-                <BarList
-                  rows={rows.map((row) => ({
-                    key: String(row.zone),
-                    label: zoneTitle(row.zone),
-                    value: row.value,
-                    color: zoneColor(row.zone),
-                    accessibilityLabel: `${zoneTitle(row.zone)}: ${sessions(row.value)}`,
-                  }))}
-                  formatValue={sessions}
-                />
-                <HowToRead
-                  text={ZONE_HELP}
-                  subject="zonas de esforço do coração"
-                />
-              </View>
-            ),
-          };
-        }}
-      />
-      <Block
-        title="Esforço por semana"
-        subtitle="Pontos de esforço de cada semana, divididos por nível de esforço do coração."
-        query={reads.weekly}
-        shown={weekly}
-        render={(data, period) => {
-          // A stored copy knows nothing about the days after it was read.
-          const until = new Date(
-            weekly?.read.source === 'cache'
-              ? weekly.read.fetchedAt
-              : Date.now(),
-          );
-          const stacks = fillWeeks(
-            weeklyStacks(data.data),
-            localIsoDate(until),
-          );
-          if (stacks.length === 0) return null;
-          return {
-            summary: weeklySummary(stacks, period),
-            node: (
-              <View style={{ gap: spacing.md }}>
-                {/* Keyed by period: a new period, or going back to one, starts on its most recent week. */}
-                <WeeklyContent key={period} stacks={stacks} />
-                <HowToRead text={WEEK_HELP} subject="esforço por semana" />
-              </View>
-            ),
-          };
-        }}
-      />
+      {more ? (
+        <>
+          <SegmentedControl
+            options={PERIODS.map((period) => ({
+              id: period,
+              label: `${period} dias`,
+            }))}
+            value={days}
+            onChange={onChangeDays}
+          />
+        <Block
+          title="Intensidade"
+          subtitle="Quantas sessões em cada nível de esforço do coração."
+          query={reads.intensity}
+          shown={intensity}
+          render={(data, period) => {
+            const rows = intensityRows(data.distribution);
+            if (rows.length === 0) return null;
+            const sessions = (count: number) =>
+              `${formatNumber(count, 0)} ${count === 1 ? 'sessão' : 'sessões'}`;
+            return {
+              summary: intensitySummary(rows, period),
+              node: (
+                <View style={{ gap: spacing.md }}>
+                  <BarList
+                    rows={rows.map((row) => ({
+                      key: String(row.zone),
+                      label: zoneTitle(row.zone),
+                      value: row.value,
+                      color: zoneColor(row.zone),
+                      accessibilityLabel: `${zoneTitle(row.zone)}: ${sessions(row.value)}`,
+                    }))}
+                    formatValue={sessions}
+                  />
+                  <HowToRead
+                    text={ZONE_HELP}
+                    subject="zonas de esforço do coração"
+                  />
+                </View>
+              ),
+            };
+          }}
+        />
+        <Block
+          title="Esforço por semana"
+          subtitle="Pontos de esforço de cada semana, divididos por nível de esforço do coração."
+          query={reads.weekly}
+          shown={weekly}
+          render={(data, period) => {
+            // A stored copy knows nothing about the days after it was read.
+            const until = new Date(
+              weekly?.read.source === 'cache'
+                ? weekly.read.fetchedAt
+                : Date.now(),
+            );
+            const stacks = fillWeeks(
+              weeklyStacks(data.data),
+              localIsoDate(until),
+            );
+            if (stacks.length === 0) return null;
+            return {
+              summary: weeklySummary(stacks, period),
+              node: (
+                <View style={{ gap: spacing.md }}>
+                  {/* Keyed by period: a new period, or going back to one, starts on its most recent week. */}
+                  <WeeklyContent key={period} stacks={stacks} />
+                  <HowToRead text={WEEK_HELP} subject="esforço por semana" />
+                </View>
+              ),
+            };
+          }}
+        />
+          <TextAction role="button" label="Mostrar menos" onPress={() => setMore(false)} />
+        </>
+      ) : (
+        <Button label="Ver intensidade, semanas e período" variant="secondary" onPress={() => setMore(true)} />
+      )}
     </View>
   );
 }

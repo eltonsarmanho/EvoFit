@@ -137,7 +137,7 @@ T11 → T12 → T13 → T14 → T15 → T16
 **Done when**: os critérios UXS-26, UXS-27 têm teste que afirma o resultado da spec e o gate passa
 **Tests**: integration (`tests/routes/evolucao.test.tsx`)
 **Gate**: build
-**Status**: Pending
+**Status**: Done
 
 ### T10: Aba Treinos com Calendário e Meus treinos
 

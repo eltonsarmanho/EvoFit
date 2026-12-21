@@ -1,3 +1,4 @@
+import { useQueryClient } from '@tanstack/react-query';
 import { useFocusEffect } from 'expo-router';
 import { useCallback, useRef, useState, type ComponentRef } from 'react';
 import {
@@ -14,6 +15,7 @@ import { StatusMessage } from '@/components/ui/status-message';
 import { SegmentedControl } from '@/components/ui/segmented-control';
 import { StaleLabel } from '@/features/diary/components/stale-label';
 import { BodyView } from '@/features/evolution/components/body-view';
+import { CargasView } from '@/features/evolution/components/cargas-view';
 import { sortMeasurements } from '@/features/evolution/domain/body';
 import {
   EditMeasurementForm,
@@ -26,23 +28,25 @@ import {
   useTrainingReads,
 } from '@/features/evolution/queries';
 import { OfflineBanner } from '@/features/training/components/offline-banner';
+import { trainingKeys } from '@/features/training/queries';
 import type { Measurement } from '@/services/endpoints/body-composition';
 import { useTheme } from '@/theme/use-theme';
 
 const MODES = [
-  { id: 'training', label: 'Treino' },
+  { id: 'loads', label: 'Cargas' },
+  { id: 'training', label: 'Esforço' },
   { id: 'body', label: 'Corpo' },
 ] as const;
 type Mode = (typeof MODES)[number]['id'];
 
 /**
- * The Evolução tab: Treino and Corpo views, the offline notice and the "Atualizado há" label of Corpo
- * (Treino draws its own), pull to refresh that reloads only that view, and the measurement forms (new, edit) opened
- * from Corpo (EVO-01, EVO-18, EVO-19, ECL-08).
+ * The Evolução tab: Cargas, Esforço and Corpo views, the offline notice and the "Atualizado há" label of Corpo
+ * (the others draw their own), pull to refresh that reloads only that view, and the measurement forms (new, edit)
+ * opened from Corpo (UXS-26, EVO-18, EVO-19, ECL-08).
  */
 export function EvolutionScreen() {
   const { colors, spacing } = useTheme();
-  const [mode, setMode] = useState<Mode>('training');
+  const [mode, setMode] = useState<Mode>('loads');
   const [days, setDays] = useState<number>(DEFAULT_PERIOD);
   // `measurement` null is the form of a new one.
   const [form, setForm] = useState<{ measurement: Measurement | null } | null>(
@@ -57,10 +61,11 @@ export function EvolutionScreen() {
   const [busy, setBusy] = useState(false);
   const reads = useTrainingReads(days);
   const body = useBodyHistory();
+  const queryClient = useQueryClient();
+  // Each pull to refresh of Cargas reads the sessions of the chosen training again.
+  const [refresh, setRefresh] = useState(0);
 
-  const active =
-    mode === 'training' ? [reads.load, reads.intensity, reads.weekly] : [body];
-  // Treino draws its own label, since it knows what content it holds while a period changes (EVO-18).
+  // Esforço draws its own label, since it knows what content it holds while a period changes (EVO-18).
   const stale =
     mode === 'body' && body.data?.source === 'cache'
       ? body.data.fetchedAt
@@ -68,6 +73,12 @@ export function EvolutionScreen() {
 
   /** Reloads the blocks of the active view; settles when all end, failed ones included (EVO-19). */
   const reload = async () => {
+    if (mode === 'loads') {
+      setRefresh((previous) => previous + 1);
+      await queryClient.refetchQueries({ queryKey: trainingKeys.cycleTrainings });
+      return;
+    }
+    const active = mode === 'training' ? [reads.load, reads.intensity, reads.weekly] : [body];
     await Promise.allSettled(active.map((read) => read.refetch()));
   };
   const onRefresh = async () => {
@@ -157,7 +168,9 @@ export function EvolutionScreen() {
             onChange={changeMode}
             disabled={busy}
           />
-          {mode === 'training' ? (
+          {mode === 'loads' ? (
+            <CargasView refresh={refresh} />
+          ) : mode === 'training' ? (
             <TrainingView days={days} onChangeDays={setDays} reads={reads} />
           ) : editing ? (
             <EditMeasurementForm
