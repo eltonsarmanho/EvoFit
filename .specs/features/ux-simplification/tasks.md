@@ -207,4 +207,4 @@ T11 → T12 → T13 → T14 → T15 → T16
 **Done when**: os critérios sucesso têm teste que afirma o resultado da spec e o gate passa
 **Tests**: none (`gate`)
 **Gate**: build
-**Status**: Pending
+**Status**: Done

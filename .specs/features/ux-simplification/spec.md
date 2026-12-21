@@ -47,7 +47,7 @@ O app faz o que promete, mas algumas tarefas pedem passos que não ajudam o alun
 
 1. WHEN um exercício normal ou em pirâmide está em tela e há série aberta THEN the system SHALL mostrar no rodapé um só botão principal "Concluir série N de M", que marca a primeira série aberta, e SHALL manter os números das séries tocáveis. <!-- UXS-01 -->
 2. WHILE o exercício em tela está concluído, retido ou pulado the system SHALL mostrar no rodapé "Próximo exercício" (leva ao próximo pendente), "Ver resumo" quando não há pendente, ou "Salvar alteração" quando a carga mudou depois de concluir. <!-- UXS-02 -->
-3. The system SHALL mostrar ao lado do botão principal as setas "Exercício anterior" e "Próximo exercício", e no topo uma barrinha tocável por exercício com rótulo "Exercício N: nome" e "feito" quando feito, mais "Exercício N de M" e "K feitos". <!-- UXS-03 -->
+3. The system SHALL mostrar ao lado do botão principal as setas "Exercício anterior" e "Exercício seguinte", e no topo uma barrinha tocável por exercício com rótulo "Exercício N: nome" e "feito" quando feito, mais "Exercício N de M" e "K feitos". <!-- UXS-03 -->
 4. WHERE o exercício tem vídeo the system SHALL mostrar um botão pequeno "Vídeo" no cartão no lugar da área 16:9, que abre o player no cartão pelas mesmas regras de `video.ts`. <!-- UXS-04 -->
 5. The system SHALL mostrar "Anterior: <carga> kg em dd/mm", SHALL mostrar "Vazio é peso corporal." só com o campo vazio, e SHALL mostrar o selo de estado só quando o exercício não está simplesmente "Não concluído". <!-- UXS-05 -->
 6. WHEN o aluno toca em "Marcar todas as séries" THEN the system SHALL marcar e concluir o exercício e oferecer "Desfazer", que devolve as séries como estavam. <!-- UXS-06 -->
