@@ -107,7 +107,7 @@ async function openTraining() {
 }
 
 async function conclude(position: number) {
-  const buttons = await screen.findAllByRole('button', { name: 'Concluir exercício', includeHiddenElements: true });
+  const buttons = await screen.findAllByRole('button', { name: 'Marcar todas as séries', includeHiddenElements: true });
   await fireEvent.press(buttons[position]);
   await flush();
 }
@@ -325,10 +325,11 @@ describe('TRAIN-36, TRAIN-37, TRAIN-18: another user on the same device', () => 
     // B opens the very same training: it starts untouched, with no concluded exercise of A.
     fake.on('GET', DAY_PATH, { data: day });
     await openTraining();
-    await screen.findAllByRole('button', { name: 'Concluir exercício', includeHiddenElements: true });
+    await screen.findAllByRole('button', { name: 'Marcar todas as séries', includeHiddenElements: true });
     expect(screen.queryByText('Pendente de envio', { includeHiddenElements: true })).toBeNull();
     expect(screen.queryByText('Salvo no servidor', { includeHiddenElements: true })).toBeNull();
-    expect(screen.getAllByText('Não concluído', { includeHiddenElements: true })).toHaveLength(3);
+    expect(screen.queryByText('Concluído', { includeHiddenElements: true })).toBeNull();
+    expect(screen.getAllByRole('button', { name: 'Marcar todas as séries', includeHiddenElements: true })).toHaveLength(3);
     expect(selectStatus(draftStore.getState(), 1)).toBe('not_done');
     expect(draftStore.getState().userId).toBe('8');
     expect(posts()).toHaveLength(0);

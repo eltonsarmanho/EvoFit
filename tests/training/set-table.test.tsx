@@ -25,7 +25,7 @@ afterEach(() => {
 });
 
 describe('SINGLE-01: one load, then the numbers', () => {
-  it('shows the label, "Anterior", one field between − and +, the line and one button per set', async () => {
+  it('shows the label, "Anterior", one field between − and + and one button per set', async () => {
     await render(<SetTable {...props} />);
 
     expect(screen.getByText('Carga (kg)')).toBeTruthy();
@@ -33,7 +33,8 @@ describe('SINGLE-01: one load, then the numbers', () => {
     expect(screen.getAllByLabelText('Carga (kg)')).toHaveLength(1);
     expect(less()).toBeTruthy();
     expect(more()).toBeTruthy();
-    expect(screen.getByText('Vale para todas as séries. Vazio é peso corporal.')).toBeTruthy();
+    // UXS-05: the line about bodyweight only shows with an empty field.
+    expect(screen.queryByText(/peso corporal/)).toBeNull();
     expect(screen.getAllByRole('checkbox').map((node) => node.props.accessibilityLabel)).toEqual(['Série 1', 'Série 2', 'Série 3']);
   });
 
@@ -283,5 +284,22 @@ describe('SINGLE-10: large text', () => {
     expect(style(row)).toMatchObject({ flexDirection: 'row' });
     expect(style(screen.getByTestId('set-numbers'))).toMatchObject({ flexWrap: 'wrap', justifyContent: 'center' });
     expect(screen.getAllByRole('checkbox')).toHaveLength(6);
+  });
+});
+
+describe('UXS-05: the date of the last session', () => {
+  it('goes inside "Anterior" of a normal exercise', async () => {
+    await render(<SetTable {...props} previousDate="14/12" />);
+
+    expect(screen.getByText('Anterior: 30 kg em 14/12')).toBeTruthy();
+  });
+
+  it('goes once above the fields of a pyramid, and only with a previous load', async () => {
+    const pyramid = { planned_sets: 3, planned_reps: '15-12-10' };
+    const view = await render(<SetTable {...props} exercise={pyramid} previousDate="14/12" />);
+    expect(screen.getByText('Anterior: cargas de 14/12')).toBeTruthy();
+
+    await view.rerender(<SetTable {...props} exercise={pyramid} previous={['', '', '']} previousDate="14/12" />);
+    expect(screen.queryByText('Anterior: cargas de 14/12')).toBeNull();
   });
 });

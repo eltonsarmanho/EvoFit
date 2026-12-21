@@ -24,7 +24,7 @@ export function UndoToast({ message, onUndo }: { message: string | null; onUndo?
       ]}>
       <Check size={20} color={colors.success} />
       <Text style={[typography.body, styles.text, { color: colors.text, paddingVertical: spacing.sm }]}>{message}</Text>
-      {onUndo ? <TextAction label="Desfazer" onPress={onUndo} /> : null}
+      {onUndo ? <TextAction role="button" label="Desfazer" onPress={onUndo} /> : null}
     </View>
   );
 }

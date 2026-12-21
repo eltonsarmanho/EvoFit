@@ -122,7 +122,7 @@ async function signInAndOpen() {
   fake.on('GET', `/diary/exercises/${DATE}`, { data: day });
   const layout = () => createElement(QueryClientProvider, { client }, createElement(Slot));
   const view = await renderRouter({ appDir: APP_DIR, overrides: { _layout: layout } }, { initialUrl: `/training/${DATE}` });
-  await screen.findAllByRole('button', { name: 'Concluir exercício', includeHiddenElements: true });
+  await screen.findAllByRole('button', { name: 'Marcar todas as séries', includeHiddenElements: true });
   return view;
 }
 

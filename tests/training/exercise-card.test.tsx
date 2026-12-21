@@ -40,6 +40,7 @@ const exercise: DayExercise = {
 const pyramid: DayExercise = { ...exercise, id: 12, weight: '10-20-30kg', planned_reps: '15-12-10', planned_sets: 3 };
 
 type Draft = {
+  pendingElsewhere: boolean;
   loads: string[];
   checked: boolean[];
   dirty: boolean;
@@ -60,6 +61,8 @@ const actions = {
   retry: jest.fn(),
   discard: jest.fn(),
   release: jest.fn(),
+  setChecks: jest.fn(),
+  undoCheckAll: jest.fn(),
 };
 function draft(overrides: Partial<Draft> = {}) {
   jest.mocked(useExerciseDraft).mockReturnValue({
@@ -73,6 +76,7 @@ function draft(overrides: Partial<Draft> = {}) {
     workoutConcluded: false,
     skipped: null,
     held: false,
+    pendingElsewhere: false,
     ...overrides,
     ...actions,
   });
@@ -84,19 +88,22 @@ beforeEach(() => {
   actions.conclude.mockResolvedValue({ ok: true });
   actions.toggleSet.mockResolvedValue(undefined);
   actions.discard.mockResolvedValue(true);
+  actions.setChecks.mockResolvedValue(undefined);
+  actions.undoCheckAll.mockResolvedValue({ ok: true });
   draft();
 });
 afterEach(() => jest.useRealTimers());
 
 describe('TRAIN-04: what the card shows', () => {
-  it('shows name, category, details and the last session with its date, without a suggested load', async () => {
+  it('shows name, category, details and the last session with its date inside "Anterior", without a suggested load', async () => {
     await render(<ExerciseCard exercise={exercise} />);
 
     expect(screen.getByText('Supino reto')).toBeTruthy();
     expect(screen.getByText('Peito')).toBeTruthy();
     expect(screen.getByText('3x12 60seg')).toBeTruthy();
     expect(screen.queryByText(/Sugerido/)).toBeNull();
-    expect(screen.getByText('Última sessão: 37.5kg em 27/11/2026')).toBeTruthy();
+    expect(screen.getByLabelText('Anterior: 37,5 kg em 27/11')).toBeTruthy();
+    expect(screen.queryByText(/Última sessão/)).toBeNull();
   });
 
   it('SETLAY-20: writes the prescription without the "Obs:" label', async () => {
@@ -116,13 +123,13 @@ describe('TRAIN-04: what the card shows', () => {
   it('omits the last session when the server sent none', async () => {
     await render(<ExerciseCard exercise={{ ...exercise, weight: null, last_session_weight: null, last_session_date: null, category: null, details: null }} />);
 
-    expect(screen.queryByText(/Última sessão/)).toBeNull();
+    expect(screen.getByLabelText('Anterior: sem registro')).toBeTruthy();
   });
 
   it('shows the last session weight without a date when there is none', async () => {
     await render(<ExerciseCard exercise={{ ...exercise, last_session_date: null }} />);
 
-    expect(screen.getByText('Última sessão: 37.5kg')).toBeTruthy();
+    expect(screen.getByLabelText('Anterior: 37,5 kg')).toBeTruthy();
   });
 
   it('shows the status badge of the exercise and the video links', async () => {
@@ -198,7 +205,7 @@ describe('SETROW-08: Anterior in the card', () => {
   it('SINGLE-01: shows the load of the last session once, and all of them in order when they differ', async () => {
     await render(<ExerciseCard exercise={{ ...exercise, last_session_weight: '30-32.5-35kg' }} />);
 
-    expect(screen.getByLabelText('Anterior: 30-32,5-35 kg')).toBeTruthy();
+    expect(screen.getByLabelText('Anterior: 30-32,5-35 kg em 27/11')).toBeTruthy();
   });
 
   it('SETROW-08: a pyramid shows the load of the last session beside each field', async () => {
@@ -212,7 +219,7 @@ describe('SETROW-08: Anterior in the card', () => {
 
   it('repeats a single load and shows a dash for an exercise never done', async () => {
     const view = await render(<ExerciseCard exercise={exercise} />);
-    expect(screen.getAllByLabelText('Anterior: 37,5 kg')).toHaveLength(1);
+    expect(screen.getAllByLabelText('Anterior: 37,5 kg em 27/11')).toHaveLength(1);
 
     await view.rerender(<ExerciseCard exercise={{ ...exercise, last_session_weight: null, last_session_date: null }} />);
 
@@ -328,7 +335,7 @@ describe('CONF-06: the rest timer is off by default', () => {
 
 describe('TRAIN-08, TRAIN-12: concluding', () => {
   it('"Concluir exercício" is disabled while a load is invalid and does not conclude', async () => {
-    draft({ loads: ['abc', '40', '40'] });
+    draft({ loads: ['abc', '40', '40'], checked: [true, true, true] });
     await render(<ExerciseCard exercise={exercise} />);
 
     const button = screen.getByRole('button', { name: 'Concluir exercício' });
@@ -340,14 +347,14 @@ describe('TRAIN-08, TRAIN-12: concluding', () => {
   });
 
   it('is disabled when only one of the pyramid loads is invalid', async () => {
-    draft({ loads: ['10', '1000', '30'] });
+    draft({ loads: ['10', '1000', '30'], checked: [true, true, true] });
     await render(<ExerciseCard exercise={pyramid} />);
 
     expect(screen.getByRole('button', { name: 'Concluir exercício' }).props.accessibilityState).toMatchObject({ disabled: true });
   });
 
   it('with valid loads (empty is bodyweight) it calls conclude without asking to confirm it', async () => {
-    draft({ loads: ['', '', ''] });
+    draft({ loads: ['', '', ''], checked: [true, true, true] });
     await render(<ExerciseCard exercise={exercise} />);
 
     await fireEvent.press(screen.getByRole('button', { name: 'Concluir exercício' }));
@@ -368,6 +375,7 @@ describe('partial-finish: the last one of the workout goes to the summary (PART-
     actions.conclude.mockResolvedValue({ ok: false, reason: 'confirm', total: 8 });
     const alert = jest.spyOn(Alert, 'alert').mockImplementation(() => undefined);
     const onConcluded = jest.fn();
+    draft({ checked: [true, true, true] });
     await render(<ExerciseCard exercise={exercise} onConcluded={onConcluded} />);
 
     await fireEvent.press(screen.getByRole('button', { name: 'Concluir exercício' }));
@@ -448,6 +456,7 @@ describe('NEXT-01, NEXT-07: the last tick concludes', () => {
   });
 
   it('a conclusion that fails to be saved does not move', async () => {
+    draft({ checked: [true, true, true] });
     actions.conclude.mockResolvedValue({ ok: false, reason: 'save' });
     const onConcluded = jest.fn();
     await render(<ExerciseCard exercise={exercise} onConcluded={onConcluded} />);
@@ -489,13 +498,13 @@ describe('PART-10: a skipped exercise is only shown', () => {
 });
 
 describe('TOG-01, TOG-02, TOG-07, TOG-08, TOG-13, TOG-14, TOG-15: yes or no', () => {
-  const names = () => screen.queryAllByRole('button', { name: /exercício|alteração/ }).map((node) => node.props.accessibilityLabel);
+  const names = () => screen.queryAllByRole('button', { name: /^(Desmarcar|Concluir exercício|Salvar)/ }).map((node) => node.props.accessibilityLabel);
 
-  it('not concluded: gray "Não concluído" and only "Concluir exercício"', async () => {
+  it('UXS-05: not concluded says no "Não concluído" and offers no "Desmarcar"', async () => {
     await render(<ExerciseCard exercise={exercise} />);
 
-    expect(screen.getByText('Não concluído').props.style).toContainEqual({ color: palette.light.textMuted });
-    expect(names()).toEqual(['Concluir exercício']);
+    expect(screen.queryByText('Não concluído')).toBeNull();
+    expect(names()).toEqual([]);
   });
 
   it.each<[ExerciseStatus, string]>([
@@ -528,7 +537,7 @@ describe('TOG-01, TOG-02, TOG-07, TOG-08, TOG-13, TOG-14, TOG-15: yes or no', ()
 
     expect(screen.getByText('Concluído')).toBeTruthy();
     expect(screen.getByText('Alterado: toque em Salvar alteração')).toBeTruthy();
-    expect(names()).toEqual(['Salvar alteração', 'Desmarcar exercício']);
+    expect(names()).toEqual(['Desmarcar exercício', 'Salvar alteração']);
     await fireEvent.press(screen.getByRole('button', { name: 'Salvar alteração' }));
     expect(actions.conclude).toHaveBeenCalledTimes(1);
   });
@@ -725,6 +734,7 @@ describe('HARD-07: the result of sending is heard', () => {
   });
 
   it('after concluding says the state with the exercise name, queued, and not the passing "Enviando…"', async () => {
+    draft({ checked: [true, true, true] });
     const view = await render(<ExerciseCard exercise={exercise} />);
     await fireEvent.press(screen.getByRole('button', { name: 'Concluir exercício' }));
     for (const status of ['pending', 'sending', 'saved'] as const) {
@@ -749,4 +759,114 @@ it('HARD-07: the result of "Tentar de novo" is heard too', async () => {
   await view.rerender(<ExerciseCard exercise={exercise} />);
 
   expect(spoken).toHaveBeenCalledWith(`${exercise.exercise_name}: Salvo no servidor`, { queue: true });
+});
+
+describe('UXS-01, UXS-02, UXS-06, UXS-36, UXS-37: one main button', () => {
+  const press = async (name: string) => act(async () => fireEvent.press(screen.getByRole('button', { name })));
+
+  it('UXS-01: says the next open set and ticks it', async () => {
+    draft({ checked: [true, false, false] });
+    await render(<ExerciseCard exercise={exercise} />);
+
+    await press('Concluir série 2 de 3');
+
+    expect(actions.toggleSet.mock.calls).toEqual([[1]]);
+    expect(screen.queryByRole('button', { name: 'Concluir exercício' })).toBeNull();
+    expect(screen.getAllByRole('checkbox')).toHaveLength(3);
+  });
+
+  it('UXS-01: the last open set by the main button concludes', async () => {
+    draft({ checked: [true, true, false] });
+    const onConcluded = jest.fn();
+    await render(<ExerciseCard exercise={exercise} onConcluded={onConcluded} />);
+
+    await press('Concluir série 3 de 3');
+
+    expect(actions.conclude).toHaveBeenCalledWith(false);
+    expect(onConcluded).toHaveBeenCalledTimes(1);
+  });
+
+  it.each([
+    [true, 'Próximo exercício'],
+    [false, 'Ver resumo'],
+  ])('UXS-02: concluded with pending elsewhere %s shows "%s"', async (pendingElsewhere, label) => {
+    draft({ status: 'saved', pendingElsewhere });
+    const onAdvance = jest.fn();
+    await render(<ExerciseCard exercise={exercise} onAdvance={onAdvance} />);
+
+    await press(label);
+
+    expect(onAdvance).toHaveBeenCalledTimes(1);
+  });
+
+  it('UXS-02: a skipped one also goes on', async () => {
+    draft({ skipped: 'pain', status: 'saved', pendingElsewhere: true });
+    await render(<ExerciseCard exercise={exercise} onAdvance={() => undefined} />);
+
+    expect(screen.getByRole('button', { name: 'Próximo exercício' })).toBeTruthy();
+  });
+
+  it('UXS-03: the arrows move, and are off at an end', async () => {
+    const onNext = jest.fn();
+    await render(<ExerciseCard exercise={exercise} onNext={onNext} />);
+
+    expect(screen.getByRole('button', { name: 'Exercício anterior' }).props.accessibilityState).toMatchObject({ disabled: true });
+    await press('Exercício seguinte');
+    expect(onNext).toHaveBeenCalledTimes(1);
+  });
+
+  it('UXS-05: "Vazio é peso corporal." shows only with an empty load', async () => {
+    const view = await render(<ExerciseCard exercise={exercise} />);
+    expect(screen.queryByText('Vazio é peso corporal.')).toBeNull();
+
+    draft({ loads: ['', '', ''] });
+    await view.rerender(<ExerciseCard exercise={{ ...exercise }} />);
+
+    expect(screen.getByText('Vazio é peso corporal.')).toBeTruthy();
+  });
+
+  it('UXS-06: "Marcar todas as séries" ticks all, concludes and offers the undo with the ticks as they were', async () => {
+    draft({ checked: [true, false, false] });
+    const onMarkedAll = jest.fn();
+    await render(<ExerciseCard exercise={exercise} onMarkedAll={onMarkedAll} />);
+
+    await press('Marcar todas as séries');
+
+    expect(actions.setChecks).toHaveBeenCalledWith([true, true, true]);
+    expect(actions.conclude).toHaveBeenCalledWith(false);
+    expect(onMarkedAll).toHaveBeenCalledTimes(1);
+    expect(await onMarkedAll.mock.calls[0][0]()).toBeNull();
+    expect(actions.undoCheckAll).toHaveBeenCalledWith([true, false, false]);
+  });
+
+  it('UXS-06: a conclusion that was not saved offers no undo', async () => {
+    actions.conclude.mockResolvedValue({ ok: false, reason: 'save' });
+    const onMarkedAll = jest.fn();
+    await render(<ExerciseCard exercise={exercise} onMarkedAll={onMarkedAll} />);
+
+    await press('Marcar todas as séries');
+
+    expect(onMarkedAll).not.toHaveBeenCalled();
+  });
+
+  it.each([
+    ['offline', 'Precisa de internet para desmarcar.'],
+    ['failed', 'Não foi possível desmarcar. Tente de novo.'],
+    ['concluded', 'Este treino já foi concluído.'],
+    ['ignored', 'Não foi possível desfazer agora. Tente de novo.'],
+  ])('UXS-37: an undo refused as %s says why', async (reason, message) => {
+    actions.undoCheckAll.mockResolvedValue({ ok: false, reason });
+    const onMarkedAll = jest.fn();
+    await render(<ExerciseCard exercise={exercise} onMarkedAll={onMarkedAll} />);
+    await press('Marcar todas as séries');
+
+    expect(await onMarkedAll.mock.calls[0][0]()).toBe(message);
+  });
+
+  it('UXS-36: with an invalid load there is no "Marcar todas"', async () => {
+    draft({ loads: ['abc', '40', '40'] });
+    await render(<ExerciseCard exercise={exercise} />);
+
+    expect(screen.getByRole('button', { name: 'Marcar todas as séries' }).props.accessibilityState).toMatchObject({ disabled: true });
+  });
 });

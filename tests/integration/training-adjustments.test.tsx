@@ -405,11 +405,11 @@ describe('VID-02, VID-03, VID-08, VID-09, VID-11: the video in the exercise card
     await fireEvent.press(screen.getAllByRole('button', { name: 'Ver vídeo', includeHiddenElements: true })[0]);
     expect(screen.getAllByTestId('youtube-player')).toHaveLength(1);
 
-    await fireEvent.press(screen.getByRole('button', { name: 'Próximo' }));
+    await fireEvent.press(screen.getByRole('button', { name: 'Exercício seguinte' }));
     expect(screen.getByText('Exercício 2 de 3')).toBeTruthy();
     expect(screen.queryByTestId('youtube-player')).toBeNull();
 
-    await fireEvent.press(screen.getByRole('button', { name: 'Anterior' }));
+    await fireEvent.press(screen.getByRole('button', { name: 'Exercício anterior' }));
     expect(screen.queryByTestId('youtube-player')).toBeNull();
     expectCleanConsole();
   });

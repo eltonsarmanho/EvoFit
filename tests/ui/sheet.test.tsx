@@ -48,7 +48,7 @@ describe('UXS-20: the notice with "Desfazer"', () => {
     await render(<UndoToast message="Treino A: 23/12." onUndo={onUndo} />);
     expect(screen.getByText('Treino A: 23/12.')).toBeTruthy();
 
-    await act(async () => fireEvent.press(screen.getByRole('link', { name: 'Desfazer' })));
+    await act(async () => fireEvent.press(screen.getByRole('button', { name: 'Desfazer' })));
 
     expect(onUndo).toHaveBeenCalledTimes(1);
   });
@@ -59,6 +59,6 @@ describe('UXS-20: the notice with "Desfazer"', () => {
 
     await view.rerender(<UndoToast message="Agendamento removido." />);
 
-    expect(screen.queryByRole('link', { name: 'Desfazer' })).toBeNull();
+    expect(screen.queryByRole('button', { name: 'Desfazer' })).toBeNull();
   });
 });

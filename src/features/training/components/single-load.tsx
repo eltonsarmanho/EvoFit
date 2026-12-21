@@ -25,12 +25,13 @@ function StepButton({ label, sign, disabled, onPress }: StepButtonProps) {
 }
 
 /** A normal exercise: one load with "−" and "+" for every set, then the numbered buttons (SINGLE-01 to SINGLE-10). */
-export function SingleLoad({ loads, checked, previous, onLoadAllChange, onToggle, disabled = false }: SetTableProps) {
+export function SingleLoad({ loads, checked, previous, previousDate, onLoadAllChange, onToggle, disabled = false }: SetTableProps) {
   const { colors, spacing, radius, typography } = useTheme();
   const load = loads[0] ?? '';
   const valid = validateLoad(load);
   const amount = valid.ok && valid.value !== '' ? Number(valid.value) : 0;
-  const before = previousText(previous);
+  const last = previousText(previous);
+  const before = last && previousDate ? `${last} em ${previousDate}` : last;
   const open = !disabled && load.trim() === '' && checked.some((flag) => !flag);
   const step = (direction: 1 | -1) => {
     const next = stepLoad(load, direction, previous);
@@ -73,8 +74,8 @@ export function SingleLoad({ loads, checked, previous, onLoadAllChange, onToggle
           />
           <StepButton label="Aumentar carga em 2,5 kg" sign="+" disabled={disabled || !valid.ok || amount >= MAX_LOAD} onPress={() => step(1)} />
         </View>
-        {disabled ? null : (
-          <Text style={[typography.caption, { color: colors.textMuted, textAlign: 'center' }]}>Vale para todas as séries. Vazio é peso corporal.</Text>
+        {disabled || load.trim() !== '' ? null : (
+          <Text style={[typography.caption, { color: colors.textMuted, textAlign: 'center' }]}>Vazio é peso corporal.</Text>
         )}
       </View>
       <SetNumbers testID="set-numbers" checked={checked} onToggle={onToggle} disabled={disabled} />

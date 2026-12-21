@@ -167,7 +167,7 @@ describe('TRAIN-01, TRAIN-02, TRAIN-03, TRAIN-22: screen states', () => {
     await open();
 
     expect(screen.getByText(message)).toBeTruthy();
-    expect(screen.queryByRole('button', { name: 'Concluir exercício', includeHiddenElements: true })).toBeNull();
+    expect(screen.queryByRole('button', { name: 'Marcar todas as séries', includeHiddenElements: true })).toBeNull();
   });
 
   it.each(['error', 'offline-empty'] as const)('%s offers "Tentar de novo", which refetches', async (status) => {
@@ -269,25 +269,25 @@ describe('TRAIN-10, TRAIN-11, TRAIN-12: one exercise at a time', () => {
     await openReady();
 
     expect(screen.getByText('0 de 3 exercícios')).toBeTruthy();
-    expect(screen.getByRole('button', { name: 'Anterior' }).props.accessibilityState).toMatchObject({ disabled: true });
-    expect(screen.getByRole('button', { name: 'Próximo' }).props.accessibilityState).toMatchObject({ disabled: false });
+    expect(screen.getByRole('button', { name: 'Exercício anterior' }).props.accessibilityState).toMatchObject({ disabled: true });
+    expect(screen.getByRole('button', { name: 'Exercício seguinte' }).props.accessibilityState).toMatchObject({ disabled: false });
   });
 
   it('"Próximo" and "Anterior" change the exercise', async () => {
     await openReady();
 
-    await fireEvent.press(screen.getByRole('button', { name: 'Próximo' }));
+    await fireEvent.press(screen.getByRole('button', { name: 'Exercício seguinte' }));
     expect(screen.getByText('Exercício 2 de 3')).toBeTruthy();
-    await fireEvent.press(screen.getByRole('button', { name: 'Próximo' }));
+    await fireEvent.press(screen.getByRole('button', { name: 'Exercício seguinte' }));
     expect(screen.getByText('Exercício 3 de 3')).toBeTruthy();
     // The summary is one page after the last exercise (PART-01).
-    await fireEvent.press(screen.getByRole('button', { name: 'Próximo' }));
+    await fireEvent.press(screen.getByRole('button', { name: 'Exercício seguinte' }));
     expect(screen.getAllByText('Resumo do treino').length).toBeGreaterThan(0);
-    expect(screen.getByRole('button', { name: 'Próximo' }).props.accessibilityState).toMatchObject({ disabled: true });
+    expect(screen.queryByRole('button', { name: 'Exercício seguinte' })).toBeNull();
 
-    await fireEvent.press(screen.getByRole('button', { name: 'Anterior' }));
+    await swipeTo(2);
     expect(screen.getByText('Exercício 3 de 3')).toBeTruthy();
-    await fireEvent.press(screen.getByRole('button', { name: 'Anterior' }));
+    await fireEvent.press(screen.getByRole('button', { name: 'Exercício anterior' }));
     expect(screen.getByText('Exercício 2 de 3')).toBeTruthy();
   });
 
@@ -304,8 +304,8 @@ describe('TRAIN-10, TRAIN-11, TRAIN-12: one exercise at a time', () => {
     await openReady();
 
     await fireEvent.changeText(screen.getAllByLabelText('Carga (kg)')[0], '55');
-    await fireEvent.press(screen.getByRole('button', { name: 'Próximo' }));
-    await fireEvent.press(screen.getByRole('button', { name: 'Anterior' }));
+    await fireEvent.press(screen.getByRole('button', { name: 'Exercício seguinte' }));
+    await fireEvent.press(screen.getByRole('button', { name: 'Exercício anterior' }));
     await settle();
 
     expect(screen.getAllByLabelText('Carga (kg)')[0].props.value).toBe('55');
@@ -326,8 +326,8 @@ describe('TRAIN-10, TRAIN-11, TRAIN-12: one exercise at a time', () => {
       await settle();
 
       // One per page of the pager, only the one in view is read.
-      expect(screen.getAllByRole('button', { name: 'Próximo', includeHiddenElements: true })).toHaveLength(4);
-      expect(screen.getAllByRole('button', { name: 'Próximo' })).toHaveLength(1);
+      expect(screen.getAllByRole('button', { name: 'Exercício seguinte', includeHiddenElements: true })).toHaveLength(3);
+      expect(screen.getAllByRole('button', { name: 'Exercício seguinte' })).toHaveLength(1);
     } finally {
       (globalThis as { testFontScale?: number }).testFontScale = undefined;
     }
@@ -339,7 +339,7 @@ describe('TRAIN-10, TRAIN-11, TRAIN-12: one exercise at a time', () => {
     await openReady();
     await settle();
 
-    await fireEvent.press(screen.getByRole('button', { name: 'Próximo' }));
+    await fireEvent.press(screen.getByRole('button', { name: 'Exercício seguinte' }));
 
     expect(scroll).toHaveBeenLastCalledWith({ index: 1, animated: false });
     scroll.mockRestore();
@@ -350,7 +350,7 @@ describe('TRAIN-10, TRAIN-11, TRAIN-12: one exercise at a time', () => {
     await openReady();
     await settle();
 
-    await fireEvent.press(screen.getAllByRole('button', { name: 'Concluir exercício', includeHiddenElements: true })[0]);
+    await fireEvent.press(screen.getAllByRole('button', { name: 'Marcar todas as séries', includeHiddenElements: true })[0]);
     await settle();
 
     await waitFor(() => expect(screen.getByText('1 de 3 exercícios')).toBeTruthy());
@@ -364,7 +364,7 @@ describe('TRAIN-10, TRAIN-11, TRAIN-12: one exercise at a time', () => {
     await settle();
     await swipeTo(2);
 
-    await fireEvent.press(screen.getAllByRole('button', { name: 'Concluir exercício', includeHiddenElements: true })[2]);
+    await fireEvent.press(screen.getAllByRole('button', { name: 'Marcar todas as séries', includeHiddenElements: true })[2]);
     await settle();
 
     expect(await getOutboxItem(mockDb, '7', 10, 3)).toMatchObject({ status: 'pending' });
@@ -416,7 +416,7 @@ describe('VID-04: the video closes when the exercise changes or the screen is le
   it('"Próximo" unmounts the player', async () => {
     await openWithVideo();
 
-    await fireEvent.press(screen.getByRole('button', { name: 'Próximo' }));
+    await fireEvent.press(screen.getByRole('button', { name: 'Exercício seguinte' }));
 
     expect(screen.getByText('Exercício 2 de 3')).toBeTruthy();
     expect(screen.queryByTestId('youtube-player')).toBeNull();
@@ -435,16 +435,16 @@ describe('VID-04: the video closes when the exercise changes or the screen is le
 
   it('coming back to the exercise does not bring the player back by itself', async () => {
     await openWithVideo();
-    await fireEvent.press(screen.getByRole('button', { name: 'Próximo' }));
+    await fireEvent.press(screen.getByRole('button', { name: 'Exercício seguinte' }));
 
-    await fireEvent.press(screen.getByRole('button', { name: 'Anterior' }));
+    await fireEvent.press(screen.getByRole('button', { name: 'Exercício anterior' }));
 
     expect(screen.queryByTestId('youtube-player')).toBeNull();
   });
 
   it('the video of the exercise in view stays open while it is the current one', async () => {
     await openWithVideo();
-    await fireEvent.press(screen.getByRole('button', { name: 'Anterior' })); // already on the first: no change
+    await fireEvent.press(screen.getByRole('button', { name: 'Exercício anterior' })); // already on the first: no change
 
     expect(screen.getAllByTestId('youtube-player')).toHaveLength(1);
   });
@@ -497,7 +497,7 @@ describe('TRAIN-14: "Treino concluído"', () => {
     await open();
 
     expect(await screen.findByText('Treino concluído')).toBeTruthy();
-    expect(screen.queryByRole('button', { name: 'Próximo' })).toBeNull();
+    expect(screen.queryByRole('button', { name: 'Exercício seguinte' })).toBeNull();
     expect(AccessibilityInfo.announceForAccessibility).toHaveBeenCalledWith('Treino concluído');
   });
 
@@ -619,14 +619,18 @@ describe('navigation-ux: the native bar of the workout', () => {
 describe('partial-finish: the workout screen', () => {
   const can: DayExercises = { ...day, can_skip: true };
   const conclude = async (position: number) =>
-    fireEvent.press(screen.getAllByRole('button', { name: 'Concluir exercício', includeHiddenElements: true })[position]);
+    fireEvent.press(screen.getAllByRole('button', { name: 'Marcar todas as séries', includeHiddenElements: true })[position]);
   const pause = async (ms: number) => act(async () => void (await jest.advanceTimersByTimeAsync(ms)));
-  const next = async () => fireEvent.press(screen.getByRole('button', { name: 'Próximo' }));
+  const next = async () => fireEvent.press(screen.getByRole('button', { name: 'Exercício seguinte' }));
   const goToSummary = async () => {
     await next();
     await next();
     await next();
   };
+  const swipeBack = async (index: number) =>
+    fireEvent(screen.getByTestId('exercise-pager'), 'momentumScrollEnd', {
+      nativeEvent: { contentOffset: { x: index * Dimensions.get('window').width, y: 0 } },
+    });
   const queued = async (id: number) => JSON.parse((await getOutboxItem(mockDb, '7', 10, id))?.payload ?? 'null');
 
   async function openReady(response: DayExercises = can) {
@@ -659,7 +663,8 @@ describe('partial-finish: the workout screen', () => {
 
     await pause(500);
     expect(screen.getByText('Exercício 2 de 3')).toBeTruthy();
-    expect(screen.queryByRole('button', { name: 'Desfazer' })).toBeNull();
+    // "Marcar todas as séries" stays undoable on the next exercise (UXS-06).
+    expect(screen.getByText('Exercício 1: todas as séries marcadas.')).toBeTruthy();
     expect(screen.queryByText(/concluído\. Próximo/, { includeHiddenElements: true })).toBeNull();
     expect(spoken).toHaveBeenCalledWith('Próximo: Exercício 2.', { queue: true });
     spoken.mockRestore();
@@ -681,8 +686,8 @@ describe('partial-finish: the workout screen', () => {
     await next();
     await conclude(1);
     await pause(500);
-    await fireEvent.press(screen.getByRole('button', { name: 'Anterior' }));
-    await fireEvent.press(screen.getByRole('button', { name: 'Anterior' }));
+    await fireEvent.press(screen.getByRole('button', { name: 'Exercício anterior' }));
+    await fireEvent.press(screen.getByRole('button', { name: 'Exercício anterior' }));
 
     await conclude(0);
     await pause(500);
@@ -695,7 +700,7 @@ describe('partial-finish: the workout screen', () => {
     await conclude(0);
     await pause(500);
 
-    await fireEvent.press(screen.getByRole('button', { name: 'Anterior' }));
+    await fireEvent.press(screen.getByRole('button', { name: 'Exercício anterior' }));
     await fireEvent.press(screen.getByRole('button', { name: 'Desmarcar exercício' }));
     await settle();
     await pause(500);
@@ -834,7 +839,7 @@ describe('partial-finish: the workout screen', () => {
     await openReady();
     await concludeAll();
 
-    await fireEvent.press(screen.getByRole('button', { name: 'Anterior' }));
+    await swipeBack(2);
     await fireEvent.press(screen.getByRole('button', { name: 'Desmarcar exercício' }));
     await settle();
 
@@ -846,7 +851,7 @@ describe('partial-finish: the workout screen', () => {
   it('a held load that became invalid takes the student back to its card', async () => {
     await openReady();
     await concludeAll();
-    await fireEvent.press(screen.getByRole('button', { name: 'Anterior' }));
+    await swipeBack(2);
     await fireEvent.changeText(screen.getAllByLabelText('Carga (kg)', { includeHiddenElements: true })[2], 'abc');
     await settle();
     await next();
@@ -887,5 +892,58 @@ describe('partial-finish: the workout screen', () => {
     await goToSummary();
 
     expect(screen.getByText('Treino completo! Você fez os 3 exercícios.')).toBeTruthy();
+  });
+});
+
+describe('UXS-01, UXS-06: the one button of the workout screen', () => {
+  const pause = async (ms: number) => act(async () => void (await jest.advanceTimersByTimeAsync(ms)));
+  const press = async (name: string) => {
+    await fireEvent.press(screen.getByRole('button', { name }));
+    await settle();
+  };
+  async function openReady() {
+    getDay.mockResolvedValue({ ...day, can_skip: true });
+    await open();
+    await screen.findByText('Exercício 1 de 3');
+    await settle();
+  }
+
+  it('UXS-01: series by series by the main button concludes and goes on, with no undo offered', async () => {
+    await openReady();
+    const sets = screen.getAllByRole('checkbox').length;
+
+    for (let set = 1; set <= sets; set += 1) await press(`Concluir série ${set} de ${sets}`);
+    await pause(500);
+
+    expect(screen.getByText('Exercício 2 de 3')).toBeTruthy();
+    expect(screen.queryByRole('button', { name: 'Desfazer' })).toBeNull();
+    expect(await getOutboxItem(mockDb, '7', 10, 1)).not.toBeNull();
+  });
+
+  it('UXS-06: "Desfazer" removes the record, puts the ticks back and returns to the exercise', async () => {
+    await openReady();
+    await press('Concluir série 1 de 3');
+    await press('Marcar todas as séries');
+    await pause(500);
+
+    await press('Desfazer');
+    await pause(500);
+
+    expect(screen.getByText('Exercício 1 de 3')).toBeTruthy();
+    expect(screen.getByText('0 de 3 exercícios')).toBeTruthy();
+    expect(screen.getByRole('button', { name: 'Concluir série 2 de 3' })).toBeTruthy();
+    expect(await getOutboxItem(mockDb, '7', 10, 1)).toBeNull();
+    expect(screen.queryByRole('button', { name: 'Desfazer' })).toBeNull();
+  });
+
+  it('UXS-06: the next action takes the undo away', async () => {
+    await openReady();
+    await press('Marcar todas as séries');
+    await pause(500);
+    expect(screen.getByRole('button', { name: 'Desfazer' })).toBeTruthy();
+
+    await press('Exercício seguinte');
+
+    expect(screen.queryByRole('button', { name: 'Desfazer' })).toBeNull();
   });
 });

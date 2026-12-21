@@ -7,13 +7,16 @@ import { minTouch } from '@/theme/tokens';
 import { useTheme } from '@/theme/use-theme';
 
 /** A pyramid: one load per repetition, then the numbered buttons centered (SETLAY-10 to SETLAY-17). */
-export function PyramidSets({ loads, checked, previous, onLoadChange, onToggle, disabled = false }: SetTableProps) {
+export function PyramidSets({ loads, checked, previous, previousDate, onLoadChange, onToggle, disabled = false }: SetTableProps) {
   const { colors, spacing, radius, typography } = useTheme();
   const firstOpen = checked.findIndex((flag) => !flag);
   const invalid = loads.flatMap((load, index) => (validateLoad(load).ok ? [] : [index]));
 
   return (
     <View style={{ gap: spacing.md }}>
+      {previousDate && previous.some(Boolean) ? (
+        <Text style={[typography.caption, { color: colors.textMuted }]}>{`Anterior: cargas de ${previousDate}`}</Text>
+      ) : null}
       {loads.map((load, index) => {
         const bad = invalid.includes(index);
         const before = loadText(previous[index] ?? '');

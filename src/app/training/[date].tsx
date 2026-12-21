@@ -17,6 +17,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { StackHeader } from '@/components/navigation/stack-header';
 import { Button } from '@/components/ui/button';
 import { StatusMessage } from '@/components/ui/status-message';
+import { UndoToast } from '@/components/ui/undo-toast';
 import { useReduceMotion } from '@/components/ui/use-reduce-motion';
 import { FreeWorkout } from '@/features/free-training/components/free-workout';
 import { ExerciseCard } from '@/features/training/components/exercise-card';
@@ -97,6 +98,9 @@ export default function TrainingRoute() {
   const [reasons, setReasons] = useState<Reasons>({});
   const [finishing, setFinishing] = useState(false);
   const [problem, setProblem] = useState<string | null>(null);
+  // "Marcar todas as séries" stays undoable until the student does something else (UXS-06).
+  const [undoable, setUndoable] = useState<{ text: string; undo?: () => Promise<string | null>; id: number } | null>(null);
+  const dismissUndo = useCallback(() => setUndoable(null), []);
   const wait = useRef<ReturnType<typeof setTimeout> | null>(null);
   const cancelMove = useCallback(() => {
     if (wait.current !== null) clearTimeout(wait.current);
@@ -135,9 +139,27 @@ export default function TrainingRoute() {
   // A move of the student wins over the automatic one (NEXT-09).
   const move = (target: number) => {
     cancelMove();
+    dismissUndo();
     goTo(target);
   };
   const positionOf = (id: number) => workout.exercises.findIndex((exercise) => exercise.id === id);
+
+  /** The next exercise without a record, or the summary. */
+  const nextOpen = (exercise: DayExercise): number => {
+    const state = draftStore.getState();
+    const open = workout.exercises.map((item) => !selectDone(state, item.id) && selectSkipped(state, item.id) === null);
+    return nextPending(open, positionOf(exercise.id)) ?? total;
+  };
+
+  const undo = async () => {
+    cancelMove();
+    const offered = undoable;
+    if (!offered?.undo) return;
+    setUndoable(null);
+    const refused = await offered.undo();
+    if (refused) setUndoable({ id: offered.id, text: refused });
+    else goTo(positionOf(offered.id));
+  };
 
   const onConcluded = (exercise: DayExercise) => {
     cancelMove();
@@ -147,11 +169,10 @@ export default function TrainingRoute() {
       const state = draftStore.getState();
       // Unmarked during the wait: there is nothing to move away from.
       if (state.held !== exercise.id && !selectConcluded(state, exercise.id)) return;
-      const open = workout.exercises.map((item) => !selectDone(state, item.id) && selectSkipped(state, item.id) === null);
-      const next = nextPending(open, positionOf(exercise.id));
-      goTo(next ?? total);
+      const next = nextOpen(exercise);
+      goTo(next);
       // Nothing on screen says it moved, so the screen reader is told where to (NEXT-04).
-      const where = next === null ? 'resumo do treino' : workout.exercises[next].exercise_name;
+      const where = next === total ? 'resumo do treino' : workout.exercises[next].exercise_name;
       AccessibilityInfo.announceForAccessibilityWithOptions(`Próximo: ${where}.`, { queue: true });
     }, ADVANCE_MS);
   };
@@ -247,17 +268,6 @@ export default function TrainingRoute() {
       </Text>
     </View>
   );
-  const nav = (
-    <View style={[!large && styles.nav, { gap: spacing.md }]}>
-      <View style={!large && styles.fill}>
-        <Button label="Anterior" onPress={() => move(current - 1)} disabled={current === 0} />
-      </View>
-      <View style={!large && styles.fill}>
-        <Button label="Próximo" onPress={() => move(current + 1)} disabled={current >= total} />
-      </View>
-    </View>
-  );
-
   return shell(
     <>
       <View style={[side, { gap: spacing.md }]}>
@@ -276,7 +286,10 @@ export default function TrainingRoute() {
         pagingEnabled
         showsHorizontalScrollIndicator={false}
         getItemLayout={(_, position) => ({ length: width, offset: width * position, index: position })}
-        onScrollBeginDrag={cancelMove}
+        onScrollBeginDrag={() => {
+          cancelMove();
+          dismissUndo();
+        }}
         onMomentumScrollEnd={(event) => {
           const next = Math.round(event.nativeEvent.contentOffset.x / width);
           setIndex(Math.min(Math.max(next, 0), total));
@@ -288,9 +301,9 @@ export default function TrainingRoute() {
             style={{ width }}
             accessibilityElementsHidden={position !== current}
             importantForAccessibility={position === current ? 'auto' : 'no-hide-descendants'}>
-            <ScrollView keyboardShouldPersistTaps="handled" automaticallyAdjustKeyboardInsets contentContainerStyle={[side, { gap: spacing.md }]}>
-              {large ? status : null}
-              {item === SUMMARY ? (
+            {item === SUMMARY ? (
+              <ScrollView keyboardShouldPersistTaps="handled" contentContainerStyle={[side, { gap: spacing.md }]}>
+                {large ? status : null}
                 <SummaryPage
                   exercises={workout.exercises}
                   concluded={workout.concluded}
@@ -307,27 +320,40 @@ export default function TrainingRoute() {
                   }}
                   onFinish={() => void finish()}
                 />
-              ) : (
-                <ExerciseCard
-                  exercise={item}
-                  onUnmarked={() => void queryClient.invalidateQueries()}
-                  onConcluded={() => onConcluded(item)}
-                  active={position === current && focused}
-                />
-              )}
-              {large ? nav : null}
-            </ScrollView>
+              </ScrollView>
+            ) : (
+              <ExerciseCard
+                exercise={item}
+                onUnmarked={() => void queryClient.invalidateQueries()}
+                onConcluded={() => onConcluded(item)}
+                active={position === current && focused}
+                onPrevious={position > 0 ? () => move(position - 1) : undefined}
+                onNext={() => move(position + 1)}
+                onAdvance={() => move(nextOpen(item))}
+                onAction={() => {
+                  cancelMove();
+                  dismissUndo();
+                }}
+                onMarkedAll={(take) => setUndoable({ id: item.id, text: `${item.exercise_name}: todas as séries marcadas.`, undo: take })}
+                header={large ? status : null}
+                notice={position === current && undoable ? <UndoToast message={undoable.text} onUndo={undoable.undo ? () => void undo() : undefined} /> : null}
+              />
+            )}
           </View>
         )}
       />
+
+      {undoable && current === total ? (
+        <View style={side}>
+          <UndoToast message={undoable.text} onUndo={undoable.undo ? () => void undo() : undefined} />
+        </View>
+      ) : null}
 
       {problem && current !== total ? (
         <View style={side}>
           <StatusMessage message={problem} tone="danger" variant="caption" />
         </View>
       ) : null}
-
-      {large ? null : <View style={side}>{nav}</View>}
     </>,
   );
 }
@@ -337,5 +363,4 @@ const styles = StyleSheet.create({
   center: { flex: 1, justifyContent: 'center' },
   state: { flexGrow: 1, justifyContent: 'center' },
   message: { textAlign: 'center' },
-  nav: { flexDirection: 'row' },
 });
