@@ -308,12 +308,17 @@ describe('UXS-40: a pyramid of three or four in two columns', () => {
   const four = { planned_sets: 4, planned_reps: '15-12-10-8' };
   const fourProps = { ...props, exercise: four, loads: ['40', '45', '50', '55'], checked: Array(4).fill(false), previous: Array(4).fill('') };
 
-  it('puts the four fields in a wrapping row, two to a line, in order, keeping every label and the 44 pt field', async () => {
+  const lineOf = (index: number) => screen.getByTestId(`pyramid-field-${index}`).parent as unknown as { props: { testID: string; style?: unknown } };
+
+  it('puts the four fields in two lines of two, in order, spread apart, each cell 48% wide, keeping the 44 pt field', async () => {
     await render(<SetTable {...fourProps} />);
 
-    expect(style(screen.getByTestId('pyramid-fields'))).toMatchObject({ flexDirection: 'row', flexWrap: 'wrap' });
+    expect(screen.getAllByTestId(/^pyramid-row-/)).toHaveLength(2);
+    expect(style(screen.getByTestId('pyramid-row-0'))).toMatchObject({ flexDirection: 'row', justifyContent: 'space-between' });
+    expect(style(screen.getByTestId('pyramid-row-1'))).toMatchObject({ flexDirection: 'row', justifyContent: 'space-between' });
     for (const index of [0, 1, 2, 3]) {
-      expect(style(screen.getByTestId(`pyramid-field-${index}`))).toMatchObject({ flexBasis: '45%', flexGrow: 1 });
+      expect(lineOf(index).props.testID).toBe(`pyramid-row-${Math.floor(index / 2)}`);
+      expect(style(screen.getByTestId(`pyramid-field-${index}`))).toMatchObject({ width: '48%' });
       expect(screen.getByLabelText(`Repetição ${index + 1}, carga em kg`).props.value).toBe(['40', '45', '50', '55'][index]);
     }
     expect(style(screen.getByLabelText('Repetição 1, carga em kg')).minHeight).toBeGreaterThanOrEqual(44);
@@ -325,15 +330,15 @@ describe('UXS-40: a pyramid of three or four in two columns', () => {
     for (const index of [1, 2, 3, 4]) expect(style(screen.getByLabelText(`Repetição ${index}, carga em kg`)).textAlign).toBe('center');
   });
 
-  it('a pyramid of three puts Repetição 1 and 2 on the first line and centers Repetição 3 below, as wide as the others', async () => {
+  it('a pyramid of three has Repetição 1 and 2 on the first line and Repetição 3 alone and centered below, as wide as the others', async () => {
     const three = { planned_sets: 3, planned_reps: '15-12-10' };
     await render(<SetTable {...fourProps} exercise={three} loads={['40', '45', '50']} checked={[false, false, false]} previous={['', '', '']} />);
 
-    expect(style(screen.getByTestId('pyramid-fields'))).toMatchObject({ flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'center' });
-    for (const index of [0, 1, 2]) {
-      expect(style(screen.getByTestId(`pyramid-field-${index}`))).toMatchObject({ flexBasis: '45%', maxWidth: '48%' });
-    }
-    expect(screen.getAllByLabelText(/^Repetição \d, carga em kg/).map((node) => node.props.value)).toEqual(['40', '45', '50']);
+    expect(screen.getAllByTestId(/^pyramid-row-/)).toHaveLength(2);
+    expect(style(screen.getByTestId('pyramid-row-0'))).toMatchObject({ flexDirection: 'row', justifyContent: 'space-between' });
+    expect(style(screen.getByTestId('pyramid-row-1'))).toMatchObject({ flexDirection: 'row', justifyContent: 'center' });
+    expect([0, 1, 2].map((index) => lineOf(index).props.testID)).toEqual(['pyramid-row-0', 'pyramid-row-0', 'pyramid-row-1']);
+    for (const index of [0, 1, 2]) expect(style(screen.getByTestId(`pyramid-field-${index}`))).toMatchObject({ width: '48%' });
   });
 
   it.each([
@@ -342,15 +347,17 @@ describe('UXS-40: a pyramid of three or four in two columns', () => {
   ])('a pyramid of %s stays a single column', async (_name, exercise, loads) => {
     await render(<SetTable {...fourProps} exercise={exercise} loads={loads} checked={loads.map(() => false)} previous={loads.map(() => '')} />);
 
-    expect(style(screen.getByTestId('pyramid-fields')).flexDirection).toBeUndefined();
-    expect(style(screen.getByTestId('pyramid-field-0')).flexBasis).toBeUndefined();
+    expect(screen.getAllByTestId(/^pyramid-row-/)).toHaveLength(loads.length);
+    expect(style(screen.getByTestId('pyramid-row-0'))?.flexDirection).toBeUndefined();
+    expect(style(screen.getByTestId('pyramid-field-0')).width).toBeUndefined();
   });
 
   it('with large text it goes back to one column', async () => {
     (globalThis as { testFontScale?: number }).testFontScale = 2;
     await render(<SetTable {...fourProps} />);
 
-    expect(style(screen.getByTestId('pyramid-fields')).flexDirection).toBeUndefined();
-    expect(style(screen.getByTestId('pyramid-field-0')).flexBasis).toBeUndefined();
+    expect(screen.getAllByTestId(/^pyramid-row-/)).toHaveLength(4);
+    expect(style(screen.getByTestId('pyramid-row-0'))?.flexDirection).toBeUndefined();
+    expect(style(screen.getByTestId('pyramid-field-0')).width).toBeUndefined();
   });
 });
