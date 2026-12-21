@@ -129,11 +129,69 @@ describe('SETLAY-13: a concluded set', () => {
   });
 });
 
-describe('SETLAY-14, UXS-41: an empty field', () => {
-  it('asks for "Carga em kg" in every empty field, whatever the others hold', async () => {
+describe('UXS-42: − and + beside each load', () => {
+  const less = (n: number) => screen.getByRole('button', { name: `Diminuir repetição ${n} em 2,5 kg` });
+  const more = (n: number) => screen.getByRole('button', { name: `Aumentar repetição ${n} em 2,5 kg` });
+
+  it('gives every repetition its own − and +, at least 44 pt wide and tall', async () => {
+    await render(<SetTable {...props} />);
+
+    for (const n of [1, 2, 3, 4]) {
+      for (const button of [less(n), more(n)]) expect(flat(button)).toMatchObject({ width: 44, minHeight: 44 });
+    }
+  });
+
+  it('"+" and "−" change only that repetition by 2,5 kg', async () => {
+    await render(<SetTable {...props} />);
+
+    await fireEvent.press(more(2));
+    expect(props.onLoadChange).toHaveBeenLastCalledWith(1, '32,5');
+    await fireEvent.press(less(3));
+    expect(props.onLoadChange).toHaveBeenLastCalledWith(2, '31,5');
+    expect(props.onLoadChange).toHaveBeenCalledTimes(2);
+  });
+
+  it('on an empty field "+" starts from the previous load of that repetition, or from 0', async () => {
+    await render(<SetTable {...props} loads={['', '', '', '']} />);
+
+    await fireEvent.press(more(1));
+    expect(props.onLoadChange).toHaveBeenLastCalledWith(0, '17,5');
+    await fireEvent.press(more(2));
+    expect(props.onLoadChange).toHaveBeenLastCalledWith(1, '2,5');
+  });
+
+  it('"−" is off at 0 and with nothing typed, "+" is off at 999, and an invalid text turns both off', async () => {
+    await render(<SetTable {...props} loads={['', '0', '999', 'abc']} />);
+
+    expect(less(1).props.accessibilityState.disabled).toBe(true);
+    expect(less(2).props.accessibilityState.disabled).toBe(true);
+    expect(more(2).props.accessibilityState.disabled).toBe(false);
+    expect(more(3).props.accessibilityState.disabled).toBe(true);
+    expect(less(3).props.accessibilityState.disabled).toBe(false);
+    expect(less(4).props.accessibilityState.disabled).toBe(true);
+    expect(more(4).props.accessibilityState.disabled).toBe(true);
+  });
+
+  it('is off while only showing', async () => {
+    await render(<SetTable {...props} disabled />);
+
+    expect(more(1).props.accessibilityState.disabled).toBe(true);
+    expect(less(1).props.accessibilityState.disabled).toBe(true);
+  });
+
+  it('keeps the field small, room for three digits, and centered between the buttons', async () => {
+    await render(<SetTable {...props} />);
+
+    expect(flat(screen.getByLabelText('Repetição 1, carga em kg'))).toMatchObject({ maxWidth: 88, flex: 1 });
+    expect(flat(screen.getByLabelText('Repetição 1, carga em kg').parent as never)).toMatchObject({ flexDirection: 'row', justifyContent: 'center' });
+  });
+});
+
+describe('SETLAY-14, UXS-41, UXS-42: an empty field', () => {
+  it('asks for "kg" in every empty field, whatever the others hold', async () => {
     await render(<SetTable {...props} loads={['10', '20', '', '']} />);
 
-    for (const index of [3, 4]) expect(screen.getByLabelText(`Repetição ${index}, carga em kg`).props.placeholder).toBe('Carga em kg');
+    for (const index of [3, 4]) expect(screen.getByLabelText(`Repetição ${index}, carga em kg`).props.placeholder).toBe('kg');
   });
 
   it('leaving it empty means bodyweight, and says so to the screen reader', async () => {
@@ -142,7 +200,7 @@ describe('SETLAY-14, UXS-41: an empty field', () => {
     for (const index of [1, 2, 3, 4]) {
       expect(screen.getByLabelText(`Repetição ${index}, carga em kg`).props.accessibilityHint).toBe('Deixe vazio para peso corporal.');
     }
-    expect(screen.getByLabelText('Repetição 1, carga em kg').props.placeholder).toBe('Carga em kg');
+    expect(screen.getByLabelText('Repetição 1, carga em kg').props.placeholder).toBe('kg');
   });
 });
 
