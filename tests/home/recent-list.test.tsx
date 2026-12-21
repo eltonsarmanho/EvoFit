@@ -15,48 +15,25 @@ const recent = [
 
 beforeEach(() => push.mockClear());
 
-describe('HOME-12, HOME-13: recent workouts', () => {
-  it('lists the items in the given order, each with weekday and date and its name', async () => {
+describe('UXS-29: the last workout in one line', () => {
+  it('says only the latest, with its day, and opens it in the Diário', async () => {
     await render(<RecentList recent={recent} />);
 
-    expect(screen.getByRole('header', { name: 'Últimos treinos' })).toBeTruthy();
-    expect(screen.getAllByRole('button').map((node) => node.props.accessibilityLabel)).toEqual([
-      'quarta-feira, 9 de dezembro, Treino B',
-      'sexta-feira, 4 de dezembro, Treino A',
-      'quarta-feira, 2 de dezembro, Treino',
-    ]);
-    expect(screen.getByText('sexta-feira, 4 de dezembro')).toBeTruthy();
-    expect(screen.getByText('Treino A')).toBeTruthy();
+    expect(screen.queryByText(/Treino A/)).toBeNull();
+    const line = screen.getByRole('button', { name: 'Último treino: Treino B, 09/12' });
+    expect(StyleSheet.flatten(line.props.style).minHeight).toBeGreaterThanOrEqual(44);
+    await fireEvent.press(line);
+    expect(push).toHaveBeenCalledWith('/diario/2026-12-09');
   });
 
-  it('tapping an item opens diario/<date> of that item', async () => {
-    await render(<RecentList recent={recent} />);
+  it.each([
+    ['today is already concluded', recent, true],
+    ['none was concluded', [], false],
+    ['the conclusion is unknown (HOME-13)', null, false],
+  ])('shows nothing when %s', async (_name, list, hidden) => {
+    await render(<RecentList recent={list} hidden={hidden} />);
 
-    await fireEvent.press(screen.getByRole('button', { name: 'sexta-feira, 4 de dezembro, Treino A' }));
-
-    expect(push).toHaveBeenCalledTimes(1);
-    expect(push).toHaveBeenCalledWith('/diario/2026-12-04');
-  });
-
-  it('each item is at least 44 pt tall', async () => {
-    await render(<RecentList recent={recent} />);
-
-    for (const item of screen.getAllByRole('button')) {
-      expect(StyleSheet.flatten(item.props.style).minHeight).toBeGreaterThanOrEqual(44);
-    }
-  });
-
-  it('with none concluded shows "Nenhum treino concluído ainda." and no item', async () => {
-    await render(<RecentList recent={[]} />);
-
-    expect(screen.getByText('Nenhum treino concluído ainda.')).toBeTruthy();
-    expect(screen.queryAllByRole('button')).toHaveLength(0);
-  });
-
-  it('with an unknown conclusion (null) renders nothing', async () => {
-    await render(<RecentList recent={null} />);
-
-    expect(screen.queryByText('Últimos treinos')).toBeNull();
-    expect(screen.queryByText('Nenhum treino concluído ainda.')).toBeNull();
+    expect(screen.queryByText(/Último treino/)).toBeNull();
+    expect(screen.queryByRole('button')).toBeNull();
   });
 });

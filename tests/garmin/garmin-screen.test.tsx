@@ -1,6 +1,6 @@
 import { QueryClientProvider } from '@tanstack/react-query';
 import { act, fireEvent, render, screen, waitFor } from '@testing-library/react-native';
-import { Alert, type AlertButton } from 'react-native';
+import { Alert, StyleSheet, type AlertButton } from 'react-native';
 
 import { GarminScreen } from '@/features/garmin/components/garmin-screen';
 import { garminSyncStatus, resetGarminSync } from '@/features/garmin/sync';
@@ -343,4 +343,23 @@ describe('one watch at a time (WATCH-07, 08, 09, 10, 13)', () => {
 
     expect(mockHeader).toHaveBeenLastCalledWith(expect.objectContaining({ title: 'Relógio Garmin', parent: '/' }));
   });
+});
+
+it('UXS-30: offers "Trocar de relógio" while the Garmin is the only connected watch', async () => {
+  state.mockResolvedValue(CONNECTED);
+  mockPolar = { is_authorized: false };
+  await open();
+  await screen.findByText('Conectado');
+
+  const link = screen.getByRole('link', { name: 'Trocar de relógio' });
+  expect(StyleSheet.flatten(link.props.style).minHeight).toBeGreaterThanOrEqual(44);
+});
+
+it('UXS-30: with the Polar connected too there is no change to offer', async () => {
+  state.mockResolvedValue(CONNECTED);
+  mockPolar = { is_authorized: true };
+  await open();
+  await screen.findByText('Conectado');
+
+  expect(screen.queryByRole('link', { name: 'Trocar de relógio' })).toBeNull();
 });

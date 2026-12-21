@@ -699,3 +699,15 @@ describe('one watch at a time (WATCH-07, 08, 09)', () => {
     expect(dropOther).not.toHaveBeenCalled();
   });
 });
+
+it('UXS-30: offers "Trocar de relógio" only while the Polar is the only connected watch', async () => {
+  await open();
+  await ready();
+  expect(screen.getByRole('link', { name: 'Trocar de relógio' })).toBeTruthy();
+  await screen.unmount();
+
+  mockGarmin = { has_credentials: true, is_token_valid: true };
+  await open();
+  await ready();
+  expect(screen.queryByRole('link', { name: 'Trocar de relógio' })).toBeNull();
+});

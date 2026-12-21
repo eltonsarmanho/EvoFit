@@ -12,8 +12,8 @@ function summary(scheduled: string[], done: string[] | null) {
   return weekSummary({ days: DAYS, today: TODAY, scheduled, done: done ? new Set(done) : null });
 }
 
-function show(week: ReturnType<typeof summary> | null, status: ReadStatus = 'ready', onRetry = jest.fn()) {
-  return render(<WeekCard status={status} week={week} onRetry={onRetry} />);
+function show(week: ReturnType<typeof summary> | null, status: ReadStatus = 'ready', onRetry = jest.fn(), onPressDay = jest.fn()) {
+  return render(<WeekCard status={status} week={week} onRetry={onRetry} onPressDay={onPressDay} />);
 }
 
 describe('HOME-08: markers and summary', () => {
@@ -164,4 +164,15 @@ it('DIARY-40: an unfinished past day says "treino incompleto" with its own mark'
   expect(screen.getAllByTestId('week-partial', { includeHiddenElements: true })).toHaveLength(1);
   expect(screen.queryByTestId('week-cross', { includeHiddenElements: true })).toBeNull();
   expect(screen.queryByTestId('week-check', { includeHiddenElements: true })).toBeNull();
+});
+
+it('UXS-28: each day is a button of at least 44 pt that asks to open it, and the card says so', async () => {
+  const onPressDay = jest.fn();
+  await show(summary(['2026-12-11'], []), 'ready', jest.fn(), onPressDay);
+
+  expect(screen.getByText('Toque num dia para ver ou agendar.')).toBeTruthy();
+  const day = screen.getByRole('button', { name: 'sexta-feira, 11 de dezembro: treino agendado' });
+  expect(StyleSheet.flatten(day.props.style).minHeight).toBeGreaterThanOrEqual(44);
+  await fireEvent.press(day);
+  expect(onPressDay).toHaveBeenCalledWith('2026-12-11');
 });

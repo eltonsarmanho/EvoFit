@@ -12,6 +12,7 @@ import { clearPolarNotice, usePolar, usePolarState, type PolarLink } from '@/fea
 import { POLAR_COPY } from '@/features/profile/polar-copy';
 import { useIsOnline } from '@/features/training/connectivity';
 import { WatchNotice } from '@/features/watches/components/watch-notice';
+import { SwitchWatch } from '@/features/watches/components/switch-watch';
 import { WATCH_COPY } from '@/features/watches/copy';
 import { useTheme } from '@/theme/use-theme';
 
@@ -99,6 +100,7 @@ export function PolarScreen() {
               loading={phase === 'syncing'}
               disabled={!online || link === 'disconnecting'}
             />
+            {garminConnected ? null : <SwitchWatch />}
             <StatusMessage message={disconnectError} tone="danger" />
             <Button
               label="Desconectar relógio"

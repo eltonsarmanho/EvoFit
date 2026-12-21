@@ -4,6 +4,9 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { AppLogo } from '@/components/brand/app-logo';
 import { ScreenTitle } from '@/components/ui/screen-title';
+import { UndoToast } from '@/components/ui/undo-toast';
+import { DaySheet } from '@/features/diary/components/day-sheet';
+import { useScheduleUndo } from '@/features/diary/use-schedule-undo';
 import { StaleLabel } from '@/features/diary/components/stale-label';
 import { greeting } from '@/features/auth/greeting';
 import { useSession } from '@/features/auth/session';
@@ -30,6 +33,8 @@ export function HomeScreen() {
   const profile = useProfile();
   const trainer = profile.data?.data.trainer_name?.trim();
   const [refreshing, setRefreshing] = useState(false);
+  const [sheet, setSheet] = useState<string | null>(null);
+  const undo = useScheduleUndo();
 
   const onRefresh = async () => {
     setRefreshing(true);
@@ -62,10 +67,33 @@ export function HomeScreen() {
         <OfflineBanner />
         {home.stale !== null ? <StaleLabel fetchedAt={home.stale} onRetry={home.retry} /> : null}
         <TodayCard status={home.status.today} card={home.todayCard} training={home.todayTraining} today={home.today} next={home.next} onRetry={home.retry} />
-        <WeekCard status={home.status.week} week={home.week} onRetry={home.retry} />
-        <RecentList recent={home.recent} />
-        <WatchesCard />
+        <WeekCard
+          status={home.status.week}
+          week={home.week}
+          onRetry={home.retry}
+          onPressDay={(date) => {
+            undo.dismiss();
+            setSheet(date);
+          }}
+        />
+        <View>
+          <RecentList recent={home.recent} hidden={home.todayCard.kind === 'concluded'} />
+          <WatchesCard />
+        </View>
       </ScrollView>
+      <View style={{ paddingHorizontal: spacing.lg }}>
+        <UndoToast message={undo.notice?.message ?? null} onUndo={undo.notice?.onUndo} />
+      </View>
+      {sheet ? (
+        <DaySheet
+          date={sheet}
+          onClose={() => setSheet(null)}
+          onScheduled={(date, name) => {
+            setSheet(null);
+            undo.scheduled(date, name);
+          }}
+        />
+      ) : null}
     </SafeAreaView>
   );
 }

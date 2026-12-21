@@ -197,7 +197,7 @@ T11 → T12 → T13 → T14 → T15 → T16
 **Done when**: os critérios UXS-28, UXS-29, UXS-30 têm teste que afirma o resultado da spec e o gate passa
 **Tests**: integration (`tests/routes/home.test.tsx`)
 **Gate**: build
-**Status**: Pending
+**Status**: Done
 
 ### T16: Documentar e subir a versão para 1.0.7
 
