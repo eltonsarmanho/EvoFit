@@ -297,9 +297,8 @@ describe('SCHD-12, SCHD-13, UNSCH-08: schedule and remove from the diary, and th
     server.serveDay = true;
     await seedLocalData(OTHER);
     await openRoute(`/diario/${OTHER}`);
-    await fireEvent.press(await screen.findByRole('radio', { name: 'Treino A, nível 2' }));
+    await fireEvent.press(await screen.findByRole('button', { name: /^Treino A, / }));
 
-    await fireEvent.press(screen.getByRole('button', { name: 'Agendar' }));
 
     expect(await screen.findByRole('button', { name: 'Iniciar treino' })).toBeTruthy();
     expect(screen.getByText('Treino agendado.')).toBeTruthy();

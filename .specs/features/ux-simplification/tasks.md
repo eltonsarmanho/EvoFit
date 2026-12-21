@@ -157,7 +157,7 @@ T11 → T12 → T13 → T14 → T15 → T16
 **Done when**: os critérios UXS-17, UXS-18, UXS-38 têm teste que afirma o resultado da spec e o gate passa
 **Tests**: unit (`tests/diary/schedule-day.test.tsx`)
 **Gate**: build
-**Status**: Pending
+**Status**: Done
 
 ### T12: Folha do dia e calendário
 

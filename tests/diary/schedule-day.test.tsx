@@ -1,7 +1,7 @@
 import fs from 'fs';
 import path from 'path';
 
-import { render, screen } from '@testing-library/react-native';
+import { fireEvent, render, screen } from '@testing-library/react-native';
 import { StyleSheet } from 'react-native';
 
 import { ScheduleDay } from '@/features/diary/components/schedule-day';
@@ -23,19 +23,35 @@ const open: DayScheduling = {
   stale: false,
   busy: false,
   message: null,
-  onSelect: jest.fn(),
   onSchedule: jest.fn(),
   onRetry: jest.fn(),
 };
 
-describe('SCHD-20: the choice', () => {
-  it('each option is a radio of at least the minimum touch size and a mark besides the color says which is chosen', async () => {
-    await render(<ScheduleDay scheduling={{ ...open, selected: { cycleId: 3, templateId: 5 } }} />);
+jest.mock('@/features/diary/use-training-line', () => ({ useTrainingLine: () => () => '2 exercícios · ainda não feito' }));
 
-    const option = screen.getByRole('radio', { name: 'Treino A, nível 1' });
-    expect(StyleSheet.flatten(option.props.style).minHeight).toBeGreaterThanOrEqual(44);
-    expect(option.props.accessibilityState).toMatchObject({ checked: true });
-    expect(StyleSheet.flatten(option.props.style).borderWidth).toBe(2);
+const row = () => screen.getByRole('button', { name: 'Treino A, 2 exercícios · ainda não feito' });
+
+describe('UXS-17, SCHD-20: one tap schedules', () => {
+  it('each training is a button of at least the minimum touch size that asks for itself', async () => {
+    await render(<ScheduleDay scheduling={open} />);
+
+    expect(screen.getByText('Toque no treino para agendar.')).toBeTruthy();
+    expect(StyleSheet.flatten(row().props.style).minHeight).toBeGreaterThanOrEqual(44);
+    await fireEvent.press(row());
+    expect(open.onSchedule).toHaveBeenCalledWith({ cycleId: 3, templateId: 5 });
+  });
+
+  it('offline nothing can be tapped and it says why', async () => {
+    await render(<ScheduleDay scheduling={{ ...open, online: false }} />);
+
+    expect(screen.getByText('Agendar precisa de internet.')).toBeTruthy();
+    expect(row().props.accessibilityState).toMatchObject({ disabled: true });
+  });
+
+  it('the one being scheduled says it is busy', async () => {
+    await render(<ScheduleDay scheduling={{ ...open, busy: true, selected: { cycleId: 3, templateId: 5 } }} />);
+
+    expect(row().props.accessibilityState).toMatchObject({ busy: true, disabled: true });
   });
 
   it('colors come only from the theme (no hexadecimal in the file)', () => {

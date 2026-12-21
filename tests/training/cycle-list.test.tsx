@@ -8,6 +8,9 @@ import * as queries from '@/features/training/queries';
 import type { CycleTrainings } from '@/services/endpoints/diary';
 
 jest.mock('@/features/training/queries', () => ({ useCycleTrainings: jest.fn() }));
+jest.mock('@/features/diary/use-training-line', () => ({
+  useTrainingLine: () => (training: { exercise_count: number }) => `${training.exercise_count} exercícios`,
+}));
 
 const useCycles = jest.mocked(queries.useCycleTrainings);
 
@@ -53,7 +56,7 @@ beforeEach(() => {
 afterEach(() => jest.useRealTimers());
 
 describe('TRAIN-52: cycles and their trainings', () => {
-  it('shows each cycle with its trainings: name, level and frequency', async () => {
+  it('UXS-18: shows each cycle with its trainings: name, line and frequency', async () => {
     useCycles.mockReturnValue(ok(cycles));
     await renderList();
 
@@ -61,9 +64,9 @@ describe('TRAIN-52: cycles and their trainings', () => {
     expect(screen.getByText('Ciclo Resistência')).toBeTruthy();
     expect(screen.getAllByText('Treino A')).toHaveLength(2);
     expect(screen.getByText('Treino B')).toBeTruthy();
-    expect(screen.getByText('Nível 2')).toBeTruthy();
-    expect(screen.getByText('Nível 1')).toBeTruthy();
-    expect(screen.getByText('Nível 3')).toBeTruthy();
+    expect(screen.getByText('8 exercícios')).toBeTruthy();
+    expect(screen.getByText('6 exercícios')).toBeTruthy();
+    expect(screen.getByRole('button', { name: 'Treino A, 8 exercícios, 3x por semana' })).toBeTruthy();
     expect(screen.getByText('3x por semana')).toBeTruthy();
     expect(screen.queryByText('null')).toBeNull();
   });
