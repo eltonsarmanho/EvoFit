@@ -1,5 +1,5 @@
 import type { DayRow } from '@/features/diary/use-day-detail';
-import { dayShare, type DayShareInput } from '@/features/share/domain/day-share';
+import { dayShare, isDayConcluded, type DayShareInput } from '@/features/share/domain/day-share';
 
 function row(id: number, category: string | null, text: string | null, sets: number | null = 3, last: string | null = null): DayRow {
   const exercise = { id, category, last_session_weight: last } as DayRow['exercise'];
@@ -106,5 +106,55 @@ describe('SHARE-20: free workout', () => {
 
   it('has nothing to share without a record', () => {
     expect(dayShare({ ...input, rows: [], free: { record: null } }).status).toBe('none');
+  });
+});
+
+describe('partial-finish: skipped exercises (SHOW-05, SHOW-08)', () => {
+  const left = (id: number, category: string): DayRow => ({
+    ...row(id, category, null),
+    load: { kind: 'skipped', reason: 'pain', pending: false },
+  });
+
+  it('counts only what was done: exercises, muscles, sets and loads that went up', () => {
+    const rows = [row(1, 'Peito', '40kg', 3, '35kg'), left(2, 'Costas'), left(3, 'Costas')];
+
+    const shared = data({ rows, completed: true, doneDates: null });
+
+    expect(shared).toMatchObject({ exerciseCount: 1, setCount: 3, muscleGroups: ['Peito'], loadIncreases: 1 });
+    expect(JSON.stringify(shared)).not.toMatch(/pain|Dor|skip|Costas/);
+  });
+
+  it('a day with skipped ones and the rest done can be shared before the server says so', () => {
+    expect(data({ rows: [row(1, 'Peito', '40kg'), left(2, 'Costas')], doneDates: null }).exerciseCount).toBe(1);
+  });
+
+  it('a day with every exercise skipped cannot, even when concluded', () => {
+    const share = dayShare({ ...input, rows: [left(1, 'Peito'), left(2, 'Costas')], completed: true });
+
+    expect(share).toEqual({ status: 'none' });
+  });
+
+  it('with one exercise still without a record it is partial', () => {
+    const share = dayShare({ ...input, rows: [left(1, 'Peito'), row(2, 'Costas', null)], doneDates: null });
+
+    expect(share).toEqual({ status: 'partial' });
+  });
+});
+
+describe('isDayConcluded: what the button of the day says', () => {
+  const skipped: DayRow = { ...row(1, 'Peito', null), load: { kind: 'skipped', reason: '', pending: false } };
+  const day = { date: '2026-12-16', rows: [row(1, 'Peito', '40kg'), row(2, 'Costas', null)], completed: false, doneDates: null };
+
+  it.each([
+    ['one exercise without a record', {}, false],
+    ['the server concluded it', { completed: true }, true],
+    ['every exercise counted on the device', { doneDates: new Set(['2026-12-16']) }, true],
+    ['every exercise recorded', { rows: [row(1, 'Peito', '40kg')] }, true],
+    ['every exercise skipped, which shares nothing', { rows: [skipped] }, true],
+    ['a free workout with a record', { rows: [], free: { record: { activities: [] } as never } }, true],
+    ['a free workout without one', { rows: [], free: { record: null } }, false],
+    ['no exercise read', { rows: [], completed: true }, false],
+  ])('%s', (_name, changes, expected) => {
+    expect(isDayConcluded({ ...day, ...changes })).toBe(expected);
   });
 });

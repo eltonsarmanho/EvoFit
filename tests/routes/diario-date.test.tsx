@@ -180,6 +180,20 @@ describe('DIARY-15..23: the day', () => {
     expect(JSON.parse(screen.getByTestId('training-params').props.children)).toEqual({ date: '2025-01-05' });
   });
 
+  it.each([
+    ['done', { actual_weight: '40kg', sets_completed: 3 }],
+    ['skipped', { actual_weight: '', sets_completed: 0, status: 'skipped' }],
+  ])('a day with every exercise recorded, the last one %s, says "Abrir treino"', async (_name, last) => {
+    getExec.mockResolvedValue([
+      { exercise_id: workout.exercises[0].id, actual_weight: '40kg', sets_completed: 3 },
+      { exercise_id: workout.exercises[1].id, ...last },
+    ]);
+    await open('2026-12-02');
+
+    expect(await screen.findByRole('button', { name: 'Abrir treino' })).toBeTruthy();
+    expect(screen.queryByRole('button', { name: 'Iniciar treino' })).toBeNull();
+  });
+
   it('a 404 shows "Nenhum treino agendado para este dia." without the button', async () => {
     getDay.mockRejectedValue(new AppApiError('http', { status: 404 }));
     await open('2026-12-02');

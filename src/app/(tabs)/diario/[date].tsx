@@ -9,7 +9,7 @@ import { useDayRemoval } from '@/features/diary/use-day-removal';
 import { useDayScheduling } from '@/features/diary/use-day-scheduling';
 import { useDayDetail } from '@/features/diary/use-day-detail';
 import { useDoneDates } from '@/features/diary/use-done-dates';
-import { dayConclusion } from '@/features/share/domain/day-share';
+import { dayConclusion, isDayConcluded } from '@/features/share/domain/day-share';
 import { OfflineBanner } from '@/features/training/components/offline-banner';
 import { useTheme } from '@/theme/use-theme';
 
@@ -22,13 +22,14 @@ export default function DayRoute() {
   const doneDates = useDoneDates();
   const { colors, spacing, typography } = useTheme();
 
-  const conclusion =
+  const day =
     detail.status === 'ready'
-      ? dayConclusion({ date, rows: detail.rows, free: detail.free, completed: detail.heartRate?.completed === true, doneDates })
+      ? { date, rows: detail.rows, free: detail.free, completed: detail.heartRate?.completed === true, doneDates }
       : null;
-  // Without the loads the app cannot say that an exercise is missing.
+  const conclusion = day ? dayConclusion(day) : null;
+  // Without the loads the app cannot say that an exercise is missing, nor which ones were skipped.
   const share =
-    conclusion !== null && (conclusion === 'done' || (detail.status === 'ready' && !detail.loadsFailed))
+    conclusion !== null && detail.status === 'ready' && !detail.loadsFailed
       ? { state: conclusion, onShare: () => router.push(`/compartilhar/${date}`) }
       : undefined;
 
@@ -66,6 +67,7 @@ export default function DayRoute() {
         removal={removal}
         scheduling={scheduling}
         share={share}
+        concluded={day !== null && isDayConcluded(day)}
         onOpenTraining={(value) => router.push(`/training/${value}`)}
       />
     );

@@ -164,3 +164,11 @@ it('DONE-04: a recorded conclusion blocks the removal even with no record left',
 
   expect(removalState('2026-12-07', [], { status: 'ok', data: kept, source: 'network' }, new Set(), 'network', 'network')).toBe('concluded');
 });
+
+describe('partial-finish: a skipped exercise is a record', () => {
+  it('blocks the removal of the schedule', () => {
+    const dayRows = rows({ kind: 'skipped', reason: '', pending: false }, { kind: 'none' });
+
+    expect(removalState('2026-12-07', dayRows, { status: 'loading' }, new Set(), 'network', 'network')).toBe('concluded');
+  });
+});

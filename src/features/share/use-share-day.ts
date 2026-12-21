@@ -108,6 +108,8 @@ export function useShareDay(date: string): ShareDay {
   // A month that cannot be read takes no concluded date away, so this screen agrees with the Diário.
   const doneDates = withCalendar(cycleDone, reads.flatMap((read) => read.data?.data.days ?? []));
   const watch = dayWatch(activities.data?.data.physiological_activities ?? [], date, detail.heartRate);
+  // Without the loads the app cannot tell whether the day is concluded, nor what was skipped.
+  if (detail.loadsFailed) return { status: 'error', retry };
   const share = dayShare({
     date,
     studentName,
@@ -120,10 +122,7 @@ export function useShareDay(date: string): ShareDay {
     watch,
   });
 
-  if (share.status !== 'ready') {
-    // Without the loads the app cannot tell whether the day is concluded.
-    return detail.loadsFailed ? { status: 'error', retry } : { status: share.status };
-  }
+  if (share.status !== 'ready') return { status: share.status };
 
   const connected = watchesView(garmin.data, polar.data).kind === 'connected';
 

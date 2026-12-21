@@ -12,7 +12,7 @@ type ExerciseLoadRowProps = { name: string; category: string | null; load: DayLo
 export function ExerciseLoadRow({ name, category, load }: ExerciseLoadRowProps) {
   const { colors, spacing, typography } = useTheme();
   const muscle = category?.trim();
-  const bodyweight = load.kind !== 'none' && load.kind !== 'unknown' && load.text === 'Peso corporal';
+  const bodyweight = (load.kind === 'registered' || load.kind === 'pending') && load.text === 'Peso corporal';
   const sets = load.kind === 'registered' || load.kind === 'pending' ? load.sets : null;
 
   return (
@@ -33,6 +33,9 @@ export function ExerciseLoadRow({ name, category, load }: ExerciseLoadRowProps) 
           <Text style={[typography.body, { color: colors.text }]}>{load.text}</Text>
           <StatusBadge status="pending" />
         </>
+      ) : null}
+      {load.kind === 'skipped' ? (
+        <StatusBadge status={load.pending ? 'pending' : 'not_done'} concluded skipped={load.reason} />
       ) : null}
       {sets !== null ? (
         <Text style={[typography.caption, { color: colors.textMuted }]}>{`${sets} séries`}</Text>

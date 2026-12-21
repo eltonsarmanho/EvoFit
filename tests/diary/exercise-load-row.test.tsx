@@ -87,3 +87,17 @@ describe('DIARY-17: the muscle worked', () => {
     expect(screen.queryByText(/Músculo|Tipo/)).toBeNull();
   });
 });
+
+describe('partial-finish: a skipped exercise (SHOW-03)', () => {
+  it.each([
+    ['pain', false, 'Não feito · Dor'],
+    ['', false, 'Não feito'],
+    ['equipment_busy', true, 'Não feito · Aparelho ocupado'],
+  ])('reason "%s", pending %s: says it in words, with no load and no sets', async (reason, pending, label) => {
+    await render(<ExerciseLoadRow name="Remada" category="Costas" load={{ kind: 'skipped', reason, pending }} />);
+
+    expect(screen.getByText(label)).toBeTruthy();
+    expect(screen.queryByText(/Carga|séries|Peso corporal/)).toBeNull();
+    expect(screen.queryByText('Pendente de envio') !== null).toBe(pending);
+  });
+});

@@ -27,7 +27,9 @@ export type Conclusion = 'done' | 'partial' | 'none';
 
 export type DayShare = { status: 'ready'; data: ShareData } | { status: 'partial' | 'none' };
 
-const isConcluded = (row: DayRow) => row.load.kind === 'registered' || row.load.kind === 'pending';
+const isDone = (row: DayRow) => row.load.kind === 'registered' || row.load.kind === 'pending';
+/** Done or left out: either way the exercise has its record (SHOW-01). */
+const isRecorded = (row: DayRow) => isDone(row) || row.load.kind === 'skipped';
 const setsOf = (row: DayRow) => (row.load.kind === 'registered' || row.load.kind === 'pending' ? row.load.sets : null);
 
 /** The top load passed the one of the previous session. Bodyweight on either side compares with nothing. */
@@ -44,21 +46,28 @@ function weekPosition(date: string, done: ReadonlySet<string> | null): number | 
   return weekDays(date).filter((day) => day <= date && done.has(day)).length;
 }
 
+type ConclusionInput = Pick<DayShareInput, 'date' | 'rows' | 'free' | 'completed' | 'doneDates'>;
+
+/**
+ * The day is concluded: a free workout has its record, the others every exercise recorded (done or skipped), by the
+ * server, by the count of this device or by what the day shows.
+ */
+export function isDayConcluded({ date, rows, free, completed, doneDates }: ConclusionInput): boolean {
+  if (free) return free.record !== null;
+  return rows.length > 0 && (completed || doneDates?.has(date) === true || rows.every(isRecorded));
+}
+
 /**
  * The one rule of the button in the Diário and of the screen behind it (SHARE-01, SHARE-02, SHARE-09): every
- * exercise concluded, by the server, by the count of this device or by what the day shows. Sets do not count.
+ * exercise concluded, by the server, by the count of this device or by what the day shows. Sets do not count. A
+ * workout ended with every exercise skipped has nothing to share (SHOW-08).
  */
-export function dayConclusion({
-  date,
-  rows,
-  free,
-  completed,
-  doneDates,
-}: Pick<DayShareInput, 'date' | 'rows' | 'free' | 'completed' | 'doneDates'>): Conclusion {
+export function dayConclusion(input: ConclusionInput): Conclusion {
+  const { rows, free } = input;
   if (free) return free.record ? 'done' : 'none';
-  if (rows.length === 0) return 'none';
-  if (completed || doneDates?.has(date) || rows.every(isConcluded)) return 'done';
-  return rows.some(isConcluded) ? 'partial' : 'none';
+  if (rows.length === 0 || rows.every((row) => row.load.kind === 'skipped')) return 'none';
+  if (isDayConcluded(input)) return 'done';
+  return rows.some(isRecorded) ? 'partial' : 'none';
 }
 
 /** Turns the day of the Diário into what the art shows. */
@@ -66,7 +75,9 @@ export function dayShare(input: DayShareInput): DayShare {
   const conclusion = dayConclusion(input);
   if (conclusion !== 'done') return { status: conclusion };
 
-  const { date, studentName, trainingName, rows, free, doneDates, weekKnown, watch } = input;
+  const { date, studentName, trainingName, free, doneDates, weekKnown, watch } = input;
+  // The art tells only what was done, and never cites a skipped exercise or its reason (SHOW-05).
+  const rows = input.rows.filter((row) => row.load.kind !== 'skipped');
   const base = { studentName, date, trainingName, watch, weekPosition: weekKnown ? weekPosition(date, doneDates) : null };
 
   if (free?.record) {

@@ -25,6 +25,8 @@ type DayDetailProps = {
   scheduling?: DayScheduling;
   /** Sharing the concluded workout (SHARE-01); absent means the day offers none. */
   share?: { state: Conclusion; onShare: () => void };
+  /** A concluded workout is opened, not started. */
+  concluded?: boolean;
 };
 
 export type DayRemoval = {
@@ -48,8 +50,8 @@ const REMOVAL_NOTICES: Partial<Record<DayRemoval['state'], string>> = {
 
 const FREE_CONCLUDED = 'Este treino já foi registrado. Não pode ser desagendado.';
 
-/** The day of the diary: workout with registered loads, heart-rate block and "Iniciar treino" (DIARY-15..25). */
-export function DayDetail({ date, detail, onOpenTraining, removal, scheduling, share }: DayDetailProps) {
+/** The day of the diary: workout with registered loads, heart-rate block and "Iniciar treino" or "Abrir treino" (DIARY-15..25). */
+export function DayDetail({ date, detail, onOpenTraining, removal, scheduling, share, concluded = false }: DayDetailProps) {
   const { colors, spacing, typography } = useTheme();
   const header = (
     <Text accessibilityRole="header" style={[typography.heading, { color: colors.text }]}>
@@ -119,7 +121,7 @@ export function DayDetail({ date, detail, onOpenTraining, removal, scheduling, s
         day={detail.heartRate}
         trained={Boolean(detail.free?.record) || detail.rows.some((row) => row.load.kind === 'registered' || row.load.kind === 'pending')}
       />
-      <Button label="Iniciar treino" onPress={() => onOpenTraining(date)} />
+      <Button label={concluded ? 'Abrir treino' : 'Iniciar treino'} onPress={() => onOpenTraining(date)} />
       {share?.state === 'done' ? <Button label="Compartilhar treino" variant="secondary" onPress={share.onShare} /> : null}
       {share?.state === 'partial' ? (
         <Text style={[typography.body, { color: colors.textMuted }]}>Conclua todos os exercícios para compartilhar.</Text>

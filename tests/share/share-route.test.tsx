@@ -197,6 +197,15 @@ it('does not call the day unfinished when the loads cannot be read', async () =>
   expect(await screen.findByText('Não foi possível carregar o treino. Tente de novo.')).toBeTruthy();
 });
 
+it('SHOW-05: a concluded day whose loads cannot be read makes no art, which could count a skipped exercise', async () => {
+  getExec.mockRejectedValue(new AppApiError('http', { status: 500 }));
+  getMonth.mockResolvedValue(month);
+  await open();
+
+  expect(await screen.findByText('Não foi possível carregar o treino. Tente de novo.')).toBeTruthy();
+  expect(screen.queryByRole('button', { name: 'Compartilhar' })).toBeNull();
+});
+
 it('reads the watch again on "Tentar de novo"', async () => {
   getDay.mockRejectedValue(new AppApiError('http', { status: 422 }));
   activities.mockRejectedValue(new AppApiError('http', { status: 422 }));
@@ -452,6 +461,15 @@ describe('the entry in the day of the Diário', () => {
     await openDay();
 
     await screen.findByRole('button', { name: 'Iniciar treino' });
+    expect(screen.queryByText(/compartilhar/i)).toBeNull();
+  });
+
+  it('SHOW-08: does not offer it on a concluded day whose loads cannot be read, which may be all skipped', async () => {
+    getExec.mockRejectedValue(new AppApiError('http', { status: 422 }));
+    getMonth.mockResolvedValue(month);
+    await openDay();
+
+    await screen.findByRole('button', { name: 'Abrir treino' });
     expect(screen.queryByText(/compartilhar/i)).toBeNull();
   });
 

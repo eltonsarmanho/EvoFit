@@ -16,11 +16,13 @@ import type { DraftRow } from '@/services/local-store/local-db';
 /**
  * What the day shows for one exercise. `registered` comes from `exercise-executions`, `pending` from a
  * concluded draft the server has not confirmed; the suggested `weight` is never a load (DIARY-18).
+ * `skipped` was left out when the workout was ended: it has a reason (maybe empty) and never a load (SHOW-03).
  * `unknown` means the executions could not be read, so "no load" must not be claimed (DIARY-24).
  */
 export type DayLoad =
   | { kind: 'registered'; text: string; sets: number | null }
   | { kind: 'pending'; text: string; sets: number | null }
+  | { kind: 'skipped'; reason: string; pending: boolean }
   | { kind: 'none' }
   | { kind: 'unknown' };
 
@@ -59,6 +61,7 @@ function parseList(text: string): unknown[] | null {
 /** The load of a concluded draft the server has not confirmed yet, in the format of the send (DIARY-19). */
 function pendingLoad(scheduleId: number, exercise: DayExercise, draft: DraftRow | undefined): DayLoad | null {
   if (!draft || draft.concluded_version <= 0 || draft.saved_version >= draft.concluded_version) return null;
+  if (typeof draft.skip_reason === 'string') return { kind: 'skipped', reason: draft.skip_reason, pending: true };
   const loads = parseList(draft.loads);
   const checked = parseList(draft.checked);
   if (!loads || !checked || !loads.every((v) => typeof v === 'string') || !checked.every((v) => typeof v === 'boolean')) {
@@ -152,6 +155,9 @@ export function useDayDetail(date: string): DayDetail {
     .sort((a, b) => a.order - b.order)
     .map((exercise) => {
       const execution = byExercise.get(exercise.id);
+      if (execution?.status === 'skipped') {
+        return { exercise, load: { kind: 'skipped', reason: execution.skip_reason ?? '', pending: false } };
+      }
       if (execution) {
         return {
           exercise,

@@ -50,7 +50,12 @@ async function loadSession(date: string): Promise<Session> {
     source: day.source === 'cache' || executions.source === 'cache' ? 'cache' : 'network',
     fetchedAt: Math.min(day.fetchedAt, executions.fetchedAt),
     exercises: day.data.exercises.map((exercise) => ({ id: exercise.id, name: exercise.exercise_name, order: exercise.order })),
-    loads: new Map(executions.data.map((execution) => [execution.exercise_id, execution.actual_weight ?? ''])),
+    // A skipped exercise has no load: that date is not one of its sessions (SHOW-04).
+    loads: new Map(
+      executions.data
+        .filter((execution) => execution.status !== 'skipped')
+        .map((execution) => [execution.exercise_id, execution.actual_weight ?? '']),
+    ),
   };
 }
 

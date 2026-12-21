@@ -318,3 +318,18 @@ describe('DIARY-36: stored copies', () => {
     ]);
   });
 });
+
+describe('partial-finish: a skipped date is not a session (SHOW-04)', () => {
+  it('leaves it out of the first and the last record', async () => {
+    getExec.mockImplementation(async (scheduleId) =>
+      scheduleId === scheduleOf('2026-12-09')
+        ? [{ exercise_id: 1, actual_weight: '', sets_completed: 0, status: 'skipped' }]
+        : [{ exercise_id: 1, actual_weight: '40kg', sets_completed: 3, status: 'done' }],
+    );
+
+    const { result } = await renderHook(() => useProgression(['2026-12-02', '2026-12-09']), { wrapper });
+
+    await waitFor(() => expect(result.current.done).toBe(2));
+    expect(result.current.exercises).toEqual([{ id: 1, name: 'Supino', entries: [{ date: '2026-12-02', weight: '40kg' }] }]);
+  });
+});

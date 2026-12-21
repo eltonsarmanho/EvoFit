@@ -88,6 +88,17 @@ describe('DIARY-23: "Iniciar treino"', () => {
   });
 });
 
+describe('the button of a concluded workout', () => {
+  it('says "Abrir treino" instead of "Iniciar treino", and still opens the date', async () => {
+    const onOpen = jest.fn();
+    await render(<DayDetail date="2026-12-02" detail={ready()} concluded onOpenTraining={onOpen} />);
+
+    expect(screen.queryByRole('button', { name: 'Iniciar treino' })).toBeNull();
+    await fireEvent.press(screen.getByRole('button', { name: 'Abrir treino' }));
+    expect(onOpen).toHaveBeenCalledWith('2026-12-02');
+  });
+});
+
 describe('DIARY-20, DIARY-21: no workout', () => {
   it('shows the message, no button, and keeps the heart-rate block', async () => {
     await show({

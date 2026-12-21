@@ -306,3 +306,28 @@ describe('heart-rate block is optional', () => {
     expect(ready((await settled()).current).heartRate).toBeNull();
   });
 });
+
+describe('partial-finish: skipped exercises (SHOW-03)', () => {
+  it('a skipped record of the server has its reason and no load', async () => {
+    getDay.mockResolvedValue(workout([exercise(1, 1), exercise(2, 2)]));
+    getExec.mockResolvedValue([
+      { exercise_id: 1, actual_weight: '', sets_completed: 0, status: 'skipped', skip_reason: 'pain' },
+      { exercise_id: 2, actual_weight: '', sets_completed: 0, status: 'skipped', skip_reason: null },
+    ]);
+
+    const detail = ready((await settled()).current);
+
+    expect(detail.rows.map((row) => row.load)).toEqual([
+      { kind: 'skipped', reason: 'pain', pending: false },
+      { kind: 'skipped', reason: '', pending: false },
+    ]);
+  });
+
+  it('one still waiting to be sent is skipped and pending', async () => {
+    getDay.mockResolvedValue(workout([exercise(1, 1)]));
+    getExec.mockResolvedValue([]);
+    await upsertDraft(mockDb, '7', draftRow(1, { skip_reason: 'no_time' }));
+
+    expect(ready((await settled()).current).rows[0].load).toEqual({ kind: 'skipped', reason: 'no_time', pending: true });
+  });
+});
