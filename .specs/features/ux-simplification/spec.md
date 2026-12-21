@@ -74,6 +74,7 @@ O app faz o que promete, mas algumas tarefas pedem passos que não ajudam o alun
 6. The system SHALL rotular cada campo de uma pirâmide "Repetição N", pedir "Carga em kg" em todo campo vazio (também no exercício comum), e WHEN uma repetição da pirâmide fica vazia THEN the system SHALL tratá-la como peso corporal (enviada como 0 entre cargas) sem copiar a carga de cima. <!-- UXS-41 -->
 7. The system SHALL mostrar, em cada campo de uma pirâmide, "−" e "+" de 44 pt que mudam só aquela repetição em 2,5 kg (de 0 a 999, a partir do "Anterior" da repetição ou de 0 quando vazio), com o campo pequeno o bastante para 3 dígitos e o texto de fundo "kg". <!-- UXS-42 -->
 8. The system SHALL centralizar o nome "Repetição N" e o "Anterior" sobre a caixa de cada campo da pirâmide. <!-- UXS-43 -->
+9. The system SHALL NOT mostrar o texto "Carga (kg)" acima do campo de um exercício que não é pirâmide, que já traz "Carga em kg" no texto de fundo e o nome "Carga (kg)" para o leitor de tela. <!-- UXS-44 -->
 
 **Independent Test**: encerrar um treino com pendências e outro completo.
 
@@ -177,6 +178,7 @@ O app faz o que promete, mas algumas tarefas pedem passos que não ajudam o alun
 | UXS-41 | Treino | Execute | Verified |
 | UXS-42 | Treino | Execute | Verified |
 | UXS-43 | Treino | Execute | Verified |
+| UXS-44 | Treino | Execute | Verified |
 
 ## Success Criteria
 

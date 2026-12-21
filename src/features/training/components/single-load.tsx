@@ -24,7 +24,6 @@ export function SingleLoad({ loads, checked, previous, previousDate, onLoadAllCh
     <View style={{ gap: spacing.md }}>
       <View style={{ gap: spacing.xs }}>
         <View style={styles.center}>
-          <Text style={[typography.body, { color: colors.text }]}>Carga (kg)</Text>
           <Text accessibilityLabel={`Anterior: ${before ?? 'sem registro'}`} style={[typography.caption, { color: colors.textMuted }]}>
             {`Anterior: ${before ?? '—'}`}
           </Text>

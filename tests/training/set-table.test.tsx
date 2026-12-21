@@ -25,10 +25,10 @@ afterEach(() => {
 });
 
 describe('SINGLE-01: one load, then the numbers', () => {
-  it('shows the label, "Anterior", one field between − and + and one button per set', async () => {
+  it('shows "Anterior", one field between − and + and one button per set', async () => {
     await render(<SetTable {...props} />);
 
-    expect(screen.getByText('Carga (kg)')).toBeTruthy();
+    expect(screen.queryByText('Carga (kg)')).toBeNull(); // UXS-44: the field already says it
     expect(screen.getByText('Anterior: 30 kg')).toBeTruthy();
     expect(screen.getAllByLabelText('Carga (kg)')).toHaveLength(1);
     expect(less()).toBeTruthy();
@@ -62,12 +62,12 @@ describe('SINGLE-01: one load, then the numbers', () => {
     expect(screen.getByText('Anterior: 10-20-30 kg')).toBeTruthy();
   });
 
-  it('centers the label and "Anterior" above the field', async () => {
+  it('centers "Anterior" alone above the field, with no "Carga (kg)" label', async () => {
     await render(<SetTable {...props} />);
 
-    const block = screen.getByText('Carga (kg)').parent as unknown as { props: { style?: unknown }; children: { props: { children?: unknown } }[] };
+    const block = screen.getByText('Anterior: 30 kg').parent as unknown as { props: { style?: unknown }; children: { props: { children?: unknown } }[] };
     expect(style(block)).toMatchObject({ alignItems: 'center' });
-    expect(block.children.map((child) => child.props.children)).toEqual(['Carga (kg)', 'Anterior: 30 kg']);
+    expect(block.children.map((child) => child.props.children)).toEqual(['Anterior: 30 kg']);
   });
 
   it('puts − before the field and + after it, on one row', async () => {
