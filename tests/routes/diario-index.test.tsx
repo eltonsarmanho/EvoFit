@@ -7,7 +7,7 @@ import { Text } from 'react-native';
 
 import { sessionManager } from '@/features/auth/session';
 import { AppApiError } from '@/services/api/errors';
-import { getCalendarMonth, getCycleTrainings, type CalendarMonth, type CycleTrainings } from '@/services/endpoints/diary';
+import { getCalendarMonth, getCycleTrainings, getDayExercises, type CalendarMonth, type CycleTrainings } from '@/services/endpoints/diary';
 import { migrate } from '@/services/local-store/migrations';
 import { putResponse } from '@/services/local-store/response-cache-repo';
 
@@ -35,10 +35,12 @@ jest.mock('@/services/endpoints/diary', () => ({
   ...jest.requireActual('@/services/endpoints/diary'),
   getCalendarMonth: jest.fn(),
   getCycleTrainings: jest.fn(),
+  getDayExercises: jest.fn(),
 }));
 
 const getMonth = jest.mocked(getCalendarMonth);
 const getCycles = jest.mocked(getCycleTrainings);
+const getDay = jest.mocked(getDayExercises);
 
 const december: CalendarMonth = {
   days: [
@@ -116,6 +118,8 @@ beforeEach(async () => {
   mockOnline = true;
   getMonth.mockReset();
   getCycles.mockReset();
+  getDay.mockReset();
+  getDay.mockRejectedValue(new AppApiError('http', { status: 404 }));
   getMonth.mockImplementation(monthByArgs);
   getCycles.mockResolvedValue(cycles);
   client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
@@ -131,10 +135,9 @@ describe('DIARY-01, DIARY-02, DIARY-10: opens on the current month', () => {
     await open();
 
     expect(await screen.findByText('Dezembro de 2026')).toBeTruthy();
-    expect(await screen.findByText('Treinos agendados: 8')).toBeTruthy();
+    expect(await screen.findByText(/8 agendados/)).toBeTruthy();
     expect(getMonth).toHaveBeenCalledWith(2026, 12);
-    expect(screen.getByText('Atividades: 5')).toBeTruthy();
-    expect(screen.getByText('Z3')).toBeTruthy();
+        expect(screen.getAllByText('Z3')).toHaveLength(2); // on the day and in the words below
     expect(screen.getAllByTestId('day-dot')).toHaveLength(2);
     expect(screen.getByRole('button', { name: 'Mês anterior' })).toBeTruthy();
     expect(screen.getByRole('button', { name: 'Próximo mês' })).toBeTruthy();
@@ -157,9 +160,9 @@ describe('DIARY-04: changing the month', () => {
     await fireEvent.press(await screen.findByRole('button', { name: 'Mês anterior' }));
 
     expect(await screen.findByText('Novembro de 2026')).toBeTruthy();
-    expect(await screen.findByText('Treinos agendados: 3')).toBeTruthy();
+    expect(await screen.findByText(/3 agendados/)).toBeTruthy();
     expect(getMonth).toHaveBeenCalledWith(2026, 11);
-    expect(screen.queryByText('Treinos agendados: 8')).toBeNull();
+    expect(screen.queryByText(/8 agendados/)).toBeNull();
   });
 
   it('a late answer of another month never replaces the chosen one', async () => {
@@ -168,28 +171,30 @@ describe('DIARY-04: changing the month', () => {
       year === 2026 && month === 11 ? new Promise<CalendarMonth>((resolve) => (resolveNovember = resolve)) : monthByArgs(year, month),
     );
     await open();
-    await screen.findByText('Treinos agendados: 8');
+    await screen.findByText(/8 agendados/);
 
     await fireEvent.press(screen.getByRole('button', { name: 'Mês anterior' }));
     await screen.findByText('Novembro de 2026');
     await fireEvent.press(screen.getByRole('button', { name: 'Mês anterior' }));
-    expect(await screen.findByText('Treinos agendados: 2')).toBeTruthy();
+    expect(await screen.findByText(/2 agendados/)).toBeTruthy();
 
     await act(async () => resolveNovember(november));
 
     expect(screen.getByText('Outubro de 2026')).toBeTruthy();
-    expect(screen.getByText('Treinos agendados: 2')).toBeTruthy();
-    expect(screen.queryByText('Treinos agendados: 3')).toBeNull();
+    expect(screen.getByText(/2 agendados/)).toBeTruthy();
+    expect(screen.queryByText(/3 agendados/)).toBeNull();
   });
 });
 
-describe('DIARY-11: tapping a day', () => {
-  it('navigates to diario/<date> with the date as the only parameter', async () => {
+describe('UXS-19: tapping a day', () => {
+  it('opens a sheet over the calendar, without leaving it', async () => {
     await open();
     await fireEvent.press(await screen.findByRole('button', { name: 'quarta-feira, 2 de dezembro de 2026, Treino A, Treino concluído, Zona 3' }));
 
-    expect(screen).toHavePathname('/diario/2026-12-02');
-    expect(JSON.parse(screen.getByTestId('day-params').props.children)).toEqual({ date: '2026-12-02' });
+    expect(await screen.findByTestId('sheet')).toBeTruthy();
+    expect(screen).toHavePathname('/diario');
+    await fireEvent.press(screen.getByRole('button', { name: 'Fechar' }));
+    expect(screen.queryByTestId('sheet')).toBeNull();
   });
 });
 
@@ -204,7 +209,7 @@ describe('DIARY-12, DIARY-36: month failure', () => {
     expect(screen.getByRole('button', { name: 'Mês anterior' })).toBeTruthy();
     expect(screen.getByRole('button', { name: 'Próximo mês' })).toBeTruthy();
     expect(screen.queryByText('Dom')).toBeNull();
-    expect(screen.queryByText(/^Treinos agendados/)).toBeNull();
+    expect(screen.queryByText(/agendados/)).toBeNull();
   });
 
   it('"Tentar de novo" loads the month again and shows the grid', async () => {
@@ -212,7 +217,7 @@ describe('DIARY-12, DIARY-36: month failure', () => {
     await open();
     await fireEvent.press(await screen.findByRole('button', { name: 'Tentar de novo' }));
 
-    expect(await screen.findByText('Treinos agendados: 8')).toBeTruthy();
+    expect(await screen.findByText(/8 agendados/)).toBeTruthy();
     expect(screen.queryByText('Não foi possível carregar o mês. Tente de novo.')).toBeNull();
   });
 
@@ -223,7 +228,7 @@ describe('DIARY-12, DIARY-36: month failure', () => {
 
     await fireEvent.press(screen.getByRole('button', { name: 'Mês anterior' }));
 
-    expect(await screen.findByText('Treinos agendados: 3')).toBeTruthy();
+    expect(await screen.findByText(/3 agendados/)).toBeTruthy();
   });
 
   it('with a stored copy shows the grid and "Atualizado há", not the error', async () => {
@@ -232,8 +237,8 @@ describe('DIARY-12, DIARY-36: month failure', () => {
     await open();
 
     expect(await screen.findByText('Atualizado há 3 min')).toBeTruthy();
-    expect(screen.getByText('Treinos agendados: 8')).toBeTruthy();
-    expect(screen.getByText('Z3')).toBeTruthy();
+    expect(screen.getByText(/8 agendados/)).toBeTruthy();
+    expect(screen.getAllByText('Z3')).toHaveLength(2); // on the day and in the words below
     expect(screen.queryByText('Não foi possível carregar o mês. Tente de novo.')).toBeNull();
     expect(screen.getByRole('button', { name: 'Tentar de novo' })).toBeTruthy();
   });
@@ -242,7 +247,7 @@ describe('DIARY-12, DIARY-36: month failure', () => {
 describe('DIARY-06, DIARY-13: concluded dates', () => {
   it('marks the concluded date with the check', async () => {
     await open();
-    await screen.findByText('Treinos agendados: 8');
+    await screen.findByText(/8 agendados/);
 
     await waitFor(() => expect(checks()).toHaveLength(1));
     expect(screen.getByRole('button', { name: 'quarta-feira, 2 de dezembro de 2026, Treino A, Treino concluído, Zona 3' })).toBeTruthy();
@@ -260,12 +265,12 @@ describe('DIARY-06, DIARY-13: concluded dates', () => {
   it('a failed cycle-trainings shows the grid without checks and without an error message', async () => {
     getCycles.mockRejectedValue(new AppApiError('http', { status: 500 }));
     await open();
-    await screen.findByText('Treinos agendados: 8');
+    await screen.findByText(/8 agendados/);
     await waitFor(() => expect(getCycles).toHaveBeenCalled());
 
     expect(checks()).toHaveLength(0);
     expect(screen.getAllByTestId('day-dot')).toHaveLength(2);
-    expect(screen.getByText('Z3')).toBeTruthy();
+    expect(screen.getAllByText('Z3')).toHaveLength(2); // on the day and in the words below
     expect(screen.queryByText(/Não foi possível/)).toBeNull();
     expect(screen.queryByRole('alert')).toBeNull();
   });
@@ -273,7 +278,7 @@ describe('DIARY-06, DIARY-13: concluded dates', () => {
   it('cycle-trainings without scheduled_dates shows no checks and no message', async () => {
     getCycles.mockResolvedValue([{ ...cycles[0], trainings: [{ ...cycles[0].trainings[0], scheduled_dates: undefined }] }]);
     await open();
-    await screen.findByText('Treinos agendados: 8');
+    await screen.findByText(/8 agendados/);
     await waitFor(() => expect(getCycles).toHaveBeenCalled());
 
     expect(checks()).toHaveLength(0);
@@ -284,11 +289,11 @@ describe('DIARY-06, DIARY-13: concluded dates', () => {
 describe('DIARY-06: focus reloads cycle-trainings', () => {
   it('coming back from a day loads cycle-trainings again', async () => {
     await open();
-    await screen.findByText('Treinos agendados: 8');
+    await screen.findByText(/8 agendados/);
     await waitFor(() => expect(checks()).toHaveLength(1));
     expect(getCycles).toHaveBeenCalledTimes(1);
 
-    await fireEvent.press(screen.getByRole('button', { name: 'quarta-feira, 2 de dezembro de 2026, Treino A, Treino concluído, Zona 3' }));
+    await act(async () => router.push('/diario/2026-12-02'));
     expect(screen).toHavePathname('/diario/2026-12-02');
     await act(async () => router.back());
 

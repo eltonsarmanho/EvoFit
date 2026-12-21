@@ -30,7 +30,8 @@ export type DayScheduling = {
   busy: boolean;
   /** The last result, which stays on screen when the day reloads with the training (SCHD-13). */
   message: { ok: boolean; text: string } | null;
-  onSchedule: (choice: ScheduleChoice) => void;
+  /** Resolves with true once the server confirmed. */
+  onSchedule: (choice: ScheduleChoice) => Promise<boolean>;
   onRetry: () => void;
 };
 
@@ -55,11 +56,14 @@ export function useDayScheduling(date: string, detail: DayDetail): DayScheduling
     const outcome = await schedule({ training_date: date, template_id: choice.templateId, cycle_id: choice.cycleId });
     if (outcome.ok) {
       setSaved({ date, choice: null, message: { ok: true, text: SCHEDULED_MESSAGE } });
-    } else if (outcome.reason !== 'busy') {
+      return true;
+    }
+    if (outcome.reason !== 'busy') {
       setSaved({ date, choice, message: { ok: false, text: outcome.message } });
       // A taken date or a training the server does not offer: the day on screen was behind (SCHD-15).
       if (outcome.reason === 'error' && outcome.code !== 'generic') refetch?.();
     }
+    return false;
   }, [date, schedule, refetch]);
 
   const base = {

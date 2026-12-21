@@ -301,7 +301,7 @@ describe('SCHD-12, SCHD-13, UNSCH-08: schedule and remove from the diary, and th
 
 
     expect(await screen.findByRole('button', { name: 'Iniciar treino' })).toBeTruthy();
-    expect(screen.getByText('Treino agendado.')).toBeTruthy();
+    expect(screen.getByTestId('undo-toast')).toBeTruthy();
     expect(serverCalls('POST schedule')).toHaveLength(1);
 
     const hold = Promise.withResolvers<void>();

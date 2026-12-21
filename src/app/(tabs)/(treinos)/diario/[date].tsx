@@ -1,13 +1,15 @@
 import { router, useFocusEffect, useLocalSearchParams } from 'expo-router';
 import { useCallback, useEffect, useRef, type ReactNode } from 'react';
-import { ActivityIndicator, ScrollView, StyleSheet, Text } from 'react-native';
+import { ActivityIndicator, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { StackHeader } from '@/components/navigation/stack-header';
+import { UndoToast } from '@/components/ui/undo-toast';
 import { DayDetail } from '@/features/diary/components/day-detail';
 import { useDayRemoval } from '@/features/diary/use-day-removal';
 import { useDayScheduling } from '@/features/diary/use-day-scheduling';
 import { useDayDetail } from '@/features/diary/use-day-detail';
+import { useScheduleUndo } from '@/features/diary/use-schedule-undo';
 import { useDoneDates } from '@/features/diary/use-done-dates';
 import { dayConclusion, isDayConcluded } from '@/features/share/domain/day-share';
 import { OfflineBanner } from '@/features/training/components/offline-banner';
@@ -19,6 +21,7 @@ export default function DayRoute() {
   const detail = useDayDetail(date);
   const removal = useDayRemoval(date, detail);
   const scheduling = useDayScheduling(date, detail);
+  const undo = useScheduleUndo();
   const doneDates = useDoneDates();
   const { colors, spacing, typography } = useTheme();
 
@@ -64,8 +67,29 @@ export default function DayRoute() {
       <DayDetail
         date={date}
         detail={detail}
-        removal={removal}
-        scheduling={scheduling}
+        removal={
+          removal && {
+            ...removal,
+            // The notice goes with the next action.
+            onRemove: () => {
+              undo.dismiss();
+              removal.onRemove();
+            },
+          }
+        }
+        scheduling={
+          scheduling && {
+            ...scheduling,
+            onSchedule: async (choice) => {
+              const ok = await scheduling.onSchedule(choice);
+              const name = scheduling.cycles
+                .find((cycle) => cycle.cycle_id === choice.cycleId)
+                ?.trainings.find((training) => training.template_id === choice.templateId)?.name;
+              if (ok && name) undo.scheduled(date, name);
+              return ok;
+            },
+          }
+        }
         share={share}
         concluded={day !== null && isDayConcluded(day)}
         onOpenTraining={(value) => router.push(`/training/${value}`)}
@@ -81,6 +105,9 @@ export default function DayRoute() {
         <OfflineBanner />
         {body}
       </ScrollView>
+      <View style={{ paddingHorizontal: spacing.lg }}>
+        <UndoToast message={undo.notice?.message ?? null} onUndo={undo.notice?.onUndo} />
+      </View>
     </SafeAreaView>
   );
 }

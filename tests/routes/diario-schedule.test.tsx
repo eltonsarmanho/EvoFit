@@ -219,7 +219,7 @@ describe('SCHD-10, SCHD-17: the first and the last day of the cycle', () => {
 });
 
 describe('SCHD-12, SCHD-13: scheduling', () => {
-  it('sends the chosen training for the day, then shows the day with the training and "Treino agendado."', async () => {
+  it('sends the chosen training for the day, then shows the day with the training and the notice (UXS-20)', async () => {
     schedule.mockResolvedValue({ schedule_id: 10, training_date: FUTURE });
     await open(FUTURE);
     const training = await screen.findByRole('button', { name: /^Treino B, / });
@@ -230,7 +230,8 @@ describe('SCHD-12, SCHD-13: scheduling', () => {
     expect(schedule).toHaveBeenCalledTimes(1);
     expect(schedule).toHaveBeenCalledWith({ training_date: FUTURE, template_id: 6, cycle_id: 3 });
     expect(await screen.findByRole('button', { name: 'Iniciar treino' })).toBeTruthy();
-    expect(screen.getByText('Treino agendado.')).toBeTruthy();
+    expect(screen.getByText('Treino B: 10/12.')).toBeTruthy();
+    expect(screen.getByRole('button', { name: 'Desfazer' })).toBeTruthy();
     expect(screen.queryByText('Agendar treino')).toBeNull();
     expect(getDay.mock.calls.length).toBeGreaterThanOrEqual(2); // SCHD-13: the day was read again
     expect(getMonth).toHaveBeenCalledWith(2026, 12);
@@ -248,7 +249,7 @@ describe('SCHD-12, SCHD-13: scheduling', () => {
     await waitFor(() => expect(screen.getByRole('button', OPTION_A).props.accessibilityState).toMatchObject({ busy: true, disabled: true }));
     expect(screen.getByRole('button', { name: /^Treino B, / }).props.accessibilityState).toMatchObject({ disabled: true });
     finish();
-    await waitFor(() => expect(screen.getByText('Treino agendado.')).toBeTruthy());
+    await waitFor(() => expect(screen.getByText('Treino A: 10/12.')).toBeTruthy());
     expect(schedule).toHaveBeenCalledTimes(1);
   });
 });

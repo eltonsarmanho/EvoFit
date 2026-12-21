@@ -121,8 +121,13 @@ export function DayDetail({ date, detail, onOpenTraining, removal, scheduling, s
         day={detail.heartRate}
         trained={Boolean(detail.free?.record) || detail.rows.some((row) => row.load.kind === 'registered' || row.load.kind === 'pending')}
       />
-      <Button label={concluded ? 'Abrir treino' : 'Iniciar treino'} onPress={() => onOpenTraining(date)} />
-      {share?.state === 'done' ? <Button label="Compartilhar treino" variant="secondary" onPress={share.onShare} /> : null}
+      {/* A concluded workout is shared first, then opened (UXS-22). */}
+      {share?.state === 'done' ? <Button label="Compartilhar treino" onPress={share.onShare} /> : null}
+      <Button
+        label={concluded ? 'Abrir treino' : 'Iniciar treino'}
+        variant={share?.state === 'done' ? 'secondary' : 'primary'}
+        onPress={() => onOpenTraining(date)}
+      />
       {share?.state === 'partial' ? (
         <Text style={[typography.body, { color: colors.textMuted }]}>Conclua todos os exercícios para compartilhar.</Text>
       ) : null}
@@ -146,7 +151,6 @@ export function DayDetail({ date, detail, onOpenTraining, removal, scheduling, s
         </Text>
       ) : null}
       {unconfirmed && !stale && !detail.loadsFailed ? <Button label="Tentar de novo" onPress={retry} /> : null}
-      <StatusMessage message={scheduling?.message?.text} tone="success" />
       {message}
     </View>
   );

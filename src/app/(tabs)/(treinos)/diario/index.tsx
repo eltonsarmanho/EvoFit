@@ -1,11 +1,14 @@
 import { HowToRead } from '@/components/ui/how-to-read';
 import { useQueryClient } from '@tanstack/react-query';
-import { router, useFocusEffect, type Href } from 'expo-router';
+import { useFocusEffect } from 'expo-router';
 import { useCallback, useRef, useState } from 'react';
 import { ActivityIndicator, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { Button } from '@/components/ui/button';
+import { UndoToast } from '@/components/ui/undo-toast';
+import { DaySheet } from '@/features/diary/components/day-sheet';
+import { useScheduleUndo } from '@/features/diary/use-schedule-undo';
 import { withCalendar } from '@/features/diary/domain/done-dates';
 import { MonthGrid } from '@/features/diary/components/month-grid';
 import { MonthHeader } from '@/features/diary/components/month-header';
@@ -42,9 +45,13 @@ export default function DiaryRoute() {
   );
 
   const retry = () => void month.refetch();
+  const [sheet, setSheet] = useState<string | null>(null);
+  const undo = useScheduleUndo();
   let body;
   if (month.data) {
     const { data, source, fetchedAt } = month.data;
+    const concluded = withCalendar(done, data.days);
+    const prefix = `${view.year}-${String(view.month).padStart(2, '0')}-`;
     body = (
       <>
         {source === 'cache' ? <StaleLabel fetchedAt={fetchedAt} onRetry={retry} /> : null}
@@ -52,11 +59,19 @@ export default function DiaryRoute() {
           year={view.year}
           month={view.month}
           days={data.days}
-          done={withCalendar(done, data.days)}
+          done={concluded}
           today={today}
-          onPressDay={(date) => router.push(`/diario/${date}` as Href)}
+          onPressDay={(date) => {
+            undo.dismiss();
+            setSheet(date);
+          }}
         />
-        <MonthSummary summary={data.summary} />
+        <Text style={[typography.caption, { color: colors.textMuted }]}>Toque num dia livre para agendar.</Text>
+        <MonthSummary
+          summary={data.summary}
+          done={concluded === null ? null : [...concluded].filter((date) => date.startsWith(prefix)).length}
+          days={data.days}
+        />
       </>
     );
   } else if (month.isError) {
@@ -76,10 +91,30 @@ export default function DiaryRoute() {
     <SafeAreaView style={[styles.fill, { backgroundColor: colors.background }]}>
       <ScrollView contentContainerStyle={{ padding: spacing.lg, gap: spacing.lg }}>
         <TrainingsHeader view="calendar" />
-        <MonthHeader view={view} today={current} onShift={(delta) => setView((previous) => shiftMonth(previous, delta))} />
+        <MonthHeader
+          view={view}
+          today={current}
+          onShift={(delta) => {
+            undo.dismiss();
+            setView((previous) => shiftMonth(previous, delta));
+          }}
+        />
         {body}
         <HowToRead subject="calendário" text={CALENDAR_HELP} />
       </ScrollView>
+      <View style={{ paddingHorizontal: spacing.lg }}>
+        <UndoToast message={undo.notice?.message ?? null} onUndo={undo.notice?.onUndo} />
+      </View>
+      {sheet ? (
+        <DaySheet
+          date={sheet}
+          onClose={() => setSheet(null)}
+          onScheduled={(date, name) => {
+            setSheet(null);
+            undo.scheduled(date, name);
+          }}
+        />
+      ) : null}
     </SafeAreaView>
   );
 }
