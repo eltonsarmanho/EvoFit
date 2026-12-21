@@ -304,7 +304,7 @@ describe('UXS-05: the date of the last session', () => {
   });
 });
 
-describe('UXS-40: a pyramid of four in a 2 by 2 grid', () => {
+describe('UXS-40: a pyramid of three or four in two columns', () => {
   const four = { planned_sets: 4, planned_reps: '15-12-10-8' };
   const fourProps = { ...props, exercise: four, loads: ['40', '45', '50', '55'], checked: Array(4).fill(false), previous: Array(4).fill('') };
 
@@ -319,8 +319,19 @@ describe('UXS-40: a pyramid of four in a 2 by 2 grid', () => {
     expect(style(screen.getByLabelText('Repetição 1, carga em kg')).minHeight).toBeGreaterThanOrEqual(44);
   });
 
+  it('a pyramid of three puts Repetição 1 and 2 on the first line and centers Repetição 3 below, as wide as the others', async () => {
+    const three = { planned_sets: 3, planned_reps: '15-12-10' };
+    await render(<SetTable {...fourProps} exercise={three} loads={['40', '45', '50']} checked={[false, false, false]} previous={['', '', '']} />);
+
+    expect(style(screen.getByTestId('pyramid-fields'))).toMatchObject({ flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'center' });
+    for (const index of [0, 1, 2]) {
+      expect(style(screen.getByTestId(`pyramid-field-${index}`))).toMatchObject({ flexBasis: '45%', maxWidth: '48%' });
+    }
+    expect(screen.getAllByLabelText(/^Repetição \d, carga em kg/).map((node) => node.props.value)).toEqual(['40', '45', '50']);
+  });
+
   it.each([
-    ['three', { planned_sets: 3, planned_reps: '15-12-10' }, ['40', '45', '50']],
+    ['two', { planned_sets: 2, planned_reps: '15-12' }, ['40', '45']],
     ['five', { planned_sets: 5, planned_reps: '15-12-10-8-6' }, ['40', '45', '50', '55', '60']],
   ])('a pyramid of %s stays a single column', async (_name, exercise, loads) => {
     await render(<SetTable {...fourProps} exercise={exercise} loads={loads} checked={loads.map(() => false)} previous={loads.map(() => '')} />);

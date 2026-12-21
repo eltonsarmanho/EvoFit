@@ -7,17 +7,17 @@ import { largeText, minTouch } from '@/theme/tokens';
 import { useFontScale } from '@/theme/use-font-scale';
 import { useTheme } from '@/theme/use-theme';
 
-/** A pyramid of this many repetitions shows its loads in two columns (UXS-40). */
-export const GRID_PYRAMID = 4;
+/** A pyramid of three or four repetitions shows its loads in two columns, the odd last one centered (UXS-40). */
+export const GRID_PYRAMID = [3, 4];
 
-/** A pyramid: one load per repetition (a grid of 2 by 2 for four), then the numbered buttons centered (SETLAY-10 to SETLAY-17, UXS-40). */
+/** A pyramid: one load per repetition (two columns for three or four), then the numbered buttons centered (SETLAY-10 to SETLAY-17, UXS-40). */
 export function PyramidSets({ loads, checked, previous, previousDate, onLoadChange, onToggle, disabled = false }: SetTableProps) {
   const { colors, spacing, radius, typography } = useTheme();
   const firstOpen = checked.findIndex((flag) => !flag);
   const invalid = loads.flatMap((load, index) => (validateLoad(load).ok ? [] : [index]));
   // Large text needs the whole width for a field.
   const roomy = useFontScale() < largeText;
-  const grid = loads.length === GRID_PYRAMID && roomy;
+  const grid = GRID_PYRAMID.includes(loads.length) && roomy;
 
   return (
     <View style={{ gap: spacing.md }}>
@@ -76,9 +76,9 @@ export function PyramidSets({ loads, checked, previous, previousDate, onLoadChan
 }
 
 const styles = StyleSheet.create({
-  grid: { flexDirection: 'row', flexWrap: 'wrap' },
-  // Two to a row: the basis leaves room for the gap.
-  cell: { flexGrow: 1, flexBasis: '45%' },
+  grid: { flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'center' },
+  // Two to a row: the basis leaves room for the gap, and the cap keeps a lone last field the width of the others.
+  cell: { flexGrow: 1, flexBasis: '45%', maxWidth: '48%' },
   label: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'baseline', justifyContent: 'space-between' },
   input: { minHeight: minTouch, textAlign: 'left' },
 });
