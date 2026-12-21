@@ -511,13 +511,13 @@ describe('TRAIN-14: "Treino concluído"', () => {
     expect(screen.queryByText('Treino concluído')).toBeNull();
   });
 
-  it('"Revisar exercícios" goes back to the cards', async () => {
+  it('UXS-13: "Corrigir cargas" goes back to the cards', async () => {
     await seedSaved();
     getDay.mockResolvedValue(day);
     await open();
     await screen.findByText('Treino concluído');
 
-    await fireEvent.press(screen.getByRole('button', { name: 'Revisar exercícios' }));
+    await fireEvent.press(screen.getByRole('button', { name: 'Corrigir cargas' }));
 
     expect(screen.getByText('Exercício 1 de 3')).toBeTruthy();
     expect(screen.queryByText('Treino concluído')).toBeNull();
@@ -579,14 +579,14 @@ describe('navigation-ux: the native bar of the workout', () => {
     expect(screen.queryAllByRole('button', { name: 'Tentar de novo', includeHiddenElements: true })).toHaveLength(retry ? 1 : 0);
   });
 
-  it('NAV-19: "Treino concluído" keeps "Revisar exercícios" and has no "Voltar" in the body', async () => {
+  it('NAV-19: "Treino concluído" keeps "Corrigir cargas" and has no "Voltar" in the body', async () => {
     useWorkout.mockReturnValue(
       pinned({ ...ready, concluded: true, allSaved: true, progress: { done: 3, total: 3, text: '3 feitos' } }),
     );
     await open(`/training/${DATE}`, StackLayout);
 
     expect(screen.getByText('Treino concluído')).toBeTruthy();
-    expect(screen.getByRole('button', { name: 'Revisar exercícios' })).toBeTruthy();
+    expect(screen.getByRole('button', { name: 'Corrigir cargas' })).toBeTruthy();
     expect(shownTitles()).toHaveLength(1); // the bar is there, so its "Voltar" is the only one
     expect(screen.getAllByRole('button', { name: 'Voltar' })).toHaveLength(1);
   });
@@ -718,13 +718,13 @@ describe('partial-finish: the workout screen', () => {
       await pause(500);
     }
 
-    expect(screen.getByText('Treino completo! Você fez os 3 exercícios.')).toBeTruthy();
+    expect(screen.getByRole('header', { name: 'Você fez os 3 exercícios' })).toBeTruthy();
     expect(await getOutboxItem(mockDb, '7', 10, 3)).toBeNull();
     expect(screen.queryByText('Treino concluído')).toBeNull();
 
     await fireEvent.press(screen.getByRole('button', { name: 'Concluir treino' }));
-    expect(alert.mock.calls.at(-1)?.[0]).toBe('Concluir o treino?');
-    await answer(alert, 'Concluir treino');
+    await settle();
+    expect(alert).not.toHaveBeenCalled();
 
     expect((await queued(3)).status).toBeUndefined();
     expect(await screen.findByText('Treino concluído')).toBeTruthy();
@@ -737,27 +737,28 @@ describe('partial-finish: the workout screen', () => {
     await pause(500);
     await next();
     await next();
-    expect(screen.getByText('Você chegou ao fim do treino. Fez 1 de 3 exercícios.')).toBeTruthy();
+    expect(screen.getByRole('header', { name: 'Você fez 1 de 3 exercícios' })).toBeTruthy();
 
-    await fireEvent.press(screen.getAllByRole('button', { name: 'Abrir' })[1]);
+    await fireEvent.press(screen.getByRole('button', { name: /^Exercício 3, não feito/ }));
     expect(screen.getByText('Exercício 3 de 3')).toBeTruthy();
     await next();
 
+    await fireEvent.press(screen.getByRole('button', { name: 'Motivos diferentes por exercício' }));
     await fireEvent.press(screen.getAllByRole('checkbox', { name: 'Dor' })[0]);
-    await fireEvent.press(screen.getByRole('button', { name: 'Encerrar treino com pendências' }));
+    await fireEvent.press(screen.getByRole('button', { name: 'Encerrar com 2 pendentes' }));
     expect(await getOutboxItem(mockDb, '7', 10, 2)).toBeNull();
     await answer(alert, 'Encerrar treino');
 
     expect(await queued(2)).toMatchObject({ status: 'skipped', skip_reason: 'pain', sets_completed: 0 });
     expect(await queued(3)).toMatchObject({ status: 'skipped', skip_reason: null });
     expect(await screen.findByText('Treino concluído')).toBeTruthy();
-    expect(screen.getByText('2 exercícios ficaram como não feitos.')).toBeTruthy();
+    expect(screen.getByText('Você fez 1 de 3 exercícios. 2 ficaram como não feitos.')).toBeTruthy();
     expect(screen.getByText('Pendente de envio')).toBeTruthy();
 
-    await fireEvent.press(screen.getByRole('button', { name: 'Revisar exercícios' }));
+    await fireEvent.press(screen.getByRole('button', { name: 'Corrigir cargas' }));
     await settle();
     expect(screen.getByText('1 feito')).toBeTruthy();
-    expect(screen.queryByRole('button', { name: 'Encerrar treino com pendências', includeHiddenElements: true })).toBeNull();
+    expect(screen.queryByRole('button', { name: /^Encerrar/, includeHiddenElements: true })).toBeNull();
   });
 
   it('SHOW-07: a concluded day opened again says how many were not done', async () => {
@@ -767,7 +768,7 @@ describe('partial-finish: the workout screen', () => {
     await open();
 
     expect(await screen.findByText('Treino concluído')).toBeTruthy();
-    expect(screen.getByText('1 exercício ficou como não feito.')).toBeTruthy();
+    expect(screen.getByText('Você fez 2 de 3 exercícios. 1 ficou como não feito.')).toBeTruthy();
     expect(screen.queryByText('Pendente de envio')).toBeNull();
   });
 
@@ -776,20 +777,20 @@ describe('partial-finish: the workout screen', () => {
     await goToSummary();
 
     expect(screen.getByText('Disponível depois da atualização do servidor.')).toBeTruthy();
-    expect(screen.getByRole('button', { name: 'Encerrar treino com pendências' }).props.accessibilityState).toMatchObject({
+    expect(screen.getByRole('button', { name: 'Encerrar com 3 pendentes' }).props.accessibilityState).toMatchObject({
       disabled: true,
     });
     expect(screen.queryByRole('checkbox', { name: 'Dor' })).toBeNull();
   });
 
-  it('"Voltar aos exercícios" goes to the first pending one', async () => {
+  it('UXS-10: a tap on a row of the summary opens that exercise', async () => {
     await openReady();
     await conclude(0);
     await pause(500);
     await next();
     await next();
 
-    await fireEvent.press(screen.getByRole('button', { name: 'Voltar aos exercícios' }));
+    await fireEvent.press(screen.getByRole('button', { name: /^Exercício 2, não feito/ }));
 
     expect(screen.getByText('Exercício 2 de 3')).toBeTruthy();
   });
@@ -857,7 +858,7 @@ describe('partial-finish: the workout screen', () => {
     await next();
 
     await fireEvent.press(screen.getByRole('button', { name: 'Concluir treino' }));
-    await answer(alert, 'Concluir treino');
+    await settle();
 
     expect(screen.getByText('Exercício 3 de 3')).toBeTruthy();
     expect(screen.getByText('Corrija a carga de Exercício 3 antes de encerrar.')).toBeTruthy();
@@ -878,7 +879,7 @@ describe('partial-finish: the workout screen', () => {
     await next();
 
     expect(screen.getByText('Resolva antes o exercício que não pôde ser salvo.')).toBeTruthy();
-    expect(screen.getByRole('button', { name: 'Encerrar treino com pendências' }).props.accessibilityState).toMatchObject({
+    expect(screen.getByRole('button', { name: 'Encerrar com 3 pendentes' }).props.accessibilityState).toMatchObject({
       disabled: true,
     });
   });
@@ -891,7 +892,7 @@ describe('partial-finish: the workout screen', () => {
     await openReady();
     await goToSummary();
 
-    expect(screen.getByText('Treino completo! Você fez os 3 exercícios.')).toBeTruthy();
+    expect(screen.getByRole('header', { name: 'Você fez os 3 exercícios' })).toBeTruthy();
   });
 });
 

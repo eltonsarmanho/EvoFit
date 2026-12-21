@@ -97,7 +97,7 @@ T11 → T12 → T13 → T14 → T15 → T16
 **Done when**: os critérios UXS-10, UXS-11, UXS-12, UXS-13 têm teste que afirma o resultado da spec e o gate passa
 **Tests**: unit (`tests/training/workout-summary.test.tsx`)
 **Gate**: build
-**Status**: Pending
+**Status**: Done
 
 ### T6: Peso primeiro no registro
 

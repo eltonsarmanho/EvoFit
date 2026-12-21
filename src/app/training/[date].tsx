@@ -24,9 +24,9 @@ import { FreeWorkout } from '@/features/free-training/components/free-workout';
 import { ExerciseBars } from '@/features/training/components/exercise-bars';
 import { ExerciseCard } from '@/features/training/components/exercise-card';
 import { OfflineBanner } from '@/features/training/components/offline-banner';
-import { ProgressBar } from '@/features/training/components/progress-bar';
+import { WorkoutDone } from '@/features/training/components/workout-done';
 import { WorkoutSummary } from '@/features/training/components/workout-summary';
-import { setCount } from '@/features/training/domain/loads';
+import { previousText, resolveLoads, setCount } from '@/features/training/domain/loads';
 import { nextPending } from '@/features/training/domain/next-pending';
 import {
   closeWorkout,
@@ -77,6 +77,8 @@ function SummaryPage({
         done: selectDone(state, exercise.id),
         ticked: items[exercise.id]?.checked.filter(Boolean).length ?? 0,
         sets: setCount(exercise),
+        load: previousText(resolveLoads(items[exercise.id]?.loads ?? [])) ?? 'Peso corporal',
+        skipped: selectSkipped(state, exercise.id),
       }))}
     />
   );
@@ -252,23 +254,17 @@ export default function TrainingRoute() {
   }
 
   if (finished) {
-    const left = workout.skipped;
     return shell(
-      <ScrollView contentContainerStyle={[styles.state, side, { gap: spacing.lg }]}>
-        <Text accessibilityRole="header" style={[typography.title, styles.message, { color: colors.text }]}>
-          Treino concluído
-        </Text>
-        {left > 0 ? (
-          <Text style={[typography.body, styles.message, { color: colors.text }]}>
-            {left === 1 ? '1 exercício ficou como não feito.' : `${left} exercícios ficaram como não feitos.`}
-          </Text>
-        ) : null}
-        {workout.allSaved ? null : (
-          <Text style={[typography.caption, styles.message, { color: colors.warning }]}>Pendente de envio</Text>
-        )}
-        <ProgressBar done={workout.progress.done} total={workout.progress.total} />
-        <Button label="Revisar exercícios" onPress={() => setReviewing(true)} />
-      </ScrollView>,
+      <WorkoutDone
+        date={date}
+        done={workout.progress.done}
+        total={workout.progress.total}
+        saved={workout.allSaved}
+        onReview={() => {
+          setReviewing(true);
+          setIndex(0);
+        }}
+      />,
     );
   }
 
@@ -317,25 +313,18 @@ export default function TrainingRoute() {
             accessibilityElementsHidden={position !== current}
             importantForAccessibility={position === current ? 'auto' : 'no-hide-descendants'}>
             {item === SUMMARY ? (
-              <ScrollView keyboardShouldPersistTaps="handled" contentContainerStyle={[side, { gap: spacing.md }]}>
-                {large ? status : null}
-                <SummaryPage
-                  exercises={workout.exercises}
-                  concluded={workout.concluded}
-                  canSkip={workout.canSkip}
-                  busy={finishing}
-                  message={problem}
-                  reasons={reasons}
-                  onReason={(id, reason) => setReasons((chosen) => ({ ...chosen, [id]: reason ?? undefined }))}
-                  onOpen={(id) => move(positionOf(id))}
-                  onBack={() => {
-                    const state = draftStore.getState();
-                    const first = workout.exercises.findIndex((exercise) => !selectDone(state, exercise.id));
-                    move(first < 0 ? total - 1 : first);
-                  }}
-                  onFinish={() => void finish()}
-                />
-              </ScrollView>
+              <SummaryPage
+                header={large ? status : null}
+                exercises={workout.exercises}
+                concluded={workout.concluded}
+                canSkip={workout.canSkip}
+                busy={finishing}
+                message={problem}
+                reasons={reasons}
+                onReason={(id, reason) => setReasons((chosen) => ({ ...chosen, [id]: reason ?? undefined }))}
+                onOpen={(id) => move(positionOf(id))}
+                onFinish={() => void finish()}
+              />
             ) : (
               <ExerciseCard
                 exercise={item}
