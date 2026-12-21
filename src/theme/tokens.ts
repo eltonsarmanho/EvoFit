@@ -57,6 +57,9 @@ export const palette = {
 
 export type ThemeColors = { [K in keyof typeof palette.light]: string };
 
+/** The dim of the page behind a sheet, the same in both themes. */
+export const scrim = 'rgba(0, 0, 0, 0.5)';
+
 export const spacing = { xs: 4, sm: 8, md: 12, lg: 16, xl: 24, xxl: 32 } as const;
 export const radius = { sm: 8, md: 12, lg: 16, pill: 999 } as const;
 /** Font files loaded at startup (`src/theme/fonts.ts`): Exo 2 for titles, Inter for the text (design system, section 7). */
