@@ -614,34 +614,27 @@ describe('VID-02, VID-04, VID-11: the video inside the card', () => {
     return found;
   }
 
-  it('SETROW-20: the video area is the first element of the card, before the exercise name', async () => {
+  it('UXS-04: the video is a small "Vídeo" button beside the name, with no 16:9 area', async () => {
     await render(<ExerciseCard exercise={withVideo} />);
 
-    const area = position((props) => props.accessibilityLabel === 'Ver vídeo');
+    const button = screen.getByRole('button', { name: 'Ver vídeo' });
+    expect(StyleSheet.flatten(button.props.style).aspectRatio).toBeUndefined();
+    expect(screen.getByText('Vídeo')).toBeTruthy();
     const name = position((props) => props.accessibilityRole === 'header');
-    expect(area).toBeGreaterThanOrEqual(0);
-    expect(area).toBeLessThan(name);
-    expect(screen.getByText('Ver vídeo')).toBeTruthy();
+    expect(position((props) => props.accessibilityLabel === 'Ver vídeo')).toBeGreaterThan(name);
   });
 
-  it('SETROW-20: the area is 16:9', async () => {
-    await render(<ExerciseCard exercise={withVideo} />);
-
-    expect(StyleSheet.flatten(screen.getByRole('button', { name: 'Ver vídeo' }).props.style)).toMatchObject({ aspectRatio: 16 / 9 });
-  });
-
-  it('SETROW-22: an https address that is not YouTube says "Abrir vídeo" in the area', async () => {
+  it('UXS-04 / SETROW-22: an https address that is not YouTube is named "Abrir vídeo" for the screen reader', async () => {
     await render(<ExerciseCard exercise={{ ...exercise, urls: ['https://example.com/v'] }} />);
 
-    expect(screen.getByText('Abrir vídeo')).toBeTruthy();
-    expect(screen.queryByText('Ver vídeo')).toBeNull();
+    expect(screen.getByRole('button', { name: 'Abrir vídeo' })).toBeTruthy();
+    expect(screen.queryByRole('button', { name: 'Ver vídeo' })).toBeNull();
   });
 
   it('SETROW-23: without a valid video there is no area and no space reserved', async () => {
     await render(<ExerciseCard exercise={{ ...exercise, urls: ['http://example.com/insecure'] }} />);
 
-    expect(screen.queryByText('Ver vídeo')).toBeNull();
-    expect(screen.queryByText('Abrir vídeo')).toBeNull();
+    expect(screen.queryByRole('button', { name: /vídeo/ })).toBeNull();
     expect(screen.getByText('Supino reto')).toBeTruthy();
   });
 

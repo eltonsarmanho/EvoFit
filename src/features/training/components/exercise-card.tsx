@@ -112,8 +112,7 @@ export function ExerciseCard({ exercise, onUnmarked, onConcluded, active = true 
 
   return (
     <View style={[styles.card, { backgroundColor: colors.surface, borderColor: colors.border, borderRadius: radius.lg, padding: spacing.lg, gap: spacing.md }]}>
-      <VideoLinks urls={exercise.urls} active={active} />
-
+      <VideoLinks urls={exercise.urls} active={active}>
       <View style={{ gap: spacing.xs }}>
         <Text accessibilityRole="header" style={[typography.heading, { color: colors.text }]}>
           {exercise.exercise_name}
@@ -122,6 +121,7 @@ export function ExerciseCard({ exercise, onUnmarked, onConcluded, active = true 
         {details ? <Text style={[typography.body, { color: colors.text }]}>{details}</Text> : null}
         {last ? <Text style={[typography.caption, { color: colors.textMuted }]}>{last}</Text> : null}
       </View>
+      </VideoLinks>
 
       <StatusBadge status={draft.status} concluded={concluded} skipped={draft.skipped} />
       {draft.held ? (

@@ -67,7 +67,7 @@ T11 → T12 → T13 → T14 → T15 → T16
 **Done when**: os critérios UXS-04 têm teste que afirma o resultado da spec e o gate passa
 **Tests**: unit (`tests/training/video-links.test.tsx`)
 **Gate**: build
-**Status**: Pending
+**Status**: Done
 
 ### T3: Uma ação por exercício no rodapé
 
