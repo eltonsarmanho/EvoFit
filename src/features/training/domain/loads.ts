@@ -27,10 +27,13 @@ export function loadEntryCount(exercise: PlannedVolume): number {
   return setCount(exercise);
 }
 
-/** An empty entry takes the load above it, and the first one stays empty, which is bodyweight (SETROW-05). */
-export function resolveLoads(loads: string[]): string[] {
+/**
+ * The loads as they count. A pyramid entry left empty is bodyweight, whatever the others hold (UXS-41). For any other
+ * exercise an empty entry takes the load above it, and the first one stays empty, which is bodyweight (SETROW-05).
+ */
+export function resolveLoads(loads: string[], pyramid = false): string[] {
   const resolved: string[] = [];
-  loads.forEach((load, index) => resolved.push(load.trim() || (resolved[index - 1] ?? '')));
+  loads.forEach((load, index) => resolved.push(load.trim() || (pyramid ? '' : (resolved[index - 1] ?? ''))));
   return resolved;
 }
 

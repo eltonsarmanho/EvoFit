@@ -21,8 +21,9 @@ export function buildPayload(
   checked: boolean[],
 ): ExecutionPayload {
   // Same convention as the web: nothing filled means bodyweight, a pyramid joins its steps with `-`. A set left empty
-  // takes the load above it, and a bodyweight set among loads is sent as 0 (SETROW-06).
-  const resolved = resolveLoads(loads);
+  // takes the load above it, except in a pyramid, where it is bodyweight, and a bodyweight set among loads is sent as 0
+  // (SETROW-06, UXS-41).
+  const resolved = resolveLoads(loads, isPyramid(exercise.planned_reps));
   let actualWeight = '';
   if (resolved.some(Boolean)) {
     const same = resolved.every((load) => load === resolved[0]);

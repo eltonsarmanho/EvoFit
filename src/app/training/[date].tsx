@@ -25,7 +25,7 @@ import { ExerciseCard } from '@/features/training/components/exercise-card';
 import { OfflineBanner } from '@/features/training/components/offline-banner';
 import { WorkoutDone } from '@/features/training/components/workout-done';
 import { WorkoutSummary } from '@/features/training/components/workout-summary';
-import { previousText, resolveLoads, setCount } from '@/features/training/domain/loads';
+import { isPyramid, previousText, resolveLoads, setCount } from '@/features/training/domain/loads';
 import { nextPending } from '@/features/training/domain/next-pending';
 import {
   closeWorkout,
@@ -76,7 +76,7 @@ function SummaryPage({
         done: selectDone(state, exercise.id),
         ticked: items[exercise.id]?.checked.filter(Boolean).length ?? 0,
         sets: setCount(exercise),
-        load: previousText(resolveLoads(items[exercise.id]?.loads ?? [])) ?? 'Peso corporal',
+        load: previousText(resolveLoads(items[exercise.id]?.loads ?? [], isPyramid(exercise.planned_reps))) ?? 'Peso corporal',
         skipped: selectSkipped(state, exercise.id),
       }))}
     />

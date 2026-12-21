@@ -243,11 +243,11 @@ describe('SINGLE-06: an invalid load', () => {
 });
 
 describe('SINGLE-07: speech and the empty field', () => {
-  it('names the field, tells what it means, and shows "Corpo" when empty', async () => {
+  it('names the field, tells what it means, and asks for "Carga em kg" when empty', async () => {
     await render(<SetTable {...props} loads={['', '', '']} />);
 
     expect(field().props.accessibilityHint).toBe('Vale para todas as séries. Deixe vazio para peso corporal.');
-    expect(field().props.placeholder).toBe('Corpo');
+    expect(field().props.placeholder).toBe('Carga em kg');
   });
 
   it('gives − and + at least 52 points of width and the minimum touch height', async () => {
@@ -314,9 +314,9 @@ describe('UXS-40: a pyramid of four in a 2 by 2 grid', () => {
     expect(style(screen.getByTestId('pyramid-fields'))).toMatchObject({ flexDirection: 'row', flexWrap: 'wrap' });
     for (const index of [0, 1, 2, 3]) {
       expect(style(screen.getByTestId(`pyramid-field-${index}`))).toMatchObject({ flexBasis: '45%', flexGrow: 1 });
-      expect(screen.getByLabelText(`Carga da repetição ${index + 1} (kg)`).props.value).toBe(['40', '45', '50', '55'][index]);
+      expect(screen.getByLabelText(`Repetição ${index + 1}, carga em kg`).props.value).toBe(['40', '45', '50', '55'][index]);
     }
-    expect(style(screen.getByLabelText('Carga da repetição 1 (kg)')).minHeight).toBeGreaterThanOrEqual(44);
+    expect(style(screen.getByLabelText('Repetição 1, carga em kg')).minHeight).toBeGreaterThanOrEqual(44);
   });
 
   it.each([

@@ -38,7 +38,7 @@ export function SingleLoad({ loads, checked, previous, previousDate, onLoadAllCh
             editable={!disabled}
             value={load}
             onChangeText={onLoadAllChange}
-            placeholder={disabled ? '—' : 'Corpo'}
+            placeholder={disabled ? '—' : 'Carga em kg'}
             placeholderTextColor={colors.textMuted}
             keyboardType="decimal-pad"
             style={[

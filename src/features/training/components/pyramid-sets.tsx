@@ -28,22 +28,19 @@ export function PyramidSets({ loads, checked, previous, previousDate, onLoadChan
         {loads.map((load, index) => {
           const bad = invalid.includes(index);
           const before = loadText(previous[index] ?? '');
-          const above = index === 0 ? 'Corpo' : (loads.slice(0, index).reverse().find((value) => value.trim()) ?? 'Corpo');
-          const placeholder = disabled ? '—' : above;
+          const placeholder = disabled ? '—' : 'Carga em kg';
           const open = !disabled && index === firstOpen;
           return (
             <View key={index} testID={`pyramid-field-${index}`} style={[{ gap: spacing.xs }, grid && styles.cell]}>
               <View style={[styles.label, { columnGap: spacing.sm }]}>
-                <Text style={[typography.body, { color: colors.text }]}>{`Carga da repetição ${index + 1} (kg)`}</Text>
+                <Text style={[typography.body, { color: colors.text }]}>{`Repetição ${index + 1}`}</Text>
                 <Text accessibilityLabel={`Anterior: ${before ?? 'sem registro'}`} style={[typography.caption, { color: colors.textMuted }]}>
                   {`Anterior: ${before ?? '—'}`}
                 </Text>
               </View>
               <TextInput
-                accessibilityLabel={`Carga da repetição ${index + 1} (kg)`}
-                accessibilityHint={
-                  disabled ? undefined : index === 0 ? 'Deixe vazio para peso corporal.' : 'Vazio vale a carga da repetição de cima.'
-                }
+                accessibilityLabel={`Repetição ${index + 1}, carga em kg`}
+                accessibilityHint={disabled ? undefined : 'Deixe vazio para peso corporal.'}
                 accessibilityState={{ disabled }}
                 editable={!disabled}
                 value={load}
