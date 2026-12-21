@@ -85,7 +85,7 @@ O app faz o que promete, mas algumas tarefas pedem passos que não ajudam o alun
 7. WHEN um agendamento feito com um toque é confirmado THEN the system SHALL avisar "<treino>: dd/mm." com "Desfazer", pela mesma regra de remoção de AD-005. <!-- UXS-20 -->
 8. The system SHALL trocar o mês com setas ao lado do nome, mostrar a legenda "N concluídos" e "N agendados", e WHERE o mês tem zona SHALL manter o chip nos dias e a legenda em palavras só das zonas presentes. <!-- UXS-21 -->
 9. WHEN o dia concluído é aberto THEN the system SHALL mostrar no rodapé "Compartilhar treino" como ação principal e "Abrir treino" abaixo. <!-- UXS-22 -->
-10. WHERE o detalhe de um treino é de um ciclo que cobre hoje the system SHALL oferecer "Treinar hoje" (dia livre) ou "Começar treino" (é o de hoje), ou dizer "Você já treinou hoje." ou "Hoje já tem X.". <!-- UXS-23 -->
+10. WHERE o detalhe de um treino é de um ciclo que cobre hoje the system SHALL oferecer "Treinar hoje" (dia livre) ou "Começar treino" ou "Continuar treino" (é o de hoje), ou dizer "Você já treinou hoje." ou "Hoje já tem X.". <!-- UXS-23 -->
 11. WHEN o aluno toca em "Agendar para outro dia" THEN the system SHALL listar até 7 próximos dias livres do ciclo e um toque SHALL agendar com "Desfazer". <!-- UXS-24 -->
 
 **Independent Test**: num dia sem treino, começar pelo Início. Depois agendar três dias no calendário.

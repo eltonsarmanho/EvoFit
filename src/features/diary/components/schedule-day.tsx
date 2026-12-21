@@ -3,11 +3,11 @@ import { Text, View } from 'react-native';
 import { StatusMessage } from '@/components/ui/status-message';
 import { Button } from '@/components/ui/button';
 import { TrainingChoices } from '@/features/diary/components/training-choices';
+import { STALE_MESSAGE } from '@/features/diary/use-schedule-choice';
 import type { DayScheduling } from '@/features/diary/use-day-scheduling';
 import { SCHEDULE_MESSAGES } from '@/features/training/use-schedule';
 import { useTheme } from '@/theme/use-theme';
 
-const STALE_MESSAGE = 'A lista de treinos está desatualizada. Atualize para agendar.';
 const UNREAD_MESSAGE = 'Não foi possível carregar os treinos para agendar.';
 
 /** "Agendar treino" on an empty day: one tap on a training schedules it (SCHD-10 to SCHD-20, UXS-17). */
