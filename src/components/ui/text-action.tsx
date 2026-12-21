@@ -9,18 +9,21 @@ export function TextAction({
   onPress,
   disabled = false,
   role = 'link',
+  hint,
 }: {
   label: string;
   onPress: () => void;
   disabled?: boolean;
   /** `button` for something that changes data rather than opening something. */
   role?: 'link' | 'button';
+  hint?: string;
 }) {
   const { colors, typography } = useTheme();
   return (
     <Pressable
       accessibilityRole={role}
       accessibilityLabel={label}
+      accessibilityHint={hint}
       accessibilityState={{ disabled }}
       disabled={disabled}
       onPress={onPress}

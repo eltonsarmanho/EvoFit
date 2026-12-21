@@ -870,3 +870,24 @@ describe('UXS-01, UXS-02, UXS-06, UXS-36, UXS-37: one main button', () => {
     expect(screen.getByRole('button', { name: 'Marcar todas as séries' }).props.accessibilityState).toMatchObject({ disabled: true });
   });
 });
+
+describe('UXS-07: the rest switch on the workout', () => {
+  afterEach(() => useSettings.setState({ values: DEFAULT_SETTINGS, saveError: null }));
+  const rest = () => screen.getByRole('switch', { name: 'Contar descanso (60 s)' });
+
+  it('is the preference of the Perfil, and says when the counting starts', async () => {
+    await render(<ExerciseCard exercise={exercise} />);
+    expect(rest().props.accessibilityState).toMatchObject({ checked: false });
+
+    await act(async () => fireEvent.press(rest()));
+
+    expect(useSettings.getState().values.rest_timer_enabled).toBe(true);
+    expect(screen.getByText('Ligado. A contagem começa quando você marcar uma série.')).toBeTruthy();
+  });
+
+  it('does not show without a rest in the prescription', async () => {
+    await render(<ExerciseCard exercise={{ ...exercise, details: '3x12' }} />);
+
+    expect(screen.queryByRole('switch')).toBeNull();
+  });
+});

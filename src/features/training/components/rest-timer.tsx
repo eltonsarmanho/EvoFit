@@ -1,9 +1,10 @@
 import { useEffect, useRef } from 'react';
 import { AccessibilityInfo, StyleSheet, Text, View } from 'react-native';
 
-import { Button } from '@/components/ui/button';
+import { TextAction } from '@/components/ui/text-action';
 import { EXTRA_REST_SECONDS, MAX_REST_SECONDS, formatClock, spokenTime } from '@/features/training/domain/rest';
 import type { useRestTimer } from '@/features/training/use-rest-timer';
+import { minTouch } from '@/theme/tokens';
 import { useTheme } from '@/theme/use-theme';
 
 type RestTimerProps = {
@@ -35,41 +36,35 @@ export function RestTimer({ seconds, timer }: RestTimerProps) {
   }, [phase]);
   if (!phase) return null;
 
+  // One line beside the main button; with a large font it wraps (UXS-08).
   return (
-    <View
-      style={[styles.box, { backgroundColor: colors.surfaceMuted, borderRadius: radius.md, padding: spacing.md, gap: spacing.sm }]}>
-      <Text style={[typography.caption, { color: colors.textMuted }]}>Descanso</Text>
+    <View style={[styles.box, { backgroundColor: colors.surfaceMuted, borderRadius: radius.md, paddingHorizontal: spacing.md, columnGap: spacing.md }]}>
       {timer.running ? (
         <>
-          <Text accessibilityLabel={`Descanso: ${spokenTime(timer.remaining)}`} style={[typography.title, { color: colors.text }]}>
+          <Text style={[typography.caption, { color: colors.textMuted }]}>Descanso</Text>
+          <Text accessibilityLabel={`Descanso: ${spokenTime(timer.remaining)}`} style={[typography.heading, styles.clock, { color: colors.text }]}>
             {formatClock(timer.remaining)}
           </Text>
-          <View style={[styles.row, { gap: spacing.sm }]}>
-            <View style={styles.fill}>
-              <Button
-                label={`+${EXTRA_REST_SECONDS} s`}
-                hint="Soma 15 segundos ao descanso."
-                disabled={timer.remaining >= MAX_REST_SECONDS}
-                onPress={() => {
-                  extending.current = true;
-                  timer.extend();
-                }}
-              />
-            </View>
-            <View style={styles.fill}>
-              <Button label="Pular" hint="Encerra o descanso." onPress={timer.skip} />
-            </View>
-          </View>
+          <TextAction
+            role="button"
+            label={`+${EXTRA_REST_SECONDS} s`}
+            hint="Soma 15 segundos ao descanso."
+            disabled={timer.remaining >= MAX_REST_SECONDS}
+            onPress={() => {
+              extending.current = true;
+              timer.extend();
+            }}
+          />
+          <TextAction role="button" label="Pular" hint="Encerra o descanso." onPress={timer.skip} />
         </>
       ) : (
-        <Text style={[typography.body, { color: colors.text }]}>Descanso concluído</Text>
+        <Text style={[typography.body, styles.clock, { color: colors.text, paddingVertical: spacing.sm }]}>Descanso concluído</Text>
       )}
     </View>
   );
 }
 
 const styles = StyleSheet.create({
-  box: {},
-  row: { flexDirection: 'row' },
-  fill: { flex: 1 },
+  box: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', minHeight: minTouch },
+  clock: { flexGrow: 1 },
 });

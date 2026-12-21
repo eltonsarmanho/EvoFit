@@ -87,7 +87,7 @@ T11 → T12 → T13 → T14 → T15 → T16
 **Done when**: os critérios UXS-03, UXS-07, UXS-08, UXS-09 têm teste que afirma o resultado da spec e o gate passa
 **Tests**: integration (`tests/routes/training-route.test.tsx`)
 **Gate**: build
-**Status**: Pending
+**Status**: Done
 
 ### T5: Resumo e treino concluído
 

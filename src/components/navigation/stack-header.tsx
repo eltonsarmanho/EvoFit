@@ -1,6 +1,6 @@
 import { Stack, router, type Href } from 'expo-router';
 import { ArrowLeft, ChevronLeft } from 'lucide-react-native';
-import { useMemo } from 'react';
+import { useMemo, type ReactNode } from 'react';
 import { Platform, Pressable, StyleSheet, Text } from 'react-native';
 
 import { minTouch } from '@/theme/tokens';
@@ -12,6 +12,8 @@ type StackHeaderProps = {
   parent: Href;
   /** iOS label of the native back; defaults to the title of the previous screen. */
   backTitle?: string;
+  /** A text action at the right end of the bar. */
+  action?: ReactNode;
 };
 
 /**
@@ -20,7 +22,7 @@ type StackHeaderProps = {
  * with the logical parent (NAV-06). `router.canGoBack()` is not used: it is global and answers true from
  * the tab history on a deep link, where `router.back()` would land on another tab.
  */
-export function StackHeader({ title, parent, backTitle }: StackHeaderProps) {
+export function StackHeader({ title, parent, backTitle, action }: StackHeaderProps) {
   const { colors, typography } = useTheme();
   const options = useMemo(
     () => ({
@@ -33,9 +35,10 @@ export function StackHeader({ title, parent, backTitle }: StackHeaderProps) {
       headerBackTitleStyle: { fontFamily: typography.body.fontFamily },
       // Edge swipe only: the workout pager uses horizontal swipes on the rest of the screen (NAV-21).
       fullScreenGestureEnabled: false,
+      headerRight: action ? () => action : undefined,
       headerLeft: ({ canGoBack }: { canGoBack?: boolean }) => (canGoBack ? null : <UpButton parent={parent} />),
     }),
-    [title, backTitle, parent, colors, typography],
+    [title, backTitle, parent, action, colors, typography],
   );
   return <Stack.Screen options={options} />;
 }

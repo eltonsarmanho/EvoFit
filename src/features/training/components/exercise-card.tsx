@@ -1,6 +1,6 @@
 import { ChevronLeft, ChevronRight, type LucideIcon } from 'lucide-react-native';
 import { useEffect, useRef, useState, type ReactNode } from 'react';
-import { AccessibilityInfo, Alert, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { AccessibilityInfo, Alert, Pressable, ScrollView, StyleSheet, Switch, Text, View } from 'react-native';
 
 import { StatusMessage } from '@/components/ui/status-message';
 import { Button } from '@/components/ui/button';
@@ -9,7 +9,7 @@ import { RestTimer } from '@/features/training/components/rest-timer';
 import { SetTable } from '@/features/training/components/set-table';
 import { StatusBadge, STATUS_LABELS } from '@/features/training/components/status-badge';
 import { VideoLinks } from '@/features/training/components/video-links';
-import { useSettings } from '@/features/settings/store';
+import { changeSettings, useSettings } from '@/features/settings/store';
 import { useExerciseDraft } from '@/features/training/draft-store';
 import { describeDetails } from '@/features/training/domain/details';
 import { prefillLoads, setCount, validateLoad } from '@/features/training/domain/loads';
@@ -43,13 +43,13 @@ type ExerciseCardProps = {
   onMarkedAll?: (undo: () => Promise<string | null>) => void;
   /** The student did something else: what offered an undo goes away. */
   onAction?: () => void;
-  /** What scrolls with the card, above and below it. */
+  /** What scrolls above the card. */
   header?: ReactNode;
-  below?: ReactNode;
   /** A notice right above the main button. */
   notice?: ReactNode;
 };
 
+const REST_ON = 'Ligado. A contagem começa quando você marcar uma série.';
 const UNDO_FAILED = 'Não foi possível desfazer agora. Tente de novo.';
 
 /** `2026-11-27` becomes `27/11`; anything else is left out. */
@@ -88,14 +88,19 @@ export function ExerciseCard({
   onMarkedAll,
   onAction,
   header,
-  below,
   notice: toast,
 }: ExerciseCardProps) {
   const { colors, spacing, radius, typography } = useTheme();
   const draft = useExerciseDraft(exercise.id);
   // Off by default: without the choice there is no countdown, vibration or screen kept on (CONF-06).
   const restEnabled = useSettings((state) => state.values.rest_timer_enabled);
-  const restSeconds = restEnabled ? parseRestSeconds(exercise.details) : null;
+  const prescribed = parseRestSeconds(exercise.details);
+  const restSeconds = restEnabled ? prescribed : null;
+  const [restNotice, setRestNotice] = useState<string | null>(null);
+  const setRest = (enabled: boolean) => {
+    setRestNotice(enabled ? REST_ON : null);
+    void changeSettings({ rest_timer_enabled: enabled });
+  };
   const timer = useRestTimer(restSeconds);
   const [notice, setNotice] = useState<string | null>(null);
   // With a large font the main button scrolls with the card, which would be squeezed otherwise.
@@ -279,7 +284,21 @@ export function ExerciseCard({
             />
           ) : null}
         </View>
-        {below}
+        {prescribed !== null && !skipped ? (
+          // The same choice as in the Perfil, where the student needs it (UXS-07).
+          <View style={{ gap: spacing.xs }}>
+            <Pressable
+              accessibilityRole="switch"
+              accessibilityLabel={`Contar descanso (${prescribed} s)`}
+              accessibilityState={{ checked: restEnabled }}
+              onPress={() => setRest(!restEnabled)}
+              style={[styles.restRow, { gap: spacing.md }]}>
+              <Text style={[typography.body, styles.fill, { color: colors.text }]}>{`Contar descanso (${prescribed} s)`}</Text>
+              <Switch testID="workout-rest-switch" value={restEnabled} onValueChange={setRest} trackColor={{ true: colors.primary }} />
+            </Pressable>
+            <StatusMessage message={restEnabled ? restNotice : null} tone="success" variant="caption" />
+          </View>
+        ) : null}
         {large ? footer : null}
       </ScrollView>
       {large ? null : footer}
@@ -290,6 +309,7 @@ export function ExerciseCard({
 const styles = StyleSheet.create({
   fill: { flex: 1 },
   card: { borderWidth: 1 },
+  restRow: { flexDirection: 'row', alignItems: 'center', minHeight: minTouch },
   actions: { flexDirection: 'row', alignItems: 'center' },
   arrow: { width: minTouch, minHeight: minTouch, alignItems: 'center', justifyContent: 'center', borderWidth: 1 },
 });

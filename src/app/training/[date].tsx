@@ -17,9 +17,11 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { StackHeader } from '@/components/navigation/stack-header';
 import { Button } from '@/components/ui/button';
 import { StatusMessage } from '@/components/ui/status-message';
+import { TextAction } from '@/components/ui/text-action';
 import { UndoToast } from '@/components/ui/undo-toast';
 import { useReduceMotion } from '@/components/ui/use-reduce-motion';
 import { FreeWorkout } from '@/features/free-training/components/free-workout';
+import { ExerciseBars } from '@/features/training/components/exercise-bars';
 import { ExerciseCard } from '@/features/training/components/exercise-card';
 import { OfflineBanner } from '@/features/training/components/offline-banner';
 import { ProgressBar } from '@/features/training/components/progress-bar';
@@ -143,6 +145,9 @@ export default function TrainingRoute() {
     goTo(target);
   };
   const positionOf = (id: number) => workout.exercises.findIndex((exercise) => exercise.id === id);
+  // Read so that the segments follow each conclusion.
+  const drafts = useStore(draftStore, (state) => state.items);
+  const held = useStore(draftStore, (state) => state.held);
 
   /** The next exercise without a record, or the summary. */
   const nextOpen = (exercise: DayExercise): number => {
@@ -197,9 +202,16 @@ export default function TrainingRoute() {
 
   // Every block pads itself horizontally: the pager must span the full screen width to page correctly.
   // The native bar covers the top inset (NAV-23); leaving needs no dialog, the drafts stay on the device (NAV-22).
+  // "Encerrar" goes to the summary from any exercise of a workout still open (UXS-09).
+  const ending = workout.status === 'ready' && !workout.free && !finished && !workout.concluded && current < total;
   const shell = (children: ReactNode) => (
     <SafeAreaView edges={['left', 'right', 'bottom']} style={[styles.fill, { backgroundColor: colors.background }]}>
-      <StackHeader title={workout.training?.type ?? 'Treino'} parent="/" backTitle="Voltar" />
+      <StackHeader
+        title={workout.training?.type ?? 'Treino'}
+        parent="/"
+        backTitle="Voltar"
+        action={ending ? <TextAction role="button" label="Encerrar" onPress={() => move(total)} /> : undefined}
+      />
       <View style={[styles.fill, { paddingVertical: spacing.lg, gap: spacing.md }]}>{children}</View>
     </SafeAreaView>
   );
@@ -261,12 +273,15 @@ export default function TrainingRoute() {
   }
 
   const status = (
-    <View style={{ gap: spacing.md }}>
-      <ProgressBar done={workout.progress.done} total={workout.progress.total} />
-      <Text style={[typography.caption, { color: colors.textMuted }]}>
-        {current === total ? 'Resumo do treino' : `Exercício ${current + 1} de ${total}`}
-      </Text>
-    </View>
+    <ExerciseBars
+      current={current}
+      onSelect={move}
+      exercises={workout.exercises.map((exercise) => ({
+        id: exercise.id,
+        name: exercise.exercise_name,
+        done: drafts[exercise.id] !== undefined && selectDone({ ...draftStore.getState(), items: drafts, held }, exercise.id),
+      }))}
+    />
   );
   return shell(
     <>
