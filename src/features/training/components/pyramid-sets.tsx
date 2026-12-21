@@ -80,5 +80,5 @@ const styles = StyleSheet.create({
   // Two to a row: the basis leaves room for the gap, and the cap keeps a lone last field the width of the others.
   cell: { flexGrow: 1, flexBasis: '45%', maxWidth: '48%' },
   label: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'baseline', justifyContent: 'space-between' },
-  input: { minHeight: minTouch, textAlign: 'left' },
+  input: { minHeight: minTouch, textAlign: 'center' },
 });

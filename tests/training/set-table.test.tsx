@@ -319,6 +319,12 @@ describe('UXS-40: a pyramid of three or four in two columns', () => {
     expect(style(screen.getByLabelText('Repetição 1, carga em kg')).minHeight).toBeGreaterThanOrEqual(44);
   });
 
+  it('centers the typed load and the hint inside every box', async () => {
+    await render(<SetTable {...fourProps} />);
+
+    for (const index of [1, 2, 3, 4]) expect(style(screen.getByLabelText(`Repetição ${index}, carga em kg`)).textAlign).toBe('center');
+  });
+
   it('a pyramid of three puts Repetição 1 and 2 on the first line and centers Repetição 3 below, as wide as the others', async () => {
     const three = { planned_sets: 3, planned_reps: '15-12-10' };
     await render(<SetTable {...fourProps} exercise={three} loads={['40', '45', '50']} checked={[false, false, false]} previous={['', '', '']} />);
