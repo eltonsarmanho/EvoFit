@@ -3,7 +3,7 @@
   "promote_threshold": 2,
   "window_days": 45,
   "quarantine_threshold": 2,
-  "next_id": 139,
+  "next_id": 149,
   "lessons": [
     {
       "id": "L-001",
@@ -2492,6 +2492,186 @@
       ],
       "created": "2026-12-17T03:16:13Z",
       "last_seen": "2026-12-17T03:16:13Z"
+    },
+    {
+      "id": "L-139",
+      "key": "ac_gap::when a requirement says to exclude and also list a record assert both in the final output not in an intermediate structure",
+      "text": "When a requirement says to exclude and also list a record, assert both in the final output, not in an intermediate structure",
+      "signal": "ac_gap",
+      "scope": "backend-reports",
+      "status": "candidate",
+      "features": [
+        "partial-finish"
+      ],
+      "recurrence": 1,
+      "harmful": 0,
+      "evidence": [
+        "SRV-09 reports.py:865 (backend-reports)"
+      ],
+      "created": "2026-12-21T01:17:22Z",
+      "last_seen": "2026-12-21T01:17:22Z"
+    },
+    {
+      "id": "L-140",
+      "key": "ac_gap::a new record field that the server can change must be re read over a confirmed local draft test the server disagreeing after confirmation",
+      "text": "A new record field that the server can change must be re-read over a confirmed local draft: test the server disagreeing after confirmation",
+      "signal": "ac_gap",
+      "scope": "local-store",
+      "status": "candidate",
+      "features": [
+        "partial-finish"
+      ],
+      "recurrence": 1,
+      "harmful": 0,
+      "evidence": [
+        "gap 1 draft-store.ts:140 (local-store)"
+      ],
+      "created": "2026-12-21T01:17:22Z",
+      "last_seen": "2026-12-21T01:17:22Z"
+    },
+    {
+      "id": "L-141",
+      "key": "surviving_mutant::test a timed delay just before and just after its limit",
+      "text": "Test a timed delay just before and just after its limit",
+      "signal": "surviving_mutant",
+      "scope": "ui",
+      "status": "candidate",
+      "features": [
+        "partial-finish"
+      ],
+      "recurrence": 1,
+      "harmful": 0,
+      "evidence": [
+        "A4 A5 NEXT-08 (ui)"
+      ],
+      "created": "2026-12-21T01:17:22Z",
+      "last_seen": "2026-12-21T01:17:22Z"
+    },
+    {
+      "id": "L-142",
+      "key": "surviving_mutant::test a cancel on gesture rule by firing the gesture event itself not only the equivalent button",
+      "text": "Test a cancel-on-gesture rule by firing the gesture event itself, not only the equivalent button",
+      "signal": "surviving_mutant",
+      "scope": "ui",
+      "status": "candidate",
+      "features": [
+        "partial-finish"
+      ],
+      "recurrence": 1,
+      "harmful": 0,
+      "evidence": [
+        "A1 NEXT-09 (ui)"
+      ],
+      "created": "2026-12-21T01:17:22Z",
+      "last_seen": "2026-12-21T01:17:22Z"
+    },
+    {
+      "id": "L-143",
+      "key": "surviving_mutant::when an action has a held path and a written path test both from the screen",
+      "text": "When an action has a held path and a written path, test both from the screen",
+      "signal": "surviving_mutant",
+      "scope": "training",
+      "status": "candidate",
+      "features": [
+        "partial-finish"
+      ],
+      "recurrence": 1,
+      "harmful": 0,
+      "evidence": [
+        "A2 NEXT-05 (training)"
+      ],
+      "created": "2026-12-21T01:17:22Z",
+      "last_seen": "2026-12-21T01:17:22Z"
+    },
+    {
+      "id": "L-144",
+      "key": "surviving_mutant::a query scoped by cycle or owner needs a fixture with data outside the scope",
+      "text": "A query scoped by cycle or owner needs a fixture with data outside the scope",
+      "signal": "surviving_mutant",
+      "scope": "backend",
+      "status": "candidate",
+      "features": [
+        "partial-finish"
+      ],
+      "recurrence": 1,
+      "harmful": 0,
+      "evidence": [
+        "B6 SRV-12 (backend)"
+      ],
+      "created": "2026-12-21T01:17:22Z",
+      "last_seen": "2026-12-21T01:17:22Z"
+    },
+    {
+      "id": "L-145",
+      "key": "spec_precision_gap::name the exact count data scope and screen a criterion refers to",
+      "text": "Name the exact count, data scope and screen a criterion refers to",
+      "signal": "spec_precision_gap",
+      "scope": "spec",
+      "status": "candidate",
+      "features": [
+        "partial-finish"
+      ],
+      "recurrence": 1,
+      "harmful": 0,
+      "evidence": [
+        "SRV-09 frequency, SRV-12 cycle, SHOW-07 (spec)"
+      ],
+      "created": "2026-12-21T01:17:22Z",
+      "last_seen": "2026-12-21T01:17:22Z"
+    },
+    {
+      "id": "L-146",
+      "key": "spec_precision_gap::when a transition makes a record unconcluded again reset every field that hangs on the conclusion memory and draft and test that the card accepts edits after it",
+      "text": "When a transition makes a record unconcluded again, reset every field that hangs on the conclusion (memory and draft), and test that the card accepts edits after it",
+      "signal": "spec_precision_gap",
+      "scope": "training/draft-store",
+      "status": "candidate",
+      "features": [
+        "partial-finish"
+      ],
+      "recurrence": 1,
+      "harmful": 0,
+      "evidence": [
+        "src/features/training/draft-store.ts unmarkExercise (training/draft-store)"
+      ],
+      "created": "2026-12-21T01:36:51Z",
+      "last_seen": "2026-12-21T01:36:51Z"
+    },
+    {
+      "id": "L-147",
+      "key": "surviving_mutant::assert a state reset through what the user can do next not through a selector that already hides the field",
+      "text": "Assert a state reset through what the user can do next, not through a selector that already hides the field",
+      "signal": "surviving_mutant",
+      "scope": "training/tests",
+      "status": "candidate",
+      "features": [
+        "partial-finish"
+      ],
+      "recurrence": 1,
+      "harmful": 0,
+      "evidence": [
+        "A11 tests/training/draft-store.test.ts:1217 (training/tests)"
+      ],
+      "created": "2026-12-21T01:36:51Z",
+      "last_seen": "2026-12-21T01:36:51Z"
+    },
+    {
+      "id": "L-148",
+      "key": "ac_gap::state kept in module memory across screens must be cleared on sign out together with the stored rows",
+      "text": "State kept in module memory across screens must be cleared on sign out together with the stored rows",
+      "signal": "ac_gap",
+      "scope": "session/memory",
+      "status": "candidate",
+      "features": [
+        "partial-finish"
+      ],
+      "recurrence": 1,
+      "harmful": 0,
+      "evidence": [
+        "src/features/training/draft-store.ts parkedByDb, src/features/training/sign-out.ts (session/memory)"
+      ],
+      "created": "2026-12-21T01:36:51Z",
+      "last_seen": "2026-12-21T01:36:51Z"
     }
   ]
 }

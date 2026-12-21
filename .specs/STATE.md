@@ -98,7 +98,28 @@
 - **Date**: 2026-12-16
 - **Status**: active
 
+### AD-013
+- **Decision**: Treino encerrado com pendências é treino concluído. O exercício que faltou é um registro `status: skipped` com motivo opcional, na mesma rota e fila, e nunca conta como feito em relatório, progressão, plano ou arte.
+- **Reason**: Decisão do responsável: o aluno sem tempo precisa encerrar, e registros com zero séries seriam lidos como feitos.
+- **Trade-off**: Muda o banco e o servidor. Séries parciais de um exercício pulado não são guardadas.
+- **Scope**: Regra de dia concluído (altera DIARY-40 e SHARE-01), servidor e app.
+- **Date**: 2026-12-20
+- **Status**: active
+
 ## Handoff
+
+- **Feature**: `.specs/features/partial-finish` (app e repositório privado)
+- **Phase / Task**: T1 a T27 implementadas, PASS na terceira verificação (2026-12-20)
+- **Completed**: encerrar com pendências pelo resumo, pulado com motivo guardado no servidor, ida ao próximo pendente sem aviso na tela (a barra "Desfazer" saiu em 2026-12-21)
+- **Next step**: commit e teste no aparelho (encerrar com pendências, leitor de tela). Servidor publicado com a migração em 2026-12-21, com aval do responsável. App ainda não publicado
+- **UX ideas (em `validation.md`)**: avisar na confirmação que as séries marcadas não são guardadas
+- **Blockers**: none
+- **Uncommitted files**: toda a feature, nos dois repositórios, a pedido do responsável
+- **Branch**: feat/share-completed-workout (o repositório privado está em main)
+
+---
+
+### Handoff anterior (share-completed-workout)
 
 - **Feature**: `.specs/features/share-completed-workout`
 - **Phase / Task**: T1 a T13 e a troca para os dados do relógio do Diário implementadas. PASS na quarta verificação (2026-12-17, `4fb6a74..af14c98`)

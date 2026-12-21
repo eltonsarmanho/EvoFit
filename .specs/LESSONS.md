@@ -840,6 +840,66 @@ Seen once or not yet corroborated. Tracked, not trusted.
 - evidence: C15, src/features/share/components/share-composer.tsx:243 (ui)
 - last seen: 2026-12-17T03:16:13Z
 
+### L-139 - When a requirement says to exclude and also list a record, assert both in the final output, not in an intermediate structure
+- signal: `ac_gap` · recurrence: 1 feature(s) · scope: `backend-reports` · harmful: 0
+- features: partial-finish
+- evidence: SRV-09 reports.py:865 (backend-reports)
+- last seen: 2026-12-21T01:17:22Z
+
+### L-140 - A new record field that the server can change must be re-read over a confirmed local draft: test the server disagreeing after confirmation
+- signal: `ac_gap` · recurrence: 1 feature(s) · scope: `local-store` · harmful: 0
+- features: partial-finish
+- evidence: gap 1 draft-store.ts:140 (local-store)
+- last seen: 2026-12-21T01:17:22Z
+
+### L-141 - Test a timed delay just before and just after its limit
+- signal: `surviving_mutant` · recurrence: 1 feature(s) · scope: `ui` · harmful: 0
+- features: partial-finish
+- evidence: A4 A5 NEXT-08 (ui)
+- last seen: 2026-12-21T01:17:22Z
+
+### L-142 - Test a cancel-on-gesture rule by firing the gesture event itself, not only the equivalent button
+- signal: `surviving_mutant` · recurrence: 1 feature(s) · scope: `ui` · harmful: 0
+- features: partial-finish
+- evidence: A1 NEXT-09 (ui)
+- last seen: 2026-12-21T01:17:22Z
+
+### L-143 - When an action has a held path and a written path, test both from the screen
+- signal: `surviving_mutant` · recurrence: 1 feature(s) · scope: `training` · harmful: 0
+- features: partial-finish
+- evidence: A2 NEXT-05 (training)
+- last seen: 2026-12-21T01:17:22Z
+
+### L-144 - A query scoped by cycle or owner needs a fixture with data outside the scope
+- signal: `surviving_mutant` · recurrence: 1 feature(s) · scope: `backend` · harmful: 0
+- features: partial-finish
+- evidence: B6 SRV-12 (backend)
+- last seen: 2026-12-21T01:17:22Z
+
+### L-145 - Name the exact count, data scope and screen a criterion refers to
+- signal: `spec_precision_gap` · recurrence: 1 feature(s) · scope: `spec` · harmful: 0
+- features: partial-finish
+- evidence: SRV-09 frequency, SRV-12 cycle, SHOW-07 (spec)
+- last seen: 2026-12-21T01:17:22Z
+
+### L-146 - When a transition makes a record unconcluded again, reset every field that hangs on the conclusion (memory and draft), and test that the card accepts edits after it
+- signal: `spec_precision_gap` · recurrence: 1 feature(s) · scope: `training/draft-store` · harmful: 0
+- features: partial-finish
+- evidence: src/features/training/draft-store.ts unmarkExercise (training/draft-store)
+- last seen: 2026-12-21T01:36:51Z
+
+### L-147 - Assert a state reset through what the user can do next, not through a selector that already hides the field
+- signal: `surviving_mutant` · recurrence: 1 feature(s) · scope: `training/tests` · harmful: 0
+- features: partial-finish
+- evidence: A11 tests/training/draft-store.test.ts:1217 (training/tests)
+- last seen: 2026-12-21T01:36:51Z
+
+### L-148 - State kept in module memory across screens must be cleared on sign out together with the stored rows
+- signal: `ac_gap` · recurrence: 1 feature(s) · scope: `session/memory` · harmful: 0
+- features: partial-finish
+- evidence: src/features/training/draft-store.ts parkedByDb, src/features/training/sign-out.ts (session/memory)
+- last seen: 2026-12-21T01:36:51Z
+
 ## Quarantined (failed when applied - ignore)
 
 A confirmed lesson that recurred alongside failure. Kept for the maintainer to review.
