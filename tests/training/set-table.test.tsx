@@ -303,3 +303,37 @@ describe('UXS-05: the date of the last session', () => {
     expect(screen.queryByText('Anterior: cargas de 14/12')).toBeNull();
   });
 });
+
+describe('UXS-40: a pyramid of four in a 2 by 2 grid', () => {
+  const four = { planned_sets: 4, planned_reps: '15-12-10-8' };
+  const fourProps = { ...props, exercise: four, loads: ['40', '45', '50', '55'], checked: Array(4).fill(false), previous: Array(4).fill('') };
+
+  it('puts the four fields in a wrapping row, two to a line, in order, keeping every label and the 44 pt field', async () => {
+    await render(<SetTable {...fourProps} />);
+
+    expect(style(screen.getByTestId('pyramid-fields'))).toMatchObject({ flexDirection: 'row', flexWrap: 'wrap' });
+    for (const index of [0, 1, 2, 3]) {
+      expect(style(screen.getByTestId(`pyramid-field-${index}`))).toMatchObject({ flexBasis: '45%', flexGrow: 1 });
+      expect(screen.getByLabelText(`Carga da repetição ${index + 1} (kg)`).props.value).toBe(['40', '45', '50', '55'][index]);
+    }
+    expect(style(screen.getByLabelText('Carga da repetição 1 (kg)')).minHeight).toBeGreaterThanOrEqual(44);
+  });
+
+  it.each([
+    ['three', { planned_sets: 3, planned_reps: '15-12-10' }, ['40', '45', '50']],
+    ['five', { planned_sets: 5, planned_reps: '15-12-10-8-6' }, ['40', '45', '50', '55', '60']],
+  ])('a pyramid of %s stays a single column', async (_name, exercise, loads) => {
+    await render(<SetTable {...fourProps} exercise={exercise} loads={loads} checked={loads.map(() => false)} previous={loads.map(() => '')} />);
+
+    expect(style(screen.getByTestId('pyramid-fields')).flexDirection).toBeUndefined();
+    expect(style(screen.getByTestId('pyramid-field-0')).flexBasis).toBeUndefined();
+  });
+
+  it('with large text it goes back to one column', async () => {
+    (globalThis as { testFontScale?: number }).testFontScale = 2;
+    await render(<SetTable {...fourProps} />);
+
+    expect(style(screen.getByTestId('pyramid-fields')).flexDirection).toBeUndefined();
+    expect(style(screen.getByTestId('pyramid-field-0')).flexBasis).toBeUndefined();
+  });
+});

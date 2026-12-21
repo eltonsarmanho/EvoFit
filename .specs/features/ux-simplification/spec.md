@@ -70,6 +70,7 @@ O app faz o que promete, mas algumas tarefas pedem passos que não ajudam o alun
 2. WHEN todos os exercícios estão feitos THEN the system SHALL mostrar antes do botão "Depois de concluir não dá para desmarcar. As cargas ainda podem ser corrigidas." e concluir com um toque em "Concluir treino", sem alerta. <!-- UXS-11 -->
 3. WHERE há pendentes the system SHALL oferecer um motivo opcional para todos (Sem tempo, Aparelho ocupado, Dor, Outro), o link "Motivos diferentes por exercício" quando há mais de um pendente, e o botão "Encerrar com N pendente(s)", que mantém a confirmação e, com série marcada em pendente, diz "As séries já marcadas neles não são guardadas.". <!-- UXS-12 -->
 4. WHEN o treino está concluído THEN the system SHALL mostrar "Treino concluído" com o que foi feito, "Compartilhar treino" quando há ao menos um exercício feito, "Voltar ao Início" e "Corrigir cargas". <!-- UXS-13 -->
+5. WHERE o exercício é em pirâmide de 4 repetições the system SHALL mostrar os campos de carga em grade de 2 por 2, e WHILE a fonte está ampliada (`largeText`) SHALL mostrar uma coluna. <!-- UXS-40 -->
 
 **Independent Test**: encerrar um treino com pendências e outro completo.
 
@@ -169,6 +170,7 @@ O app faz o que promete, mas algumas tarefas pedem passos que não ajudam o alun
 | UXS-37 | Edge | Execute | Verified |
 | UXS-38 | Edge | Execute | Verified |
 | UXS-39 | Edge | Execute | Verified |
+| UXS-40 | Treino | Execute | Verified |
 
 ## Success Criteria
 
