@@ -66,11 +66,13 @@ describe('SETLAY-10: one field per repetition', () => {
     expect(screen.queryByLabelText(/^Carga da série/)).toBeNull();
   });
 
-  it('"Anterior" sits on the label row, after the label, pushed to the right', async () => {
+  it('"Anterior" sits on the label row, after the label, both centered over the box (UXS-43)', async () => {
     await render(<SetTable {...props} />);
 
     const row = screen.getByText('Repetição 1').parent as unknown as { props: { style?: unknown }; children: { props: { children?: unknown } }[] };
-    expect(flat(row)).toMatchObject({ flexDirection: 'row', justifyContent: 'space-between' });
+    expect(flat(row)).toMatchObject({ flexDirection: 'row', justifyContent: 'center' });
+    expect(flat(screen.getByText('Repetição 1'))).toMatchObject({ textAlign: 'center' });
+    expect(flat(screen.getByText('Anterior: 15 kg'))).toMatchObject({ textAlign: 'center' });
     expect(row.children.map((child) => child.props.children)).toEqual(['Repetição 1', 'Anterior: 15 kg']);
   });
 

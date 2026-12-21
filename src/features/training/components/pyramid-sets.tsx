@@ -52,10 +52,10 @@ export function PyramidSets({ loads, checked, previous, previousDate, onLoadChan
               return (
                 <View key={index} testID={`pyramid-field-${index}`} style={[{ gap: spacing.xs }, grid && styles.cell]}>
                   <View style={[styles.label, { columnGap: spacing.sm }]}>
-                    <Text style={[typography.body, { color: colors.text }]}>{`Repetição ${index + 1}`}</Text>
+                    <Text style={[typography.body, { color: colors.text, textAlign: 'center' }]}>{`Repetição ${index + 1}`}</Text>
                     <Text
                       accessibilityLabel={`Anterior: ${before ?? 'sem registro'}`}
-                      style={[typography.caption, { color: colors.textMuted }]}>
+                      style={[typography.caption, { color: colors.textMuted, textAlign: 'center' }]}>
                       {`Anterior: ${before ?? '—'}`}
                     </Text>
                   </View>
@@ -118,7 +118,7 @@ const styles = StyleSheet.create({
   row: { flexDirection: 'row' },
   // Same width for a pair and for a lone last field.
   cell: { width: '48%' },
-  label: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'baseline', justifyContent: 'space-between' },
+  label: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'baseline', justifyContent: 'center' },
   stepper: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center' },
   // Room for three digits and a decimal: the field stays small so the − and + fit two to a line.
   input: { flex: 1, maxWidth: 88, minHeight: minTouch, textAlign: 'center' },
