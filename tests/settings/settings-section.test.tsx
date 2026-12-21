@@ -19,7 +19,7 @@ beforeEach(() => {
 it('CONF-01: offers the three appearances with the current one marked', async () => {
   await render(<SettingsSection />);
 
-  expect(screen.getByRole('header', { name: 'Configurações' })).toBeTruthy();
+  expect(screen.getByRole('header', { name: 'Aparência' })).toBeTruthy();
   const selected = (name: string) => screen.getByRole('tab', { name }).props.accessibilityState.selected;
   expect([selected('Automático'), selected('Claro'), selected('Escuro')]).toEqual([true, false, false]);
   await fireEvent.press(screen.getByRole('tab', { name: 'Escuro' }));
@@ -29,7 +29,7 @@ it('CONF-01: offers the three appearances with the current one marked', async ()
 it('CONF-05: shows the rest switch off with its explanation', async () => {
   await render(<SettingsSection />);
 
-  const row = screen.getByRole('switch', { name: 'Tempo entre séries' });
+  const row = screen.getByRole('switch', { name: 'Contar descanso' });
   expect(row.props.accessibilityState).toMatchObject({ checked: false });
   expect(screen.getByText('Conta o descanso quando você marca uma série.')).toBeTruthy();
   await fireEvent.press(row);

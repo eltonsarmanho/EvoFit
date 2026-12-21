@@ -76,9 +76,9 @@ describe('home route replaces the connectivity screen (AUTH-55, AUTH-39)', () =>
   });
 });
 
-it('the Perfil has no watch entries (WATCH-12)', async () => {
+it('UXS-34: the Perfil has one row for the watch', async () => {
   await renderRoutes('/perfil', { session: studentUser });
 
+  expect(await screen.findByRole('button', { name: /^Relógio/ })).toBeTruthy();
   expect(screen.queryByRole('header', { name: 'Meus relógios' })).toBeNull();
-  expect(screen.queryByRole('button', { name: /^Relógio/ })).toBeNull();
 });

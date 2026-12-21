@@ -19,3 +19,12 @@ export function watchesView(garmin: GarminState | undefined, polar: PolarState |
   if (hasGarmin || hasPolar) return { kind: 'connected', garmin: hasGarmin, polar: hasPolar };
   return garmin === undefined || polar === undefined ? { kind: 'unknown' } : { kind: 'none' };
 }
+
+/** The state of the watch in a few words, empty while it is unknown (UXS-34). */
+export function watchStateText(view: WatchesView, garmin: GarminState | undefined): string {
+  if (view.kind === 'unknown') return '';
+  if (view.kind === 'none') return 'Nenhum conectado';
+  if (view.garmin && view.polar) return 'Garmin e Polar conectados';
+  if (view.polar) return 'Polar conectado';
+  return garmin && connectionOf(garmin) === 'expired' ? 'Entre de novo no Garmin' : 'Garmin conectado';
+}

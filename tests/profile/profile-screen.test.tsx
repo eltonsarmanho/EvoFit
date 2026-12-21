@@ -6,6 +6,8 @@ import { sessionManager } from '@/features/auth/session';
 import { ProfileScreen } from '@/features/profile/components/profile-screen';
 import { profileKeys } from '@/features/profile/queries';
 import { AppApiError } from '@/services/api/errors';
+import { getGarminState } from '@/services/endpoints/garmin';
+import { getPolarState } from '@/services/endpoints/polar';
 import { getProfile, type Profile, setPassword, updateProfile } from '@/services/endpoints/profile';
 import { migrate } from '@/services/local-store/migrations';
 import { getResponse, putResponse } from '@/services/local-store/response-cache-repo';
@@ -26,8 +28,18 @@ jest.mock('@/features/training/queries', () => ({
   ...jest.requireActual('@/features/training/queries'),
   shouldRetry: () => false,
 }));
+jest.mock('@/services/endpoints/garmin', () => ({
+  ...jest.requireActual('@/services/endpoints/garmin'),
+  getGarminState: jest.fn(),
+}));
+jest.mock('@/services/endpoints/polar', () => ({
+  ...jest.requireActual('@/services/endpoints/polar'),
+  getPolarState: jest.fn(),
+}));
+const mockPush = jest.fn();
 jest.mock('expo-router', () => ({
   ...jest.requireActual('expo-router'),
+  router: { push: (to: string) => mockPush(to) },
   useFocusEffect: (effect: () => void | (() => void)) => jest.requireActual('react').useEffect(effect, [effect]),
 }));
 let mockOnline = true;
@@ -62,6 +74,9 @@ beforeEach(async () => {
   mockOnline = true;
   read.mockReset().mockResolvedValue(profile);
   write.mockReset();
+  mockPush.mockClear();
+  jest.mocked(getGarminState).mockResolvedValue({ has_credentials: true } as never);
+  jest.mocked(getPolarState).mockResolvedValue({ is_authorized: false } as never);
   sessionManager.store.setState(
     { status: 'authenticated', generation: 1, session: { accessToken: 'a.b.c', refreshToken: 'r', user }, endReason: null },
     true,
@@ -83,37 +98,52 @@ const press = (name: string) => act(async () => void fireEvent.press(screen.getB
 const type = (label: string, text: string) => fireEvent.changeText(screen.getByLabelText(label), text);
 const edit = async () => {
   await open();
-  await screen.findByRole('button', { name: 'Editar dados' });
-  await press('Editar dados');
+  await screen.findByRole('button', { name: /^Editar dados/ });
+  await act(async () => void fireEvent.press(screen.getByRole('button', { name: /^Editar dados/ })));
 };
 
-it('lists the data of the student (PROF-01)', async () => {
+const CARD = 'Editar dados. Ana Lima, ana@example.com, 168 cm · 62,5 kg';
+
+it('UXS-34: shows one card with the student and a list, with no main button', async () => {
   await open();
 
-  expect(await screen.findByLabelText('Altura: 168,0 cm')).toBeTruthy();
-  for (const label of ['Nome: Ana Lima', 'E-mail: ana@example.com', 'Data de nascimento: 20/05/1990', 'Sexo: Feminino', 'Peso: 62,5 kg']) {
-    expect(screen.getByLabelText(label)).toBeTruthy();
-  }
+  expect(await screen.findByRole('button', { name: CARD })).toBeTruthy();
+  expect(screen.getByText('AL')).toBeTruthy();
+  expect(await screen.findByRole('button', { name: 'Relógio, Garmin conectado' })).toBeTruthy();
+  expect(screen.getByRole('switch', { name: 'Contar descanso' })).toBeTruthy();
+  for (const name of ['Trocar senha', 'Sair', 'Excluir minha conta']) expect(screen.getByRole('button', { name })).toBeTruthy();
+  expect(screen.getByRole('link', { name: 'Política de privacidade' })).toBeTruthy();
 });
 
-it('has no watch section, the watches live on the Início (WATCH-12)', async () => {
+it.each([
+  [{ has_credentials: false }, false, 'Relógio, Nenhum conectado'],
+  [{ has_credentials: true, is_token_valid: false }, false, 'Relógio, Entre de novo no Garmin'],
+  [{ has_credentials: false }, true, 'Relógio, Polar conectado'],
+  [{ has_credentials: true }, true, 'Relógio, Garmin e Polar conectados'],
+])('UXS-34: the watch row says how it is', async (garmin, polar, name) => {
+  jest.mocked(getGarminState).mockResolvedValue(garmin as never);
+  jest.mocked(getPolarState).mockResolvedValue({ is_authorized: polar } as never);
   await open();
 
-  expect(await screen.findByLabelText('Altura: 168,0 cm')).toBeTruthy();
-  expect(screen.queryByText('Meus relógios')).toBeNull();
-  expect(screen.queryByRole('button', { name: /Relógio/ })).toBeNull();
+  expect(await screen.findByRole('button', { name })).toBeTruthy();
 });
 
-it('pull to refresh reloads the profile and does not read the watches (WATCH-12)', async () => {
-  const refetch = jest.spyOn(queryClient, 'refetchQueries');
+it('UXS-34: the watch row opens the watches', async () => {
   await open();
-  await screen.findByLabelText('Altura: 168,0 cm');
+
+  await screen.findByRole('button', { name: 'Relógio, Garmin conectado' });
+  await press('Relógio, Garmin conectado');
+
+  expect(mockPush).toHaveBeenCalledWith('/relogios');
+});
+
+it('pull to refresh reloads the profile', async () => {
+  await open();
+  await screen.findByRole('button', { name: CARD });
 
   await act(async () => void screen.getByTestId('profile-scroll').props.refreshControl.props.onRefresh());
 
   await waitFor(() => expect(read).toHaveBeenCalledTimes(2));
-  expect(refetch).not.toHaveBeenCalled();
-  refetch.mockRestore();
 });
 
 it('sends only what changed and says "Dados salvos." after the server answers (PROF-02)', async () => {
@@ -141,7 +171,7 @@ it('the new values show at once and the old copy is dropped even if the reload f
 
   await press('Salvar');
 
-  expect(await screen.findByLabelText('Altura: 170,0 cm')).toBeTruthy();
+  expect(await screen.findByLabelText(/ 170 cm ·/)).toBeTruthy();
   expect(await getResponse(mockDb, '7', 'profile')).toBeNull();
 });
 
@@ -192,7 +222,7 @@ it('shows the stored copy as old when the server cannot be reached (PROF-06)', a
   await open();
 
   expect(await screen.findByText(/^Atualizado há/)).toBeTruthy();
-  expect(screen.getByLabelText('Nome: Ana Lima')).toBeTruthy();
+  expect(screen.getByLabelText(/^Editar dados\. Ana Lima,/)).toBeTruthy();
 });
 
 it('never shows the copy of another student', async () => {
@@ -211,7 +241,7 @@ it('without a copy it says it could not load and offers another try (PROF-06)', 
 
   await press('Tentar de novo');
 
-  expect(await screen.findByLabelText('Nome: Ana Lima')).toBeTruthy();
+  expect(await screen.findByLabelText(/^Editar dados\. Ana Lima,/)).toBeTruthy();
 });
 
 it('the Android back closes the form without leaving the tab', async () => {
@@ -226,13 +256,13 @@ it('the Android back closes the form without leaving the tab', async () => {
   await act(async () => void (handled = listeners.at(-1)?.({} as never)));
 
   expect(handled).toBe(true);
-  await waitFor(() => expect(screen.getByRole('button', { name: 'Editar dados' })).toBeTruthy());
+  await waitFor(() => expect(screen.getByRole('button', { name: /^Editar dados/ })).toBeTruthy());
 });
 
 it('offers "Trocar senha" only to an account with a password (PROF-08)', async () => {
   read.mockResolvedValue({ ...profile, has_password: false });
   await open();
-  await screen.findByRole('button', { name: 'Editar dados' });
+  await screen.findByRole('button', { name: /^Editar dados/ });
   expect(screen.queryByRole('button', { name: 'Trocar senha' })).toBeNull();
 });
 
@@ -316,7 +346,7 @@ it('a read still on its way never brings back the values from before the save', 
 
   await press('Salvar');
 
-  expect(await screen.findByLabelText('Altura: 170,0 cm')).toBeTruthy();
+  expect(await screen.findByLabelText(/ 170 cm ·/)).toBeTruthy();
   expect(await getResponse(mockDb, '7', 'profile')).toBeNull();
 });
 
@@ -329,7 +359,7 @@ it('after saving over the stored copy the values are no longer labelled as old',
 
   await press('Salvar');
 
-  expect(screen.getByLabelText('Altura: 170,0 cm')).toBeTruthy();
+  expect(screen.getByLabelText(/ 170 cm ·/)).toBeTruthy();
   expect(screen.queryByText(/^Atualizado há/)).toBeNull();
 });
 
@@ -356,7 +386,7 @@ it('HARD-07: a form that opens takes the screen reader, and a refused save goes 
 
 it('HARD-07: "Atualizar" on the title reads the profile again', async () => {
   await open();
-  await screen.findByRole('button', { name: 'Editar dados' });
+  await screen.findByRole('button', { name: /^Editar dados/ });
   read.mockClear();
 
   await act(async () => void fireEvent(screen.getByRole('header', { name: 'Perfil' }), 'accessibilityAction'));

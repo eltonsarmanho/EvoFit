@@ -117,7 +117,7 @@ T11 → T12 → T13 → T14 → T15 → T16
 **Done when**: os critérios UXS-34 têm teste que afirma o resultado da spec e o gate passa
 **Tests**: integration (`tests/profile`)
 **Gate**: build
-**Status**: Pending
+**Status**: Done
 
 ### T8: Personalizar no Compartilhar
 
