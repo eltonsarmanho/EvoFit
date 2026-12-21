@@ -11,11 +11,11 @@ import { MonthGrid } from '@/features/diary/components/month-grid';
 import { MonthHeader } from '@/features/diary/components/month-header';
 import { MonthSummary } from '@/features/diary/components/month-summary';
 import { StaleLabel } from '@/features/diary/components/stale-label';
+import { TrainingsHeader } from '@/features/diary/components/trainings-header';
 import { shiftMonth, type MonthRef } from '@/features/diary/domain/calendar';
 import { CALENDAR_HELP } from '@/features/diary/domain/zones';
 import { useCalendarMonth } from '@/features/diary/queries';
 import { useDoneDates } from '@/features/diary/use-done-dates';
-import { OfflineBanner } from '@/features/training/components/offline-banner';
 import { localIsoDate } from '@/features/training/domain/dates';
 import { trainingKeys } from '@/features/training/queries';
 import { useTheme } from '@/theme/use-theme';
@@ -75,10 +75,7 @@ export default function DiaryRoute() {
   return (
     <SafeAreaView style={[styles.fill, { backgroundColor: colors.background }]}>
       <ScrollView contentContainerStyle={{ padding: spacing.lg, gap: spacing.lg }}>
-        <Text accessibilityRole="header" style={[typography.title, { color: colors.text }]}>
-          Diário
-        </Text>
-        <OfflineBanner />
+        <TrainingsHeader view="calendar" />
         <MonthHeader view={view} today={current} onShift={(delta) => setView((previous) => shiftMonth(previous, delta))} />
         {body}
         <HowToRead subject="calendário" text={CALENDAR_HELP} />

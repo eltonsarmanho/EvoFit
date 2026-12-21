@@ -131,13 +131,13 @@ afterEach(() => {
 });
 
 describe('EVO-01, EVO-21: the tab and its selector', () => {
-  it('adds Evolução after Diário in the tab bar', async () => {
+  it('adds Evolução after Treinos in the tab bar', async () => {
     await open('/');
     await screen.findByText('Olá, Maria!');
 
     const labels = screen.getAllByText(/^(Início|Treinos|Diário|Evolução)$/).map((node) => node.props.children);
 
-    expect(labels).toEqual(['Início', 'Treinos', 'Diário', 'Evolução']);
+    expect(labels).toEqual(['Início', 'Treinos', 'Evolução']);
   });
 
   it('UXS-26: opens on Cargas, with Esforço and Corpo beside it', async () => {

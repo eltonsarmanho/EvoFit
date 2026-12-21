@@ -97,7 +97,7 @@ async function open() {
     },
     true,
   );
-  return renderRouter({ appDir: APP_DIR, overrides: { _layout: Layout, '(tabs)/diario/[date]': DayStub } }, { initialUrl: '/diario' });
+  return renderRouter({ appDir: APP_DIR, overrides: { _layout: Layout, '(tabs)/(treinos)/diario/[date]': DayStub } }, { initialUrl: '/diario' });
 }
 
 function monthByArgs(year: number, month: number): Promise<CalendarMonth> {
@@ -297,12 +297,20 @@ describe('DIARY-06: focus reloads cycle-trainings', () => {
   });
 });
 
-describe('UXS-26: the Diário is the calendar', () => {
-  it('has no view selector, the progression lives in Evolução', async () => {
+describe('UXS-25, UXS-26: the calendar view of the Treinos tab', () => {
+  it('is the first of two views and switches to "Meus treinos" and back', async () => {
     await open();
 
     expect(await screen.findByText('Dezembro de 2026')).toBeTruthy();
-    expect(screen.queryByRole('tab', { name: 'Calendário' })).toBeNull();
+    expect(screen.getByRole('header', { name: 'Treinos' })).toBeTruthy();
+    expect(screen.getByRole('tab', { name: 'Calendário' }).props.accessibilityState.selected).toBe(true);
     expect(screen.queryByRole('tab', { name: 'Progressão' })).toBeNull();
+
+    await fireEvent.press(screen.getByRole('tab', { name: 'Meus treinos' }));
+    expect(screen).toHavePathname('/treinos');
+    expect(screen.getByRole('tab', { name: 'Meus treinos' }).props.accessibilityState.selected).toBe(true);
+
+    await fireEvent.press(screen.getByRole('tab', { name: 'Calendário' }));
+    expect(screen).toHavePathname('/diario');
   });
 });

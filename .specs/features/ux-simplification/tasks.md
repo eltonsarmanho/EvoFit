@@ -147,7 +147,7 @@ T11 → T12 → T13 → T14 → T15 → T16
 **Done when**: os critérios UXS-25 têm teste que afirma o resultado da spec e o gate passa
 **Tests**: integration (`tests/routes/tabs-layout.test.tsx`)
 **Gate**: build
-**Status**: Pending
+**Status**: Done
 
 ### T11: Lista de treinos com um toque
 

@@ -129,7 +129,7 @@ async function open(initialUrl = '/') {
   return renderRouter(
     {
       appDir: APP_DIR,
-      overrides: { _layout: Layout, 'training/[date]': ParamsStub, '(tabs)/diario/[date]': ParamsStub, '(tabs)/treinos/index': TreinosStub },
+      overrides: { _layout: Layout, 'training/[date]': ParamsStub, '(tabs)/(treinos)/diario/[date]': ParamsStub, '(tabs)/(treinos)/treinos/index': TreinosStub },
     },
     { initialUrl },
   );

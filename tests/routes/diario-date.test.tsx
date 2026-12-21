@@ -369,13 +369,13 @@ describe('navigation-ux: the native bar of the day', () => {
     await waitFor(() => expect(screen).toHavePathname('/diario'));
   });
 
-  it('NAV-05, NAV-16: pushed from the calendar, the native back stays, labelled "Diário"', async () => {
+  it('NAV-05, NAV-16: pushed from the calendar, the native back stays, labelled "Calendário"', async () => {
     await open('2026-12-02', '/diario');
     await act(async () => router.push('/diario/2026-12-02' as never));
     await screen.findByText('Carga registrada: 40-45kg');
 
     expect(shownTitles()).toEqual(['Dia']);
-    expect(hiddenHeaderTitles()).toContain('Diário'); // the calendar under it labels the iOS back
+    expect(hiddenHeaderTitles()).toContain('Calendário'); // the calendar under it labels the iOS back
     expect(shownHeaders()[0].backTitle).toBeUndefined(); // NAV-16: the label comes from the previous screen
     expect(shownHeaders()[0].hideBackButton).toBe(false);
     expect(screen.queryByRole('button', { name: 'Voltar' })).toBeNull();

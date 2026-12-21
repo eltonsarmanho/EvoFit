@@ -72,8 +72,8 @@ afterEach(() => {
 describe('NAV-04: the tab roots and the login have no stack bar', () => {
   it.each([
     ['Início', '/', 'Olá, Maria!'],
-    ['Treinos', '/treinos', 'Treinos'],
-    ['Diário', '/diario', 'Diário'],
+    ['Meus treinos', '/treinos', 'Treinos'],
+    ['Calendário', '/diario', 'Treinos'],
     ['Evolução', '/evolucao', 'Evolução'],
   ])('%s', async (_name, url, text) => {
     await open(url, true);

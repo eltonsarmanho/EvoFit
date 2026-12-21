@@ -69,7 +69,7 @@ describe('(tabs) layout (AUTH-18 support, AUTH-55)', () => {
     const source = fs.readFileSync(path.join(APP_DIR, '(tabs)/_layout.tsx'), 'utf8');
 
     expect(source).toMatch(/from 'lucide-react-native'/);
-    expect(source).toContain('name="treinos"');
+    expect(source).toContain('name="(treinos)"');
     expect(source).not.toMatch(/#[0-9a-fA-F]{3,8}/);
   });
 
