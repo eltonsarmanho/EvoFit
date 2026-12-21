@@ -8,7 +8,6 @@ import { AccessibilityInfo, StyleSheet } from 'react-native';
 import { Button } from '@/components/ui/button';
 import { TextField } from '@/components/ui/text-field';
 import { EditMeasurementForm } from '@/features/evolution/components/measurement-form';
-import { ProgressBar } from '@/features/training/components/progress-bar';
 import { minTouch } from '@/theme/tokens';
 
 jest.mock('@/features/training/connectivity', () => ({ useIsOnline: () => true }));
@@ -23,12 +22,6 @@ describe('HARD-07: touch targets, names and states', () => {
     expect(minTouch).toBe(44);
     expect(StyleSheet.flatten(button.props.style).minHeight).toBe(minTouch);
     expect(button.props.accessibilityHint).toBe('Salva a medição');
-  });
-
-  it('reads the progress once, with its numbers', async () => {
-    await render(<ProgressBar done={1} total={3} />);
-
-    expect(screen.getByRole('progressbar', { name: '1 de 3 exercícios' }).props.accessibilityValue).toEqual({ min: 0, max: 3, now: 1 });
   });
 
   it('gives the error of a field with the field itself', async () => {

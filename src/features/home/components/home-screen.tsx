@@ -61,7 +61,7 @@ export function HomeScreen() {
         </View>
         <OfflineBanner />
         {home.stale !== null ? <StaleLabel fetchedAt={home.stale} onRetry={home.retry} /> : null}
-        <TodayCard status={home.status.today} card={home.todayCard} today={home.today} next={home.next} onRetry={home.retry} />
+        <TodayCard status={home.status.today} card={home.todayCard} training={home.todayTraining} today={home.today} next={home.next} onRetry={home.retry} />
         <WeekCard status={home.status.week} week={home.week} onRetry={home.retry} />
         <RecentList recent={home.recent} />
         <WatchesCard />

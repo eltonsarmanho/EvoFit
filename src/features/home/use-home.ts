@@ -83,6 +83,10 @@ export function useHome() {
       : null;
 
   const next = nextWorkout(cyclesData, today);
+  // What the workout of today has, from the structure already read: nothing of the day itself (HOME-19).
+  const todayTraining = cyclesData
+    ?.flatMap((cycle) => cycle.trainings)
+    .find((training) => training.scheduled_dates?.some((entry) => entry.date === today));
   const recent: RecentWorkout[] | null = recentWorkouts(cyclesData, done, today);
 
   const copies = [...weekReads, cycles].flatMap((read) => (read.data?.source === 'cache' ? [read.data.fetchedAt] : []));
@@ -108,5 +112,5 @@ export function useHome() {
     }, [queryClient]),
   );
 
-  return { today, week, todayCard, next, recent, status: { today: todayStatus, week: weekStatus }, stale, refresh, retry };
+  return { today, week, todayCard, todayTraining, next, recent, status: { today: todayStatus, week: weekStatus }, stale, refresh, retry };
 }

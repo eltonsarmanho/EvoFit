@@ -26,7 +26,7 @@ O app faz o que promete, mas algumas tarefas pedem passos que não ajudam o alun
 
 | Assumption / decision | Chosen default | Rationale | Confirmed? |
 | --------------------- | -------------- | --------- | ---------- |
-| Regras antigas alteradas por esta spec | HOME-04, HOME-08 a HOME-12, WATCH-01, WATCH-04, WATCH-12, SCHD-01, SCHD-10 a SCHD-13, DIARY-05 a DIARY-11 (disposição), DIARY-28 (lugar), EVO-01, ECL (formulário novo), SKIP-01, PART-05 (treino completo), PART-06, SETROW-20, SINGLE e TOG (botões do cartão), CONF-05, PROF-01, SHARE (disposição) | Cada uma vale como descrita aqui, o resto de cada feature continua | s |
+| Regras antigas alteradas por esta spec | TRAIN-10 (barra de progresso vira as barrinhas de UXS-03), HOME-04, HOME-08 a HOME-12, WATCH-01, WATCH-04, WATCH-12, SCHD-01, SCHD-10 a SCHD-13, DIARY-05 a DIARY-11 (disposição), DIARY-28 (lugar), EVO-01, ECL (formulário novo), SKIP-01, PART-05 (treino completo), PART-06, SETROW-20, SINGLE e TOG (botões do cartão), CONF-05, PROF-01, SHARE (disposição) | Cada uma vale como descrita aqui, o resto de cada feature continua | s |
 | Quando "Desfazer" some | Na próxima ação do aluno, sem tempo limite | Um aviso com ação não deve sumir sozinho (Material 3 snackbar, WCAG 2.2.1) | s |
 | Barrinhas de progresso com muitos exercícios | Largura dividida, altura `minTouch` | As setas e o resumo são o caminho de 44 pt (WCAG 2.5.8 pede 24 px) | s |
 | Contagem de atividades do mês | Fica na legenda do calendário | Não remover informação que o app já mostra | s |
