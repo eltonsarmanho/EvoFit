@@ -80,7 +80,7 @@ T4 → T5 → T6 → T7
 
 **What**: `GET` e `POST /api/student/anamnesis`.
 **Where**: backend: api
-**Depends on**: T1
+**Depends on**: T2
 **Requirement**: HFN-05, HFN-09, HFN-10, HFN-14, HFN-15, HFN-26, HFN-27
 
 **Done when**:
@@ -125,7 +125,7 @@ T4 → T5 → T6 → T7
 
 **What**: Seção "Questionário", sem pedido com última resposta, rota.
 **Where**: src/features/anamnesis, src/features/profile
-**Depends on**: T4
+**Depends on**: T5
 **Requirement**: HFN-01, HFN-02, HFN-04, HFN-23
 
 **Done when**:
