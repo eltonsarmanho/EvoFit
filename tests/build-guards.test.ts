@@ -44,8 +44,9 @@ describe('HARD-03: nothing secret in the package or the repository', () => {
   });
 
   it('writes no server address in the code', () => {
-    // The last two are the published references of the body composition ranges (BFIG-07), not servers of the app.
-    const allowed = /https?:\/\/(localhost|flow\.polar\.com|(www\.)?youtube(-nocookie)?\.com|youtu\.be|omronhealthcare\.com\/|www\.who\.int\/)/;
+    // omronhealthcare and who are the published references of the body composition ranges (BFIG-07), and the two
+    // store pages are where the student updates the app (UPD-03). None is a server of the app.
+    const allowed = /https?:\/\/(localhost|flow\.polar\.com|(www\.)?youtube(-nocookie)?\.com|youtu\.be|omronhealthcare\.com\/|www\.who\.int\/|apps\.apple\.com\/br\/app\/id6844738273['"`]|play\.google\.com\/store\/apps\/details\?id=com\.eltonsarmanho\.evofit['"`])/;
     const addresses = matches(/['"`]https?:\/\/[a-z0-9]/i).filter((line) => !allowed.test(line));
     expect(addresses).toEqual([]);
   });

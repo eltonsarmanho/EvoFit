@@ -78,6 +78,16 @@ describe('device choices (WUI-16)', () => {
   });
 });
 
+describe('the refused app version', () => {
+  it('UPD-04: stays after signing out', async () => {
+    await putResponse(db, 'u1', 'update:dismissed', '1.0.9', 1);
+
+    await eraseUser(db, 'u1');
+
+    expect(await db.all('SELECT key FROM response_cache WHERE user_id = ?', ['u1'])).toEqual([{ key: 'update:dismissed' }]);
+  });
+});
+
 describe('transactions (TRAIN-36, TRAIN-42)', () => {
   // Forces the last DELETE of each operation to fail, after the earlier tables were already emptied.
   async function failOnResponseCacheDelete(): Promise<void> {
