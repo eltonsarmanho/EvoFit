@@ -71,10 +71,11 @@ O questionário de saúde só chega por e-mail e é respondido no site. O aluno 
 2. WHEN o professor envia o questionário THEN the system SHALL registrar um aviso para o aluno. <!-- HFN-17 -->
 3. WHEN o professor cria, altera ou remove um ciclo não encerrado do aluno, um treino dele ou um exercício desse treino THEN the system SHALL registrar um aviso com o nome do ciclo ou do treino. <!-- HFN-18 -->
 4. WHEN o aluno toca no sino THEN the system SHALL listar os avisos do mais novo ao mais antigo, dizendo "Lido" ou "Não lido" em texto. <!-- HFN-19 -->
-5. WHEN o aluno toca num aviso THEN the system SHALL marcá-lo como lido e abrir o formulário ou o treino correspondente. <!-- HFN-20 -->
-6. IF não há avisos THEN the system SHALL mostrar "Nenhum aviso". <!-- HFN-21 -->
-7. IF os avisos não podem ser lidos THEN the system SHALL mostrar o erro com "Tentar de novo" e o sino sem número. <!-- HFN-22 -->
-8. IF o servidor não tem os avisos THEN the system SHALL esconder o sino e a seção "Questionário". <!-- HFN-23 -->
+5. WHEN o aluno toca num aviso THEN the system SHALL marcá-lo como lido e abrir o formulário, o treino ou, num aviso de ciclo, a aba Treinos. <!-- HFN-20 -->
+6. IF o treino ou o ciclo do aviso não está mais na lista de treinos do aluno THEN the system SHALL apenas marcá-lo como lido, sem abrir tela nem mostrar a seta. <!-- HFN-28 -->
+7. IF não há avisos THEN the system SHALL mostrar "Nenhum aviso". <!-- HFN-21 -->
+8. IF os avisos não podem ser lidos THEN the system SHALL mostrar o erro com "Tentar de novo" e o sino sem número. <!-- HFN-22 -->
+9. IF o servidor não tem os avisos THEN the system SHALL esconder o sino e a seção "Questionário". <!-- HFN-23 -->
 
 **Independent Test**: o professor envia um pedido e altera um treino, e o sino mostra 2.
 
@@ -116,6 +117,7 @@ O questionário de saúde só chega por e-mail e é respondido no site. O aluno 
 | HFN-25 | Bordas | Execute | Verified |
 | HFN-26 | Bordas | Execute | Verified |
 | HFN-27 | Bordas | Execute | Verified |
+| HFN-28 | Avisos | Execute | Verified |
 
 ## Success Criteria
 

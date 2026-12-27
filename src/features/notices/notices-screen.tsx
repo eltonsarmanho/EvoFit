@@ -1,6 +1,6 @@
 import { router, type Href } from 'expo-router';
 import { ChevronRight } from 'lucide-react-native';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { ActivityIndicator, Pressable, RefreshControl, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
@@ -25,7 +25,10 @@ const day = (iso: string) => {
   return `${pad(date.getDate())}/${pad(date.getMonth() + 1)}`;
 };
 
-/** The notices from the newest to the oldest; a tap marks it read and opens what it is about (HFN-19, HFN-20). */
+/**
+ * The notices from the newest to the oldest; a tap marks it read and opens what it is about, when
+ * that still exists (HFN-19, HFN-20, HFN-28). A negative `ref_id` is a cycle.
+ */
 export function NoticesScreen() {
   const { colors, spacing, typography } = useTheme();
   const notices = useNotices();
@@ -33,11 +36,22 @@ export function NoticesScreen() {
   const markRead = useMarkRead();
   const [refreshing, setRefreshing] = useState(false);
 
-  const open = (notice: Notice) => {
+  // A new notice may speak of a training that the list in memory does not have yet, or still has.
+  const reloadCycles = cycles.refetch;
+  useEffect(() => {
+    void reloadCycles();
+  }, [notices.data, reloadCycles]);
+
+  const target = ({ kind, ref_id }: Notice): Href | null => {
+    if (kind === 'anamnesis') return '/questionario' as Href;
+    const listed = (cycles.isFetchedAfterMount && cycles.data?.data) || [];
+    if (ref_id < 0) return listed.some((c) => c.cycle_id === -ref_id) ? ('/treinos' as Href) : null;
+    const cycle = listed.find((c) => c.trainings.some((t) => t.template_id === ref_id));
+    return cycle ? (`/treinos/${cycle.cycle_id}/${ref_id}` as Href) : null;
+  };
+  const open = (notice: Notice, href: Href | null) => {
     markRead(notice);
-    if (notice.kind === 'anamnesis') return router.push('/questionario' as Href);
-    const cycle = cycles.data?.data.find((c) => c.trainings.some((t) => t.template_id === notice.ref_id));
-    router.push((cycle ? `/treinos/${cycle.cycle_id}/${notice.ref_id}` : '/treinos') as Href);
+    if (href) router.push(href);
   };
   const refresh = async () => {
     setRefreshing(true);
@@ -67,12 +81,16 @@ export function NoticesScreen() {
         ) : (
           list.map((notice) => {
             const state = notice.read ? 'Lido' : 'Não lido';
+            const href = target(notice);
+            const tappable = href !== null || !notice.read;
             return (
               <Pressable
                 key={notice.id}
-                accessibilityRole="button"
+                accessible
+                accessibilityRole={tappable ? 'button' : undefined}
+                disabled={!tappable}
                 accessibilityLabel={`${state}. ${notice.title}. ${day(notice.created_at)}`}
-                onPress={() => open(notice)}
+                onPress={() => open(notice, href)}
                 style={[styles.row, { borderColor: colors.border, paddingVertical: spacing.sm, gap: spacing.md }]}>
                 <View style={styles.fill}>
                   <Text style={[typography.body, !notice.read && styles.unread, { color: colors.text }]}>{notice.title}</Text>
@@ -80,7 +98,7 @@ export function NoticesScreen() {
                     {state} · {day(notice.created_at)}
                   </Text>
                 </View>
-                <ChevronRight size={20} color={colors.textMuted} />
+                {href ? <ChevronRight size={20} color={colors.textMuted} /> : null}
               </Pressable>
             );
           })

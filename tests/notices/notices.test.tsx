@@ -9,6 +9,8 @@ import { getNotices, markNoticeRead, type Notice } from '@/services/endpoints/st
 import { queryClient, resetQueryCache } from '@/services/query/query-client';
 
 const mockPush = jest.fn();
+const mockReloadCycles = jest.fn();
+let mockFresh = true;
 jest.mock('expo-router', () => ({
   router: { push: (href: string) => mockPush(href) },
   useFocusEffect: (effect: () => void) => jest.requireActual('react').useEffect(effect, [effect]),
@@ -16,7 +18,11 @@ jest.mock('expo-router', () => ({
 jest.mock('@/components/navigation/stack-header', () => ({ StackHeader: () => null }));
 jest.mock('@/features/training/queries', () => ({
   shouldRetry: () => false,
-  useCycleTrainings: () => ({ data: { data: [{ cycle_id: 3, trainings: [{ template_id: 9 }] }] } }),
+  useCycleTrainings: () => ({
+    data: { data: [{ cycle_id: 3, trainings: [{ template_id: 9 }] }] },
+    isFetchedAfterMount: mockFresh,
+    refetch: mockReloadCycles,
+  }),
 }));
 jest.mock('@/services/endpoints/student', () => ({ getNotices: jest.fn(), markNoticeRead: jest.fn(() => Promise.resolve()) }));
 
@@ -41,6 +47,8 @@ const show = async (ui: React.ReactElement) => {
 
 beforeEach(() => {
   mockPush.mockClear();
+  mockReloadCycles.mockClear();
+  mockFresh = true;
   read.mockReset();
   jest.mocked(markNoticeRead).mockClear();
 });
@@ -110,7 +118,7 @@ describe('the list', () => {
 
   it.each([
     [{ kind: 'training', ref_id: 9 }, '/treinos/3/9'],
-    [{ kind: 'training', ref_id: 55 }, '/treinos'],
+    [{ kind: 'training', ref_id: -3 }, '/treinos'],
     [{ kind: 'anamnesis', ref_id: 0 }, '/questionario'],
   ])('HFN-20: a tap on %j marks it read and opens %s', async (extra, href) => {
     read.mockResolvedValue({ unread: 1, notices: [notice(4, extra)] });
@@ -122,6 +130,33 @@ describe('the list', () => {
     expect(markNoticeRead).toHaveBeenCalledWith(4);
     expect(mockPush).toHaveBeenCalledWith(href);
     expect(screen.getByRole('button').props.accessibilityLabel).toMatch(/^Lido\./);
+  });
+
+  it.each([
+    ['a removed training', { ref_id: 55 }],
+    ['a removed cycle', { ref_id: -8 }],
+  ])('HFN-28: a tap on %s only marks it read', async (_, extra) => {
+    read.mockResolvedValue({ unread: 1, notices: [notice(4, extra)] });
+    await show(<NoticesScreen />);
+
+    await fireEvent.press(screen.getByRole('button'));
+    await flush();
+
+    expect(markNoticeRead).toHaveBeenCalledWith(4);
+    expect(mockPush).not.toHaveBeenCalled();
+    expect(screen.queryByRole('button')).toBeNull();
+    expect(screen.getByLabelText('Lido. Aviso 4. 27/12')).toBeTruthy();
+  });
+
+  it('HFN-28: opens nothing from a training list older than the screen', async () => {
+    mockFresh = false;
+    read.mockResolvedValue({ unread: 1, notices: [notice(4)] });
+    await show(<NoticesScreen />);
+
+    await fireEvent.press(screen.getByRole('button'));
+
+    expect(mockPush).not.toHaveBeenCalled();
+    expect(mockReloadCycles).toHaveBeenCalled();
   });
 
   it('HFN-21: says there is no notice', async () => {
