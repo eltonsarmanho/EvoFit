@@ -1,6 +1,6 @@
 # app-update-notice Specification
 
-**Status: aguardando aprovação.** Para a versão 1.0.8.
+**Status: aprovada em 2026-12-27**, com a publicação na Play Store confirmada. Para a versão 1.0.8.
 
 ## Problem Statement
 
@@ -26,12 +26,12 @@ O aluno com a atualização automática desligada continua numa versão antiga e
 
 | Assumption / decision | Chosen default | Rationale | Confirmed? |
 | --------------------- | -------------- | --------- | ---------- |
-| De onde vem a versão mais nova | Uma rota do nosso backend, com um valor por plataforma na configuração do servidor | A Play Store não oferece consulta pública, e a Apple e o Google aprovam em momentos diferentes | n |
-| Quem muda o valor | A equipe, depois que a loja aprova a versão, com autorização para mexer no servidor | Avisar antes mandaria o aluno para uma loja sem a novidade | n |
-| Onde aparece | Um cartão no topo do Início | É a primeira tela, e não interrompe o treino | n |
-| "Agora não" | Esconde o cartão até sair uma versão ainda mais nova, por aluno, e continua valendo depois de "Sair" | Não insistir, como as outras escolhas do aparelho (WUI-16) | n |
+| De onde vem a versão mais nova | Uma rota do nosso backend, com um valor por plataforma na configuração do servidor | A Play Store não oferece consulta pública, e a Apple e o Google aprovam em momentos diferentes | y |
+| Quem muda o valor | A equipe, depois que a loja aprova a versão, com autorização para mexer no servidor | Avisar antes mandaria o aluno para uma loja sem a novidade | y |
+| Onde aparece | Um cartão no topo do Início | É a primeira tela, e não interrompe o treino | y |
+| "Agora não" | Esconde o cartão até sair uma versão ainda mais nova, por aluno, e continua valendo depois de "Sair" | Não insistir, como as outras escolhas do aparelho (WUI-16) | y |
 | Endereço na App Store | `https://apps.apple.com/br/app/id6844738273` | Número informado, conferido na loja do Brasil com a versão 1.0.7 | y |
-| Endereço na Play Store | `https://play.google.com/store/apps/details?id=com.eltonsarmanho.evofit` | É o identificador do app no projeto. A publicação na Play não foi conferida | n |
+| Endereço na Play Store | `https://play.google.com/store/apps/details?id=com.eltonsarmanho.evofit` | É o identificador do app no projeto. Publicação confirmada em 2026-12-27 | y |
 
 **Open questions:** none - all resolved or logged above.
 
@@ -95,17 +95,17 @@ O aluno com a atualização automática desligada continua numa versão antiga e
 
 | Requirement ID | Story | Phase | Status |
 | -------------- | ----- | ----- | ------ |
-| UPD-01 | P1: Aviso | Execute | Pending |
-| UPD-02 | P1: Aviso | Execute | Pending |
-| UPD-03 | P1: Aviso | Execute | Pending |
-| UPD-04 | P1: Aviso | Execute | Pending |
-| UPD-05 | P1: Aviso | Execute | Pending |
-| UPD-06 | P1: Aviso | Execute | Pending |
-| UPD-07 | P1: Aviso | Execute | Pending |
-| UPD-08 | P1: Aviso | Execute | Pending |
-| UPD-09 | P1: Equipe | Execute | Pending |
-| UPD-10 | P1: Equipe | Execute | Pending |
-| UPD-11 | P1: Equipe | Execute | Pending |
+| UPD-01 | P1: Aviso | Execute | Implementing |
+| UPD-02 | P1: Aviso | Execute | Implementing |
+| UPD-03 | P1: Aviso | Execute | Implementing |
+| UPD-04 | P1: Aviso | Execute | Implementing |
+| UPD-05 | P1: Aviso | Execute | Implementing |
+| UPD-06 | P1: Aviso | Execute | Implementing |
+| UPD-07 | P1: Aviso | Execute | Implementing |
+| UPD-08 | P1: Aviso | Execute | Implementing |
+| UPD-09 | P1: Equipe | Execute | Implementing |
+| UPD-10 | P1: Equipe | Execute | Implementing |
+| UPD-11 | P1: Equipe | Execute | Implementing |
 
 **Coverage:** 11 total, tarefas implícitas, uma por commit
 

@@ -14,6 +14,7 @@ import { RecentList } from '@/features/home/components/recent-list';
 import { TodayCard } from '@/features/home/components/today-card';
 import { WatchesCard } from '@/features/home/components/watches-card';
 import { WeekCard } from '@/features/home/components/week-card';
+import { UpdateCard } from '@/features/app-update/update-card';
 import { NoticeBell } from '@/features/notices/notice-bell';
 import { useHome } from '@/features/home/use-home';
 import { useProfile } from '@/features/profile/queries';
@@ -63,6 +64,7 @@ export function HomeScreen() {
           <AppLogo />
           <NoticeBell />
         </View>
+        <UpdateCard />
         <View style={{ gap: spacing.xs }}>
           <ScreenTitle title={greeting(name)} onRefresh={() => void onRefresh()} />
           {/* No line limit: a long name wraps instead of being cut, also with large fonts. */}

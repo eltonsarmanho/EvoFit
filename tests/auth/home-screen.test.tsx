@@ -37,6 +37,8 @@ jest.mock('@/features/home/use-home', () => ({
 // The watches card reads its own states (tests/watches).
 jest.mock('@/features/home/components/watches-card', () => ({ WatchesCard: () => null }));
 // The bell reads the server too (tests/notices).
+// The new version card has its own test (app-update-notice).
+jest.mock('@/features/app-update/update-card', () => ({ UpdateCard: () => null }));
 jest.mock('@/features/notices/notice-bell', () => {
   const { Text } = jest.requireActual('react-native');
   return { NoticeBell: () => <Text>sino</Text> };
