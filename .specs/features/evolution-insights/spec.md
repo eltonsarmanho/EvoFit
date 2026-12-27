@@ -1,0 +1,117 @@
+# Leitura dos gráficos de Esforço (evolution-insights) — Specification
+
+## Problem Statement
+
+Os três gráficos da visão Esforço mostram indicadores, mas não dizem o que mudou nem o que merece atenção, e a semana incompleta parece queda de esforço. Antes de trocar a visão atual, o responsável compara nove alternativas em um laboratório dentro do app.
+
+## Goals
+
+- [ ] Três alternativas navegáveis por gráfico, com dados de exemplo no formato da API e com os dados do próprio aluno.
+- [ ] Cada gráfico abre com uma conclusão em uma frase, calculada dos dados, sem contrariar o status do servidor.
+- [ ] A visão atual fica intacta até a escolha do responsável.
+
+## Out of Scope
+
+| Feature | Reason |
+| ------- | ------ |
+| Substituir a visão Esforço | Fase 5, depois da escolha, com emenda nesta spec. |
+| Mudar rotas, cálculos ou limites do servidor | O app só desenha e explica. |
+| Explicações geradas por IA | Fica como ideia futura, sem chamada obrigatória. |
+| Biblioteca de gráficos ou de gestos | AD-006, `react-native-svg` e toque simples bastam. |
+
+---
+
+## Assumptions & Open Questions
+
+| Assumption / decision | Chosen default | Rationale | Confirmed? |
+| --------------------- | -------------- | --------- | ---------- |
+| Ordem das fases | O laboratório é implementado antes da aprovação desta spec | O pedido exige protótipos antes da decisão, e eles só existem em desenvolvimento | n |
+| Acesso ao laboratório | Rota `/laboratorio-evolucao`, botão na visão Esforço, ambos só com `__DEV__` | Não chega a um build de loja | n |
+| Tendência do esforço recente | Compara o `carga_aguda` do último dia com o de 7 dias antes, "parecido" até 10% | Regra de apresentação, não limite de saúde, e não muda o status | n |
+| Semana contra o habitual | Última semana completa contra a média das completas anteriores (mínimo 3), "parecido" até 15% | Semanas de 90 dias, sem a parcial do início nem a atual | n |
+| Semana completa | Começa dentro dos 90 ou N dias pedidos e terminou antes do dia da leitura | O servidor corta por data e agrupa de segunda a domingo | n |
+| Comparação de intensidade | Parte dos últimos N dias contra a parte dos 90 − N dias anteriores, só com 5 sessões em cada lado e mudança de 15 pontos percentuais | Compara proporções de períodos sem sobreposição | n |
+| Histórico curto | Primeira semana com registro há menos de 28 dias | O servidor já dá status no primeiro treino | n |
+| Conquista | Só constância (4 ou mais semanas seguidas com registro), nunca mais esforço | Premiar volume empurra o aluno a exagerar | n |
+
+**Open questions:** none - all resolved or logged above.
+
+---
+
+## User Stories
+
+### P1: Comparar alternativas ⭐ MVP
+
+**User Story**: Como responsável pelo produto, quero navegar pelas alternativas no celular, para escolher uma por gráfico.
+
+**Acceptance Criteria**:
+
+1. WHERE o app está em desenvolvimento, the system SHALL oferecer na visão Esforço o botão "Laboratório de design", que abre `/laboratorio-evolucao`. <!-- EVI-01 -->
+2. The system SHALL oferecer no laboratório três alternativas para Ritmo, três para Intensidade e três para Semanas, cada uma nos períodos de 7, 30 e 90 dias. <!-- EVI-02 -->
+3. WHEN um cenário de exemplo é escolhido THEN the system SHALL desenhar os dados do cenário com o aviso "Dados de exemplo". <!-- EVI-03 -->
+4. WHEN "Meus dados" é escolhido THEN the system SHALL desenhar as leituras existentes dos três gráficos, com os estados de carregamento, erro e cópia guardada. <!-- EVI-04 -->
+
+**Independent Test**: abrir o laboratório no Expo Go e percorrer as nove alternativas.
+
+### P1: Entender em poucos segundos
+
+**User Story**: Como aluno leigo, quero ler a conclusão antes do gráfico, para saber como está minha rotina.
+
+**Acceptance Criteria**:
+
+1. The system SHALL exibir por gráfico um destaque e no máximo dois complementos, cada um com a categoria escrita (Conquista, Evolução, Consistência, Mudança de rotina, Ponto de atenção ou Informação insuficiente). <!-- EVI-05 -->
+2. WHEN o status é `optimal`, `low`, `moderate`, `high` ou `unknown` THEN the system SHALL usar no destaque de Ritmo a frase correspondente, sem calcular outro status. <!-- EVI-06 -->
+3. IF o último registro tem mais de 7 dias THEN the system SHALL trocar o status pelo destaque "Sem treinos recentes". <!-- EVI-07 -->
+4. IF o histórico tem menos de 28 dias THEN the system SHALL acrescentar que o histórico ainda é curto. <!-- EVI-08 -->
+5. The system SHALL descrever a intensidade em número de sessões e participação percentual, com o aviso de que vem da frequência cardíaca, conta sessões e não mede o peso levantado. <!-- EVI-09 -->
+6. WHILE uma semana está incompleta, the system SHALL marcá-la por texto e por contorno tracejado e deixá-la fora de maior, menor, média e comparação. <!-- EVI-10 -->
+7. IF há menos de 4 semanas completas THEN the system SHALL dizer que ainda não dá para comparar, sem afirmar alta ou queda. <!-- EVI-11 -->
+
+**Independent Test**: percorrer os cenários de exemplo e conferir as frases.
+
+### P1: Usar com acessibilidade
+
+**Acceptance Criteria**:
+
+1. The system SHALL dar a cada desenho uma alternativa em texto para o leitor de tela. <!-- EVI-12 -->
+2. The system SHALL escrever nome, número e marcação de todo item, sem informação só por cor. <!-- EVI-13 -->
+3. The system SHALL usar alvos de toque de pelo menos `minTouch` em tudo que responde a toque. <!-- EVI-14 -->
+
+**Independent Test**: TalkBack, VoiceOver e fonte 2,0 no aparelho.
+
+---
+
+## Edge Cases
+
+- IF o período não tem dados THEN the system SHALL exibir o texto de vazio atual, sem destaque inventado. <!-- EVI-15 -->
+- WHEN o período é de 7 ou 30 dias THEN the system SHALL desenhar o Ritmo com os últimos N dias da série de 90 dias. <!-- EVI-17 -->
+- IF duas zonas empatam como mais frequentes THEN the system SHALL dizer que empataram. <!-- EVI-16 -->
+
+---
+
+## Requirement Traceability
+
+| Requirement ID | Story | Phase | Status |
+| -------------- | ----- | ----- | ------ |
+| EVI-01 | Comparar alternativas | Execute | Implementing |
+| EVI-02 | Comparar alternativas | Execute | Implementing |
+| EVI-03 | Comparar alternativas | Execute | Implementing |
+| EVI-04 | Comparar alternativas | Execute | Implementing |
+| EVI-05 | Entender | Execute | Implementing |
+| EVI-06 | Entender | Execute | Implementing |
+| EVI-07 | Entender | Execute | Implementing |
+| EVI-08 | Entender | Execute | Implementing |
+| EVI-09 | Entender | Execute | Implementing |
+| EVI-10 | Entender | Execute | Implementing |
+| EVI-11 | Entender | Execute | Implementing |
+| EVI-12 | Acessibilidade | Execute | Implementing |
+| EVI-13 | Acessibilidade | Execute | Implementing |
+| EVI-14 | Acessibilidade | Execute | Implementing |
+| EVI-15 | Entender | Execute | Implementing |
+| EVI-16 | Entender | Execute | Implementing |
+| EVI-17 | Entender | Execute | Implementing |
+
+## Success Criteria
+
+- [ ] O responsável escolhe uma alternativa por gráfico usando o laboratório.
+- [ ] Um aluno leigo responde, para cada escolhida, o que vê, o que mudou e o que fazer.

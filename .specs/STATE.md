@@ -108,6 +108,17 @@
 
 ## Handoff
 
+- **Feature**: `.specs/features/evolution-insights` (só o app)
+- **Phase / Task**: laboratório com nove alternativas pronto (2026-12-27). Falta a escolha do responsável e a fase 5 (trocar a visão Esforço, apagar `lab/` e a rota, verificação independente)
+- **Next step**: o responsável compara no Expo Go (Evolução, Esforço, "Laboratório de design") e escolhe uma alternativa por gráfico
+- **Blockers**: escolha do responsável
+- **Uncommitted files**: `design/prototipos/` (auditoria, matriz e imagens, não vai para o repositório público)
+- **Branch**: feat/evolucao-graficos
+
+---
+
+### Handoff anterior (ux-simplification)
+
 - **Feature**: `.specs/features/ux-simplification` (só o app, nenhuma mudança de servidor, API ou banco)
 - **Phase / Task**: T1 a T16 implementadas, PASS na primeira verificação com uma rodada de correção (2026-12-21)
 - **Completed**: treino com um botão principal, resumo e fim do treino mais curtos, agendar com um toque e "Desfazer", calendário e Meus treinos na mesma aba, folha do dia, Evolução em Cargas, Esforço e Corpo, Perfil em lista, Compartilhar com "Personalizar", Início enxuto. Versão do app 1.0.7
