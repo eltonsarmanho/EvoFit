@@ -38,4 +38,18 @@ describe('design lab (EVI-02, EVI-03, EVI-12, EVI-15)', () => {
     await fireEvent.press(screen.getByRole('button', { name: /^Moderada: / }));
     expect(screen.getByText('Frequência cardíaca média da sessão: de 70% a 80% da sua máxima.')).toBeTruthy();
   });
+
+  it('draws the chosen rhythm chart with dated vertical lines, a dashed usual line and no touch (EVI-18)', async () => {
+    await render(
+      <LabContent chart="rhythm" variant="c" days={30} reads={example('regular', 30)} year={example('regular', 90)} today={EXAMPLE_TODAY} />,
+    );
+    const options = { includeHiddenElements: true };
+    const labels = screen.getAllByTestId('date-label', options);
+    expect(labels.length).toBeGreaterThan(2);
+    expect(screen.getAllByTestId('date-line', options)).toHaveLength(labels.length);
+    expect(screen.getByTestId('usual-line', options).props.strokeDasharray).toBeTruthy();
+    expect(screen.getByTestId('recent-line', options).props.strokeDasharray).toBeFalsy();
+    expect(screen.queryAllByRole('button')).toHaveLength(0);
+    expect(screen.getByText('Mudanças no período (pontos na base)')).toBeTruthy();
+  });
 });

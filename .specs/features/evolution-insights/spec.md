@@ -32,6 +32,8 @@ Os três gráficos da visão Esforço mostram indicadores, mas não dizem o que 
 | Semana completa | Começa dentro dos 90 ou N dias pedidos e terminou antes do dia da leitura | O servidor corta por data e agrupa de segunda a domingo | n |
 | Comparação de intensidade | Parte dos últimos N dias contra a parte dos 90 − N dias anteriores, só com 5 sessões em cada lado e mudança de 15 pontos percentuais | Compara proporções de períodos sem sobreposição | n |
 | Histórico curto | Primeira semana com registro há menos de 28 dias | O servidor já dá status no primeiro treino | n |
+| Escolha do responsável (2026-12-27) | Ritmo C com ajustes (EVI-18), Intensidade A, Semanas A | Dita pelo responsável depois de comparar no laboratório | y |
+| Linhas verticais do Ritmo C | Linhas cheias nas datas escritas, com um ponto onde cruzam a linha cheia | Ligam a data ao valor sem toque | n |
 | Conquista | Só constância (4 ou mais semanas seguidas com registro), nunca mais esforço | Premiar volume empurra o aluno a exagerar | n |
 
 **Open questions:** none - all resolved or logged above.
@@ -50,6 +52,8 @@ Os três gráficos da visão Esforço mostram indicadores, mas não dizem o que 
 2. The system SHALL oferecer no laboratório três alternativas para Ritmo, três para Intensidade e três para Semanas, cada uma nos períodos de 7, 30 e 90 dias. <!-- EVI-02 -->
 3. WHEN um cenário de exemplo é escolhido THEN the system SHALL desenhar os dados do cenário com o aviso "Dados de exemplo". <!-- EVI-03 -->
 4. WHEN "Meus dados" é escolhido THEN the system SHALL desenhar as leituras existentes dos três gráficos, com os estados de carregamento, erro e cópia guardada. <!-- EVI-04 -->
+
+5. WHEN o Ritmo C é exibido THEN the system SHALL desenhar só o gráfico, sem toque, com datas inclinadas, uma linha vertical cheia em cada data escrita, o habitual como linha tracejada sem área e a lista de mudanças do período. <!-- EVI-18 -->
 
 **Independent Test**: abrir o laboratório no Expo Go e percorrer as nove alternativas.
 
@@ -110,8 +114,9 @@ Os três gráficos da visão Esforço mostram indicadores, mas não dizem o que 
 | EVI-15 | Entender | Execute | Implementing |
 | EVI-16 | Entender | Execute | Implementing |
 | EVI-17 | Entender | Execute | Implementing |
+| EVI-18 | Comparar alternativas | Execute | Implementing |
 
 ## Success Criteria
 
-- [ ] O responsável escolhe uma alternativa por gráfico usando o laboratório.
+- [x] O responsável escolhe uma alternativa por gráfico usando o laboratório.
 - [ ] Um aluno leigo responde, para cada escolhida, o que vê, o que mudou e o que fazer.

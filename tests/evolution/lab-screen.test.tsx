@@ -59,7 +59,7 @@ describe('design lab screen (EVI-02..04)', () => {
   it('walks the three charts and the three alternatives of each over example data', async () => {
     await open();
     for (const [chart, names] of [
-      ['Ritmo', ['A. Recente x habitual', 'B. Escala de ritmo', 'C. Área dia a dia']],
+      ['Ritmo', ['A. Recente x habitual', 'B. Escala de ritmo', 'C. Linha do tempo']],
       ['Intensidade', ['A. Barra inteira', 'B. Escada de esforço', 'C. Três grupos']],
       ['Semanas', ['A. Colunas por zona', 'B. Total por semana', 'C. Lista de semanas']],
     ] as const) {

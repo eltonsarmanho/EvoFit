@@ -29,7 +29,7 @@ import { useTheme } from '@/theme/use-theme';
 import { ZoneLadder, ZoneLevels, ZoneStrip, type IntensityProps } from './intensity';
 import { example, EXAMPLE_TODAY, SCENARIOS, type Reads, type ScenarioId } from './lab-data';
 import { Body, InsightCard, Strong } from './parts';
-import { RhythmArea, RhythmBars, RhythmScale, type RhythmProps } from './rhythm';
+import { RhythmLine, RhythmBars, RhythmScale, type RhythmProps } from './rhythm';
 import { WeekColumns, WeekList, WeekTotals, type WeeksProps } from './weeks';
 
 const CHARTS = [
@@ -51,7 +51,7 @@ type Choice<P> = Record<Variant, { name: string; view: ComponentType<P> }>;
 const RHYTHM: Choice<RhythmProps> = {
   a: { name: 'Recente x habitual', view: RhythmBars },
   b: { name: 'Escala de ritmo', view: RhythmScale },
-  c: { name: 'Área dia a dia', view: RhythmArea },
+  c: { name: 'Linha do tempo', view: RhythmLine },
 };
 const ZONES: Choice<IntensityProps> = {
   a: { name: 'Barra inteira', view: ZoneStrip },

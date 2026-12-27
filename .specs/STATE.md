@@ -109,9 +109,9 @@
 ## Handoff
 
 - **Feature**: `.specs/features/evolution-insights` (só o app)
-- **Phase / Task**: laboratório com nove alternativas pronto (2026-12-27). Falta a escolha do responsável e a fase 5 (trocar a visão Esforço, apagar `lab/` e a rota, verificação independente)
-- **Next step**: o responsável compara no Expo Go (Evolução, Esforço, "Laboratório de design") e escolhe uma alternativa por gráfico
-- **Blockers**: escolha do responsável
+- **Phase / Task**: escolhas feitas (2026-12-27): Ritmo C ajustado (EVI-18, pronto no laboratório), Intensidade A, Semanas A. Falta a validação do responsável e a fase 5 (trocar a visão Esforço, apagar `lab/` e a rota, verificação independente)
+- **Next step**: o responsável valida o Ritmo C no Expo Go (Evolução, Esforço, "Laboratório de design", Ritmo, C) e autoriza a fase 5
+- **Blockers**: validação do responsável
 - **Uncommitted files**: `design/prototipos/` (auditoria, matriz e imagens, não vai para o repositório público)
 - **Branch**: feat/evolucao-graficos
 
