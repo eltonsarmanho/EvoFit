@@ -1014,6 +1014,36 @@ Seen once or not yet corroborated. Tracked, not trusted.
 - evidence: CRG-18, CRG-19, CRG-20 load-overview/spec.md (spec)
 - last seen: 2026-12-27T21:24:26Z
 
+### L-168 - When a parent screen test mocks a new component away, add one test that asserts the screen really renders it
+- signal: `surviving_mutant` · recurrence: 1 feature(s) · scope: `tests/screens` · harmful: 0
+- features: app-update-notice
+- evidence: M1 src/features/home/components/home-screen.tsx:67 (tests/screens)
+- last seen: 2026-12-27T22:18:44Z
+
+### L-169 - Test a read-on-focus by firing the captured focus callback after mount, never by mocking useFocusEffect as a mount effect only
+- signal: `surviving_mutant` · recurrence: 1 feature(s) · scope: `tests/hooks` · harmful: 0
+- features: app-update-notice
+- evidence: M2 src/features/app-update/use-app-update.ts focus effect (tests/hooks)
+- last seen: 2026-12-27T22:18:44Z
+
+### L-170 - Test query failure paths also after a previous success, when cached data is still present
+- signal: `surviving_mutant` · recurrence: 1 feature(s) · scope: `tests/hooks` · harmful: 0
+- features: app-update-notice
+- evidence: M9 src/features/app-update/use-app-update.ts:55 (tests/hooks)
+- last seen: 2026-12-27T22:18:45Z
+
+### L-171 - Assert the stacking style of an edge case about enlarged text, since no behavior test sees the layout
+- signal: `surviving_mutant` · recurrence: 1 feature(s) · scope: `tests/ui` · harmful: 0
+- features: app-update-notice
+- evidence: M10 src/features/app-update/update-card.tsx:51 (tests/ui)
+- last seen: 2026-12-27T22:18:45Z
+
+### L-172 - End every allowlisted address in a guard test with a boundary so that a longer address does not pass
+- signal: `surviving_mutant` · recurrence: 1 feature(s) · scope: `tests/guards` · harmful: 0
+- features: app-update-notice
+- evidence: G3 tests/build-guards.test.ts:49 (tests/guards)
+- last seen: 2026-12-27T22:18:45Z
+
 ## Quarantined (failed when applied - ignore)
 
 A confirmed lesson that recurred alongside failure. Kept for the maintainer to review.

@@ -78,6 +78,10 @@ O aluno com a atualização automática desligada continua numa versão antiga e
 
 ---
 
+## Publicação
+
+A configuração do servidor precisa entregar `APP_LATEST_IOS` e `APP_LATEST_ANDROID` ao backend, não só tê-las no arquivo de ambiente. Sem isso a rota responde `null` e ninguém vê o cartão.
+
 ## Implicit-requirement dimensions (closure sweep)
 
 | Dimension | Resolução |
@@ -95,17 +99,17 @@ O aluno com a atualização automática desligada continua numa versão antiga e
 
 | Requirement ID | Story | Phase | Status |
 | -------------- | ----- | ----- | ------ |
-| UPD-01 | P1: Aviso | Execute | Implementing |
-| UPD-02 | P1: Aviso | Execute | Implementing |
-| UPD-03 | P1: Aviso | Execute | Implementing |
-| UPD-04 | P1: Aviso | Execute | Implementing |
-| UPD-05 | P1: Aviso | Execute | Implementing |
-| UPD-06 | P1: Aviso | Execute | Implementing |
-| UPD-07 | P1: Aviso | Execute | Implementing |
-| UPD-08 | P1: Aviso | Execute | Implementing |
-| UPD-09 | P1: Equipe | Execute | Implementing |
-| UPD-10 | P1: Equipe | Execute | Implementing |
-| UPD-11 | P1: Equipe | Execute | Implementing |
+| UPD-01 | P1: Aviso | Execute | Needs Fix |
+| UPD-02 | P1: Aviso | Execute | Needs Fix |
+| UPD-03 | P1: Aviso | Execute | Verified |
+| UPD-04 | P1: Aviso | Execute | Verified |
+| UPD-05 | P1: Aviso | Execute | Verified |
+| UPD-06 | P1: Aviso | Execute | Verified |
+| UPD-07 | P1: Aviso | Execute | Needs Fix |
+| UPD-08 | P1: Aviso | Execute | Verified |
+| UPD-09 | P1: Equipe | Execute | Verified |
+| UPD-10 | P1: Equipe | Execute | Verified |
+| UPD-11 | P1: Equipe | Execute | Verified |
 
 **Coverage:** 11 total, tarefas implícitas, uma por commit
 

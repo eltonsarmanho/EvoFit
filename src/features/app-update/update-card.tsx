@@ -27,6 +27,7 @@ export function UpdateCard() {
 
   return (
     <View
+      testID="update-card"
       style={[
         styles.card,
         { backgroundColor: colors.surface, borderColor: colors.link, borderRadius: radius.md, padding: spacing.md, gap: spacing.sm },

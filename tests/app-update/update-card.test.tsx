@@ -17,8 +17,12 @@ jest.mock('expo-constants', () => ({
     },
   },
 }));
+let mockFocus: () => void = () => undefined;
 jest.mock('expo-router', () => ({
-  useFocusEffect: (effect: () => void) => jest.requireActual('react').useEffect(effect, [effect]),
+  useFocusEffect: (effect: () => void) => {
+    mockFocus = effect;
+    jest.requireActual('react').useEffect(effect, [effect]);
+  },
 }));
 jest.mock('@/features/auth/session', () => ({
   useSession: (select: (state: unknown) => unknown) => select({ status: 'authenticated', session: { user: { id: 7 } } }),
@@ -165,4 +169,36 @@ it('UPD-08: says what to do when the store does not open', async () => {
   await flush();
 
   expect(screen.getByText('Não foi possível abrir a loja. Procure por EvoFit na loja do seu aparelho.')).toBeTruthy();
+});
+
+it('UPD-01: reads again when the Início gains focus', async () => {
+  published(null);
+  await show();
+
+  published('1.0.9');
+  await act(async () => mockFocus());
+  await flush();
+
+  expect(card()).toBeTruthy();
+});
+
+it('UPD-07: a later read that fails hides the card', async () => {
+  published('1.0.9');
+  await show();
+  expect(card()).toBeTruthy();
+
+  read.mockRejectedValue(new AppApiError('network'));
+  await act(async () => mockFocus());
+  await flush();
+
+  expect(screen.toJSON()).toBeNull();
+});
+
+it('keeps the button and the action one below the other', async () => {
+  published('1.0.9');
+  await show();
+
+  expect(screen.getByTestId('update-card')).not.toHaveStyle({ flexDirection: 'row' });
+  const tree = JSON.stringify(screen.toJSON());
+  expect(tree.indexOf('Atualizar')).toBeLessThan(tree.indexOf('Agora não'));
 });

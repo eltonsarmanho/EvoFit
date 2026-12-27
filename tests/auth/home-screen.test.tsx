@@ -38,7 +38,10 @@ jest.mock('@/features/home/use-home', () => ({
 jest.mock('@/features/home/components/watches-card', () => ({ WatchesCard: () => null }));
 // The bell reads the server too (tests/notices).
 // The new version card has its own test (app-update-notice).
-jest.mock('@/features/app-update/update-card', () => ({ UpdateCard: () => null }));
+jest.mock('@/features/app-update/update-card', () => {
+  const { Text } = jest.requireActual('react-native');
+  return { UpdateCard: () => <Text>cartão de versão</Text> };
+});
 jest.mock('@/features/notices/notice-bell', () => {
   const { Text } = jest.requireActual('react-native');
   return { NoticeBell: () => <Text>sino</Text> };
@@ -274,6 +277,8 @@ it('HFN-01, HFN-16: the Início carries the bell and the Perfil the questionnair
     </QueryClientProvider>,
   );
   expect(screen.getByText('sino')).toBeTruthy();
+  // UPD-02: the new version card sits on the Início.
+  expect(screen.getByText('cartão de versão')).toBeTruthy();
   await home.unmount();
 
   await renderProfile();

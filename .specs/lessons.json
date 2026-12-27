@@ -3,7 +3,7 @@
   "promote_threshold": 2,
   "window_days": 45,
   "quarantine_threshold": 2,
-  "next_id": 168,
+  "next_id": 173,
   "lessons": [
     {
       "id": "L-001",
@@ -3016,6 +3016,96 @@
       ],
       "created": "2026-12-27T21:24:26Z",
       "last_seen": "2026-12-27T21:24:26Z"
+    },
+    {
+      "id": "L-168",
+      "key": "surviving_mutant::when a parent screen test mocks a new component away add one test that asserts the screen really renders it",
+      "text": "When a parent screen test mocks a new component away, add one test that asserts the screen really renders it",
+      "signal": "surviving_mutant",
+      "scope": "tests/screens",
+      "status": "candidate",
+      "features": [
+        "app-update-notice"
+      ],
+      "recurrence": 1,
+      "harmful": 0,
+      "evidence": [
+        "M1 src/features/home/components/home-screen.tsx:67 (tests/screens)"
+      ],
+      "created": "2026-12-27T22:18:44Z",
+      "last_seen": "2026-12-27T22:18:44Z"
+    },
+    {
+      "id": "L-169",
+      "key": "surviving_mutant::test a read on focus by firing the captured focus callback after mount never by mocking usefocuseffect as a mount effect only",
+      "text": "Test a read-on-focus by firing the captured focus callback after mount, never by mocking useFocusEffect as a mount effect only",
+      "signal": "surviving_mutant",
+      "scope": "tests/hooks",
+      "status": "candidate",
+      "features": [
+        "app-update-notice"
+      ],
+      "recurrence": 1,
+      "harmful": 0,
+      "evidence": [
+        "M2 src/features/app-update/use-app-update.ts focus effect (tests/hooks)"
+      ],
+      "created": "2026-12-27T22:18:44Z",
+      "last_seen": "2026-12-27T22:18:44Z"
+    },
+    {
+      "id": "L-170",
+      "key": "surviving_mutant::test query failure paths also after a previous success when cached data is still present",
+      "text": "Test query failure paths also after a previous success, when cached data is still present",
+      "signal": "surviving_mutant",
+      "scope": "tests/hooks",
+      "status": "candidate",
+      "features": [
+        "app-update-notice"
+      ],
+      "recurrence": 1,
+      "harmful": 0,
+      "evidence": [
+        "M9 src/features/app-update/use-app-update.ts:55 (tests/hooks)"
+      ],
+      "created": "2026-12-27T22:18:45Z",
+      "last_seen": "2026-12-27T22:18:45Z"
+    },
+    {
+      "id": "L-171",
+      "key": "surviving_mutant::assert the stacking style of an edge case about enlarged text since no behavior test sees the layout",
+      "text": "Assert the stacking style of an edge case about enlarged text, since no behavior test sees the layout",
+      "signal": "surviving_mutant",
+      "scope": "tests/ui",
+      "status": "candidate",
+      "features": [
+        "app-update-notice"
+      ],
+      "recurrence": 1,
+      "harmful": 0,
+      "evidence": [
+        "M10 src/features/app-update/update-card.tsx:51 (tests/ui)"
+      ],
+      "created": "2026-12-27T22:18:45Z",
+      "last_seen": "2026-12-27T22:18:45Z"
+    },
+    {
+      "id": "L-172",
+      "key": "surviving_mutant::end every allowlisted address in a guard test with a boundary so that a longer address does not pass",
+      "text": "End every allowlisted address in a guard test with a boundary so that a longer address does not pass",
+      "signal": "surviving_mutant",
+      "scope": "tests/guards",
+      "status": "candidate",
+      "features": [
+        "app-update-notice"
+      ],
+      "recurrence": 1,
+      "harmful": 0,
+      "evidence": [
+        "G3 tests/build-guards.test.ts:49 (tests/guards)"
+      ],
+      "created": "2026-12-27T22:18:45Z",
+      "last_seen": "2026-12-27T22:18:45Z"
     }
   ]
 }
