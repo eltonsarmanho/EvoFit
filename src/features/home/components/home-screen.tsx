@@ -14,6 +14,7 @@ import { RecentList } from '@/features/home/components/recent-list';
 import { TodayCard } from '@/features/home/components/today-card';
 import { WatchesCard } from '@/features/home/components/watches-card';
 import { WeekCard } from '@/features/home/components/week-card';
+import { NoticeBell } from '@/features/notices/notice-bell';
 import { useHome } from '@/features/home/use-home';
 import { useProfile } from '@/features/profile/queries';
 import { autoSyncGarmin } from '@/features/garmin/use-garmin-auto-sync';
@@ -58,7 +59,10 @@ export function HomeScreen() {
         testID="home-scroll"
         contentContainerStyle={{ padding: spacing.lg, gap: spacing.lg }}
         refreshControl={<RefreshControl refreshing={refreshing} onRefresh={() => void onRefresh()} tintColor={colors.primary} />}>
-        <AppLogo />
+        <View style={styles.top}>
+          <AppLogo />
+          <NoticeBell />
+        </View>
         <View style={{ gap: spacing.xs }}>
           <ScreenTitle title={greeting(name)} onRefresh={() => void onRefresh()} />
           {/* No line limit: a long name wraps instead of being cut, also with large fonts. */}
@@ -100,4 +104,5 @@ export function HomeScreen() {
 
 const styles = StyleSheet.create({
   fill: { flex: 1 },
+  top: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
 });

@@ -36,6 +36,8 @@ jest.mock('@/features/home/use-home', () => ({
 
 // The watches card reads its own states (tests/watches).
 jest.mock('@/features/home/components/watches-card', () => ({ WatchesCard: () => null }));
+// The bell reads the server too (tests/notices).
+jest.mock('@/features/notices/notice-bell', () => ({ NoticeBell: () => null }));
 jest.mock('@/features/diary/use-schedule-undo', () => ({
   useScheduleUndo: () => ({ notice: null, scheduled: jest.fn(), dismiss: jest.fn() }),
 }));

@@ -56,6 +56,8 @@ export default function RootLayout() {
           <Stack.Screen name="training/[date]" />
           <Stack.Screen name="compartilhar/[date]" />
           <Stack.Screen name="relogios" />
+          <Stack.Screen name="avisos" />
+          <Stack.Screen name="questionario" />
           <Stack.Screen name="relogio" />
           <Stack.Screen name="relogio-polar" />
           <Stack.Screen name="peso-gordura" />
