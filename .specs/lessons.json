@@ -3,7 +3,7 @@
   "promote_threshold": 2,
   "window_days": 45,
   "quarantine_threshold": 2,
-  "next_id": 163,
+  "next_id": 168,
   "lessons": [
     {
       "id": "L-001",
@@ -878,16 +878,18 @@
       "status": "confirmed",
       "features": [
         "navigation-ux",
-        "evolution-clarity"
+        "evolution-clarity",
+        "load-overview"
       ],
-      "recurrence": 2,
+      "recurrence": 3,
       "harmful": 0,
       "evidence": [
         "NAV-G3a stack-header.tsx (ui)",
-        "R15 training-view.tsx (ui)"
+        "R15 training-view.tsx (ui)",
+        "M6 exercise-progress-list.tsx:72 (ui)"
       ],
       "created": "2026-12-07T14:33:38Z",
-      "last_seen": "2026-12-07T14:33:38Z"
+      "last_seen": "2026-12-27T21:24:26Z"
     },
     {
       "id": "L-050",
@@ -2924,6 +2926,96 @@
       ],
       "created": "2026-12-27T03:49:03Z",
       "last_seen": "2026-12-27T03:49:03Z"
+    },
+    {
+      "id": "L-163",
+      "key": "surviving_mutant::assert the exact theme color of every element whose color the spec names",
+      "text": "Assert the exact theme color of every element whose color the spec names.",
+      "signal": "surviving_mutant",
+      "scope": "ui",
+      "status": "candidate",
+      "features": [
+        "load-overview"
+      ],
+      "recurrence": 1,
+      "harmful": 0,
+      "evidence": [
+        "M2-M5 exercise-progress-list.tsx:24,25,70,99 (ui)"
+      ],
+      "created": "2026-12-27T21:24:26Z",
+      "last_seen": "2026-12-27T21:24:26Z"
+    },
+    {
+      "id": "L-164",
+      "key": "surviving_mutant::when a default picks the first item matching a rule use a fixture whose first item does not match it",
+      "text": "When a default picks the first item matching a rule, use a fixture whose first item does not match it.",
+      "signal": "surviving_mutant",
+      "scope": "ui",
+      "status": "candidate",
+      "features": [
+        "load-overview"
+      ],
+      "recurrence": 1,
+      "harmful": 0,
+      "evidence": [
+        "M1 progression-list.tsx:53 (ui)"
+      ],
+      "created": "2026-12-27T21:24:26Z",
+      "last_seen": "2026-12-27T21:24:26Z"
+    },
+    {
+      "id": "L-165",
+      "key": "surviving_mutant::to prove a control does not open something press it and assert nothing opened",
+      "text": "To prove a control does not open something, press it and assert nothing opened.",
+      "signal": "surviving_mutant",
+      "scope": "ui",
+      "status": "candidate",
+      "features": [
+        "load-overview"
+      ],
+      "recurrence": 1,
+      "harmful": 0,
+      "evidence": [
+        "M16 training-field.tsx:47 (ui)"
+      ],
+      "created": "2026-12-27T21:24:26Z",
+      "last_seen": "2026-12-27T21:24:26Z"
+    },
+    {
+      "id": "L-166",
+      "key": "ac_gap::test count sentences with zero and one so noun and verb agreement are checked",
+      "text": "Test count sentences with zero and one so noun and verb agreement are checked.",
+      "signal": "ac_gap",
+      "scope": "copy",
+      "status": "candidate",
+      "features": [
+        "load-overview"
+      ],
+      "recurrence": 1,
+      "harmful": 0,
+      "evidence": [
+        "CRG-20 progress.ts summarizeProgress (copy)"
+      ],
+      "created": "2026-12-27T21:24:26Z",
+      "last_seen": "2026-12-27T21:24:26Z"
+    },
+    {
+      "id": "L-167",
+      "key": "spec_precision_gap::state in the spec the sort direction for negative values the singular form and any formatting applied to registered text",
+      "text": "State in the spec the sort direction for negative values, the singular form and any formatting applied to registered text.",
+      "signal": "spec_precision_gap",
+      "scope": "spec",
+      "status": "candidate",
+      "features": [
+        "load-overview"
+      ],
+      "recurrence": 1,
+      "harmful": 0,
+      "evidence": [
+        "CRG-18, CRG-19, CRG-20 load-overview/spec.md (spec)"
+      ],
+      "created": "2026-12-27T21:24:26Z",
+      "last_seen": "2026-12-27T21:24:26Z"
     }
   ]
 }
