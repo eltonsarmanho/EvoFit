@@ -143,7 +143,7 @@ function answer(
   weeklyMock.mockResolvedValue(bodies.weekly);
 }
 
-const MORE = 'Ver intensidade, semanas e período';
+const MORE = 'Ver intensidade e semanas';
 /** Renders with the whole view open (UXS-27). */
 async function show() {
   const view = await render(<Harness />, { wrapper });
@@ -187,13 +187,16 @@ afterEach(() => {
   jest.useRealTimers();
 });
 
-describe("UXS-27: the situation first, the rest on request", () => {
-  it("shows the status and its chart, and the other blocks and the period only after asking", async () => {
+describe("WUI-11 to WUI-13: the period first, the situation, then the rest on request", () => {
+  it("shows the period, the status and its chart, and the other blocks only after asking", async () => {
     answer(30, happy);
     await render(<Harness />, { wrapper });
 
     expect(await screen.findByText("Ritmo equilibrado")).toBeTruthy();
-    expect(screen.queryByRole("tab", { name: "30 dias" })).toBeNull();
+    expect(screen.getByRole("tab", { name: "30 dias" }).props.accessibilityState).toMatchObject({ selected: true });
+    // The period comes before the title of the first chart.
+    const tree = JSON.stringify(screen.toJSON());
+    expect(tree.indexOf("30 dias")).toBeLessThan(tree.indexOf("Esforço dos seus treinos"));
     expect(screen.queryByRole("header", { name: /^Intensidade/ })).toBeNull();
     expect(screen.queryByRole("header", { name: /^Esforço por semana/ })).toBeNull();
 
@@ -203,7 +206,8 @@ describe("UXS-27: the situation first, the rest on request", () => {
     expect(screen.getByRole("header", { name: /^Esforço por semana/ })).toBeTruthy();
 
     await fireEvent.press(screen.getByRole("button", { name: "Mostrar menos" }));
-    expect(screen.queryByRole("tab", { name: "30 dias" })).toBeNull();
+    expect(screen.getByRole("tab", { name: "30 dias" })).toBeTruthy();
+    expect(screen.queryByRole("header", { name: /^Intensidade/ })).toBeNull();
   });
 });
 

@@ -105,7 +105,7 @@ O app faz o que promete, mas algumas tarefas pedem passos que não ajudam o alun
 
 1. The system SHALL ter as abas Início, Treinos, Evolução e Perfil, com "Treinos" nas vistas "Calendário" (primeira) e "Meus treinos", e `/diario` e `/treinos` SHALL continuar abrindo a vista correspondente. <!-- UXS-25 -->
 2. The system SHALL mostrar em Evolução as vistas "Cargas" (primeira), "Esforço" e "Corpo", e em "Cargas" os treinos como escolha lado a lado, "K de N treinos feitos. Compara o primeiro registro do ciclo com o último." e a progressão por exercício. <!-- UXS-26 -->
-3. WHEN "Esforço" abre THEN the system SHALL mostrar primeiro a situação em palavras, depois o gráfico e "Como ler", e SHALL mostrar período, intensidade e semanas só após "Ver intensidade, semanas e período" (com "Mostrar menos"). <!-- UXS-27 -->
+3. WHEN "Esforço" abre THEN the system SHALL mostrar primeiro a situação em palavras, depois o gráfico e "Como ler", e SHALL mostrar período, intensidade e semanas só após "Ver intensidade, semanas e período" (com "Mostrar menos"). <!-- UXS-27 --> <!-- Alterado por WUI-11 a WUI-13 (workout-ui-tweaks): o período fica sempre visível, no topo. -->
 
 ### P2: Início enxuto (D8)
 

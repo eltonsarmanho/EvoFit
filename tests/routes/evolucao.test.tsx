@@ -159,7 +159,7 @@ describe('EVO-01, EVO-21: the tab and its selector', () => {
     expect(screen.getByRole('header', { name: 'Evolução' })).toBeTruthy();
     expect(screen.getByRole('tab', { name: 'Esforço' }).props.accessibilityState.selected).toBe(true);
     expect(screen.getByRole('tab', { name: 'Corpo' }).props.accessibilityState.selected).toBe(false);
-    await fireEvent.press(screen.getByRole('button', { name: 'Ver intensidade, semanas e período' }));
+    await fireEvent.press(screen.getByRole('button', { name: 'Ver intensidade e semanas' }));
     expect(screen.getByRole('tab', { name: '30 dias' }).props.accessibilityState.selected).toBe(true);
     expect(loadMock).toHaveBeenCalledWith(30);
     expect(shownTitles()).toEqual([]);
@@ -302,7 +302,7 @@ describe('EVO-20: another user', () => {
     for (const mock of [loadMock, intensityMock, weeklyMock]) mock.mockRejectedValue(new AppApiError('network'));
     await open('/evolucao', 7);
 
-    await fireEvent.press(await screen.findByRole('button', { name: 'Ver intensidade, semanas e período' }));
+    await fireEvent.press(await screen.findByRole('button', { name: 'Ver intensidade e semanas' }));
       expect(await screen.findAllByText('Não foi possível carregar este gráfico.')).toHaveLength(3);
     expect(screen.queryByText('Ritmo equilibrado')).toBeNull();
     expect(screen.queryByText('Atualizado há', { exact: false })).toBeNull();
@@ -333,7 +333,7 @@ describe('EVO-20: signing in as another user on the same device', () => {
       for (const mock of [loadMock, intensityMock, weeklyMock, historyMock]) mock.mockRejectedValue(new AppApiError('network'));
       await open('/evolucao', 8);
 
-      await fireEvent.press(await screen.findByRole('button', { name: 'Ver intensidade, semanas e período' }));
+      await fireEvent.press(await screen.findByRole('button', { name: 'Ver intensidade e semanas' }));
       expect(await screen.findAllByText('Não foi possível carregar este gráfico.')).toHaveLength(3);
       expect(screen.queryByText('Esforço muito acima do habitual')).toBeNull();
       expect(screen.queryByText('Atualizado há', { exact: false })).toBeNull();

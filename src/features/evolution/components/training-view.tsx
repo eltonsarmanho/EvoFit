@@ -220,11 +220,17 @@ export function TrainingView({ days, onChangeDays, reads }: TrainingViewProps) {
       [reads.load, reads.intensity, reads.weekly].map((read) => read.refetch()),
     );
 
-  // The situation and its chart answer "how am I doing". The rest is one tap away (UXS-27).
+  // The situation and its chart answer "how am I doing". The rest is one tap away (WUI-13).
   const [more, setMore] = useState(false);
 
   return (
     <View style={{ gap: spacing.lg }}>
+      {/* The period rules every chart of the view, so it comes first (WUI-11). */}
+      <SegmentedControl
+        options={PERIODS.map((period) => ({ id: period, label: `${period} dias` }))}
+        value={days}
+        onChange={onChangeDays}
+      />
       {stale !== null ? (
         <StaleLabel key={stale} fetchedAt={stale} onRetry={reload} />
       ) : null}
@@ -291,14 +297,6 @@ export function TrainingView({ days, onChangeDays, reads }: TrainingViewProps) {
       />
       {more ? (
         <>
-          <SegmentedControl
-            options={PERIODS.map((period) => ({
-              id: period,
-              label: `${period} dias`,
-            }))}
-            value={days}
-            onChange={onChangeDays}
-          />
         <Block
           title="Intensidade"
           subtitle="Quantas sessões em cada nível de esforço do coração."
@@ -364,7 +362,7 @@ export function TrainingView({ days, onChangeDays, reads }: TrainingViewProps) {
           <TextAction role="button" label="Mostrar menos" onPress={() => setMore(false)} />
         </>
       ) : (
-        <Button label="Ver intensidade, semanas e período" variant="secondary" onPress={() => setMore(true)} />
+        <Button label="Ver intensidade e semanas" variant="secondary" onPress={() => setMore(true)} />
       )}
     </View>
   );
