@@ -891,3 +891,27 @@ describe('UXS-07: the rest switch on the workout', () => {
     expect(screen.queryByRole('switch')).toBeNull();
   });
 });
+
+describe('WUI-01 to WUI-04: the muscle tag', () => {
+  const tag = (label: string) => screen.getByLabelText(label);
+  const style = (label: string) => StyleSheet.flatten(tag(label).props.style);
+
+  it('shows the muscle in a tag outlined in the link color, aligned left, read as the muscle worked', async () => {
+    await render(<ExerciseCard exercise={exercise} />);
+
+    expect(style('Músculo trabalhado: Peito')).toMatchObject({ borderColor: palette.light.link, borderWidth: 2, alignSelf: 'flex-start' });
+    expect(screen.queryByText('Músculo trabalhado')).toBeNull();
+  });
+
+  it.each(['Alongamento', 'Aquecimento'])('%s is a neutral tag read as "Tipo"', async (category) => {
+    await render(<ExerciseCard exercise={{ ...exercise, category }} />);
+
+    expect(style(`Tipo: ${category}`).borderColor).toBe(palette.light.borderStrong);
+  });
+
+  it('has no tag without a category', async () => {
+    await render(<ExerciseCard exercise={{ ...exercise, category: null }} />);
+
+    expect(screen.queryByLabelText(/Músculo trabalhado|^Tipo:/)).toBeNull();
+  });
+});

@@ -16,7 +16,7 @@ import { prefillLoads, setCount, validateLoad } from '@/features/training/domain
 import { parseRestSeconds } from '@/features/training/domain/rest';
 import { useRestTimer } from '@/features/training/use-rest-timer';
 import type { DayExercise } from '@/services/endpoints/diary';
-import { largeText, minTouch } from '@/theme/tokens';
+import { fonts, largeText, minTouch } from '@/theme/tokens';
 import { useFontScale } from '@/theme/use-font-scale';
 import { useTheme } from '@/theme/use-theme';
 
@@ -51,6 +51,26 @@ type ExerciseCardProps = {
 
 const REST_ON = 'Ligado. A contagem começa quando você marcar uma série.';
 const UNDO_FAILED = 'Não foi possível desfazer agora. Tente de novo.';
+
+/** Categories that are not a muscle: the tag is neutral and read as "Tipo" (WUI-02). */
+const NOT_A_MUSCLE = ['alongamento', 'aquecimento'];
+
+/** The category of the exercise as a tag, the muscle worked in the link color (WUI-01 to WUI-04, WUI-14). */
+function MuscleTag({ category }: { category: string }) {
+  const { colors, spacing, radius, typography } = useTheme();
+  const neutral = NOT_A_MUSCLE.includes(category.trim().toLowerCase());
+  return (
+    <View
+      accessible
+      accessibilityLabel={`${neutral ? 'Tipo' : 'Músculo trabalhado'}: ${category}`}
+      style={[
+        styles.tag,
+        { borderColor: neutral ? colors.borderStrong : colors.link, borderRadius: radius.pill, paddingHorizontal: spacing.md, paddingVertical: spacing.xs },
+      ]}>
+      <Text style={[typography.caption, styles.tagText, { color: neutral ? colors.textMuted : colors.link }]}>{category}</Text>
+    </View>
+  );
+}
 
 /** `2026-11-27` becomes `27/11`; anything else is left out. */
 function shortDay(value: string | null): string | null {
@@ -224,7 +244,7 @@ export function ExerciseCard({
                 {exercise.exercise_name}
               </Text>
               {details ? <Text style={[typography.body, { color: colors.text }]}>{details}</Text> : null}
-              {exercise.category ? <Text style={[typography.caption, { color: colors.textMuted }]}>{exercise.category}</Text> : null}
+              {exercise.category ? <MuscleTag category={exercise.category} /> : null}
             </View>
           </VideoLinks>
 
@@ -309,6 +329,8 @@ export function ExerciseCard({
 const styles = StyleSheet.create({
   fill: { flex: 1 },
   card: { borderWidth: 1 },
+  tag: { alignSelf: 'flex-start', borderWidth: 2 },
+  tagText: { fontFamily: fonts.textSemibold },
   restRow: { flexDirection: 'row', alignItems: 'center', minHeight: minTouch },
   actions: { flexDirection: 'row', alignItems: 'center' },
   arrow: { width: minTouch, minHeight: minTouch, alignItems: 'center', justifyContent: 'center', borderWidth: 1 },

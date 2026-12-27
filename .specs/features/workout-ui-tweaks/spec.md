@@ -83,10 +83,10 @@ Durante o treino o músculo trabalhado passa despercebido, o fim do descanso nã
 
 | Requirement ID | Story | Phase | Status |
 | -------------- | ----- | ----- | ------ |
-| WUI-01 | Músculo | Specify | Pending |
-| WUI-02 | Músculo | Specify | Pending |
-| WUI-03 | Músculo | Specify | Pending |
-| WUI-04 | Músculo | Specify | Pending |
+| WUI-01 | Músculo | Execute | Implemented |
+| WUI-02 | Músculo | Execute | Implemented |
+| WUI-03 | Músculo | Execute | Implemented |
+| WUI-04 | Músculo | Execute | Implemented |
 | WUI-05 | Descanso | Specify | Pending |
 | WUI-06 | Descanso | Specify | Pending |
 | WUI-07 | Descanso | Specify | Pending |
@@ -96,7 +96,7 @@ Durante o treino o músculo trabalhado passa despercebido, o fim do descanso nã
 | WUI-11 | Esforço | Specify | Pending |
 | WUI-12 | Esforço | Specify | Pending |
 | WUI-13 | Esforço | Specify | Pending |
-| WUI-14 | Bordas | Specify | Pending |
+| WUI-14 | Bordas | Execute | Implemented |
 | WUI-15 | Bordas | Specify | Pending |
 
 ## Success Criteria
