@@ -89,33 +89,33 @@ O questionário de saúde só chega por e-mail e é respondido no site. O aluno 
 
 | Requirement ID | Story | Phase | Status |
 | -------------- | ----- | ----- | ------ |
-| HFN-01 | Questionário | Design | Pending |
-| HFN-02 | Questionário | Design | Pending |
-| HFN-03 | Questionário | Design | Pending |
-| HFN-04 | Questionário | Design | Pending |
-| HFN-05 | Questionário | Design | Pending |
-| HFN-06 | Questionário | Design | Pending |
-| HFN-07 | Questionário | Design | Pending |
-| HFN-08 | Questionário | Design | Pending |
-| HFN-09 | Questionário | Design | Pending |
-| HFN-10 | Questionário | Design | Pending |
-| HFN-11 | Questionário | Design | Pending |
-| HFN-12 | Questionário | Design | Pending |
-| HFN-13 | Questionário | Design | Pending |
-| HFN-14 | Questionário | Design | Pending |
-| HFN-15 | Questionário | Design | Pending |
-| HFN-16 | Avisos | Design | Pending |
-| HFN-17 | Avisos | Design | Pending |
-| HFN-18 | Avisos | Design | Pending |
-| HFN-19 | Avisos | Design | Pending |
-| HFN-20 | Avisos | Design | Pending |
-| HFN-21 | Avisos | Design | Pending |
-| HFN-22 | Avisos | Design | Pending |
-| HFN-23 | Avisos | Design | Pending |
-| HFN-24 | Bordas | Design | Pending |
-| HFN-25 | Bordas | Design | Pending |
-| HFN-26 | Bordas | Design | Pending |
-| HFN-27 | Bordas | Design | Pending |
+| HFN-01 | Questionário | Execute | Implemented |
+| HFN-02 | Questionário | Execute | Implemented |
+| HFN-03 | Questionário | Execute | Implemented |
+| HFN-04 | Questionário | Execute | Implemented |
+| HFN-05 | Questionário | Execute | Implemented |
+| HFN-06 | Questionário | Execute | Implemented |
+| HFN-07 | Questionário | Execute | Implemented |
+| HFN-08 | Questionário | Execute | Implemented |
+| HFN-09 | Questionário | Execute | Implemented |
+| HFN-10 | Questionário | Execute | Implemented |
+| HFN-11 | Questionário | Execute | Implemented |
+| HFN-12 | Questionário | Execute | Implemented |
+| HFN-13 | Questionário | Execute | Implemented |
+| HFN-14 | Questionário | Execute | Implemented |
+| HFN-15 | Questionário | Execute | Implemented |
+| HFN-16 | Avisos | Execute | Implemented |
+| HFN-17 | Avisos | Execute | Implemented |
+| HFN-18 | Avisos | Execute | Implemented |
+| HFN-19 | Avisos | Execute | Implemented |
+| HFN-20 | Avisos | Execute | Implemented |
+| HFN-21 | Avisos | Execute | Implemented |
+| HFN-22 | Avisos | Execute | Implemented |
+| HFN-23 | Avisos | Execute | Implemented |
+| HFN-24 | Bordas | Execute | Implemented |
+| HFN-25 | Bordas | Execute | Implemented |
+| HFN-26 | Bordas | Execute | Implemented |
+| HFN-27 | Bordas | Execute | Implemented |
 
 ## Success Criteria
 

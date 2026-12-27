@@ -8,6 +8,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { ScreenTitle } from '@/components/ui/screen-title';
 import { StatusMessage } from '@/components/ui/status-message';
 import { env } from '@/config/env';
+import { QuestionnaireSection } from '@/features/anamnesis/components/questionnaire-section';
 import { StaleLabel } from '@/features/diary/components/stale-label';
 import { DeleteAccountForm } from '@/features/profile/components/delete-account-form';
 import { EditProfileForm } from '@/features/profile/components/edit-profile-form';
@@ -116,6 +117,7 @@ export function ProfileScreen() {
                   onPress={() => router.push('/relogios' as Href)}
                 />
               </SettingsSection>
+              <QuestionnaireSection />
               <View
                 style={[
                   styles.card,
