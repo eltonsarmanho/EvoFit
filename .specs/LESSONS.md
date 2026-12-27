@@ -972,6 +972,12 @@ Seen once or not yet corroborated. Tracked, not trusted.
 - evidence: B11 HFN-18
 - last seen: 2026-12-27T03:28:42Z
 
+### L-161 - Do not freeze form state from a cached read, wait for a fresh read before using ids that will be submitted
+- signal: `ac_gap` · recurrence: 1 feature(s) · harmful: 0
+- features: health-form-notices
+- evidence: HFN-03 anamnesis-screen.tsx:61
+- last seen: 2026-12-27T03:46:12Z
+
 ## Quarantined (failed when applied - ignore)
 
 A confirmed lesson that recurred alongside failure. Kept for the maintainer to review.

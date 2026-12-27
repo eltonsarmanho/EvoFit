@@ -3,7 +3,7 @@
   "promote_threshold": 2,
   "window_days": 45,
   "quarantine_threshold": 2,
-  "next_id": 161,
+  "next_id": 162,
   "lessons": [
     {
       "id": "L-001",
@@ -2888,6 +2888,24 @@
       ],
       "created": "2026-12-27T03:28:42Z",
       "last_seen": "2026-12-27T03:28:42Z"
+    },
+    {
+      "id": "L-161",
+      "key": "ac_gap::do not freeze form state from a cached read wait for a fresh read before using ids that will be submitted",
+      "text": "Do not freeze form state from a cached read, wait for a fresh read before using ids that will be submitted",
+      "signal": "ac_gap",
+      "scope": "",
+      "status": "candidate",
+      "features": [
+        "health-form-notices"
+      ],
+      "recurrence": 1,
+      "harmful": 0,
+      "evidence": [
+        "HFN-03 anamnesis-screen.tsx:61"
+      ],
+      "created": "2026-12-27T03:46:12Z",
+      "last_seen": "2026-12-27T03:46:12Z"
     }
   ]
 }

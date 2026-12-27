@@ -249,3 +249,15 @@ describe('after sending, and the life of the answers in memory', () => {
     expect(queryClient.getQueryCache().find({ queryKey: ['anamnesis'] })).toBeUndefined();
   });
 });
+
+it('HFN-03: an old request kept in memory never opens the form, only the one read by the screen', async () => {
+  queryClient.setQueryData(['anamnesis'], data({ pending: { id: 7, expires_at: '2027-01-01T12:00:00Z' } }));
+  await show();
+  await fill();
+  await press(CONSENT_TEXT, 'checkbox');
+
+  await press('Enviar ao professor');
+  await flush();
+
+  expect(send.mock.calls[0][0]).toBe(8);
+});

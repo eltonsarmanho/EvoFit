@@ -89,33 +89,33 @@ O questionário de saúde só chega por e-mail e é respondido no site. O aluno 
 
 | Requirement ID | Story | Phase | Status |
 | -------------- | ----- | ----- | ------ |
-| HFN-01 | Questionário | Execute | Implemented |
-| HFN-02 | Questionário | Execute | Implemented |
-| HFN-03 | Questionário | Execute | Implemented |
-| HFN-04 | Questionário | Execute | Implemented |
-| HFN-05 | Questionário | Execute | Implemented |
-| HFN-06 | Questionário | Execute | Implemented |
-| HFN-07 | Questionário | Execute | Implemented |
-| HFN-08 | Questionário | Execute | Implemented |
-| HFN-09 | Questionário | Execute | Implemented |
-| HFN-10 | Questionário | Execute | Implemented |
-| HFN-11 | Questionário | Execute | Implemented |
-| HFN-12 | Questionário | Execute | Implemented |
-| HFN-13 | Questionário | Execute | Implemented |
-| HFN-14 | Questionário | Execute | Implemented |
-| HFN-15 | Questionário | Execute | Implemented |
-| HFN-16 | Avisos | Execute | Implemented |
-| HFN-17 | Avisos | Execute | Implemented |
-| HFN-18 | Avisos | Execute | Implemented |
-| HFN-19 | Avisos | Execute | Implemented |
-| HFN-20 | Avisos | Execute | Implemented |
-| HFN-21 | Avisos | Execute | Implemented |
-| HFN-22 | Avisos | Execute | Implemented |
-| HFN-23 | Avisos | Execute | Implemented |
-| HFN-24 | Bordas | Execute | Implemented |
-| HFN-25 | Bordas | Execute | Implemented |
-| HFN-26 | Bordas | Execute | Implemented |
-| HFN-27 | Bordas | Execute | Implemented |
+| HFN-01 | Questionário | Execute | Verified |
+| HFN-02 | Questionário | Execute | Verified |
+| HFN-03 | Questionário | Execute | Needs Fix |
+| HFN-04 | Questionário | Execute | Verified |
+| HFN-05 | Questionário | Execute | Verified |
+| HFN-06 | Questionário | Execute | Verified |
+| HFN-07 | Questionário | Execute | Verified |
+| HFN-08 | Questionário | Execute | Verified |
+| HFN-09 | Questionário | Execute | Verified |
+| HFN-10 | Questionário | Execute | Verified |
+| HFN-11 | Questionário | Execute | Verified |
+| HFN-12 | Questionário | Execute | Verified |
+| HFN-13 | Questionário | Execute | Verified |
+| HFN-14 | Questionário | Execute | Verified |
+| HFN-15 | Questionário | Execute | Verified |
+| HFN-16 | Avisos | Execute | Verified |
+| HFN-17 | Avisos | Execute | Verified |
+| HFN-18 | Avisos | Execute | Verified |
+| HFN-19 | Avisos | Execute | Verified |
+| HFN-20 | Avisos | Execute | Verified |
+| HFN-21 | Avisos | Execute | Verified |
+| HFN-22 | Avisos | Execute | Verified |
+| HFN-23 | Avisos | Execute | Verified |
+| HFN-24 | Bordas | Execute | Verified |
+| HFN-25 | Bordas | Execute | Verified |
+| HFN-26 | Bordas | Execute | Verified |
+| HFN-27 | Bordas | Execute | Verified |
 
 ## Success Criteria
 

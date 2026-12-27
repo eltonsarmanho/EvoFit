@@ -56,17 +56,19 @@ const close = () => (router.canDismiss() ? router.back() : router.replace('/perf
 export function AnamnesisScreen() {
   const { colors, spacing } = useTheme();
   const anamnesis = useAnamnesis();
-  // The request that opened the form is kept: a later read never wipes what the student is typing.
+  // Only a read made by this screen opens the form: a copy kept in memory may carry a request already replaced.
+  // The request that opened it is kept, so a later read never wipes what the student is typing.
   const [opened, setOpened] = useState<Anamnesis | null>(null);
-  if (opened === null && anamnesis.data?.pending) setOpened(anamnesis.data);
+  const read = anamnesis.isFetchedAfterMount && !anamnesis.isError ? anamnesis.data : undefined;
+  if (opened === null && read?.pending) setOpened(read);
 
   return (
     <SafeAreaView edges={['left', 'right', 'bottom']} style={[styles.fill, { backgroundColor: colors.background }]}>
       <StackHeader title={SCREEN_COPY.title} parent="/perfil" />
       {opened ? (
         <AnamnesisForm data={opened} onClose={close} />
-      ) : anamnesis.data ? (
-        <LastAnswers data={anamnesis.data} />
+      ) : read ? (
+        <LastAnswers data={read} />
       ) : anamnesis.isError ? (
         <View style={{ padding: spacing.lg, gap: spacing.md }}>
           <StatusMessage message={SCREEN_COPY.failed} tone="danger" />
