@@ -1,6 +1,6 @@
 # load-overview Specification
 
-**Status: aprovada em 2026-12-27**, com as cinco escolhas marcadas "n" confirmadas. Protótipo aprovado em 2026-12-27 (versão "só percentual"). Substitui a disposição de `progression-summary` (PROG-01 a PROG-06, PROG-08, PROG-10) e os textos de UXS-26 na vista Cargas.
+**Status: aprovada em 2026-12-27**, com as cinco escolhas confirmadas. Testada e aprovada no celular em 2026-12-27. Protótipo aprovado em 2026-12-27 (versão "só percentual"). Substitui a disposição de `progression-summary` (PROG-01 a PROG-06, PROG-08, PROG-10) e os textos de UXS-26 na vista Cargas.
 
 ## Problem Statement
 
