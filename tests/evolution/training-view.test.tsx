@@ -318,7 +318,7 @@ describe("TrainingView with data (EVO-02..04, EVO-07)", () => {
     [
       "high",
       "Esforço muito acima do habitual",
-      "Aumentos bruscos de esforço podem aumentar a chance de lesão e de cansaço excessivo. Considere aliviar e fale com seu treinador.",
+      "Seu esforço recente está bem acima do habitual. Considere aliviar e fale com seu treinador.",
     ],
   ] as const)(
     'shows the status %s as "%s" with its sentence (ECL-02)',
