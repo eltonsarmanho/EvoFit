@@ -37,25 +37,34 @@ export function TrainingField({ choices, current, onChoose }: TrainingFieldProps
     },
   ];
 
+  const label = (
+    <View style={styles.fill}>
+      <Text style={[typography.caption, { color: colors.textMuted }]}>Treino</Text>
+      {names(chosen, colors.text)}
+    </View>
+  );
+
+  // With one training there is nothing to choose: plain text, not a button that looks unavailable.
+  if (single) {
+    return (
+      <View testID="training-field" accessible accessibilityLabel={`Treino: ${spoken(chosen)}`} style={box}>
+        {label}
+      </View>
+    );
+  }
+
   return (
     <>
       <Pressable
         testID="training-field"
-        accessible
-        accessibilityRole={single ? undefined : 'button'}
-        accessibilityLabel={`Treino: ${spoken(chosen)}${single ? '' : '. Trocar'}`}
-        disabled={single}
+        accessibilityRole="button"
+        accessibilityLabel={`Treino: ${spoken(chosen)}. Trocar`}
         onPress={() => setOpen(true)}
         style={box}>
-        <View style={styles.fill}>
-          <Text style={[typography.caption, { color: colors.textMuted }]}>Treino</Text>
-          {names(chosen, colors.text)}
+        {label}
+        <View testID="training-field-arrow">
+          <ChevronDown size={20} color={colors.link} />
         </View>
-        {single ? null : (
-          <View testID="training-field-arrow">
-            <ChevronDown size={20} color={colors.link} />
-          </View>
-        )}
       </Pressable>
       {open ? (
         <Sheet title="Escolha o treino" onClose={() => setOpen(false)}>

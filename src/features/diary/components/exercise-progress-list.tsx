@@ -67,7 +67,7 @@ function Group({ group, members }: { group: ProgressGroup; members: Item[] }) {
         accessibilityRole="header"
         accessibilityLabel={`${title}, ${members.length}`}
         style={[styles.heading, { gap: spacing.sm, paddingHorizontal: spacing.md, paddingVertical: spacing.sm }]}>
-        <View style={[StyleSheet.absoluteFill, { backgroundColor: tone, opacity: groupTint }]} />
+        <View testID={`group-tint-${group}`} style={[StyleSheet.absoluteFill, { backgroundColor: tone, opacity: groupTint }]} />
         <View testID={`group-icon-${group}`}>
           <Icon size={18} color={tone} strokeWidth={2.5} />
         </View>

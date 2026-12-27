@@ -9,10 +9,10 @@
 Corroborated across multiple features. Safe to apply as guidance.
 
 ### L-049 - A testID computed from the same condition as an element does not prove which element renders: assert the rendered component.
-- signal: `surviving_mutant` · recurrence: 2 feature(s) · scope: `ui` · harmful: 0
-- features: navigation-ux, evolution-clarity
-- evidence: NAV-G3a stack-header.tsx (ui) (+1 more)
-- last seen: 2026-12-07T14:33:38Z
+- signal: `surviving_mutant` · recurrence: 3 feature(s) · scope: `ui` · harmful: 0
+- features: navigation-ux, evolution-clarity, load-overview
+- evidence: NAV-G3a stack-header.tsx (ui) (+2 more)
+- last seen: 2026-12-27T21:24:26Z
 
 ## Candidates (under observation - do NOT load as guidance yet)
 
@@ -983,6 +983,36 @@ Seen once or not yet corroborated. Tracked, not trusted.
 - features: health-form-notices
 - evidence: M2 anamnesis-screen.tsx:62
 - last seen: 2026-12-27T03:49:03Z
+
+### L-163 - Assert the exact theme color of every element whose color the spec names.
+- signal: `surviving_mutant` · recurrence: 1 feature(s) · scope: `ui` · harmful: 0
+- features: load-overview
+- evidence: M2-M5 exercise-progress-list.tsx:24,25,70,99 (ui)
+- last seen: 2026-12-27T21:24:26Z
+
+### L-164 - When a default picks the first item matching a rule, use a fixture whose first item does not match it.
+- signal: `surviving_mutant` · recurrence: 1 feature(s) · scope: `ui` · harmful: 0
+- features: load-overview
+- evidence: M1 progression-list.tsx:53 (ui)
+- last seen: 2026-12-27T21:24:26Z
+
+### L-165 - To prove a control does not open something, press it and assert nothing opened.
+- signal: `surviving_mutant` · recurrence: 1 feature(s) · scope: `ui` · harmful: 0
+- features: load-overview
+- evidence: M16 training-field.tsx:47 (ui)
+- last seen: 2026-12-27T21:24:26Z
+
+### L-166 - Test count sentences with zero and one so noun and verb agreement are checked.
+- signal: `ac_gap` · recurrence: 1 feature(s) · scope: `copy` · harmful: 0
+- features: load-overview
+- evidence: CRG-20 progress.ts summarizeProgress (copy)
+- last seen: 2026-12-27T21:24:26Z
+
+### L-167 - State in the spec the sort direction for negative values, the singular form and any formatting applied to registered text.
+- signal: `spec_precision_gap` · recurrence: 1 feature(s) · scope: `spec` · harmful: 0
+- features: load-overview
+- evidence: CRG-18, CRG-19, CRG-20 load-overview/spec.md (spec)
+- last seen: 2026-12-27T21:24:26Z
 
 ## Quarantined (failed when applied - ignore)
 

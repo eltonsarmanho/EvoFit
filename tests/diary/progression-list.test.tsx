@@ -129,6 +129,9 @@ describe('CRG-01..05: one field for the training', () => {
     expect(within(field()).getByText('Treino A')).toBeTruthy();
     expect(screen.queryByRole('button', { name: /Trocar$/ })).toBeNull();
     expect(screen.queryByTestId('training-field-arrow')).toBeNull();
+    await fireEvent.press(field());
+    expect(screen.queryByText('Escolha o treino')).toBeNull();
+    expect(field().props.accessibilityState?.disabled).toBeFalsy();
   });
 
   it('with two active cycles names the cycle under each training', async () => {
@@ -139,6 +142,19 @@ describe('CRG-01..05: one field for the training', () => {
     await openChoices();
     expect(within(screen.getByRole('radio', { name: 'Treino B, Ciclo Base' })).getByText('Ciclo Base')).toBeTruthy();
   });
+});
+
+it('CRG-01: it opens on the first training with a registered load', async () => {
+  const [first, second] = cycles[0].trainings;
+  const onlySecond: CycleTrainings = [
+    {
+      ...cycles[0],
+      trainings: [second, first],
+    },
+  ];
+  await render(<ProgressionList cycles={onlySecond} />);
+
+  expect(within(field()).getByText('Treino A')).toBeTruthy();
 });
 
 describe('CRG-21: the concluded count', () => {

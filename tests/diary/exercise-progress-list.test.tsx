@@ -2,6 +2,7 @@ import { render, screen, within } from '@testing-library/react-native';
 
 import { ExerciseProgressList } from '@/features/diary/components/exercise-progress-list';
 import type { ProgressionExercise } from '@/features/diary/use-progression';
+import { groupTint, palette } from '@/theme/tokens';
 
 const CAPTION = 'Do começo do ciclo até agora · 2 de 3 treinos feitos · 01/12 a 31/12';
 
@@ -184,4 +185,60 @@ it.each([
   await show(exercise(1, 'Supino', '8', '10'));
 
   expect(screen.getByTestId('exercise-head-1')).toHaveStyle({ flexDirection: direction });
+});
+
+it('CRG-20: a single comparable exercise that did not rise is singular', async () => {
+  await show(exercise(1, 'Supino', '10', '8'));
+
+  expect(screen.getByText('0 de 1 exercício subiu')).toBeTruthy();
+});
+
+it('CRG-09: bodyweight at both ends did not change', async () => {
+  await show(exercise(1, 'Barra', '', ''));
+
+  expect(row(1).getByText('= 0%')).toBeTruthy();
+  expect(row(1).getByText('Peso corporal')).toBeTruthy();
+});
+
+it.each([
+  ['Subiram', ['8', '10'], '▲ +25%', 'success'],
+  ['Caíram', ['10', '8'], '▼ -20%', 'warning'],
+  ['Sem mudança', ['8', '8'], '= 0%', 'textMuted'],
+] as const)('CRG-07, CRG-08, CRG-16: %s takes its color in the title, its background and the percentage', async (title, loads, badge, name) => {
+  await show(exercise(1, 'Supino', ...loads));
+  const color = palette.light[name];
+  const header = screen.getByRole('header');
+
+  expect(within(header).getByText(title)).toHaveStyle({ color });
+  expect(screen.getByTestId(/^group-tint-/, { includeHiddenElements: true })).toHaveStyle({ backgroundColor: color, opacity: groupTint });
+  expect(row(1).getByText(badge)).toHaveStyle({ color });
+});
+
+it('CRG-16: each group has its own icon', async () => {
+  await show(
+    exercise(1, 'Rosca', '10'),
+    exercise(2, 'Prancha', '40', '3x12'),
+    exercise(3, 'Crucifixo', '14', '14'),
+    exercise(4, 'Leg press', '140', '130'),
+    exercise(5, 'Supino', '8', '10'),
+  );
+  type Node = { props: Record<string, unknown>; children: (Node | string)[] | null };
+  const find = (node: Node | string, id: string): Node | null => {
+    if (typeof node === 'string') return null;
+    if (node.props.testID === id) return node;
+    for (const child of node.children ?? []) {
+      const found = find(child, id);
+      if (found) return found;
+    }
+    return null;
+  };
+  const root = screen.toJSON() as unknown as Node;
+  // The drawing only: the color differs between groups and would hide a repeated icon.
+  const drawings = ['up', 'down', 'same', 'other', 'first'].map((group) =>
+    JSON.stringify(find(root, `group-icon-${group}`)!.children, (key, value) =>
+      ['stroke', 'color', 'fill'].includes(key) ? undefined : value,
+    ),
+  );
+
+  expect(new Set(drawings).size).toBe(5);
 });

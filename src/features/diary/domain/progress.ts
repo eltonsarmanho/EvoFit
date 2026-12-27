@@ -92,5 +92,5 @@ export function summarizeProgress(progress: readonly ExerciseProgress[]): string
   const compared = progress.filter((item) => item.group === 'up' || item.group === 'down' || item.group === 'same');
   if (compared.length === 0) return null;
   const up = compared.filter((item) => item.group === 'up').length;
-  return `${up} de ${compared.length} ${compared.length === 1 ? 'exercício' : 'exercícios'} ${up === 1 ? 'subiu' : 'subiram'}`;
+  return `${up} de ${compared.length} ${compared.length === 1 ? 'exercício' : 'exercícios'} ${up === 1 || compared.length === 1 ? 'subiu' : 'subiram'}`;
 }
