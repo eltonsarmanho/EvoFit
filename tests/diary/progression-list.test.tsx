@@ -71,25 +71,31 @@ beforeEach(() => {
   mockUseProgression.mockClear();
 });
 
-describe('DIARY-28: cycles and adherence', () => {
-  it('shows the cycle with its period and "<treino> — C de A concluídos"', async () => {
+const COUNT = (done: number, total: number) => `${done} de ${total} treinos feitos.`;
+const chip = (name: string) => screen.getByRole('radio', { name });
+
+describe('UXS-26, DIARY-28: trainings side by side and the chosen one', () => {
+  it('offers each training as a choice and shows the count, the cycle and its period', async () => {
     await render(<ProgressionList cycles={cycles} />);
 
-    expect(screen.getByText('Ciclo Força')).toBeTruthy();
-    expect(screen.getByText('01/12/2026 a 31/12/2026')).toBeTruthy();
-    expect(screen.getByText('Treino A — 2 de 3 concluídos')).toBeTruthy();
+    expect(chip('Treino A').props.accessibilityState).toMatchObject({ checked: true });
+    expect(chip('Treino B').props.accessibilityState).toMatchObject({ checked: false });
+    expect(screen.getByText(COUNT(2, 3))).toBeTruthy();
+    expect(
+      screen.getByText('Compara o primeiro registro do ciclo com o último. Ciclo Força, 01/12/2026 a 31/12/2026.'),
+    ).toBeTruthy();
   });
 
   it('counts a date concluded only on this device', async () => {
     mockLocal = new Map([['2026-12-16', 8]]);
     await render(<ProgressionList cycles={cycles} />);
 
-    expect(screen.getByText('Treino A — 3 de 3 concluídos')).toBeTruthy();
+    expect(screen.getByText(COUNT(3, 3))).toBeTruthy();
   });
 });
 
 describe('DIARY-40: an unfinished session', () => {
-  it('does not count as concluded, but its loads can be opened', async () => {
+  it('does not count as concluded, but its loads are shown', async () => {
     const started: CycleTrainings = [
       {
         ...cycles[0],
@@ -100,8 +106,7 @@ describe('DIARY-40: an unfinished session', () => {
     ];
     await render(<ProgressionList cycles={started} />);
 
-    await fireEvent.press(screen.getByRole('button', { name: 'Treino A — 0 de 3 concluídos' }));
-
+    expect(screen.getByText(COUNT(0, 3))).toBeTruthy();
     expect(mockUseProgression).toHaveBeenLastCalledWith(['2026-12-02']);
   });
 });
@@ -124,19 +129,19 @@ describe('DIARY-29, DIARY-30: empty states', () => {
 
   it('a training without a concluded date shows "Nenhuma carga registrada neste ciclo ainda." and loads nothing', async () => {
     await render(<ProgressionList cycles={cycles} />);
+    mockUseProgression.mockClear();
 
-    expect(screen.getByText('Treino B — 0 de 2 concluídos')).toBeTruthy();
-    expect(screen.getAllByText('Nenhuma carga registrada neste ciclo ainda.')).toHaveLength(1);
+    await fireEvent.press(chip('Treino B'));
+
+    expect(screen.getByText(COUNT(0, 2))).toBeTruthy();
+    expect(screen.getByText('Nenhuma carga registrada neste ciclo ainda.')).toBeTruthy();
     expect(mockUseProgression).not.toHaveBeenCalled();
   });
 });
 
-describe('DIARY-31, DIARY-34: opening a training', () => {
-  it('loads nothing until the training is tapped, then only its concluded dates', async () => {
+describe('DIARY-31, DIARY-34: the chosen training', () => {
+  it('reads only its concluded dates, without a tap', async () => {
     await render(<ProgressionList cycles={cycles} />);
-    expect(mockUseProgression).not.toHaveBeenCalled();
-
-    await fireEvent.press(screen.getByRole('button', { name: 'Treino A — 2 de 3 concluídos' }));
 
     expect(mockUseProgression).toHaveBeenCalledWith(['2026-12-02', '2026-12-09']);
   });
@@ -148,7 +153,6 @@ describe('DIARY-31, DIARY-34: opening a training', () => {
       exercises: [{ id: 1, name: 'Supino', entries: [{ date: '2026-12-02', weight: '40kg' }, { date: '2026-12-09', weight: '42,5kg' }] }],
     });
     await render(<ProgressionList cycles={cycles} />);
-    await fireEvent.press(screen.getByRole('button', { name: 'Treino A — 2 de 3 concluídos' }));
 
     expect(screen.getByText('Supino')).toBeTruthy();
     expect(screen.getByText('42,5 kg')).toBeTruthy();
@@ -158,7 +162,6 @@ describe('DIARY-31, DIARY-34: opening a training', () => {
   it('shows the indicator and "Carregando sessão X de Y" while loading', async () => {
     mockProgression = progressionOf({ loading: true, done: 1, total: 2 });
     await render(<ProgressionList cycles={cycles} />);
-    await fireEvent.press(screen.getByRole('button', { name: 'Treino A — 2 de 3 concluídos' }));
 
     expect(screen.getByText('Carregando sessão 2 de 2')).toBeTruthy();
     expect(screen.getByTestId('progression-loading')).toBeTruthy();
@@ -167,20 +170,9 @@ describe('DIARY-31, DIARY-34: opening a training', () => {
   it('shows no indicator once the sessions have loaded', async () => {
     mockProgression = progressionOf({ loading: false, done: 2, total: 2 });
     await render(<ProgressionList cycles={cycles} />);
-    await fireEvent.press(screen.getByRole('button', { name: 'Treino A — 2 de 3 concluídos' }));
 
     expect(screen.queryByTestId('progression-loading')).toBeNull();
     expect(screen.queryByText('Carregando sessão', { exact: false })).toBeNull();
-  });
-
-  it('tapping again closes the training', async () => {
-    mockProgression = progressionOf({ total: 2, done: 2, exercises: [{ id: 1, name: 'Supino', entries: [{ date: '2026-12-02', weight: '40kg' }] }] });
-    await render(<ProgressionList cycles={cycles} />);
-    const open = screen.getByRole('button', { name: 'Treino A — 2 de 3 concluídos' });
-    await fireEvent.press(open);
-    await fireEvent.press(open);
-
-    expect(screen.queryByText('Supino')).toBeNull();
   });
 });
 
@@ -189,7 +181,6 @@ describe('DIARY-33, DIARY-34: copy and failure while still loading', () => {
     const retryFailed = jest.fn();
     mockProgression = progressionOf({ loading: true, source: 'cache', done: 1, total: 2, failed: ['2026-12-02'], retryFailed });
     await render(<ProgressionList cycles={cycles} />);
-    await fireEvent.press(screen.getByRole('button', { name: 'Treino A — 2 de 3 concluídos' }));
 
     expect(screen.queryByText(/Atualizado há/)).toBeNull();
     expect(screen.getByTestId('progression-loading')).toBeTruthy();
@@ -210,7 +201,6 @@ describe('DIARY-33: partial failure', () => {
       exercises: [{ id: 1, name: 'Supino', entries: [{ date: '2026-12-16', weight: '40kg' }] }],
     });
     await render(<ProgressionList cycles={cycles} />);
-    await fireEvent.press(screen.getByRole('button', { name: 'Treino A — 2 de 3 concluídos' }));
 
     expect(screen.getByText('16/12')).toBeTruthy();
     expect(screen.getByText('A comparação pode estar incompleta.')).toBeTruthy();
@@ -232,7 +222,6 @@ describe('DIARY-33, DIARY-36: stored copy and partial failure together', () => {
       fetchedAt: Date.now() - 3 * 60_000,
     });
     await render(<ProgressionList cycles={cycles} />);
-    await fireEvent.press(screen.getByRole('button', { name: 'Treino A — 2 de 3 concluídos' }));
 
     expect(screen.getByText('Atualizado há 3 min')).toBeTruthy();
     expect(screen.getByText('Não foi possível carregar 1 sessão.')).toBeTruthy();
@@ -247,7 +236,6 @@ describe('DIARY-36: stored copy', () => {
   it('shows "Atualizado há" when the sessions came from the stored copy', async () => {
     mockProgression = progressionOf({ total: 2, done: 2, source: 'cache', fetchedAt: Date.now() - 3 * 60_000 });
     await render(<ProgressionList cycles={cycles} />);
-    await fireEvent.press(screen.getByRole('button', { name: 'Treino A — 2 de 3 concluídos' }));
 
     expect(screen.getByText('Atualizado há 3 min')).toBeTruthy();
   });
@@ -255,7 +243,6 @@ describe('DIARY-36: stored copy', () => {
   it('hides "Atualizado há" while the sessions are still loading', async () => {
     mockProgression = progressionOf({ loading: true, total: 2, done: 1, source: 'cache', fetchedAt: Date.now() - 3 * 60_000 });
     await render(<ProgressionList cycles={cycles} />);
-    await fireEvent.press(screen.getByRole('button', { name: 'Treino A — 2 de 3 concluídos' }));
 
     expect(screen.getByTestId('progression-loading')).toBeTruthy();
     expect(screen.queryByText(/Atualizado há/)).toBeNull();
@@ -263,10 +250,10 @@ describe('DIARY-36: stored copy', () => {
   });
 });
 
-it('HARD-09: the row that opens a training has the minimum touch target', async () => {
+it('HARD-09: each choice has the minimum touch target', async () => {
   await render(<ProgressionList cycles={cycles} />);
 
-  expect(screen.getByRole('button', { name: 'Treino A — 2 de 3 concluídos' })).toHaveStyle({ minHeight: 44 });
+  expect(chip('Treino A')).toHaveStyle({ minHeight: 44 });
 });
 
 describe('FREE-16: the free workout has no loads to compare', () => {
@@ -274,7 +261,7 @@ describe('FREE-16: the free workout has no loads to compare', () => {
     const free = { ...cycles[0].trainings[0], template_id: 99, name: 'Treino Livre', level: 0, free: true };
     await render(<ProgressionList cycles={[{ ...cycles[0], trainings: [...cycles[0].trainings, free] }]} />);
 
-    expect(screen.getByText(/Treino A —/)).toBeTruthy();
+    expect(chip('Treino A')).toBeTruthy();
     expect(screen.queryByText(/Treino Livre/)).toBeNull();
   });
 });

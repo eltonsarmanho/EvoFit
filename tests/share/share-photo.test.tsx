@@ -35,26 +35,54 @@ const photoAt = () => {
 };
 
 async function withPhoto(data = workout, uri = 'file:///cache/a.jpg') {
-  const view = await render(<ShareComposer data={data} />);
-  await press('Minha foto', 'tab');
+  const view = await compose(<ShareComposer data={data} />);
+  await press('Usar minha foto');
   gives(uri);
   await press('Escolher da galeria');
   return view;
 }
 
+/** Renders with the choices open: they are behind "Personalizar" (UXS-35). */
+async function compose(element: Parameters<typeof render>[0]) {
+  const view = await render(element);
+  await press('Personalizar');
+  return view;
+}
+
 beforeEach(() => jest.clearAllMocks());
 
-it('SHARE-28: opens on the EvoFit art, with the photo one tap away', async () => {
+it('SHARE-28, UXS-35: opens on the EvoFit art, with the photo one tap away and the choices closed', async () => {
   await render(<ShareComposer data={workout} />);
 
-  expect(screen.getByRole('tab', { name: 'Arte EvoFit' }).props.accessibilityState.selected).toBe(true);
-  expect(screen.getByRole('tab', { name: 'Minha foto' })).toBeTruthy();
+  expect(screen.getByRole('image', { name: /Arte do treino/ })).toBeTruthy();
+  expect(screen.getByRole('button', { name: 'Usar minha foto' })).toBeTruthy();
+  expect(screen.getByRole('button', { name: 'Compartilhar' })).toBeTruthy();
+  expect(screen.getByRole('link', { name: 'Salvar imagem' })).toBeTruthy();
+  expect(screen.queryByRole('tab')).toBeNull();
+  expect(screen.queryByRole('switch')).toBeNull();
   expect(screen.queryByText('Coloque sua foto no treino')).toBeNull();
+
+  await press('Personalizar');
+  expect(screen.getByRole('tab', { name: 'Performance' })).toBeTruthy();
+  await press('Fechar opções');
+  expect(screen.queryByRole('tab')).toBeNull();
+});
+
+it('UXS-35: with a photo, changing it stays in sight and the way back is offered', async () => {
+  await render(<ShareComposer data={workout} />);
+  await press('Usar minha foto');
+  gives('file:///cache/a.jpg');
+  await press('Escolher da galeria');
+
+  expect(screen.getByRole('link', { name: 'Trocar foto' })).toBeTruthy();
+  expect(screen.queryByRole('tab')).toBeNull();
+  await press('Voltar à arte EvoFit');
+  expect(screen.getByRole('image', { name: /Arte do treino/ })).toBeTruthy();
 });
 
 it('SHARE-29: without a photo, offers the two ways and nothing to send', async () => {
-  await render(<ShareComposer data={workout} />);
-  await press('Minha foto', 'tab');
+  await compose(<ShareComposer data={workout} />);
+  await press('Usar minha foto');
 
   expect(screen.getByText('Coloque sua foto no treino')).toBeTruthy();
   expect(screen.getByText(/A foto fica só no seu aparelho/)).toBeTruthy();
@@ -96,7 +124,7 @@ it('does not leave the message of one picture under another', async () => {
   await withPhoto();
   await press('Salvar imagem', 'link');
 
-  await press('Arte EvoFit', 'tab');
+  await press('Voltar à arte EvoFit');
 
   expect(screen.queryByText('Imagem salva.')).toBeNull();
 });
@@ -171,7 +199,7 @@ const choices = () =>
     .map((node) => Boolean(node.props.accessibilityState?.disabled ?? node.props.disabled));
 
 it('holds every choice of the EvoFit art while the picture is being made', async () => {
-  await render(<ShareComposer data={watched} />);
+  await compose(<ShareComposer data={watched} />);
   const capture = pending();
   await press('Compartilhar');
 
@@ -229,7 +257,7 @@ it.each([
   ['another phrase', () => press('Trocar frase', 'link')],
   ['the watch hidden', () => press('Mostrar dados do relógio', 'switch')],
 ])('does not say the EvoFit art was saved over %s', async (_, change) => {
-  await render(<ShareComposer data={watched} />);
+  await compose(<ShareComposer data={watched} />);
   await press('Salvar imagem', 'link');
   expect(screen.getByText('Imagem salva.')).toBeTruthy();
 
@@ -239,7 +267,7 @@ it.each([
 });
 
 it('does not say the picture was saved once the watch data arrives', async () => {
-  const view = await render(<ShareComposer data={workout} />);
+  const view = await compose(<ShareComposer data={workout} />);
   await press('Salvar imagem', 'link');
 
   await view.rerender(<ShareComposer data={watched} />);
@@ -315,8 +343,8 @@ it('SHARE-38: says so when the picked file cannot be drawn', async () => {
 
 it('SHARE-29: without a photo, offers nothing to send with a large font either', async () => {
   scale.testFontScale = 2;
-  await render(<ShareComposer data={workout} />);
-  await press('Minha foto', 'tab');
+  await compose(<ShareComposer data={workout} />);
+  await press('Usar minha foto');
 
   expect(screen.queryByRole('button', { name: 'Compartilhar' })).toBeNull();
   scale.testFontScale = undefined;
@@ -567,8 +595,8 @@ it('takes the name and the watch off the photo art', async () => {
 it('SHARE-37: explains a denied camera and keeps the gallery', async () => {
   const settings = jest.spyOn(Linking, 'openSettings').mockResolvedValue(undefined as never);
   jest.mocked(requestCameraPermissionsAsync).mockResolvedValueOnce({ granted: false } as never);
-  await render(<ShareComposer data={workout} />);
-  await press('Minha foto', 'tab');
+  await compose(<ShareComposer data={workout} />);
+  await press('Usar minha foto');
 
   await press('Tirar foto');
 
@@ -584,8 +612,8 @@ it('SHARE-37: explains a denied camera and keeps the gallery', async () => {
 });
 
 it('SHARE-38: giving up changes nothing, and a photo that does not open is said', async () => {
-  await render(<ShareComposer data={workout} />);
-  await press('Minha foto', 'tab');
+  await compose(<ShareComposer data={workout} />);
+  await press('Usar minha foto');
 
   await press('Escolher da galeria');
   expect(screen.getByText('Coloque sua foto no treino')).toBeTruthy();
@@ -633,8 +661,8 @@ it('SHARE-39: removes the cached copy when the screen is left', async () => {
 it('SHARE-39: removes a photo that arrives after the screen was left', async () => {
   let answer: (result: unknown) => void = () => undefined;
   jest.mocked(launchImageLibraryAsync).mockImplementationOnce(() => new Promise((resolve) => (answer = resolve as never)));
-  const view = await render(<ShareComposer data={workout} />);
-  await press('Minha foto', 'tab');
+  const view = await compose(<ShareComposer data={workout} />);
+  await press('Usar minha foto');
   await press('Escolher da galeria');
 
   await act(async () => view.unmount());

@@ -6,6 +6,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { StackHeader } from '@/components/navigation/stack-header';
 import { Button } from '@/components/ui/button';
 import { OfflineBanner } from '@/features/training/components/offline-banner';
+import { TrainingActions } from '@/features/training/components/training-actions';
 import { TrainingDetail } from '@/features/training/components/training-detail';
 import { useCycleTrainings } from '@/features/training/queries';
 import { useTheme } from '@/theme/use-theme';
@@ -55,7 +56,10 @@ export default function TrainingDetailRoute() {
   if (!cycle || !training) return notice('Treino não encontrado.', false);
 
   return shell(
-    <TrainingDetail key={`${cycleId}/${templateId}`} cycle={cycle} training={training} />,
+    <View key={`${cycleId}/${templateId}`} style={styles.fill}>
+      <TrainingDetail cycle={cycle} training={training} />
+      <TrainingActions cycle={cycle} training={training} />
+    </View>,
   );
 }
 

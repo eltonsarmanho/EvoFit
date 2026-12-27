@@ -36,6 +36,18 @@ jest.mock('@/features/home/use-home', () => ({
 
 // The watches card reads its own states (tests/watches).
 jest.mock('@/features/home/components/watches-card', () => ({ WatchesCard: () => null }));
+// The bell reads the server too (tests/notices).
+jest.mock('@/features/notices/notice-bell', () => {
+  const { Text } = jest.requireActual('react-native');
+  return { NoticeBell: () => <Text>sino</Text> };
+});
+jest.mock('@/features/anamnesis/components/questionnaire-section', () => {
+  const { Text } = jest.requireActual('react-native');
+  return { QuestionnaireSection: () => <Text>seção do questionário</Text> };
+});
+jest.mock('@/features/diary/use-schedule-undo', () => ({
+  useScheduleUndo: () => ({ notice: null, scheduled: jest.fn(), dismiss: jest.fn() }),
+}));
 jest.mock('@/features/garmin/components/garmin-card', () => ({ GarminCard: () => null }));
 
 // "Sair" lives in the Perfil (PROF-07); the data of that screen has tests of its own (tests/profile).
@@ -250,4 +262,18 @@ describe('theme', () => {
     }
     expect(fs.readFileSync(path.join(root, 'components/home-screen.tsx'), 'utf8')).toContain('useTheme');
   });
+});
+
+it('HFN-01, HFN-16: the Início carries the bell and the Perfil the questionnaire', async () => {
+  signedIn();
+  const home = await render(
+    <QueryClientProvider client={queryClient}>
+      <HomeScreen />
+    </QueryClientProvider>,
+  );
+  expect(screen.getByText('sino')).toBeTruthy();
+  await home.unmount();
+
+  await renderProfile();
+  expect(screen.getByText('seção do questionário')).toBeTruthy();
 });

@@ -31,19 +31,20 @@ export function genderLabel(value: string | null): string {
   return GENDERS.find((gender) => gender.id === id)?.label ?? id;
 }
 
-const withUnit = (value: number | null, unit: string) =>
-  value === null ? PROFILE_COPY.notInformed : `${formatNumber(value)} ${unit}`;
-
-/** What the screen lists (PROF-01). */
-export function profileRows(profile: Profile): { label: string; value: string }[] {
-  return [
-    { label: 'Nome', value: profile.name || PROFILE_COPY.notInformed },
-    { label: 'E-mail', value: profile.email },
-    { label: 'Data de nascimento', value: profile.birthdate ? formatBrDate(profile.birthdate) : PROFILE_COPY.notInformed },
-    { label: 'Sexo', value: genderLabel(profile.gender) },
-    { label: 'Altura', value: withUnit(profile.height, 'cm') },
-    { label: 'Peso', value: withUnit(profile.weight, 'kg') },
-  ];
+/** What the card of the Perfil shows: initials, name, e-mail and the two measures with their units (UXS-34). */
+export function profileCard(profile: Profile): { initials: string; name: string; email: string; measures: string } {
+  const words = (profile.name ?? '').trim().split(/\s+/).filter(Boolean);
+  const letters = words.length ? [words[0], ...(words.length > 1 ? [words[words.length - 1]] : [])] : [profile.email];
+  const measures = [
+    profile.height !== null && `${formatNumber(profile.height, Number.isInteger(profile.height) ? 0 : 1)} cm`,
+    profile.weight !== null && `${formatNumber(profile.weight)} kg`,
+  ].filter(Boolean);
+  return {
+    initials: letters.map((word) => word.charAt(0).toUpperCase()).join(''),
+    name: profile.name || PROFILE_COPY.notInformed,
+    email: profile.email,
+    measures: measures.join(' · ') || 'Altura e peso não informados',
+  };
 }
 
 export type ProfileForm = { name: string; birthdate: string; gender: string; height: string; weight: string };

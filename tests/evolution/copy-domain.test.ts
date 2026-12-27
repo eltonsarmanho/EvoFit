@@ -48,7 +48,7 @@ describe("statusCopy (ECL-02)", () => {
     [
       "high",
       "Esforço muito acima do habitual",
-      "Aumentos bruscos de esforço podem aumentar a chance de lesão e de cansaço excessivo. Considere aliviar e fale com seu treinador.",
+      "Seu esforço recente está bem acima do habitual. Considere aliviar e fale com seu treinador.",
       "danger",
     ],
     [
@@ -146,7 +146,7 @@ describe('"Como ler" texts (ECL-03, ECL-04)', () => {
       "1,5× ou mais",
     ])
       expect(LOAD_HELP).toContain(range);
-    expect(LOAD_HELP).toContain("podem aumentar a chance de lesão");
+    expect(LOAD_HELP).toContain("não preveem lesão");
     expect(LOAD_HELP).toContain("não um diagnóstico");
   });
 
@@ -175,7 +175,7 @@ describe('"Como ler" texts (ECL-03, ECL-04)', () => {
 
   it("the zone help says what is compared and gives the six ranges of the server", () => {
     expect(ZONE_HELP).toContain(
-      "frequência cardíaca média da sessão com a frequência máxima da própria sessão",
+      "frequência cardíaca média da sessão com a sua frequência máxima, estimada pela sua idade ou pelos picos dos seus treinos",
     );
     for (const range of [
       "menos de 50%",
@@ -190,19 +190,10 @@ describe('"Como ler" texts (ECL-03, ECL-04)', () => {
       expect(ZONE_HELP).toContain(zoneTitle(zone));
   });
 
-  it("the zone help gives the technical names and warns what a high zone does not mean", () => {
-    for (const name of [
-      "Repouso ou Aquecimento leve",
-      "Recuperação Ativa",
-      "Aeróbico Leve",
-      "Aeróbico Moderado",
-      "Limiar Anaeróbico",
-      "Alta Intensidade / VO2 Máx.",
-    ])
-      expect(ZONE_HELP).toContain(`(${name})`);
-    expect(ZONE_HELP).toContain(
-      "Um treino leve e de ritmo constante pode aparecer numa zona alta",
-    );
+  it("the zone help gives no technical names and no longer says a high zone can come from a light workout", () => {
+    expect(ZONE_HELP).not.toMatch(/Limiar|VO2|Recuperação Ativa|Aeróbico|nome técnico/);
+    expect(ZONE_HELP).not.toContain("Um treino leve");
+    expect(ZONE_HELP).not.toContain("pico do próprio treino");
   });
 
   it("both helps say that only watch activities with heart rate count", () => {

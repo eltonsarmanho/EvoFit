@@ -3,7 +3,7 @@ import fs from 'fs';
 import path from 'path';
 
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
-import { Slot } from 'expo-router';
+import { Slot, router } from 'expo-router';
 import { act, fireEvent, renderRouter, screen, waitFor } from 'expo-router/testing-library';
 import { AccessibilityInfo, Alert, BackHandler, ScrollView } from 'react-native';
 
@@ -44,6 +44,10 @@ jest.mock('@/features/training/outbox', () => ({
   getOutbox: () => ({ kick: jest.fn(), subscribe: () => () => undefined }),
 }));
 jest.mock('@/features/training/connectivity', () => ({ useIsOnline: () => mockOnline, isOnline: () => mockOnline }));
+jest.mock('@/services/endpoints/diary', () => ({
+  ...jest.requireActual('@/services/endpoints/diary'),
+  getCycleTrainings: jest.fn(async () => []),
+}));
 jest.mock('@/services/endpoints/charts', () => ({
   ...jest.requireActual('@/services/endpoints/charts'),
   getLoadSeries: jest.fn(),
@@ -99,7 +103,10 @@ async function open(initialUrl = '/evolucao', userId = 7) {
     },
     true,
   );
-  return renderRouter({ appDir: APP_DIR, overrides: { _layout: Layout } }, { initialUrl });
+  const view = await renderRouter({ appDir: APP_DIR, overrides: { _layout: Layout } }, { initialUrl });
+  // These cases are about Esforço and Corpo: Cargas, the first view, has its own tests.
+  if (initialUrl === '/evolucao') await fireEvent.press(await screen.findByRole('tab', { name: 'Esforço' }));
+  return view;
 }
 
 const control = () => screen.getByTestId('evolution-scroll').props.refreshControl;
@@ -124,23 +131,35 @@ afterEach(() => {
 });
 
 describe('EVO-01, EVO-21: the tab and its selector', () => {
-  it('adds Evolução after Diário in the tab bar', async () => {
+  it('adds Evolução after Treinos in the tab bar', async () => {
     await open('/');
     await screen.findByText('Olá, Maria!');
 
     const labels = screen.getAllByText(/^(Início|Treinos|Diário|Evolução)$/).map((node) => node.props.children);
 
-    expect(labels).toEqual(['Início', 'Treinos', 'Diário', 'Evolução']);
+    expect(labels).toEqual(['Início', 'Treinos', 'Evolução']);
   });
 
-  it('opens on Treino with 30 days, the tab selector and no native bar', async () => {
+  it('UXS-26: opens on Cargas, with Esforço and Corpo beside it', async () => {
+    await open('/');
+    await screen.findByText('Olá, Maria!');
+    await act(async () => router.push('/evolucao'));
+
+    expect(await screen.findByText('Nenhum ciclo ativo.')).toBeTruthy();
+    expect(screen.getByRole('tab', { name: 'Cargas' }).props.accessibilityState.selected).toBe(true);
+    expect(screen.getByRole('tab', { name: 'Esforço' }).props.accessibilityState.selected).toBe(false);
+    expect(screen.getByRole('tab', { name: 'Corpo' }).props.accessibilityState.selected).toBe(false);
+  });
+
+  it('UXS-27: Esforço reads 30 days, with the period one tap away and no native bar', async () => {
     await open();
 
     expect(await screen.findByText('Ritmo equilibrado')).toBeTruthy();
     expect(screen).toHavePathname('/evolucao');
     expect(screen.getByRole('header', { name: 'Evolução' })).toBeTruthy();
-    expect(screen.getByRole('tab', { name: 'Treino' }).props.accessibilityState.selected).toBe(true);
+    expect(screen.getByRole('tab', { name: 'Esforço' }).props.accessibilityState.selected).toBe(true);
     expect(screen.getByRole('tab', { name: 'Corpo' }).props.accessibilityState.selected).toBe(false);
+    await fireEvent.press(screen.getByRole('button', { name: 'Ver intensidade e semanas' }));
     expect(screen.getByRole('tab', { name: '30 dias' }).props.accessibilityState.selected).toBe(true);
     expect(loadMock).toHaveBeenCalledWith(30);
     expect(shownTitles()).toEqual([]);
@@ -283,7 +302,8 @@ describe('EVO-20: another user', () => {
     for (const mock of [loadMock, intensityMock, weeklyMock]) mock.mockRejectedValue(new AppApiError('network'));
     await open('/evolucao', 7);
 
-    expect(await screen.findAllByText('Não foi possível carregar este gráfico.')).toHaveLength(3);
+    await fireEvent.press(await screen.findByRole('button', { name: 'Ver intensidade e semanas' }));
+      expect(await screen.findAllByText('Não foi possível carregar este gráfico.')).toHaveLength(3);
     expect(screen.queryByText('Ritmo equilibrado')).toBeNull();
     expect(screen.queryByText('Atualizado há', { exact: false })).toBeNull();
   });
@@ -313,6 +333,7 @@ describe('EVO-20: signing in as another user on the same device', () => {
       for (const mock of [loadMock, intensityMock, weeklyMock, historyMock]) mock.mockRejectedValue(new AppApiError('network'));
       await open('/evolucao', 8);
 
+      await fireEvent.press(await screen.findByRole('button', { name: 'Ver intensidade e semanas' }));
       expect(await screen.findAllByText('Não foi possível carregar este gráfico.')).toHaveLength(3);
       expect(screen.queryByText('Esforço muito acima do habitual')).toBeNull();
       expect(screen.queryByText('Atualizado há', { exact: false })).toBeNull();
@@ -338,12 +359,13 @@ describe('EVO-12, EVO-14, EVO-15: registering from Corpo', () => {
   it('opens the form with today, sends once, closes with "Medição registrada." and reloads the history', async () => {
     createMock.mockResolvedValue(undefined);
     await openForm();
+    await fireEvent.press(screen.getByRole('button', { name: 'Outra data, gordura, cintura e bioimpedância' }));
     expect(chosenDate()).toBe('2026-12-04');
     historyMock.mockClear();
     historyMock.mockResolvedValue(oneMeasurement);
 
     await fireEvent.changeText(screen.getByLabelText('Peso (kg)'), '72,5');
-    await fireEvent.press(screen.getByRole('button', { name: 'Salvar medição' }));
+    await fireEvent.press(screen.getByRole('button', { name: /^Salvar (medição|[\d,]+ kg)$/ }));
 
     expect(await screen.findByText('Medição registrada.')).toBeTruthy();
     expect(createMock).toHaveBeenCalledTimes(1);
@@ -357,7 +379,7 @@ describe('EVO-12, EVO-14, EVO-15: registering from Corpo', () => {
     await openForm();
 
     await fireEvent.changeText(screen.getByLabelText('Peso (kg)'), '0');
-    await fireEvent.press(screen.getByRole('button', { name: 'Salvar medição' }));
+    await fireEvent.press(screen.getByRole('button', { name: /^Salvar (medição|[\d,]+ kg)$/ }));
 
     expect(screen.getByText('O peso deve ser maior que 0 e até 500 kg.')).toBeTruthy();
     expect(createMock).not.toHaveBeenCalled();
@@ -370,13 +392,13 @@ describe('EVO-12, EVO-14, EVO-15: registering from Corpo', () => {
     await fireEvent.press(await screen.findByRole('button', { name: 'Registrar medição' }));
 
     expect(screen.getByText('Registrar precisa de internet.')).toBeTruthy();
-    expect(screen.getByRole('button', { name: 'Salvar medição' }).props.accessibilityState.disabled).toBe(true);
+    expect(screen.getByRole('button', { name: /^Salvar (medição|[\d,]+ kg)$/ }).props.accessibilityState.disabled).toBe(true);
   });
 
-  it('"Cancelar" returns to Corpo without a call', async () => {
+  it('"Fechar" returns to Corpo without a call', async () => {
     await openForm();
 
-    await fireEvent.press(screen.getByRole('button', { name: 'Cancelar' }));
+    await fireEvent.press(screen.getByRole('button', { name: 'Fechar' }));
 
     expect(await screen.findByText('Nenhuma medição registrada ainda.')).toBeTruthy();
     expect(createMock).not.toHaveBeenCalled();
@@ -418,7 +440,7 @@ describe('ECL-08..14: editing and deleting from Corpo', () => {
     expect(screen.queryByText('72,5 kg')).toBeNull();
     expect(await getResponse(mockDb, '7', 'body-composition:history')).toMatchObject({ body: edited });
     // The form that closed released the selector.
-    expect(tabsDisabled()).toEqual([false, false]);
+    expect(tabsDisabled()).toEqual([false, false, false]);
   });
 
   it('deletes after the confirmation: "Medição excluída." and the row is gone', async () => {
@@ -469,7 +491,9 @@ describe('ECL-08..14: editing and deleting from Corpo', () => {
 
   it('a stored copy without the measurement does not prove it is gone: the form stays', async () => {
     await openEdit();
-    await waitFor(async () => expect(await getResponse(mockDb, '7', 'body-composition:history')).not.toBeNull());
+    // The stored copy is written after the answer. An async `waitFor` here would overlap the act of the next step.
+    await act(async () => undefined);
+    expect(await getResponse(mockDb, '7', 'body-composition:history')).not.toBeNull();
     await putResponse(mockDb, '7', 'body-composition:history', emptyHistory, Date.now());
     historyMock.mockRejectedValue(new AppApiError('network'));
 
@@ -514,18 +538,19 @@ describe('ECL-08..14: editing and deleting from Corpo', () => {
     expect(JSON.stringify(spies.flatMap((spy) => spy.mock.calls))).not.toMatch(/71[.,]5/);
   });
 
-  it('a new measurement opened after an edit starts clean', async () => {
+  it('UXS-32: a new measurement opened after an edit starts from the last weight, not from the edit', async () => {
     await openEdit();
     await fireEvent.press(screen.getByRole('button', { name: 'Cancelar' }));
 
     await fireEvent.press(await screen.findByRole('button', { name: 'Registrar medição' }));
 
-    expect(screen.getByLabelText('Peso (kg)').props.value).toBe('');
+    expect(screen.getByRole('button', { name: /^Salvar [\d,]+ kg$/ })).toBeTruthy();
+    await fireEvent.press(screen.getByRole('button', { name: 'Outra data, gordura, cintura e bioimpedância' }));
     expect(chosenDate()).toBe('2026-12-04');
     expect(screen.queryByRole('button', { name: 'Excluir medição' })).toBeNull();
   });
 
-  const TABS = ['Treino', 'Corpo'];
+  const TABS = ['Cargas', 'Esforço', 'Corpo'];
   const tabsDisabled = () => TABS.map((name) => screen.getByRole('tab', { name }).props.accessibilityState.disabled);
 
   it.each([
@@ -546,6 +571,8 @@ describe('ECL-08..14: editing and deleting from Corpo', () => {
       await fireEvent.press(screen.getByRole('button', { name: 'Cancelar' }));
       await fireEvent.press(await screen.findByRole('button', { name: 'Registrar medição' }));
     }
+    // The new form closes by "Fechar", the edit one by "Cancelar".
+    const close = action === 'register' ? 'Fechar' : 'Cancelar';
     // A change first, so "Salvar alterações" would be enabled if the running call did not hold it.
     await fireEvent.changeText(screen.getByLabelText('Peso (kg)'), '71,5');
     if (action === 'delete') {
@@ -553,13 +580,13 @@ describe('ECL-08..14: editing and deleting from Corpo', () => {
       await act(async () => alert.mock.calls[0][2]![1].onPress!());
     } else {
       await fireEvent.press(
-        screen.getByRole('button', { name: action === 'save' ? 'Salvar alterações' : 'Salvar medição' }),
+        screen.getByRole('button', { name: action === 'save' ? 'Salvar alterações' : /^Salvar (medição|[\d,]+ kg)$/ }),
       );
     }
 
-    expect(tabsDisabled()).toEqual([true, true]);
+    expect(tabsDisabled()).toEqual([true, true, true]);
     const isDisabled = (name: string) => screen.getByRole('button', { name }).props.accessibilityState.disabled;
-    expect(isDisabled('Cancelar')).toBe(true);
+    expect(isDisabled(close)).toBe(true);
     if (action === 'delete') expect(isDisabled('Salvar alterações')).toBe(true);
     for (const name of TABS) await fireEvent.press(screen.getByRole('tab', { name }));
     let handled: unknown;

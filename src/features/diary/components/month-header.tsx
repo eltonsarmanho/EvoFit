@@ -1,9 +1,8 @@
-import { StyleSheet, Text, View } from 'react-native';
+import { ChevronLeft, ChevronRight, type LucideIcon } from 'lucide-react-native';
+import { Pressable, StyleSheet, Text, View } from 'react-native';
 
-import { Button } from '@/components/ui/button';
 import { canGo, monthLabel, type MonthRef } from '@/features/diary/domain/calendar';
-import { largeText } from '@/theme/tokens';
-import { useFontScale } from '@/theme/use-font-scale';
+import { minTouch } from '@/theme/tokens';
 import { useTheme } from '@/theme/use-theme';
 
 type MonthHeaderProps = {
@@ -14,29 +13,38 @@ type MonthHeaderProps = {
   onShift: (delta: -1 | 1) => void;
 };
 
-/** The month by name and the buttons to move between months, blocked at the window limits (DIARY-02, DIARY-03). */
+/** The month by name between the arrows that move to the others, blocked at the window limits (DIARY-02, DIARY-03, UXS-21). */
 export function MonthHeader({ view, today, onShift }: MonthHeaderProps) {
   const { colors, spacing, typography } = useTheme();
-  const large = useFontScale() >= largeText;
 
   return (
-    <View style={{ gap: spacing.md }}>
-      <Text accessibilityRole="header" style={[typography.heading, { color: colors.text }]}>
+    <View style={[styles.row, { gap: spacing.sm }]}>
+      <Arrow label="Mês anterior" Icon={ChevronLeft} disabled={!canGo(view, -1, today)} onPress={() => onShift(-1)} />
+      <Text accessibilityRole="header" style={[typography.heading, styles.name, { color: colors.text }]}>
         {monthLabel(view.year, view.month)}
       </Text>
-      <View style={[!large && styles.row, { gap: spacing.md }]}>
-        <View style={!large && styles.fill}>
-          <Button label="Mês anterior" disabled={!canGo(view, -1, today)} onPress={() => onShift(-1)} />
-        </View>
-        <View style={!large && styles.fill}>
-          <Button label="Próximo mês" disabled={!canGo(view, 1, today)} onPress={() => onShift(1)} />
-        </View>
-      </View>
+      <Arrow label="Próximo mês" Icon={ChevronRight} disabled={!canGo(view, 1, today)} onPress={() => onShift(1)} />
     </View>
   );
 }
 
+function Arrow({ label, Icon, disabled, onPress }: { label: string; Icon: LucideIcon; disabled: boolean; onPress: () => void }) {
+  const { colors, radius } = useTheme();
+  return (
+    <Pressable
+      accessibilityRole="button"
+      accessibilityLabel={label}
+      accessibilityState={{ disabled }}
+      disabled={disabled}
+      onPress={onPress}
+      style={[styles.arrow, { borderColor: colors.borderStrong, borderRadius: radius.md, opacity: disabled ? 0.4 : 1 }]}>
+      <Icon size={22} color={colors.text} />
+    </Pressable>
+  );
+}
+
 const styles = StyleSheet.create({
-  row: { flexDirection: 'row' },
-  fill: { flex: 1 },
+  row: { flexDirection: 'row', alignItems: 'center' },
+  name: { flex: 1, textAlign: 'center' },
+  arrow: { width: minTouch, height: minTouch, borderWidth: 1, alignItems: 'center', justifyContent: 'center' },
 });

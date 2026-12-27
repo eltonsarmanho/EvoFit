@@ -5,6 +5,7 @@ import * as queries from '@/features/training/queries';
 import type { CycleTrainings } from '@/services/endpoints/diary';
 
 jest.mock('@/features/training/queries', () => ({ useCycleTrainings: jest.fn() }));
+jest.mock('@/features/diary/use-training-line', () => ({ useTrainingLine: () => () => 'Você escolhe as atividades' }));
 
 const cycles: CycleTrainings = [
   {
@@ -33,7 +34,7 @@ describe('FREE-01, FREE-03: the card in the cycle', () => {
 
     expect(screen.getByText('Você escolhe as atividades')).toBeTruthy();
     expect(screen.queryByText(/Nível/)).toBeNull();
-    await fireEvent.press(screen.getByRole('button', { name: 'Treino Livre' }));
+    await fireEvent.press(screen.getByRole('button', { name: /^Treino Livre/ }));
 
     expect(onSelect).toHaveBeenCalledWith(3, 99);
   });

@@ -48,16 +48,16 @@ afterEach(() => {
 });
 
 describe('SETLAY-10: one field per repetition', () => {
-  it('lists "Carga da repetição N (kg)" in order, with "Anterior" beside each label and no column header', async () => {
+  it('lists "Repetição N" in order, with "Anterior" beside each label and no column header', async () => {
     await render(<SetTable {...props} />);
 
-    expect(screen.getAllByLabelText(/^Carga da repetição/).map((node) => node.props.accessibilityLabel)).toEqual([
-      'Carga da repetição 1 (kg)',
-      'Carga da repetição 2 (kg)',
-      'Carga da repetição 3 (kg)',
-      'Carga da repetição 4 (kg)',
+    expect(screen.getAllByLabelText(/^Repetição \d, carga em kg/).map((node) => node.props.accessibilityLabel)).toEqual([
+      'Repetição 1, carga em kg',
+      'Repetição 2, carga em kg',
+      'Repetição 3, carga em kg',
+      'Repetição 4, carga em kg',
     ]);
-    expect(screen.getByText('Carga da repetição 3 (kg)')).toBeTruthy();
+    expect(screen.getByText('Repetição 3')).toBeTruthy();
     expect(screen.getByText('Anterior: 15 kg')).toBeTruthy();
     expect(screen.getByText('Anterior: —')).toBeTruthy(); // set 2 has no record
     expect(screen.getByLabelText('Anterior: sem registro')).toBeTruthy();
@@ -66,25 +66,38 @@ describe('SETLAY-10: one field per repetition', () => {
     expect(screen.queryByLabelText(/^Carga da série/)).toBeNull();
   });
 
-  it('"Anterior" sits on the label row, after the label, pushed to the right', async () => {
+  it('"Anterior" sits on the label row, after the label, both centered over the box (UXS-43)', async () => {
     await render(<SetTable {...props} />);
 
-    const row = screen.getByText('Carga da repetição 1 (kg)').parent as unknown as { props: { style?: unknown }; children: { props: { children?: unknown } }[] };
-    expect(flat(row)).toMatchObject({ flexDirection: 'row', justifyContent: 'space-between' });
-    expect(row.children.map((child) => child.props.children)).toEqual(['Carga da repetição 1 (kg)', 'Anterior: 15 kg']);
+    const row = screen.getByText('Repetição 1').parent as unknown as {
+      props: { style?: unknown };
+      children: { props: { children?: unknown } }[];
+    };
+    expect(flat(row)).toMatchObject({ flexDirection: 'row', justifyContent: 'center' });
+    expect(flat(screen.getByText('Repetição 1'))).toMatchObject({ textAlign: 'center' });
+    expect(flat(screen.getByText('Anterior: 15 kg'))).toMatchObject({ textAlign: 'center' });
+    expect(row.children.map((child) => child.props.children)).toEqual(['Repetição 1', 'Anterior: 15 kg']);
   });
 
   it('has as many fields as the pyramid has values', async () => {
-    await render(<SetTable {...props} exercise={{ planned_sets: 9, planned_reps: '15-12' }} loads={['10', '12']} checked={[false, false]} previous={['', '']} />);
+    await render(
+      <SetTable
+        {...props}
+        exercise={{ planned_sets: 9, planned_reps: '15-12' }}
+        loads={['10', '12']}
+        checked={[false, false]}
+        previous={['', '']}
+      />,
+    );
 
-    expect(screen.getAllByLabelText(/^Carga da repetição/)).toHaveLength(2);
+    expect(screen.getAllByLabelText(/^Repetição \d, carga em kg/)).toHaveLength(2);
     expect(screen.getAllByRole('checkbox')).toHaveLength(2);
   });
 
   it('typing reaches the change handler with the index of the field', async () => {
     await render(<SetTable {...props} />);
 
-    await fireEvent.changeText(screen.getByLabelText('Carga da repetição 3 (kg)'), '36');
+    await fireEvent.changeText(screen.getByLabelText('Repetição 3, carga em kg'), '36');
 
     expect(props.onLoadChange).toHaveBeenCalledWith(2, '36');
   });
@@ -94,7 +107,12 @@ describe('SETLAY-11, SETLAY-12: the numbered buttons', () => {
   it('shows buttons 1 to 4 in a row centered on the screen, and tapping one reports its set', async () => {
     await render(<SetTable {...props} />);
 
-    expect(screen.getAllByRole('checkbox').map((node) => node.props.accessibilityLabel)).toEqual(['Série 1', 'Série 2', 'Série 3', 'Série 4']);
+    expect(screen.getAllByRole('checkbox').map((node) => node.props.accessibilityLabel)).toEqual([
+      'Série 1',
+      'Série 2',
+      'Série 3',
+      'Série 4',
+    ]);
     ['1', '2', '3', '4'].forEach((digit) => expect(screen.getByText(digit)).toBeTruthy());
     const row = flat(screen.getByTestId('pyramid-numbers'));
     expect(row).toMatchObject({ flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'center' });
@@ -125,26 +143,85 @@ describe('SETLAY-13: a concluded set', () => {
     expect(flat(screen.getByText('3')).color).toBe(palette.light.text);
     expect(corners()).toBe(2);
     expect(ticks()).toBe(2); // one tick on the corner of each concluded button, none on the open ones
-    expect(screen.getByLabelText('Carga da repetição 1 (kg)').props.editable).not.toBe(false);
+    expect(screen.getByLabelText('Repetição 1, carga em kg').props.editable).not.toBe(false);
   });
 });
 
-describe('SETLAY-14: an empty field', () => {
-  it('the hint is the nearest typed load, not the first one', async () => {
-    await render(<SetTable {...props} loads={['10', '20', '', '']} />);
+describe('UXS-42: − and + beside each load', () => {
+  const less = (n: number) => screen.getByRole('button', { name: `Diminuir repetição ${n} em 2,5 kg` });
+  const more = (n: number) => screen.getByRole('button', { name: `Aumentar repetição ${n} em 2,5 kg` });
 
-    expect(screen.getByLabelText('Carga da repetição 3 (kg)').props.placeholder).toBe('20');
-    expect(screen.getByLabelText('Carga da repetição 4 (kg)').props.placeholder).toBe('20');
+  it('gives every repetition its own − and +, at least 44 pt wide and tall', async () => {
+    await render(<SetTable {...props} />);
+
+    for (const n of [1, 2, 3, 4]) {
+      for (const button of [less(n), more(n)]) expect(flat(button)).toMatchObject({ width: 44, minHeight: 44 });
+    }
   });
 
-  it('shows the nearest typed load above as a hint, or "Corpo" without one', async () => {
+  it('"+" and "−" change only that repetition by 2,5 kg', async () => {
+    await render(<SetTable {...props} />);
+
+    await fireEvent.press(more(2));
+    expect(props.onLoadChange).toHaveBeenLastCalledWith(1, '32,5');
+    await fireEvent.press(less(3));
+    expect(props.onLoadChange).toHaveBeenLastCalledWith(2, '31,5');
+    expect(props.onLoadChange).toHaveBeenCalledTimes(2);
+  });
+
+  it('on an empty field "+" starts from the previous load of that repetition, or from 0', async () => {
+    await render(<SetTable {...props} loads={['', '', '', '']} />);
+
+    await fireEvent.press(more(1));
+    expect(props.onLoadChange).toHaveBeenLastCalledWith(0, '17,5');
+    await fireEvent.press(more(2));
+    expect(props.onLoadChange).toHaveBeenLastCalledWith(1, '2,5');
+  });
+
+  it('"−" is off at 0 and with nothing typed, "+" is off at 999, and an invalid text turns both off', async () => {
+    await render(<SetTable {...props} loads={['', '0', '999', 'abc']} />);
+
+    expect(less(1).props.accessibilityState.disabled).toBe(true);
+    expect(less(2).props.accessibilityState.disabled).toBe(true);
+    expect(more(2).props.accessibilityState.disabled).toBe(false);
+    expect(more(3).props.accessibilityState.disabled).toBe(true);
+    expect(less(3).props.accessibilityState.disabled).toBe(false);
+    expect(less(4).props.accessibilityState.disabled).toBe(true);
+    expect(more(4).props.accessibilityState.disabled).toBe(true);
+  });
+
+  it('is off while only showing', async () => {
+    await render(<SetTable {...props} disabled />);
+
+    expect(more(1).props.accessibilityState.disabled).toBe(true);
+    expect(less(1).props.accessibilityState.disabled).toBe(true);
+  });
+
+  it('keeps the field small, room for three digits, and centered between the buttons', async () => {
+    await render(<SetTable {...props} />);
+
+    expect(flat(screen.getByLabelText('Repetição 1, carga em kg'))).toMatchObject({ maxWidth: 88, flex: 1 });
+    expect(flat(screen.getByLabelText('Repetição 1, carga em kg').parent as never)).toMatchObject({
+      flexDirection: 'row',
+      justifyContent: 'center',
+    });
+  });
+});
+
+describe('SETLAY-14, UXS-41, UXS-42: an empty field', () => {
+  it('asks for "kg" in every empty field, whatever the others hold', async () => {
+    await render(<SetTable {...props} loads={['10', '20', '', '']} />);
+
+    for (const index of [3, 4]) expect(screen.getByLabelText(`Repetição ${index}, carga em kg`).props.placeholder).toBe('kg');
+  });
+
+  it('leaving it empty means bodyweight, and says so to the screen reader', async () => {
     await render(<SetTable {...props} loads={['', '', '30', '']} />);
 
-    expect(screen.getByLabelText('Carga da repetição 1 (kg)').props.placeholder).toBe('Corpo');
-    expect(screen.getByLabelText('Carga da repetição 2 (kg)').props.placeholder).toBe('Corpo');
-    expect(screen.getByLabelText('Carga da repetição 4 (kg)').props.placeholder).toBe('30');
-    expect(screen.getByLabelText('Carga da repetição 1 (kg)').props.accessibilityHint).toBe('Deixe vazio para peso corporal.');
-    expect(screen.getByLabelText('Carga da repetição 2 (kg)').props.accessibilityHint).toBe('Vazio vale a carga da repetição de cima.');
+    for (const index of [1, 2, 3, 4]) {
+      expect(screen.getByLabelText(`Repetição ${index}, carga em kg`).props.accessibilityHint).toBe('Deixe vazio para peso corporal.');
+    }
+    expect(screen.getByLabelText('Repetição 1, carga em kg').props.placeholder).toBe('kg');
   });
 });
 
@@ -155,25 +232,31 @@ describe('SETLAY-15: an invalid load', () => {
     expect(screen.getByText('Repetição 2: informe uma carga válida (0 a 999 kg).')).toBeTruthy();
     expect(screen.getByText('Repetição 4: informe uma carga válida (0 a 999 kg).')).toBeTruthy();
     expect(screen.queryByText(/Repetição 1:|Repetição 3:/)).toBeNull();
-    expect(flat(screen.getByLabelText('Carga da repetição 2 (kg)')).borderColor).toBe(palette.light.danger);
-    expect(flat(screen.getByLabelText('Carga da repetição 3 (kg)')).borderColor).not.toBe(palette.light.danger);
+    expect(flat(screen.getByLabelText('Repetição 2, carga em kg')).borderColor).toBe(palette.light.danger);
+    expect(flat(screen.getByLabelText('Repetição 3, carga em kg')).borderColor).not.toBe(palette.light.danger);
   });
 });
 
-describe('SETLAY-16: the next set', () => {
-  it('the field of the first set not concluded has the thick primary border', async () => {
-    await render(<SetTable {...props} checked={[true, false, false, false]} />);
-
-    const next = flat(screen.getByLabelText('Carga da repetição 2 (kg)'));
-    expect(next).toMatchObject({ borderColor: palette.light.primary, borderWidth: 2 });
-    expect(flat(screen.getByLabelText('Carga da repetição 1 (kg)')).borderWidth).toBe(1);
-    expect(flat(screen.getByLabelText('Carga da repetição 3 (kg)')).borderWidth).toBe(1);
+describe('UXS-45: no field is highlighted as the next set', () => {
+  it('concluding a set does not mark any field, in any order', async () => {
+    const view = await render(<SetTable {...props} checked={[false, false, false, false]} />);
+    for (const checked of [
+      [true, false, false, false],
+      [true, true, false, false],
+      [true, true, true, false],
+    ]) {
+      await view.rerender(<SetTable {...props} checked={checked} />);
+      for (const n of [1, 2, 3, 4]) {
+        const field = flat(screen.getByLabelText(`Repetição ${n}, carga em kg`));
+        expect(field).toMatchObject({ borderWidth: 1, borderColor: palette.light.borderStrong });
+      }
+    }
   });
 
-  it('with every set concluded no field is highlighted', async () => {
-    await render(<SetTable {...props} checked={[true, true, true, true]} />);
+  it('a field with an invalid load still shows the danger border', async () => {
+    await render(<SetTable {...props} loads={['abc', '', '', '']} checked={[false, false, false, false]} />);
 
-    expect(flat(screen.getByLabelText('Carga da repetição 4 (kg)')).borderWidth).toBe(1);
+    expect(flat(screen.getByLabelText('Repetição 1, carga em kg')).borderColor).toBe(palette.light.danger);
   });
 });
 
@@ -182,7 +265,7 @@ describe('large text and tokens', () => {
     (globalThis as { testFontScale?: number }).testFontScale = 2;
     await render(<SetTable {...props} />);
 
-    expect(screen.getAllByLabelText(/^Carga da repetição/)).toHaveLength(4);
+    expect(screen.getAllByLabelText(/^Repetição \d, carga em kg/)).toHaveLength(4);
     expect(flat(screen.getByTestId('pyramid-numbers')).flexWrap).toBe('wrap');
   });
 
@@ -196,10 +279,18 @@ describe('large text and tokens', () => {
 });
 
 describe('SETLAY-10, SINGLE-01: only a pyramid has a field per repetition', () => {
-  it('an exercise that is not a pyramid has one load field and no "Carga da repetição"', async () => {
-    await render(<SetTable {...props} exercise={{ planned_sets: 3, planned_reps: '10 a 12' }} loads={['20', '20', '20']} checked={[false, false, false]} previous={['', '', '']} />);
+  it('an exercise that is not a pyramid has one load field and no "Repetição N"', async () => {
+    await render(
+      <SetTable
+        {...props}
+        exercise={{ planned_sets: 3, planned_reps: '10 a 12' }}
+        loads={['20', '20', '20']}
+        checked={[false, false, false]}
+        previous={['', '', '']}
+      />,
+    );
 
     expect(screen.getAllByLabelText('Carga (kg)')).toHaveLength(1);
-    expect(screen.queryByLabelText(/^Carga da repetição/)).toBeNull();
+    expect(screen.queryByLabelText(/^Repetição \d, carga em kg/)).toBeNull();
   });
 });

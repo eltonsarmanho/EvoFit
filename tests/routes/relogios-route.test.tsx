@@ -74,16 +74,20 @@ describe('the Início watch card through the real routes (WATCH-02, 04)', () => 
     watches({ has_credentials: false }, { is_authorized: false });
     await renderRoutes('/', { session: studentUser });
 
-    await fireEvent.press(await screen.findByRole('button', { name: /^Conecte seu relógio\./ }));
+    await fireEvent.press(await screen.findByRole('button', { name: /^Conecte seu relógio\./ }, { timeout: 5000 }));
     await waitFor(() => expect(screen).toHavePathname('/relogios'));
   });
 
-  it('shows only the connected watch and the link to change it', async () => {
+  it('shows only the connected watch, and changing it lives on its screen (UXS-30)', async () => {
     watches({ has_credentials: false }, { is_authorized: true, last_successful_sync: null });
     await renderRoutes('/', { session: studentUser });
 
-    expect(await screen.findByRole('button', { name: /^Relógio Polar\./ })).toBeTruthy();
+    expect(await screen.findByRole('button', { name: /^Relógio Polar\./ }, { timeout: 5000 })).toBeTruthy();
     expect(screen.queryByRole('button', { name: /^Relógio Garmin\./ })).toBeNull();
-    expect(screen.getByRole('link', { name: 'Trocar de relógio' })).toBeTruthy();
+    expect(screen.queryByRole('link', { name: 'Trocar de relógio' })).toBeNull();
+
+    await fireEvent.press(screen.getByRole('button', { name: /^Relógio Polar\./ }));
+    await fireEvent.press(await screen.findByRole('link', { name: 'Trocar de relógio' }));
+    await waitFor(() => expect(screen).toHavePathname('/relogios'));
   });
 });

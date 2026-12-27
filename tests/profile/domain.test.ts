@@ -4,7 +4,7 @@ import {
   maskDate,
   passwordProblem,
   profileChanges,
-  profileRows,
+  profileCard,
   toForm,
 } from '@/features/profile/domain';
 import type { Profile } from '@/services/endpoints/profile';
@@ -23,26 +23,19 @@ const NOW = new Date(2026, 11, 7, 12);
 const initial = toForm(profile);
 const changes = (patch: Partial<typeof initial>) => profileChanges(initial, { ...initial, ...patch }, NOW);
 
-describe('PROF-01: the listed data', () => {
-  it('shows every field with its unit', () => {
-    expect(profileRows(profile).map((row) => `${row.label}: ${row.value}`)).toEqual([
-      'Nome: Ana Lima',
-      'E-mail: ana@example.com',
-      'Data de nascimento: 20/05/1990',
-      'Sexo: Feminino',
-      'Altura: 168,0 cm',
-      'Peso: 62,5 kg',
-    ]);
+describe('UXS-34: the card of the student', () => {
+  it('has the initials, the name, the e-mail and both measures with their units', () => {
+    expect(profileCard(profile)).toEqual({ initials: 'AL', name: 'Ana Lima', email: 'ana@example.com', measures: '168 cm · 62,5 kg' });
   });
 
-  it('says "Não informado" for each empty field', () => {
-    expect(profileRows(empty).filter((row) => row.value === 'Não informado').map((row) => row.label)).toEqual([
-      'Nome',
-      'Data de nascimento',
-      'Sexo',
-      'Altura',
-      'Peso',
-    ]);
+  it('takes the first and the last names, or the e-mail without a name', () => {
+    expect(profileCard({ ...profile, name: 'ana maria de souza' }).initials).toBe('AS');
+    expect(profileCard({ ...profile, name: 'Ana' }).initials).toBe('A');
+    expect(profileCard(empty)).toMatchObject({ initials: 'A', name: 'Não informado', measures: 'Altura e peso não informados' });
+  });
+
+  it('shows only the measure there is', () => {
+    expect(profileCard({ ...profile, height: null }).measures).toBe('62,5 kg');
   });
 
   it('reads both spellings of the gender and keeps an unknown one as received', () => {

@@ -74,7 +74,7 @@ async function open() {
     },
     true,
   );
-  return renderRouter({ appDir: APP_DIR, overrides: { _layout: Layout, '(tabs)/treinos/[cycleId]/[templateId]': DetailStub } }, { initialUrl: '/treinos' });
+  return renderRouter({ appDir: APP_DIR, overrides: { _layout: Layout, '(tabs)/(treinos)/treinos/[cycleId]/[templateId]': DetailStub } }, { initialUrl: '/treinos' });
 }
 
 beforeEach(async () => {

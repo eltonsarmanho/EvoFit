@@ -131,6 +131,7 @@ it('SHARE-03: shows the preview of the concluded day with its real numbers', asy
     expect(label).toContain(part);
   }
   expect(label).not.toMatch(/Silva|kcal/);
+  await act(async () => fireEvent.press(screen.getByRole('button', { name: 'Personalizar' })));
   await act(async () => fireEvent.press(screen.getByRole('tab', { name: 'Performance' })));
   expect((await art()).props.accessibilityLabel).toContain('6 séries');
   expect(screen.getByRole('button', { name: 'Compartilhar' })).toBeTruthy();
@@ -143,6 +144,7 @@ it('SHARE-21: puts the minutes, kcal and zone of the watch on the art', async ()
 
   expect((await art()).props.accessibilityLabel).toContain('52 minutos, 386 kcal, Zona 3 moderada');
   expect(activities).toHaveBeenCalledWith(3);
+  await act(async () => fireEvent.press(screen.getByRole('button', { name: 'Personalizar' })));
   expect(screen.getByRole('switch', { name: 'Mostrar dados do relógio' })).toBeTruthy();
 });
 
@@ -252,6 +254,7 @@ it('agrees with the Diário when a month of the calendar cannot be read, without
   ]);
   await open();
   await art();
+  await act(async () => fireEvent.press(screen.getByRole('button', { name: 'Personalizar' })));
   await act(async () => fireEvent.press(screen.getByRole('tab', { name: 'Performance' })));
 
   const label = (await art()).props.accessibilityLabel;
@@ -262,6 +265,7 @@ it('agrees with the Diário when a month of the calendar cannot be read, without
 it('SHARE-11: keeps the choice of hiding the name on the device', async () => {
   const view = await open();
   await art();
+  await act(async () => fireEvent.press(screen.getByRole('button', { name: 'Personalizar' })));
   await act(async () => fireEvent.press(screen.getByRole('switch', { name: 'Mostrar meu nome' })));
   await view.unmount();
   queryClient.clear();
@@ -415,10 +419,11 @@ describe('the entry in the day of the Diário', () => {
   const openDay = () => renderRoutes(`/diario/${DATE}`, { session: studentUser });
   const labels = () => screen.getAllByRole('button').map((button) => button.props.accessibilityLabel);
 
-  it('SHARE-01: offers it below "Iniciar treino" and opens the preview of that date', async () => {
+  it('SHARE-01, UXS-22: offers it above "Abrir treino" and opens the preview of that date', async () => {
     await openDay();
     await screen.findByRole('button', { name: 'Compartilhar treino' });
-    expect(labels().indexOf('Compartilhar treino')).toBeGreaterThan(labels().indexOf('Iniciar treino'));
+    expect(labels().indexOf('Abrir treino')).toBeGreaterThan(-1);
+    expect(labels().indexOf('Compartilhar treino')).toBeLessThan(labels().indexOf('Abrir treino'));
 
     await act(async () => fireEvent.press(screen.getByRole('button', { name: 'Compartilhar treino' })));
 

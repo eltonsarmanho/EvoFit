@@ -2,9 +2,10 @@ import fs from 'fs';
 import path from 'path';
 
 import { fireEvent, render, screen } from '@testing-library/react-native';
-import { AccessibilityInfo } from 'react-native';
+import { AccessibilityInfo, StyleSheet } from 'react-native';
 
 import { RestTimer } from '@/features/training/components/rest-timer';
+import { palette } from '@/theme/tokens';
 
 type Timer = { remaining: number; running: boolean; finished: boolean; skip: () => void; extend: () => void };
 const idle = (skip = jest.fn(), extend = jest.fn()): Timer => ({ remaining: 0, running: false, finished: false, skip, extend });
@@ -134,4 +135,30 @@ it('HARD-07: announces a rest restarted during another one', async () => {
   await view.rerender(<RestTimer seconds={60} timer={counting(60)} />);
 
   expect(announce.mock.calls).toEqual([['Descanso de 60 segundos.'], ['Descanso de 60 segundos.']]);
+});
+
+describe('WUI-05, WUI-06, WUI-15: "+15 s" and "Pular" as framed buttons on the time line', () => {
+  const style = (name: string) => StyleSheet.flatten(screen.getByRole('button', { name }).props.style);
+
+  it.each(['+15 s', 'Pular'])('"%s" has an outline and at least 44 pt', async (name) => {
+    await render(<RestTimer seconds={90} timer={counting(72)} />);
+
+    expect(style(name)).toMatchObject({ borderWidth: 2, borderColor: palette.light.text });
+    expect(style(name).minHeight).toBeGreaterThanOrEqual(44);
+  });
+
+  it('keeps the time and the buttons in one row that wraps instead of cutting', async () => {
+    await render(<RestTimer seconds={90} timer={counting(72)} />);
+
+    let row = screen.getByText('01:12').parent;
+    while (row && StyleSheet.flatten(row.props.style)?.flexDirection !== 'row') row = row.parent;
+
+    expect(StyleSheet.flatten(row?.props.style)).toMatchObject({ flexDirection: 'row', flexWrap: 'wrap' });
+  });
+
+  it('disables "+15 s" at 10 minutes', async () => {
+    await render(<RestTimer seconds={90} timer={counting(600)} />);
+
+    expect(screen.getByRole('button', { name: '+15 s' }).props.accessibilityState).toMatchObject({ disabled: true });
+  });
 });

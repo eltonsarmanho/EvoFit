@@ -1,17 +1,19 @@
 import { Check, Minus, X } from 'lucide-react-native';
-import { ActivityIndicator, StyleSheet, Text, View } from 'react-native';
+import { ActivityIndicator, Pressable, StyleSheet, Text, View } from 'react-native';
 
 import { Button } from '@/components/ui/button';
 import type { ReadStatus } from '@/features/home/domain/today';
 import { shortDate, type WeekDayState, type WeekSummary } from '@/features/home/domain/week';
 import { useFontScale } from '@/theme/use-font-scale';
 import { useTheme } from '@/theme/use-theme';
-import { fonts } from '@/theme/tokens';
+import { fonts, minTouch } from '@/theme/tokens';
 
 type WeekCardProps = {
   status: ReadStatus;
   week: WeekSummary | null;
   onRetry: () => void;
+  /** Opens the day over the screen (UXS-28). */
+  onPressDay: (date: string) => void;
 };
 
 const INITIALS = ['D', 'S', 'T', 'Q', 'Q', 'S', 'S'] as const;
@@ -35,7 +37,7 @@ function summaryText({ scheduledCount, doneCount }: WeekSummary): string {
 }
 
 /** The week, Sunday to Saturday: how many workouts are concluded and a marker per day (HOME-08..11). */
-export function WeekCard({ status, week, onRetry }: WeekCardProps) {
+export function WeekCard({ status, week, onRetry, onPressDay }: WeekCardProps) {
   const { colors, spacing, radius, typography } = useTheme();
   // The circle grows with the font and never beyond its column, so seven always fit.
   const circle = Math.min(40, 32 * Math.max(1, useFontScale()));
@@ -63,9 +65,10 @@ export function WeekCard({ status, week, onRetry }: WeekCardProps) {
             const bare = state === 'free' || (state === 'today' && !planned);
             const tone = state === 'done' ? colors.success : state === 'missed' ? colors.danger : colors.link;
             return (
-              <View
+              <Pressable
                 key={date}
-                accessible
+                accessibilityRole="button"
+                onPress={() => onPressDay(date)}
                 accessibilityLabel={`${shortDate(date)}: ${planned ? 'hoje, treino agendado' : `${current ? 'hoje, ' : ''}${STATE_LABEL[state]}`}`}
                 style={[styles.marker, { gap: spacing.xs }]}>
                 <Text style={[typography.caption, { color: isToday ? colors.text : colors.textMuted, fontFamily: isToday ? fonts.textSemibold : fonts.text }]}>
@@ -99,10 +102,11 @@ export function WeekCard({ status, week, onRetry }: WeekCardProps) {
                     </Text>
                   )}
                 </View>
-              </View>
+              </Pressable>
             );
           })}
         </View>
+        <Text style={[typography.caption, { color: colors.textMuted }]}>Toque num dia para ver ou agendar.</Text>
       </>
     );
   }
@@ -124,6 +128,6 @@ export function WeekCard({ status, week, onRetry }: WeekCardProps) {
 const styles = StyleSheet.create({
   card: { borderWidth: 1 },
   markers: { flexDirection: 'row' },
-  marker: { flex: 1, alignItems: 'center' },
+  marker: { flex: 1, alignItems: 'center', minHeight: minTouch },
   circle: { borderWidth: 2, alignItems: 'center', justifyContent: 'center' },
 });

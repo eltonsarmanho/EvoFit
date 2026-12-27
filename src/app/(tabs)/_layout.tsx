@@ -1,5 +1,5 @@
 import { Tabs } from 'expo-router';
-import { CalendarDays, CircleUser, Dumbbell, House, TrendingUp } from 'lucide-react-native';
+import { CircleUser, Dumbbell, House, TrendingUp } from 'lucide-react-native';
 
 import { useGarminAutoSync } from '@/features/garmin/use-garmin-auto-sync';
 import { usePolarAutoSync } from '@/features/profile/use-polar-auto-sync';
@@ -28,13 +28,10 @@ export default function TabsLayout() {
         name="index"
         options={{ title: 'Início', tabBarIcon: ({ color, size }) => <House color={color} size={size} /> }}
       />
+      {/* The calendar and "Meus treinos" are one tab (UXS-25). */}
       <Tabs.Screen
-        name="treinos"
+        name="(treinos)"
         options={{ title: 'Treinos', tabBarIcon: ({ color, size }) => <Dumbbell color={color} size={size} /> }}
-      />
-      <Tabs.Screen
-        name="diario"
-        options={{ title: 'Diário', tabBarIcon: ({ color, size }) => <CalendarDays color={color} size={size} /> }}
       />
       <Tabs.Screen
         name="evolucao"

@@ -56,6 +56,28 @@ describe('purgeOtherUsers (TRAIN-36)', () => {
   });
 });
 
+describe('device choices (WUI-16)', () => {
+  const kept = () =>
+    db.all<{ user_id: string; key: string }>('SELECT user_id, key FROM response_cache ORDER BY user_id, key');
+
+  beforeEach(async () => {
+    await putResponse(db, 'u1', 'rest:sound', false, 1);
+    await putResponse(db, 'u1', 'share:show-name', false, 1);
+  });
+
+  it.each([
+    ['signing out', () => eraseUser(db, 'u1')],
+    ['another student signing in', () => purgeOtherUsers(db, 'u2')],
+  ])('%s keeps the beep and the name choices and erases the rest', async (_, erase) => {
+    await erase();
+
+    expect((await kept()).filter((row) => row.user_id === 'u1')).toEqual([
+      { user_id: 'u1', key: 'rest:sound' },
+      { user_id: 'u1', key: 'share:show-name' },
+    ]);
+  });
+});
+
 describe('transactions (TRAIN-36, TRAIN-42)', () => {
   // Forces the last DELETE of each operation to fail, after the earlier tables were already emptied.
   async function failOnResponseCacheDelete(): Promise<void> {

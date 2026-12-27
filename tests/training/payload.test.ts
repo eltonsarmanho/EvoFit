@@ -22,6 +22,12 @@ describe('buildPayload (TRAIN-13)', () => {
     expect(buildPayload(5, single, ['40', '', '45', ''], []).actual_weight).toBe('40-40-45-45kg');
   });
 
+  it('UXS-41: in a pyramid an empty step is bodyweight, sent as 0, and is not filled from above', () => {
+    const pyramid = { id: 3, planned_sets: 4, planned_reps: '15-12-10-8' };
+    expect(buildPayload(5, pyramid, ['40', '', '50', ''], []).actual_weight).toBe('40-0-50-0kg');
+    expect(buildPayload(5, pyramid, ['', '', '', ''], []).actual_weight).toBe('');
+  });
+
   it('SETROW-06: a bodyweight set before a load is sent as 0', () => {
     expect(buildPayload(5, single, ['', '10', '10', '10'], []).actual_weight).toBe('0-10-10-10kg');
   });
@@ -36,7 +42,7 @@ describe('buildPayload (TRAIN-13)', () => {
   });
 
   it('SETROW-06: a pyramid with equal loads still joins them', () => {
-    expect(buildPayload(5, pyramid, ['40', '', ''], [true, false, false]).actual_weight).toBe('40-40-40kg');
+    expect(buildPayload(5, pyramid, ['40', '40', '40'], [true, false, false]).actual_weight).toBe('40-40-40kg');
   });
 
   it('counts the ticked sets in sets_completed', () => {

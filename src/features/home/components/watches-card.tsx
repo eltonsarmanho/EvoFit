@@ -2,7 +2,6 @@ import { router, type Href } from 'expo-router';
 import { Text } from 'react-native';
 
 import { WatchEntry } from '@/components/ui/watch-entry';
-import { TextAction } from '@/components/ui/text-action';
 import { GarminCard } from '@/features/garmin/components/garmin-card';
 import { useGarminState } from '@/features/garmin/sync';
 import { PolarCard } from '@/features/profile/components/polar-card';
@@ -16,8 +15,8 @@ const open = () => router.push('/relogios' as Href);
 
 /**
  * The Início entry to the student's watch: the one that is connected, the invitation to connect one, or a neutral card
- * while the states are unknown. With one watch there is a way to change it, with two (connected on the web) a warning
- * (WATCH-01 to WATCH-05).
+ * while the states are unknown. With two (connected on the web) a warning; changing the watch is on its screen
+ * (WATCH-01 to WATCH-05, UXS-30).
  */
 export function WatchesCard() {
   const { colors, typography } = useTheme();
@@ -33,13 +32,7 @@ export function WatchesCard() {
     <>
       {view.garmin ? <GarminCard /> : null}
       {view.polar ? <PolarCard /> : null}
-      {both ? (
-        <Text style={[typography.caption, { color: colors.textMuted }]}>
-          {WATCH_COPY.twoConnected}
-        </Text>
-      ) : (
-        <TextAction label={WATCH_COPY.switchLink} onPress={open} />
-      )}
+      {both ? <Text style={[typography.caption, { color: colors.textMuted }]}>{WATCH_COPY.twoConnected}</Text> : null}
     </>
   );
 }

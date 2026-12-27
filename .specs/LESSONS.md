@@ -900,6 +900,90 @@ Seen once or not yet corroborated. Tracked, not trusted.
 - evidence: src/features/training/draft-store.ts parkedByDb, src/features/training/sign-out.ts (session/memory)
 - last seen: 2026-12-21T01:36:51Z
 
+### L-149 - When a feature reorders or renames a control, rewrite the old position assertion and make sure it cannot pass on index -1 by asserting both labels exist.
+- signal: `surviving_mutant` · recurrence: 1 feature(s) · scope: `tests/share` · harmful: 0
+- features: ux-simplification
+- evidence: M3 day-detail.tsx:124 (tests/share)
+- last seen: 2026-12-21T20:13:10Z
+
+### L-150 - Test the hidden state of a conditional control in each state that hides it, not only the state where it shows.
+- signal: `surviving_mutant` · recurrence: 1 feature(s) · scope: `routes` · harmful: 0
+- features: ux-simplification
+- evidence: M9 training/[date].tsx:208 (routes)
+- last seen: 2026-12-21T20:13:10Z
+
+### L-151 - A spec rule on touch targets or reduced motion needs a test that asserts the style or prop value, since a role and label test does not catch a regression.
+- signal: `surviving_mutant` · recurrence: 1 feature(s) · scope: `ui` · harmful: 0
+- features: ux-simplification
+- evidence: M17 sheet.tsx:30, M18 sheet.tsx:68 (ui)
+- last seen: 2026-12-21T20:13:10Z
+
+### L-152 - When a criterion covers every new component, list the components and test each one for the property, not one representative.
+- signal: `spec_precision_gap` · recurrence: 1 feature(s) · scope: `ui` · harmful: 0
+- features: ux-simplification
+- evidence: UXS-39 (ui)
+- last seen: 2026-12-21T20:13:10Z
+
+### L-153 - When a criterion states a position or an order on screen, assert the order in the rendered tree, not only that each piece exists.
+- signal: `spec_precision_gap` · recurrence: 1 feature(s) · scope: `training` · harmful: 0
+- features: ux-simplification
+- evidence: UXS-08, UXS-27 (training)
+- last seen: 2026-12-21T20:13:10Z
+
+### L-154 - Test every new control on its screen, not only the storage behind it.
+- signal: `ac_gap` · recurrence: 1 feature(s) · scope: `ui` · harmful: 0
+- features: workout-ui-tweaks
+- evidence: WUI-10 settings-section.tsx (ui)
+- last seen: 2026-12-27T02:46:57Z
+
+### L-155 - When a hook takes a flag from its component, assert the behavior through the component too.
+- signal: `surviving_mutant` · recurrence: 1 feature(s) · scope: `ui` · harmful: 0
+- features: workout-ui-tweaks
+- evidence: M3 exercise-card.tsx (ui)
+- last seen: 2026-12-27T02:46:57Z
+
+### L-156 - Assert that a reused media player is rewound before each replay.
+- signal: `surviving_mutant` · recurrence: 1 feature(s) · scope: `audio` · harmful: 0
+- features: workout-ui-tweaks
+- evidence: M6 rest-sound.ts (audio)
+- last seen: 2026-12-27T02:46:57Z
+
+### L-157 - New app-only backend routes must require the app Bearer token and test a request without it
+- signal: `ac_gap` · recurrence: 1 feature(s) · harmful: 0
+- features: health-form-notices
+- evidence: HFN-14 api/routes/student.py:15
+- last seen: 2026-12-27T03:28:42Z
+
+### L-158 - Test that a new component is rendered inside its host screen, not only in isolation
+- signal: `surviving_mutant` · recurrence: 1 feature(s) · harmful: 0
+- features: health-form-notices
+- evidence: A14 A15
+- last seen: 2026-12-27T03:28:42Z
+
+### L-159 - Test a single-use claim by calling it twice, not only through the route that filters used rows first
+- signal: `surviving_mutant` · recurrence: 1 feature(s) · harmful: 0
+- features: health-form-notices
+- evidence: B4 HFN-26
+- last seen: 2026-12-27T03:28:42Z
+
+### L-160 - When an edit can copy a record, assert that side effects point to the new id
+- signal: `surviving_mutant` · recurrence: 1 feature(s) · harmful: 0
+- features: health-form-notices
+- evidence: B11 HFN-18
+- last seen: 2026-12-27T03:28:42Z
+
+### L-161 - Do not freeze form state from a cached read, wait for a fresh read before using ids that will be submitted
+- signal: `ac_gap` · recurrence: 1 feature(s) · harmful: 0
+- features: health-form-notices
+- evidence: HFN-03 anamnesis-screen.tsx:61
+- last seen: 2026-12-27T03:46:12Z
+
+### L-162 - Test the failed refetch over cached data, not only the first load failure
+- signal: `surviving_mutant` · recurrence: 1 feature(s) · harmful: 0
+- features: health-form-notices
+- evidence: M2 anamnesis-screen.tsx:62
+- last seen: 2026-12-27T03:49:03Z
+
 ## Quarantined (failed when applied - ignore)
 
 A confirmed lesson that recurred alongside failure. Kept for the maintainer to review.

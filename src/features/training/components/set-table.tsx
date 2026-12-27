@@ -9,6 +9,8 @@ export type SetTableProps = {
   checked: boolean[];
   /** The load of the last session, one per set, empty where it cannot be told (SETROW-08). */
   previous: string[];
+  /** `dd/mm` of the last session, null when unknown (UXS-05). */
+  previousDate?: string | null;
   onLoadChange: (index: number, text: string) => void;
   /** The same text for every set, for an exercise that is not a pyramid (SINGLE-03). */
   onLoadAllChange: (text: string) => void;

@@ -48,8 +48,8 @@ it('goes back to the invitation, a dashed card, once the watch is disconnected (
   expect(StyleSheet.flatten(invite()?.props.style).borderStyle).toBe('dashed');
 });
 
-describe('one connected watch (WATCH-01, 04)', () => {
-  it('shows only the Garmin card, with the link to change the watch', async () => {
+describe('one connected watch (WATCH-01, UXS-30)', () => {
+  it('shows only the Garmin line; changing the watch is not here', async () => {
     garmin(GARMIN_ON);
     polar(POLAR_OFF);
     await render(<WatchesCard />);
@@ -57,18 +57,18 @@ describe('one connected watch (WATCH-01, 04)', () => {
     expect(garminCard()).toBeTruthy();
     expect(polarCard()).toBeNull();
     expect(invite()).toBeNull();
-    expect(switchLink()).toBeTruthy();
+    expect(switchLink()).toBeNull();
     expect(screen.queryByText(TWO)).toBeNull();
   });
 
-  it('shows only the Polar card, with the link to change the watch', async () => {
+  it('shows only the Polar line', async () => {
     garmin(GARMIN_OFF);
     polar(POLAR_ON);
     await render(<WatchesCard />);
 
     expect(polarCard()).toBeTruthy();
     expect(garminCard()).toBeNull();
-    expect(switchLink()).toBeTruthy();
+    expect(switchLink()).toBeNull();
   });
 
   it('a Garmin whose login expired is still the student watch, and the card says so', async () => {
@@ -87,16 +87,6 @@ describe('one connected watch (WATCH-01, 04)', () => {
 
     expect(garminCard()).toBeTruthy();
     expect(neutral()).toBeNull();
-  });
-
-  it('"Trocar de relógio" opens the choice, with a touch target of at least 44 pt', async () => {
-    garmin(GARMIN_ON);
-    polar(POLAR_OFF);
-    await render(<WatchesCard />);
-
-    expect(StyleSheet.flatten(switchLink()!.props.style).minHeight).toBeGreaterThanOrEqual(44);
-    await fireEvent.press(switchLink()!);
-    expect(router.push).toHaveBeenCalledWith('/relogios');
   });
 });
 

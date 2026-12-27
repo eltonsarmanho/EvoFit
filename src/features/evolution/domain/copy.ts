@@ -36,7 +36,7 @@ const STATUS: Record<LoadStatus, StatusCopy> = {
   high: {
     title: 'Esforço muito acima do habitual',
     message:
-      'Aumentos bruscos de esforço podem aumentar a chance de lesão e de cansaço excessivo. Considere aliviar e fale com seu treinador.',
+      'Seu esforço recente está bem acima do habitual. Considere aliviar e fale com seu treinador.',
     icon: 'alert',
     color: 'danger',
   },
@@ -117,7 +117,7 @@ export const LOAD_HELP = [
   WATCH_ONLY,
   '"Últimos 7 dias" é a média diária de pontos de esforço de uma semana. "Média de 4 semanas" é a média diária de 28 dias: o seu ritmo habitual. A comparação vai até o seu último treino, não até hoje.',
   'O status compara as duas linhas (o nome técnico é ACWR): quantas vezes o esforço recente é o seu habitual.',
-  'Ritmo equilibrado: de 0,8× a 1,3×, pode seguir como planejado. Abaixo do seu ritmo: menos de 0,8×, treinou menos que o habitual, pode retomar aos poucos. Esforço subindo: acima de 1,3× e abaixo de 1,5×, evite aumentar mais por enquanto. Esforço muito acima do habitual: 1,5× ou mais, aumentos bruscos podem aumentar a chance de lesão e de cansaço excessivo, considere aliviar.',
+  'Ritmo equilibrado: de 0,8× a 1,3×, pode seguir como planejado. Abaixo do seu ritmo: menos de 0,8×, treinou menos que o habitual, pode retomar aos poucos. Esforço subindo: acima de 1,3× e abaixo de 1,5×, evite aumentar mais por enquanto. Esforço muito acima do habitual: 1,5× ou mais, considere aliviar. As faixas mostram a mudança no seu esforço e não preveem lesão.',
   'Bem no limite entre duas faixas, o número arredondado pode parecer da faixa ao lado.',
   'Sem treinos recentes: seu último registro tem mais de 7 dias, e o ritmo não é mostrado. Ainda sem referência: a comparação não pôde ser calculada.',
   'Nas primeiras semanas de uso há pouco histórico, e o ritmo ainda não é confiável.',
@@ -126,17 +126,15 @@ export const LOAD_HELP = [
 
 /** "Como ler" of the intensity block (ECL-04): the zone definition, the six ranges and names of the server. */
 export const ZONE_HELP = [
-  'A zona mostra o nível de esforço do coração em uma sessão de treino. Ela compara a frequência cardíaca média da sessão com a frequência máxima da própria sessão, e cada sessão conta uma vez.',
-  'Entre parênteses está o nome técnico de cada zona.',
+  'A zona mostra o nível de esforço do coração em uma sessão de treino. Ela compara a frequência cardíaca média da sessão com a sua frequência máxima, estimada pela sua idade ou pelos picos dos seus treinos, e cada sessão conta uma vez.',
   [
-    `${zoneTitle(0)}: menos de 50% (Repouso ou Aquecimento leve)`,
-    `${zoneTitle(1)}: de 50% a 60% (Recuperação Ativa)`,
-    `${zoneTitle(2)}: de 60% a 70% (Aeróbico Leve)`,
-    `${zoneTitle(3)}: de 70% a 80% (Aeróbico Moderado)`,
-    `${zoneTitle(4)}: de 80% a 90% (Limiar Anaeróbico)`,
-    `${zoneTitle(5)}: 90% ou mais (Alta Intensidade / VO2 Máx.)`,
+    `${zoneTitle(0)}: menos de 50%`,
+    `${zoneTitle(1)}: de 50% a 60%`,
+    `${zoneTitle(2)}: de 60% a 70%`,
+    `${zoneTitle(3)}: de 70% a 80%`,
+    `${zoneTitle(4)}: de 80% a 90%`,
+    `${zoneTitle(5)}: 90% ou mais`,
   ].join('\n'),
-  'Um treino leve e de ritmo constante pode aparecer numa zona alta, porque a comparação é com o pico do próprio treino, não com o seu máximo.',
   WATCH_ONLY,
 ].join('\n\n');
 

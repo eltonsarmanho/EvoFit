@@ -1,11 +1,14 @@
 import { ChevronDown, ChevronUp } from 'lucide-react-native';
 import { createRef, useEffect, useRef, useState } from 'react';
-import { Alert, Pressable, Text, View } from 'react-native';
+import { Alert, Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
 
 import { StatusMessage, useAnnounce } from '@/components/ui/status-message';
 import { Button } from '@/components/ui/button';
 import { CancelButton } from '@/components/ui/cancel-button';
 import { DateField } from '@/components/ui/date-field';
+import { Sheet } from '@/components/ui/sheet';
+import { STEP_SIZE, StepButton } from '@/components/ui/step-button';
+import { TextAction } from '@/components/ui/text-action';
 import { TextField, type TextFieldRef } from '@/components/ui/text-field';
 import { useFocusOnOpen } from '@/components/ui/use-focus-on-open';
 import {
@@ -16,7 +19,7 @@ import {
   type MeasurementErrors,
   type MeasurementInput,
 } from '@/features/evolution/domain/body';
-import { formatNumber } from '@/features/evolution/domain/format';
+import { formatDate, formatNumber } from '@/features/evolution/domain/format';
 import {
   MEASUREMENT_MESSAGES,
   useCreateMeasurement,
@@ -74,21 +77,24 @@ function Fields({
   bioRefs,
   bioOpen,
   toggleBio,
-}: Omit<ReturnType<typeof useFields>, 'refuse'>) {
+  withoutWeight = false,
+}: Omit<ReturnType<typeof useFields>, 'refuse'> & { withoutWeight?: boolean }) {
   const { colors, spacing, typography } = useTheme();
   const Chevron = bioOpen ? ChevronUp : ChevronDown;
 
   return (
     <>
       <DateField label="Data da medição" value={input.date} onChange={change('date')} error={errors.date} />
-      <TextField
-        ref={weight}
-        label="Peso (kg)"
-        value={input.weight}
-        onChangeText={change('weight')}
-        error={errors.weight}
-        keyboardType="decimal-pad"
-      />
+      {withoutWeight ? null : (
+        <TextField
+          ref={weight}
+          label="Peso (kg)"
+          value={input.weight}
+          onChangeText={change('weight')}
+          error={errors.weight}
+          keyboardType="decimal-pad"
+        />
+      )}
       <TextField
         ref={bodyFat}
         label="Gordura corporal (%, opcional)"
@@ -157,28 +163,50 @@ type MeasurementFormProps = {
   /** Called with "Medição registrada." only after the server confirmed (EVO-14). */
   onRegistered: (message: string) => void;
   onCancel: () => void;
+  /** The latest weight measured, which the form starts from (UXS-32). */
+  last?: { weight: number; date: string } | null;
 };
 
-/** Form of a new measurement: date (today), weight, fat and waist (EVO-12..17). Nothing of it is kept anywhere. */
+const MORE_LABEL = 'Outra data, gordura, cintura e bioimpedância';
+
+/** `72.5` as the student writes it. */
+const written = (weight: number) => String(weight).replace('.', ',');
+
+/** The typed weight one step of 0,1 kg up or down, or null when the text is no weight or the step leaves the range. */
+function stepWeight(text: string, direction: 1 | -1): string | null {
+  const value = Number(text.trim().replace(',', '.'));
+  if (text.trim() === '' || !Number.isFinite(value)) return null;
+  const next = Math.round((value + direction * 0.1) * 10) / 10;
+  return next > 0 && next <= 500 ? written(next) : null;
+}
+
+/**
+ * A new measurement over the screen (EVO-12..17, UXS-32, UXS-33): the weight first, already filled with the last one,
+ * and the rest behind one link. Nothing of it is kept anywhere.
+ */
 export function MeasurementForm({
   onRegistered,
   onCancel,
   onBusyChange,
+  last = null,
 }: MeasurementFormProps) {
-  const { colors, spacing, typography } = useTheme();
+  const { colors, spacing, radius, typography } = useTheme();
   const online = useIsOnline();
   const { register, pending } = useCreateMeasurement();
   useReportBusy(pending, onBusyChange);
   // The date is read once: it stays what the student sees even if midnight passes (spec, edge case).
+  const [today] = useState(() => localIsoDate(new Date()));
   const fields = useFields(() => ({
-    date: localIsoDate(new Date()),
-    weight: '',
+    date: today,
+    weight: last ? written(last.weight) : '',
     bodyFat: '',
     waist: '',
   }));
-  const { input, refuse } = fields;
+  const { input, errors, refuse, change, weight: weightRef } = fields;
   const [failure, setFailure] = useState<string | null>(null);
-  const heading = useFocusOnOpen();
+  const [more, setMore] = useState(false);
+  // The weight that came filled was asked to be confirmed once (UXS-33).
+  const [confirming, setConfirming] = useState<string | null>(null);
 
   const submit = async () => {
     setFailure(null);
@@ -188,33 +216,65 @@ export function MeasurementForm({
     );
     refuse(found);
     if (payload === null) return;
+    // Only the quick case: a weight alone, equal to the last one, may be the filled value saved untouched.
+    const untouched = last !== null && payload.weight === last.weight && Object.keys(payload).length === 2;
+    if (untouched && confirming !== input.weight) {
+      setConfirming(input.weight);
+      return;
+    }
     const outcome = await register(payload);
     if (outcome.ok) onRegistered(outcome.message);
     else if (outcome.reason !== 'busy') setFailure(outcome.message);
   };
 
+  const step = (direction: 1 | -1) => {
+    const next = stepWeight(input.weight, direction);
+    if (next !== null) change('weight')(next);
+  };
+  const typed = input.weight.trim();
+
   return (
-    <View style={{ gap: spacing.lg }}>
-      <Text
-        ref={heading}
-        accessibilityRole="header"
-        style={[typography.heading, { color: colors.text }]}
-      >
-        Registrar medição
+    <Sheet title="Registrar medição" onClose={onCancel} busy={pending}>
+      <Text style={[typography.body, { color: colors.textMuted }]}>
+        {`Hoje, ${formatDate(today)}${last ? ` · último: ${formatNumber(last.weight)} kg em ${formatDate(last.date)}` : ''}`}
       </Text>
-      <Fields {...fields} />
+      <View style={{ gap: spacing.xs }}>
+        <Text style={[typography.body, styles.center, { color: colors.text }]}>Peso (kg)</Text>
+        <View style={[styles.stepper, { gap: spacing.sm }]}>
+          <StepButton label="Diminuir 0,1 kg" sign="−" disabled={stepWeight(input.weight, -1) === null} onPress={() => step(-1)} />
+          <TextInput
+            ref={weightRef}
+            accessibilityLabel="Peso (kg)"
+            accessibilityHint={errors.weight}
+            value={input.weight}
+            onChangeText={change('weight')}
+            keyboardType="decimal-pad"
+            style={[
+              typography.title,
+              styles.input,
+              { color: colors.text, borderColor: errors.weight ? colors.danger : colors.borderStrong, borderRadius: radius.md },
+            ]}
+          />
+          <StepButton label="Aumentar 0,1 kg" sign="+" disabled={stepWeight(input.weight, 1) === null} onPress={() => step(1)} />
+        </View>
+        {errors.weight ? <Text style={[typography.caption, styles.center, { color: colors.danger }]}>{errors.weight}</Text> : null}
+      </View>
+      {more ? <Fields {...fields} withoutWeight /> : <TextAction role="button" label={MORE_LABEL} onPress={() => setMore(true)} />}
+      <StatusMessage
+        message={last && confirming === input.weight ? `É o mesmo peso de ${formatDate(last.date)}. Toque de novo para confirmar.` : null}
+        tone="warning"
+      />
       <Notices
         offline={online ? null : MEASUREMENT_MESSAGES.offline}
         failure={failure}
       />
       <Button
-        label="Salvar medição"
+        label={typed ? `Salvar ${typed} kg` : 'Salvar medição'}
         onPress={() => void submit()}
         loading={pending}
         disabled={!online}
       />
-      <CancelButton onPress={onCancel} disabled={pending} />
-    </View>
+    </Sheet>
   );
 }
 
@@ -327,3 +387,9 @@ export function EditMeasurementForm({
     </View>
   );
 }
+
+const styles = StyleSheet.create({
+  center: { textAlign: 'center' },
+  stepper: { flexDirection: 'row', alignItems: 'center' },
+  input: { flex: 1, minHeight: STEP_SIZE, borderWidth: 1, textAlign: 'center' },
+});

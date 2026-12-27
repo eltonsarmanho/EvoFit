@@ -22,15 +22,16 @@ export type DayScheduling = {
   closedText: string;
   /** The active cycles that cover the day, each with its trainings. */
   cycles: Cycle[];
+  /** The training being scheduled, or that was refused. */
   selected: ScheduleChoice | null;
   online: boolean;
-  /** The cycles come from the stored copy, so "Agendar" waits for a read from the server (SCHD-19). */
+  /** The cycles come from the stored copy, so scheduling waits for a read from the server (SCHD-19). */
   stale: boolean;
   busy: boolean;
   /** The last result, which stays on screen when the day reloads with the training (SCHD-13). */
   message: { ok: boolean; text: string } | null;
-  onSelect: (choice: ScheduleChoice) => void;
-  onSchedule: () => void;
+  /** Resolves with true once the server confirmed. */
+  onSchedule: (choice: ScheduleChoice) => Promise<boolean>;
   onRetry: () => void;
 };
 
@@ -50,21 +51,20 @@ export function useDayScheduling(date: string, detail: DayDetail): DayScheduling
   const own: Own = saved.date === date ? saved : { date, choice: null, message: null };
   const refetch = detail.status === 'none' || detail.status === 'ready' || detail.status === 'error' ? detail.refetch : undefined;
 
-  const onSelect = useCallback((choice: ScheduleChoice) => setSaved({ date, choice, message: null }), [date]);
-
-  const choice = own.choice;
-  const onSchedule = useCallback(async () => {
-    if (!choice) return;
+  const onSchedule = useCallback(async (choice: ScheduleChoice) => {
     setSaved({ date, choice, message: null });
     const outcome = await schedule({ training_date: date, template_id: choice.templateId, cycle_id: choice.cycleId });
     if (outcome.ok) {
       setSaved({ date, choice: null, message: { ok: true, text: SCHEDULED_MESSAGE } });
-    } else if (outcome.reason !== 'busy') {
+      return true;
+    }
+    if (outcome.reason !== 'busy') {
       setSaved({ date, choice, message: { ok: false, text: outcome.message } });
       // A taken date or a training the server does not offer: the day on screen was behind (SCHD-15).
       if (outcome.reason === 'error' && outcome.code !== 'generic') refetch?.();
     }
-  }, [date, choice, schedule, refetch]);
+    return false;
+  }, [date, schedule, refetch]);
 
   const base = {
     cycles: [] as Cycle[],
@@ -73,7 +73,6 @@ export function useDayScheduling(date: string, detail: DayDetail): DayScheduling
     stale: false,
     busy: isPending,
     message: own.message,
-    onSelect,
     onSchedule,
     onRetry: () => void cycles.refetch(),
   };

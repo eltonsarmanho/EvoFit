@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { ActivityIndicator, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 
-import { FREE_HINT } from '@/features/free-training/domain';
+import { useTrainingLine } from '@/features/diary/use-training-line';
 import { Button } from '@/components/ui/button';
 import { formatAge } from '@/features/training/domain/dates';
 import { useCycleTrainings } from '@/features/training/queries';
@@ -19,6 +19,7 @@ export function CycleList({ onSelect }: CycleListProps) {
   // Read once per mount: the age is a coarse label, and a render must stay pure.
   const [mountedAt] = useState(() => Date.now());
   const { colors, spacing, radius, typography } = useTheme();
+  const line = useTrainingLine();
 
   const content = { padding: spacing.lg, gap: spacing.lg };
   const message = (text: string) => (
@@ -68,15 +69,11 @@ export function CycleList({ onSelect }: CycleListProps) {
               style={[styles.card, { backgroundColor: colors.surface, borderColor: colors.border, borderRadius: radius.md }]}>
               <Pressable
                 accessibilityRole="button"
-                accessibilityLabel={[training.name, training.free ? null : `nível ${training.level}`, training.frequency]
-                  .filter(Boolean)
-                  .join(', ')}
+                accessibilityLabel={[training.name, line(training), training.frequency].filter(Boolean).join(', ')}
                 onPress={() => onSelect(cycle.cycle_id, training.template_id)}
                 style={[styles.main, { padding: spacing.md, gap: spacing.xs }]}>
                 <Text style={[typography.body, styles.name, { color: colors.text }]}>{training.name}</Text>
-                <Text style={[typography.caption, { color: colors.textMuted }]}>
-                  {training.free ? FREE_HINT : `Nível ${training.level}`}
-                </Text>
+                <Text style={[typography.caption, { color: colors.textMuted }]}>{line(training)}</Text>
                 {training.frequency ? <Text style={[typography.caption, { color: colors.textMuted }]}>{training.frequency}</Text> : null}
               </Pressable>
             </View>

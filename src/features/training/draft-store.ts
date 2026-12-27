@@ -328,6 +328,26 @@ export async function toggleSet(exerciseId: number, setIndex: number): Promise<v
   }
 }
 
+/** "Marcar todas as séries" and its undo write the ticks as they are given. */
+export function setChecks(exerciseId: number, checked: boolean[]): Promise<void> {
+  return edit(exerciseId, (item) => (checked.length === item.checked.length ? { loads: item.loads, checked } : null));
+}
+
+/**
+ * Takes back "Marcar todas as séries" (UXS-06): releases a held conclusion, or removes the record the same way
+ * "Desmarcar exercício" does, and puts the ticks back. A refused removal changes nothing (UXS-37).
+ */
+export async function undoCheckAll(exerciseId: number, before: boolean[]): Promise<Awaited<ReturnType<typeof unmarkExercise>>> {
+  const state = get();
+  if (state.held === exerciseId) releaseHeld();
+  else if (selectConcluded(state, exerciseId)) {
+    const result = await unmarkExercise(exerciseId);
+    if (!result.ok) return result;
+  }
+  await setChecks(exerciseId, before);
+  return { ok: true };
+}
+
 /** The save problem to show on a card: the wait for a read is said only where it holds, and only while it does. */
 export function selectSaveError(state: DraftState, exerciseId: number): string | null {
   return state.saveError === UNREAD_ERROR && !state.items[exerciseId]?.unread ? null : state.saveError;
@@ -676,11 +696,20 @@ export function useExerciseDraft(exerciseId: number) {
   const workoutConcluded = useStore(draftStore, selectWorkoutConcluded);
   const skipped = useStore(draftStore, (state) => selectSkipped(state, exerciseId));
   const held = useStore(draftStore, (state) => state.held === exerciseId);
+  // Whether some other exercise still has no record: it names the button of a finished one (UXS-02).
+  const pendingElsewhere = useStore(draftStore, (state) =>
+    Object.keys(state.plan).some((key) => {
+      const id = Number(key);
+      return id !== exerciseId && !selectDone(state, id) && selectSkipped(state, id) === null;
+    }),
+  );
   const actions = useMemo(
     () => ({
       setLoad: (index: number, text: string) => setLoad(exerciseId, index, text),
       setAllLoads: (text: string) => setAllLoads(exerciseId, text),
       toggleSet: (index: number) => toggleSet(exerciseId, index),
+      setChecks: (checked: boolean[]) => setChecks(exerciseId, checked),
+      undoCheckAll: (before: boolean[]) => undoCheckAll(exerciseId, before),
       conclude: (confirmed?: boolean) => concludeExercise(exerciseId, confirmed),
       unmark: () => unmarkExercise(exerciseId),
       retry: () => retryExercise(exerciseId),
@@ -700,6 +729,7 @@ export function useExerciseDraft(exerciseId: number) {
     workoutConcluded,
     skipped,
     held,
+    pendingElsewhere,
     ...actions,
   };
 }

@@ -177,13 +177,13 @@ describe('navigation-ux: the native bar of the training detail', () => {
     await waitFor(() => expect(screen).toHavePathname('/treinos'));
   });
 
-  it('NAV-05, NAV-16: pushed from the list, the native back stays, labelled "Treinos"', async () => {
+  it('NAV-05, NAV-16: pushed from the list, the native back stays, labelled "Meus treinos"', async () => {
     await open('/treinos');
     await act(async () => router.push('/treinos/3/5' as never));
     await screen.findByText('Nível 2');
 
     expect(shownTitles()).toEqual(['Treino A']);
-    expect(hiddenHeaderTitles()).toContain('Treinos');
+    expect(hiddenHeaderTitles()).toContain('Meus treinos');
     expect(shownHeaders()[0].backTitle).toBeUndefined(); // NAV-16: the label comes from the previous screen
     expect(screen.queryByRole('button', { name: 'Voltar' })).toBeNull();
   });

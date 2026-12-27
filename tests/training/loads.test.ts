@@ -87,6 +87,11 @@ describe('SETROW-05: resolveLoads', () => {
     expect(resolveLoads([' 20 ', ' '])).toEqual(['20', '20']);
     expect(resolveLoads([])).toEqual([]);
   });
+
+  it('UXS-41: in a pyramid an empty entry stays empty, which is bodyweight', () => {
+    expect(resolveLoads(['40', '', '45', ''], true)).toEqual(['40', '', '45', '']);
+    expect(resolveLoads([' 20 ', ' '], true)).toEqual(['20', '']);
+  });
 });
 
 describe('SETROW-08: loadText', () => {

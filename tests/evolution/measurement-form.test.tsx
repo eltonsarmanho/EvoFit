@@ -55,9 +55,18 @@ let client: QueryClient;
 function wrapper({ children }: { children: ReactNode }) {
   return <QueryClientProvider client={client}>{children}</QueryClientProvider>;
 }
-const open = () => render(<MeasurementForm onRegistered={onRegistered} onCancel={onCancel} />, { wrapper });
+const MORE = 'Outra data, gordura, cintura e bioimpedância';
+const quick = (last: { weight: number; date: string } | null = null) =>
+  render(<MeasurementForm onRegistered={onRegistered} onCancel={onCancel} last={last} />, { wrapper });
+/** The form with every field, as most of these cases need. */
+const open = async () => {
+  const view = await quick();
+  await fireEvent.press(screen.getByRole('button', { name: MORE }));
+  return view;
+};
 const type = (label: string, text: string) => fireEvent.changeText(screen.getByLabelText(label), text);
-const save = () => fireEvent.press(screen.getByRole('button', { name: 'Salvar medição' }));
+const submit = () => screen.getByRole('button', { name: /^Salvar/ });
+const save = () => fireEvent.press(submit());
 
 function deferred<T>() {
   let resolve!: (value: T) => void;
@@ -106,19 +115,19 @@ describe('MeasurementForm fields (EVO-12)', () => {
     expect(chosenDate()).toBe('2026-12-06');
   });
 
-  it('"Cancelar" closes without calling the API', async () => {
+  it('"Fechar" closes without calling the API', async () => {
     await open();
-    await fireEvent.press(screen.getByRole('button', { name: 'Cancelar' }));
+    await fireEvent.press(screen.getByRole('button', { name: 'Fechar' }));
     expect(onCancel).toHaveBeenCalledTimes(1);
     expect(create).not.toHaveBeenCalled();
   });
 });
 
 describe('MeasurementForm touch targets (EVO-21)', () => {
-  it('"Cancelar" has a target of at least 44 pt', async () => {
+  it('"Fechar" has a target of at least 44 pt', async () => {
     await open();
 
-    expect(screen.getByRole('button', { name: 'Cancelar' })).toHaveStyle({ minHeight: 44 });
+    expect(screen.getByRole('button', { name: 'Fechar' })).toHaveStyle({ height: 44, width: 44 });
   });
 });
 
@@ -172,7 +181,7 @@ describe('MeasurementForm offline (EVO-15)', () => {
     await type('Peso (kg)', '72');
 
     expect(screen.getByText('Registrar precisa de internet.')).toBeTruthy();
-    expect(screen.getByRole('button', { name: 'Salvar medição' }).props.accessibilityState.disabled).toBe(true);
+    expect(submit().props.accessibilityState.disabled).toBe(true);
     await save();
     expect(create).not.toHaveBeenCalled();
   });
@@ -202,7 +211,7 @@ describe('MeasurementForm sending (EVO-14..17)', () => {
       waist_circumference: 80,
     });
     expect(onRegistered).not.toHaveBeenCalled();
-    expect(screen.getByRole('button', { name: 'Salvar medição' }).props.accessibilityState).toMatchObject({ busy: true });
+    expect(submit().props.accessibilityState).toMatchObject({ busy: true });
 
     await act(async () => {
       gate.resolve();
@@ -243,7 +252,7 @@ describe('MeasurementForm sending (EVO-14..17)', () => {
     expect(onRegistered).not.toHaveBeenCalled();
     expect(screen.getByLabelText('Peso (kg)').props.value).toBe('72,5');
     expect(screen.getByLabelText('Cintura (cm, opcional)').props.value).toBe('80');
-    expect(screen.getByRole('button', { name: 'Salvar medição' }).props.accessibilityState.disabled).toBe(false);
+    expect(submit().props.accessibilityState.disabled).toBe(false);
   });
 
   it('a new attempt clears the old server message and can succeed', async () => {
@@ -503,5 +512,66 @@ describe('HARD-07: a refused save', () => {
 
     // The same refusal as before is spoken again after a correction.
     expect(announce).toHaveBeenCalledTimes(2);
+  });
+});
+
+describe('UXS-32, UXS-33: the weight first', () => {
+  const last = { weight: 62, date: '2026-12-01' };
+  const press = async (name: string | RegExp) => act(async () => fireEvent.press(screen.getByRole('button', { name })));
+
+  it('starts from the last weight, with nothing else to fill', async () => {
+    await quick(last);
+
+    expect(screen.getByLabelText('Peso (kg)').props.value).toBe('62');
+    expect(screen.getByText('Hoje, 06/12 · último: 62,0 kg em 01/12')).toBeTruthy();
+    expect(screen.queryByText('Cintura (cm, opcional)')).toBeNull();
+    expect(screen.queryByTestId('date-field')).toBeNull();
+    expect(screen.getByRole('button', { name: 'Salvar 62 kg' })).toBeTruthy();
+  });
+
+  it('"−" and "+" change 0,1 kg and are off without a weight', async () => {
+    await quick(last);
+
+    await press('Aumentar 0,1 kg');
+    expect(screen.getByLabelText('Peso (kg)').props.value).toBe('62,1');
+    await press('Diminuir 0,1 kg');
+    await press('Diminuir 0,1 kg');
+    expect(screen.getByLabelText('Peso (kg)').props.value).toBe('61,9');
+
+    await type('Peso (kg)', '');
+    expect(screen.getByRole('button', { name: 'Aumentar 0,1 kg' }).props.accessibilityState).toMatchObject({ disabled: true });
+  });
+
+  it('asks a second tap for the same weight, then sends it once', async () => {
+    create.mockResolvedValue(undefined);
+    await quick(last);
+
+    await press('Salvar 62 kg');
+    expect(screen.getByText('É o mesmo peso de 01/12. Toque de novo para confirmar.')).toBeTruthy();
+    expect(create).not.toHaveBeenCalled();
+
+    await press('Salvar 62 kg');
+    expect(create).toHaveBeenCalledWith({ measurement_date: '2026-12-06', weight: 62 });
+  });
+
+  it('sends a changed weight at once', async () => {
+    create.mockResolvedValue(undefined);
+    await quick(last);
+
+    await type('Peso (kg)', '63');
+    await press('Salvar 63 kg');
+
+    expect(create).toHaveBeenCalledWith({ measurement_date: '2026-12-06', weight: 63 });
+  });
+
+  it('sends the same weight at once when another field was filled', async () => {
+    create.mockResolvedValue(undefined);
+    await quick(last);
+    await press(MORE);
+    await type('Cintura (cm, opcional)', '80');
+
+    await press('Salvar 62 kg');
+
+    expect(create).toHaveBeenCalledTimes(1);
   });
 });

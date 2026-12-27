@@ -25,15 +25,16 @@ afterEach(() => {
 });
 
 describe('SINGLE-01: one load, then the numbers', () => {
-  it('shows the label, "Anterior", one field between − and +, the line and one button per set', async () => {
+  it('shows "Anterior", one field between − and + and one button per set', async () => {
     await render(<SetTable {...props} />);
 
-    expect(screen.getByText('Carga (kg)')).toBeTruthy();
+    expect(screen.queryByText('Carga (kg)')).toBeNull(); // UXS-44: the field already says it
     expect(screen.getByText('Anterior: 30 kg')).toBeTruthy();
     expect(screen.getAllByLabelText('Carga (kg)')).toHaveLength(1);
     expect(less()).toBeTruthy();
     expect(more()).toBeTruthy();
-    expect(screen.getByText('Vale para todas as séries. Vazio é peso corporal.')).toBeTruthy();
+    // UXS-05: the line about bodyweight only shows with an empty field.
+    expect(screen.queryByText(/peso corporal/)).toBeNull();
     expect(screen.getAllByRole('checkbox').map((node) => node.props.accessibilityLabel)).toEqual(['Série 1', 'Série 2', 'Série 3']);
   });
 
@@ -61,12 +62,12 @@ describe('SINGLE-01: one load, then the numbers', () => {
     expect(screen.getByText('Anterior: 10-20-30 kg')).toBeTruthy();
   });
 
-  it('centers the label and "Anterior" above the field', async () => {
+  it('centers "Anterior" alone above the field, with no "Carga (kg)" label', async () => {
     await render(<SetTable {...props} />);
 
-    const block = screen.getByText('Carga (kg)').parent as unknown as { props: { style?: unknown }; children: { props: { children?: unknown } }[] };
+    const block = screen.getByText('Anterior: 30 kg').parent as unknown as { props: { style?: unknown }; children: { props: { children?: unknown } }[] };
     expect(style(block)).toMatchObject({ alignItems: 'center' });
-    expect(block.children.map((child) => child.props.children)).toEqual(['Carga (kg)', 'Anterior: 30 kg']);
+    expect(block.children.map((child) => child.props.children)).toEqual(['Anterior: 30 kg']);
   });
 
   it('puts − before the field and + after it, on one row', async () => {
@@ -242,11 +243,11 @@ describe('SINGLE-06: an invalid load', () => {
 });
 
 describe('SINGLE-07: speech and the empty field', () => {
-  it('names the field, tells what it means, and shows "Corpo" when empty', async () => {
+  it('names the field, tells what it means, and asks for "Carga em kg" when empty', async () => {
     await render(<SetTable {...props} loads={['', '', '']} />);
 
     expect(field().props.accessibilityHint).toBe('Vale para todas as séries. Deixe vazio para peso corporal.');
-    expect(field().props.placeholder).toBe('Corpo');
+    expect(field().props.placeholder).toBe('Carga em kg');
   });
 
   it('gives − and + at least 52 points of width and the minimum touch height', async () => {
@@ -283,5 +284,80 @@ describe('SINGLE-10: large text', () => {
     expect(style(row)).toMatchObject({ flexDirection: 'row' });
     expect(style(screen.getByTestId('set-numbers'))).toMatchObject({ flexWrap: 'wrap', justifyContent: 'center' });
     expect(screen.getAllByRole('checkbox')).toHaveLength(6);
+  });
+});
+
+describe('UXS-05: the date of the last session', () => {
+  it('goes inside "Anterior" of a normal exercise', async () => {
+    await render(<SetTable {...props} previousDate="14/12" />);
+
+    expect(screen.getByText('Anterior: 30 kg em 14/12')).toBeTruthy();
+  });
+
+  it('goes once above the fields of a pyramid, and only with a previous load', async () => {
+    const pyramid = { planned_sets: 3, planned_reps: '15-12-10' };
+    const view = await render(<SetTable {...props} exercise={pyramid} previousDate="14/12" />);
+    expect(screen.getByText('Anterior: cargas de 14/12')).toBeTruthy();
+
+    await view.rerender(<SetTable {...props} exercise={pyramid} previous={['', '', '']} previousDate="14/12" />);
+    expect(screen.queryByText('Anterior: cargas de 14/12')).toBeNull();
+  });
+});
+
+describe('UXS-40: a pyramid of three or four in two columns', () => {
+  const four = { planned_sets: 4, planned_reps: '15-12-10-8' };
+  const fourProps = { ...props, exercise: four, loads: ['40', '45', '50', '55'], checked: Array(4).fill(false), previous: Array(4).fill('') };
+
+  const lineOf = (index: number) => screen.getByTestId(`pyramid-field-${index}`).parent as unknown as { props: { testID: string; style?: unknown } };
+
+  it('puts the four fields in two lines of two, in order, spread apart, each cell 48% wide, keeping the 44 pt field', async () => {
+    await render(<SetTable {...fourProps} />);
+
+    expect(screen.getAllByTestId(/^pyramid-row-/)).toHaveLength(2);
+    expect(style(screen.getByTestId('pyramid-row-0'))).toMatchObject({ flexDirection: 'row', justifyContent: 'space-between' });
+    expect(style(screen.getByTestId('pyramid-row-1'))).toMatchObject({ flexDirection: 'row', justifyContent: 'space-between' });
+    for (const index of [0, 1, 2, 3]) {
+      expect(lineOf(index).props.testID).toBe(`pyramid-row-${Math.floor(index / 2)}`);
+      expect(style(screen.getByTestId(`pyramid-field-${index}`))).toMatchObject({ width: '48%' });
+      expect(screen.getByLabelText(`Repetição ${index + 1}, carga em kg`).props.value).toBe(['40', '45', '50', '55'][index]);
+    }
+    expect(style(screen.getByLabelText('Repetição 1, carga em kg')).minHeight).toBeGreaterThanOrEqual(44);
+  });
+
+  it('centers the typed load and the hint inside every box', async () => {
+    await render(<SetTable {...fourProps} />);
+
+    for (const index of [1, 2, 3, 4]) expect(style(screen.getByLabelText(`Repetição ${index}, carga em kg`)).textAlign).toBe('center');
+  });
+
+  it('a pyramid of three has Repetição 1 and 2 on the first line and Repetição 3 alone and centered below, as wide as the others', async () => {
+    const three = { planned_sets: 3, planned_reps: '15-12-10' };
+    await render(<SetTable {...fourProps} exercise={three} loads={['40', '45', '50']} checked={[false, false, false]} previous={['', '', '']} />);
+
+    expect(screen.getAllByTestId(/^pyramid-row-/)).toHaveLength(2);
+    expect(style(screen.getByTestId('pyramid-row-0'))).toMatchObject({ flexDirection: 'row', justifyContent: 'space-between' });
+    expect(style(screen.getByTestId('pyramid-row-1'))).toMatchObject({ flexDirection: 'row', justifyContent: 'center' });
+    expect([0, 1, 2].map((index) => lineOf(index).props.testID)).toEqual(['pyramid-row-0', 'pyramid-row-0', 'pyramid-row-1']);
+    for (const index of [0, 1, 2]) expect(style(screen.getByTestId(`pyramid-field-${index}`))).toMatchObject({ width: '48%' });
+  });
+
+  it.each([
+    ['two', { planned_sets: 2, planned_reps: '15-12' }, ['40', '45']],
+    ['five', { planned_sets: 5, planned_reps: '15-12-10-8-6' }, ['40', '45', '50', '55', '60']],
+  ])('a pyramid of %s stays a single column', async (_name, exercise, loads) => {
+    await render(<SetTable {...fourProps} exercise={exercise} loads={loads} checked={loads.map(() => false)} previous={loads.map(() => '')} />);
+
+    expect(screen.getAllByTestId(/^pyramid-row-/)).toHaveLength(loads.length);
+    expect(style(screen.getByTestId('pyramid-row-0'))?.flexDirection).toBeUndefined();
+    expect(style(screen.getByTestId('pyramid-field-0')).width).toBeUndefined();
+  });
+
+  it('with large text it goes back to one column', async () => {
+    (globalThis as { testFontScale?: number }).testFontScale = 2;
+    await render(<SetTable {...fourProps} />);
+
+    expect(screen.getAllByTestId(/^pyramid-row-/)).toHaveLength(4);
+    expect(style(screen.getByTestId('pyramid-row-0'))?.flexDirection).toBeUndefined();
+    expect(style(screen.getByTestId('pyramid-field-0')).width).toBeUndefined();
   });
 });

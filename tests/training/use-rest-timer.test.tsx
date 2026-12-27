@@ -7,6 +7,7 @@ import { activateKeepAwakeAsync, deactivateKeepAwake } from 'expo-keep-awake';
 import { AppState } from 'react-native';
 
 import { getLocalDb } from '@/features/training/outbox';
+import { playRestSound } from '@/features/training/rest-sound';
 import { useRestTimer } from '@/features/training/use-rest-timer';
 
 let mockFocused = true;
@@ -21,6 +22,7 @@ jest.mock('expo-keep-awake', () => ({
   deactivateKeepAwake: jest.fn(() => Promise.resolve()),
 }));
 jest.mock('@/features/training/outbox', () => ({ getLocalDb: jest.fn() }));
+jest.mock('@/features/training/rest-sound', () => ({ playRestSound: jest.fn(() => Promise.resolve()) }));
 
 const notify = jest.mocked(Haptics.notificationAsync);
 const activate = jest.mocked(activateKeepAwakeAsync);
@@ -328,5 +330,63 @@ describe('TRAIN-51: nothing is stored or sent', () => {
     const source = fs.readFileSync(path.join(__dirname, '../../src/features/training/use-rest-timer.ts'), 'utf8');
 
     expect(source).not.toMatch(/local-store|outbox|endpoints|draft-store|services\/api/);
+  });
+});
+
+describe('WUI-07, WUI-08: the beep', () => {
+  const beep = jest.mocked(playRestSound);
+  beforeEach(() => beep.mockClear());
+
+  it('plays once, with the vibration, when the rest ends on time', async () => {
+    const hook = await setup(45);
+    await start(hook);
+
+    await advance(45000);
+    await advance(5000);
+
+    expect(beep).toHaveBeenCalledTimes(1);
+    expect(notify).toHaveBeenCalledTimes(1);
+  });
+
+  it('does not play after "Pular"', async () => {
+    const hook = await setup(45);
+    await start(hook);
+
+    await act(async () => hook.result.current.skip());
+    await advance(60000);
+
+    expect(beep).not.toHaveBeenCalled();
+  });
+
+  it('does not play when the end is noticed more than 2 s late', async () => {
+    const hook = await setup(45);
+    await start(hook);
+
+    await act(async () => {
+      jest.setSystemTime(T0 + 60_000);
+      appStateHandler()('active');
+    });
+
+    expect(beep).not.toHaveBeenCalled();
+  });
+
+  it('does not play for an exercise that is not in view', async () => {
+    const hook = await renderHook(() => useRestTimer(45, false));
+    await act(async () => hook.result.current.start());
+
+    await advance(45000);
+
+    expect(beep).not.toHaveBeenCalled();
+    expect(notify).toHaveBeenCalledTimes(1);
+  });
+
+  it('does not play when the workout screen lost focus', async () => {
+    mockFocused = false;
+    const hook = await setup(45);
+    await start(hook);
+
+    await advance(45000);
+
+    expect(beep).not.toHaveBeenCalled();
   });
 });

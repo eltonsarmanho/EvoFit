@@ -297,12 +297,11 @@ describe('SCHD-12, SCHD-13, UNSCH-08: schedule and remove from the diary, and th
     server.serveDay = true;
     await seedLocalData(OTHER);
     await openRoute(`/diario/${OTHER}`);
-    await fireEvent.press(await screen.findByRole('radio', { name: 'Treino A, nível 2' }));
+    await fireEvent.press(await screen.findByRole('button', { name: /^Treino A, / }));
 
-    await fireEvent.press(screen.getByRole('button', { name: 'Agendar' }));
 
     expect(await screen.findByRole('button', { name: 'Iniciar treino' })).toBeTruthy();
-    expect(screen.getByText('Treino agendado.')).toBeTruthy();
+    expect(screen.getByTestId('undo-toast')).toBeTruthy();
     expect(serverCalls('POST schedule')).toHaveLength(1);
 
     const hold = Promise.withResolvers<void>();
@@ -405,11 +404,11 @@ describe('VID-02, VID-03, VID-08, VID-09, VID-11: the video in the exercise card
     await fireEvent.press(screen.getAllByRole('button', { name: 'Ver vídeo', includeHiddenElements: true })[0]);
     expect(screen.getAllByTestId('youtube-player')).toHaveLength(1);
 
-    await fireEvent.press(screen.getByRole('button', { name: 'Próximo' }));
+    await fireEvent.press(screen.getByRole('button', { name: 'Exercício seguinte' }));
     expect(screen.getByText('Exercício 2 de 3')).toBeTruthy();
     expect(screen.queryByTestId('youtube-player')).toBeNull();
 
-    await fireEvent.press(screen.getByRole('button', { name: 'Anterior' }));
+    await fireEvent.press(screen.getByRole('button', { name: 'Exercício anterior' }));
     expect(screen.queryByTestId('youtube-player')).toBeNull();
     expectCleanConsole();
   });

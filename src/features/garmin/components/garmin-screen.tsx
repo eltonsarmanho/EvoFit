@@ -15,6 +15,7 @@ import { garminKeys, resetGarminSync, syncGarmin, useGarminState, useGarminSync 
 import { syncNotice } from '@/features/garmin/sync-notice';
 import { dropPolar, usePolarState } from '@/features/profile/polar';
 import { useIsOnline } from '@/features/training/connectivity';
+import { SwitchWatch } from '@/features/watches/components/switch-watch';
 import { WatchNotice } from '@/features/watches/components/watch-notice';
 import { WATCH_COPY } from '@/features/watches/copy';
 import { disconnectGarmin, type GarminState } from '@/services/endpoints/garmin';
@@ -115,6 +116,7 @@ export function GarminScreen() {
               loading={sync.phase === 'syncing'}
               disabled={!online || disconnecting}
             />
+            {polar.data?.is_authorized ? null : <SwitchWatch />}
             <StatusMessage message={disconnectError ? GARMIN_COPY.disconnectFailed : null} tone="danger" />
             <Button
               label="Desconectar relógio"

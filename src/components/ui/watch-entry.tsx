@@ -4,23 +4,21 @@ import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { fonts, minTouch } from '@/theme/tokens';
 import { useTheme } from '@/theme/use-theme';
 
-/** The entry to a watch screen: its name, one line about the connection and the arrow. */
+/** The entry to a watch screen, in one line: its name, how the connection is and the arrow (UXS-30). */
 export function WatchEntry({ title, line, onPress }: { title: string; line: string; onPress: () => void }) {
-  const { colors, spacing, radius, typography } = useTheme();
+  const { colors, spacing, typography } = useTheme();
 
   return (
     <Pressable
       accessibilityRole="button"
       accessibilityLabel={`${title}. ${line}`}
       onPress={onPress}
-      style={[
-        styles.card,
-        { backgroundColor: colors.surface, borderColor: colors.border, borderRadius: radius.lg, padding: spacing.lg, gap: spacing.md },
-      ]}>
-      <Watch size={24} color={colors.link} />
-      <View style={styles.text}>
+      style={[styles.row, { borderColor: colors.border, paddingVertical: spacing.sm, gap: spacing.md }]}>
+      <Watch size={20} color={colors.link} />
+      {/* Wraps instead of being cut, also with large fonts. */}
+      <View style={[styles.text, { columnGap: spacing.sm }]}>
         <Text style={[typography.body, styles.title, { color: colors.text }]}>{title}</Text>
-        <Text style={[typography.caption, { color: colors.textMuted }]}>{line}</Text>
+        <Text style={[typography.body, { color: colors.textMuted }]}>{line}</Text>
       </View>
       <ChevronRight size={20} color={colors.textMuted} />
     </Pressable>
@@ -28,7 +26,7 @@ export function WatchEntry({ title, line, onPress }: { title: string; line: stri
 }
 
 const styles = StyleSheet.create({
-  card: { borderWidth: 1, flexDirection: 'row', alignItems: 'center', minHeight: minTouch },
-  text: { flex: 1 },
+  row: { flexDirection: 'row', alignItems: 'center', minHeight: minTouch, borderBottomWidth: StyleSheet.hairlineWidth },
+  text: { flex: 1, flexDirection: 'row', flexWrap: 'wrap' },
   title: { fontFamily: fonts.textSemibold },
 });

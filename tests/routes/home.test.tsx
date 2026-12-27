@@ -129,7 +129,7 @@ async function open(initialUrl = '/') {
   return renderRouter(
     {
       appDir: APP_DIR,
-      overrides: { _layout: Layout, 'training/[date]': ParamsStub, '(tabs)/diario/[date]': ParamsStub, '(tabs)/treinos/index': TreinosStub },
+      overrides: { _layout: Layout, 'training/[date]': ParamsStub, '(tabs)/(treinos)/diario/[date]': ParamsStub, '(tabs)/(treinos)/treinos/index': TreinosStub },
     },
     { initialUrl },
   );
@@ -180,8 +180,8 @@ describe('HOME-02, HOME-08, HOME-12, HOME-17, HOME-19: the Início', () => {
     expect(screen.getByLabelText(/^sexta-feira, 4 de dezembro: hoje, /)).toBeTruthy();
     expect(screen.getByLabelText('segunda-feira, 30 de novembro: treino concluído')).toBeTruthy();
     expect(screen.getByLabelText('sábado, 5 de dezembro: treino agendado')).toBeTruthy();
-    expect(screen.getByRole('button', { name: 'quarta-feira, 2 de dezembro, Treino A' })).toBeTruthy();
-    expect(screen.getByRole('button', { name: 'segunda-feira, 30 de novembro, Treino A' })).toBeTruthy();
+    expect(screen.getByRole('button', { name: 'Último treino: Treino A, 02/12' })).toBeTruthy();
+    expect(screen.queryByText(/30\/11/)).toBeNull(); // UXS-29: only the last one
     expect(screen.queryByRole('button', { name: 'Sair' })).toBeNull(); // PROF-07
     expect(shownTitles()).toEqual([]); // NAV-04: the Início has no bar
     expect(getMonth).toHaveBeenCalledWith(2026, 11);
@@ -202,7 +202,7 @@ describe('HOME-02, HOME-08, HOME-12, HOME-17, HOME-19: the Início', () => {
   it('a recent workout opens diario/<its date>', async () => {
     await open();
 
-    await fireEvent.press(await screen.findByRole('button', { name: 'quarta-feira, 2 de dezembro, Treino A' }));
+    await fireEvent.press(await screen.findByRole('button', { name: 'Último treino: Treino A, 02/12' }));
 
     expect(screen).toHavePathname('/diario/2026-12-02');
     expect(JSON.parse(screen.getByTestId('params').props.children)).toEqual({ date: '2026-12-02' });
@@ -221,30 +221,27 @@ describe('HOME-02, HOME-08, HOME-12, HOME-17, HOME-19: the Início', () => {
   });
 });
 
-describe('HOME-03, HOME-04: concluded and rest', () => {
-  it('a workout concluded today shows "Treino de hoje concluído" and "Ver no Diário" to diario/2026-12-04', async () => {
+describe('UXS-14, UXS-31: concluded and no workout', () => {
+  it('a workout concluded today shows "Concluído hoje" and "Ver cargas e detalhes" to diario/2026-12-04', async () => {
     getCycles.mockResolvedValue(cyclesWith(true));
     await open();
 
-    expect(await screen.findByText('Treino de hoje concluído')).toBeTruthy();
+    expect(await screen.findByText('Concluído hoje')).toBeTruthy();
     expect(screen.queryByRole('button', { name: 'Começar treino' })).toBeNull();
-    await fireEvent.press(screen.getByRole('button', { name: 'Ver no Diário' }));
+    await fireEvent.press(screen.getByRole('button', { name: 'Ver cargas e detalhes' }));
 
     expect(screen).toHavePathname('/diario/2026-12-04');
   });
 
-  it('a day with no training shows rest, the next workout and "Ver treinos" to the Treinos tab', async () => {
+  it('a day with no training says so, tells the next one and offers "Treinar hoje"', async () => {
     getMonth.mockImplementation((year, month) =>
       Promise.resolve(month === 11 ? november : { days: [{ date: '2026-12-02', scheduled_training: 'Treino A' }, { date: '2026-12-05', scheduled_training: 'Treino A' }] }),
     );
     await open();
 
-    expect(await screen.findByText('Hoje é dia de descanso.')).toBeTruthy();
-    expect(screen.getByText('Próximo treino: sábado, 5 de dezembro · Treino A')).toBeTruthy();
-    await fireEvent.press(screen.getByRole('button', { name: 'Ver treinos' }));
-
-    expect(screen).toHavePathname('/treinos');
-    expect(screen.getByText('Lista de treinos')).toBeTruthy();
+    expect(await screen.findByText('Nenhum treino marcado para hoje')).toBeTruthy();
+    expect(screen.getByText('Próximo: sábado, 5 de dezembro · Treino A')).toBeTruthy();
+    expect(screen.getByRole('button', { name: 'Treinar hoje' })).toBeTruthy();
   });
 });
 
@@ -388,7 +385,7 @@ describe('HOME-16: focus and the clock', () => {
     await open();
     await screen.findByText('2 de 4 treinos');
     expect(getCycles).toHaveBeenCalledTimes(1);
-    await fireEvent.press(screen.getByRole('button', { name: 'quarta-feira, 2 de dezembro, Treino A' }));
+    await fireEvent.press(screen.getByRole('button', { name: 'Último treino: Treino A, 02/12' }));
     expect(screen).toHavePathname('/diario/2026-12-02');
     getMonth.mockClear();
 
@@ -412,7 +409,8 @@ describe('HOME-16: focus and the clock', () => {
     await act(async () => listeners.forEach((listener) => listener('active')));
 
     expect(await screen.findByLabelText(/^sábado, 5 de dezembro: hoje, /)).toBeTruthy();
-    expect(screen.getAllByText('Treino A')).toHaveLength(3); // the card of today and the two recent workouts
+    expect(screen.getByText('Treino A')).toBeTruthy(); // the card of today
+    expect(screen.getByRole('button', { name: 'Último treino: Treino A, 02/12' })).toBeTruthy();
     expect(screen.queryByText('Treino B')).toBeNull();
     expect(screen.getByRole('button', { name: 'Começar treino' })).toBeTruthy();
   });

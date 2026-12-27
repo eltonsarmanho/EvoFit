@@ -17,10 +17,17 @@ const preview = () => screen.getByRole('image', { name: /Arte do treino/ }).prop
 /** The preview and the exported copy, in this order or the other: both must say the same. */
 const pictures = (testID: string) => screen.getAllByTestId(testID, { includeHiddenElements: true });
 
+/** Renders with the choices open: they are behind "Personalizar" (UXS-35). */
+async function compose(element: Parameters<typeof render>[0]) {
+  const view = await render(element);
+  await press('Personalizar');
+  return view;
+}
+
 beforeEach(() => jest.clearAllMocks());
 
 it('SHARE-03, SHARE-08: opens on a preview of Conquista in Stories, with nothing sent', async () => {
-  await render(<ShareComposer data={workout} />);
+  await compose(<ShareComposer data={workout} />);
 
   expect(preview().testID).toBe('share-art-achievement-story');
   expect(shareAsync).not.toHaveBeenCalled();
@@ -28,7 +35,7 @@ it('SHARE-03, SHARE-08: opens on a preview of Conquista in Stories, with nothing
 });
 
 it('SHARE-04: the preview and the exported copy follow the model and the format', async () => {
-  await render(<ShareComposer data={workout} />);
+  await compose(<ShareComposer data={workout} />);
 
   await press('Performance', 'tab');
   await press('Feed 1:1', 'tab');
@@ -38,7 +45,7 @@ it('SHARE-04: the preview and the exported copy follow the model and the format'
 });
 
 it('changes the phrase of Conquista on both', async () => {
-  await render(<ShareComposer data={workout} />);
+  await compose(<ShareComposer data={workout} />);
   expect(screen.getAllByText(phraseFor(workout.date), { includeHiddenElements: true })).toHaveLength(2);
 
   await press('Trocar frase', 'link');
@@ -48,7 +55,7 @@ it('changes the phrase of Conquista on both', async () => {
 });
 
 it('SHARE-11, SHARE-23: takes the name and the watch off the preview and the exported copy', async () => {
-  await render(<ShareComposer data={watched} />);
+  await compose(<ShareComposer data={watched} />);
   expect(screen.getAllByText('Marina', { includeHiddenElements: true })).toHaveLength(2);
   expect(screen.getAllByText('kcal', { includeHiddenElements: true })).toHaveLength(2);
 
@@ -61,7 +68,7 @@ it('SHARE-11, SHARE-23: takes the name and the watch off the preview and the exp
 });
 
 it('offers no watch switch without watch data', async () => {
-  await render(<ShareComposer data={workout} />);
+  await compose(<ShareComposer data={workout} />);
 
   expect(screen.queryByRole('switch', { name: 'Mostrar dados do relógio' })).toBeNull();
 });
@@ -69,7 +76,7 @@ it('offers no watch switch without watch data', async () => {
 it('SHARE-06, SHARE-07: blocks a second tap while working, then offers to try again', async () => {
   let fail: () => void = () => undefined;
   (captureRef as jest.Mock).mockImplementationOnce(() => new Promise((_, reject) => (fail = () => reject(new Error('x')))));
-  await render(<ShareComposer data={workout} />);
+  await compose(<ShareComposer data={workout} />);
 
   await press('Compartilhar');
   await press('Gerando imagem…');
@@ -84,7 +91,7 @@ it('SHARE-06, SHARE-07: blocks a second tap while working, then offers to try ag
 });
 
 it('SHARE-16: says the image was saved', async () => {
-  await render(<ShareComposer data={workout} />);
+  await compose(<ShareComposer data={workout} />);
 
   await press('Salvar imagem', 'link');
 
@@ -95,7 +102,7 @@ it('SHARE-16: says the image was saved', async () => {
 it('SHARE-17: explains a denied gallery, opens the settings and keeps the sharing', async () => {
   (requestPermissionsAsync as jest.Mock).mockResolvedValueOnce({ granted: false });
   const settings = jest.spyOn(Linking, 'openSettings').mockResolvedValue();
-  await render(<ShareComposer data={workout} />);
+  await compose(<ShareComposer data={workout} />);
 
   await press('Salvar imagem', 'link');
   expect(screen.getByText(/libere o acesso às fotos/)).toBeTruthy();
@@ -107,7 +114,7 @@ it('SHARE-17: explains a denied gallery, opens the settings and keeps the sharin
 });
 
 it('SHARE-05: exports the full size copy, never the preview', async () => {
-  await render(<ShareComposer data={workout} />);
+  await compose(<ShareComposer data={workout} />);
   await press('Feed 1:1', 'tab');
 
   await press('Compartilhar');
@@ -119,7 +126,7 @@ it('SHARE-05: exports the full size copy, never the preview', async () => {
 it('SHARE-06: blocks a second tap while saving', async () => {
   let finish: (value: unknown) => void = () => undefined;
   (captureRef as jest.Mock).mockImplementationOnce(() => new Promise((resolve) => (finish = resolve)));
-  await render(<ShareComposer data={workout} />);
+  await compose(<ShareComposer data={workout} />);
 
   await press('Salvar imagem', 'link');
   await press('Salvando…', 'link');
@@ -132,7 +139,7 @@ it('SHARE-06: blocks a second tap while saving', async () => {
 
 it('SHARE-11: starts from the stored choice about the name and tells each change', async () => {
   const change = jest.fn();
-  await render(<ShareComposer data={workout} initialShowName={false} onShowNameChange={change} />);
+  await compose(<ShareComposer data={workout} initialShowName={false} onShowNameChange={change} />);
   expect(screen.queryByText('Marina', { includeHiddenElements: true })).toBeNull();
 
   await press('Mostrar meu nome', 'switch');

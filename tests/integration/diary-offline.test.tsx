@@ -180,7 +180,7 @@ describe('DIARY-35, DIARY-36: opened online, reopened without a connection', () 
   it('the month reopens from the stored copy with "Atualizado há"', async () => {
     online();
     await open('/diario');
-    expect(await screen.findByText('Treinos agendados: 8')).toBeTruthy();
+    expect(await screen.findByText(/8 agendados/)).toBeTruthy();
     expect(screen.queryByText('Atualizado há', { exact: false })).toBeNull();
     await storedWith(THIS_MONTH);
     await cleanup();
@@ -188,8 +188,8 @@ describe('DIARY-35, DIARY-36: opened online, reopened without a connection', () 
     offline();
     await open('/diario');
 
-    expect(await screen.findByText('Treinos agendados: 8')).toBeTruthy();
-    expect(screen.getByText('Z3')).toBeTruthy();
+    expect(await screen.findByText(/8 agendados/)).toBeTruthy();
+    expect(screen.getAllByText('Z3')[0]).toBeTruthy();
     expect(screen.getByText(/^Atualizado há /)).toBeTruthy();
     expect(screen.getByRole('button', { name: 'Tentar de novo' })).toBeTruthy();
   });
@@ -213,14 +213,14 @@ describe('DIARY-35, DIARY-36: opened online, reopened without a connection', () 
   it('a 5xx also falls back to the stored copy', async () => {
     online();
     await open('/diario');
-    await screen.findByText('Treinos agendados: 8');
+    await screen.findByText(/8 agendados/);
     await storedWith(THIS_MONTH);
     await cleanup();
 
     serverError(503);
     await open('/diario');
 
-    expect(await screen.findByText('Treinos agendados: 8')).toBeTruthy();
+    expect(await screen.findByText(/8 agendados/)).toBeTruthy();
     expect(screen.getByText(/^Atualizado há /)).toBeTruthy();
   });
 });
@@ -232,7 +232,7 @@ describe('DIARY-37: a 4xx never uses the stored copy', () => {
     await open('/diario');
 
     expect(await screen.findByText('Não foi possível carregar o mês. Tente de novo.', {}, SLOW)).toBeTruthy();
-    expect(screen.queryByText('Treinos agendados: 8')).toBeNull();
+    expect(screen.queryByText(/8 agendados/)).toBeNull();
     expect(screen.queryByText(/^Atualizado há /)).toBeNull();
   });
 });
@@ -245,7 +245,7 @@ describe('DIARY-38: an invalid stored copy is ignored', () => {
 
     expect(await screen.findByText('Não foi possível carregar o mês. Tente de novo.', {}, SLOW)).toBeTruthy();
     expect(screen.queryByText(/^Atualizado há /)).toBeNull();
-    expect(screen.queryByText(/^Treinos agendados/)).toBeNull();
+    expect(screen.queryByText(/agendados/)).toBeNull();
   });
 });
 
@@ -273,7 +273,7 @@ describe('DIARY-35, DIARY-39: another user on the same device', () => {
     await open('/diario');
 
     expect(await screen.findByText('Não foi possível carregar o mês. Tente de novo.', {}, SLOW)).toBeTruthy();
-    expect(screen.queryByText('Treinos agendados: 8')).toBeNull();
+    expect(screen.queryByText(/8 agendados/)).toBeNull();
     expect(screen.queryByText(/^Atualizado há /)).toBeNull();
   });
 });
@@ -284,7 +284,7 @@ describe('DIARY-12, DIARY-36: a month never opened, without a connection', () =>
     await open('/diario');
 
     expect(await screen.findByText('Não foi possível carregar o mês. Tente de novo.', {}, SLOW)).toBeTruthy();
-    expect(screen.queryByText(/^Treinos agendados/)).toBeNull();
+    expect(screen.queryByText(/agendados/)).toBeNull();
     expect(screen.queryByText(/^Atualizado há /)).toBeNull();
     expect(screen.queryByTestId('day-dot')).toBeNull();
   });
@@ -292,16 +292,16 @@ describe('DIARY-12, DIARY-36: a month never opened, without a connection', () =>
   it('another month, never opened, shows the error even though the current month is stored', async () => {
     online();
     await open('/diario');
-    await screen.findByText('Treinos agendados: 8');
+    await screen.findByText(/8 agendados/);
     await storedWith(THIS_MONTH);
     await cleanup();
 
     offline();
     await open('/diario');
-    await screen.findByText('Treinos agendados: 8');
+    await screen.findByText(/8 agendados/);
     await fireEvent.press(screen.getByRole('button', { name: 'Mês anterior' }));
 
     expect(await screen.findByText('Não foi possível carregar o mês. Tente de novo.', {}, SLOW)).toBeTruthy();
-    expect(screen.queryByText('Treinos agendados: 8')).toBeNull();
+    expect(screen.queryByText(/8 agendados/)).toBeNull();
   });
 });
