@@ -3,9 +3,7 @@ import { createAudioPlayer, setAudioModeAsync, type AudioPlayer } from 'expo-aud
 import { sessionManager } from '@/features/auth/session';
 import { getLocalDb } from '@/features/training/outbox';
 import { getResponse, putResponse } from '@/services/local-store/response-cache-repo';
-
-/** Row of `response_cache` with the choice of the beep, which stays on the device, per student (WUI-10). */
-export const REST_SOUND_KEY = 'rest:sound';
+import { REST_SOUND_KEY } from '@/services/local-store/user-data';
 
 let player: AudioPlayer | null = null;
 

@@ -3,9 +3,7 @@ import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { useSession } from '@/features/auth/session';
 import { getLocalDb } from '@/features/training/outbox';
 import { getResponse, putResponse } from '@/services/local-store/response-cache-repo';
-
-/** Row of `response_cache` with the choice of showing the name on the art. */
-export const SHOW_NAME_KEY = 'share:show-name';
+import { SHOW_NAME_KEY } from '@/services/local-store/user-data';
 
 /**
  * The choice stays on the device, per student (SHARE-11). `value` is null until it was read, so the art is never

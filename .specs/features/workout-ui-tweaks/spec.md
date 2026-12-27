@@ -58,6 +58,7 @@ Durante o treino o músculo trabalhado passa despercebido, o fim do descanso nã
 4. IF o aluno toca "Pular" ou sai do exercício THEN the system SHALL não tocar o bip. <!-- WUI-08 -->
 5. IF o som não puder ser tocado THEN the system SHALL manter a vibração e "Descanso concluído" sem mostrar erro. <!-- WUI-09 -->
 6. The system SHALL oferecer no Perfil o interruptor "Bip ao fim do descanso", ligado por padrão. <!-- WUI-10 -->
+7. WHEN o aluno sai da conta ou outro aluno entra no aparelho THEN the system SHALL manter as escolhas do bipe e do nome na arte de cada aluno e apagar os demais dados locais, como antes. <!-- WUI-16 -->
 
 **Independent Test**: no aparelho, contar um descanso com o bip ligado, desligado e no silencioso.
 
@@ -98,6 +99,7 @@ Durante o treino o músculo trabalhado passa despercebido, o fim do descanso nã
 | WUI-13 | Esforço | Execute | Verified |
 | WUI-14 | Bordas | Execute | Verified |
 | WUI-15 | Bordas | Execute | Verified |
+| WUI-16 | Descanso | Execute | Verified |
 
 ## Success Criteria
 
