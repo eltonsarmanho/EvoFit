@@ -38,7 +38,7 @@ export function RestTimer({ seconds, timer }: RestTimerProps) {
 
   // One line beside the main button; with a large font it wraps (UXS-08).
   return (
-    <View style={[styles.box, { backgroundColor: colors.surfaceMuted, borderRadius: radius.md, paddingHorizontal: spacing.md, columnGap: spacing.md }]}>
+    <View style={[styles.box, { backgroundColor: colors.surfaceMuted, borderRadius: radius.md, paddingLeft: spacing.md, paddingRight: spacing.xs, paddingVertical: spacing.xs, columnGap: spacing.sm, rowGap: spacing.xs }]}>
       {timer.running ? (
         <>
           <Text style={[typography.caption, { color: colors.textMuted }]}>Descanso</Text>
@@ -46,6 +46,7 @@ export function RestTimer({ seconds, timer }: RestTimerProps) {
             {formatClock(timer.remaining)}
           </Text>
           <TextAction
+            framed
             role="button"
             label={`+${EXTRA_REST_SECONDS} s`}
             hint="Soma 15 segundos ao descanso."
@@ -55,7 +56,7 @@ export function RestTimer({ seconds, timer }: RestTimerProps) {
               timer.extend();
             }}
           />
-          <TextAction role="button" label="Pular" hint="Encerra o descanso." onPress={timer.skip} />
+          <TextAction framed role="button" label="Pular" hint="Encerra o descanso." onPress={timer.skip} />
         </>
       ) : (
         <Text style={[typography.body, styles.clock, { color: colors.text, paddingVertical: spacing.sm }]}>Descanso concluído</Text>

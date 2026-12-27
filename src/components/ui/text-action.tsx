@@ -10,6 +10,7 @@ export function TextAction({
   disabled = false,
   role = 'link',
   hint,
+  framed = false,
 }: {
   label: string;
   onPress: () => void;
@@ -17,8 +18,11 @@ export function TextAction({
   /** `button` for something that changes data rather than opening something. */
   role?: 'link' | 'button';
   hint?: string;
+  /** A button that reads as one: outline and fill, in the text color (WUI-05). */
+  framed?: boolean;
 }) {
-  const { colors, typography } = useTheme();
+  const { colors, spacing, radius, typography } = useTheme();
+  const color = framed ? colors.text : disabled ? colors.textMuted : colors.link;
   return (
     <Pressable
       accessibilityRole={role}
@@ -27,12 +31,19 @@ export function TextAction({
       accessibilityState={{ disabled }}
       disabled={disabled}
       onPress={onPress}
-      style={styles.action}>
-      <Text style={[typography.body, { color: disabled ? colors.textMuted : colors.link, fontFamily: fonts.textSemibold }]}>{label}</Text>
+      style={[
+        styles.action,
+        framed && [
+          styles.framed,
+          { borderColor: colors.text, backgroundColor: colors.background, borderRadius: radius.md, paddingHorizontal: spacing.md, opacity: disabled ? 0.4 : 1 },
+        ],
+      ]}>
+      <Text style={[typography.body, { color, fontFamily: fonts.textSemibold }]}>{label}</Text>
     </Pressable>
   );
 }
 
 const styles = StyleSheet.create({
   action: { minHeight: minTouch, alignItems: 'center', justifyContent: 'center' },
+  framed: { borderWidth: 2, minWidth: 64 },
 });
