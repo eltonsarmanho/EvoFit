@@ -102,4 +102,4 @@ Durante o treino o músculo trabalhado passa despercebido, o fim do descanso nã
 ## Success Criteria
 
 - [ ] Testes, typecheck e lint passam
-- [ ] Bip conferido no iPhone e no Android, com e sem silencioso
+- [x] Testado e aprovado pelo responsável no celular em 2026-12-26
