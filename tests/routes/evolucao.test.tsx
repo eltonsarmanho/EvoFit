@@ -186,6 +186,14 @@ describe('EVO-01, EVO-21: the tab and its selector', () => {
   });
 });
 
+describe('EVI-01: the temporary design lab', () => {
+  it('opens from Esforço in development', async () => {
+    await open();
+    await fireEvent.press(await screen.findByRole('button', { name: 'Laboratório de design' }));
+    expect(await screen.findByText('A. Recente x habitual')).toBeTruthy();
+  });
+});
+
 describe('HARD-07: "Atualizar" for the screen reader', () => {
   it('on the title reloads the view on screen', async () => {
     await open();

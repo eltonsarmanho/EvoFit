@@ -1,5 +1,5 @@
 import { useQueryClient } from '@tanstack/react-query';
-import { useFocusEffect } from 'expo-router';
+import { router, useFocusEffect } from 'expo-router';
 import { useCallback, useRef, useState, type ComponentRef } from 'react';
 import {
   BackHandler,
@@ -10,6 +10,7 @@ import {
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
+import { Button } from '@/components/ui/button';
 import { ScreenTitle } from '@/components/ui/screen-title';
 import { StatusMessage } from '@/components/ui/status-message';
 import { SegmentedControl } from '@/components/ui/segmented-control';
@@ -171,7 +172,13 @@ export function EvolutionScreen() {
           {mode === 'loads' ? (
             <CargasView refresh={refresh} />
           ) : mode === 'training' ? (
-            <TrainingView days={days} onChangeDays={setDays} reads={reads} />
+            <>
+              <TrainingView days={days} onChangeDays={setDays} reads={reads} />
+              {/* TEMPORARY design lab (EVI-01), never in a store build. */}
+              {__DEV__ ? (
+                <Button label="Laboratório de design" variant="secondary" onPress={() => router.push('/laboratorio-evolucao')} />
+              ) : null}
+            </>
           ) : editing ? (
             <EditMeasurementForm
               key={editing.id}
