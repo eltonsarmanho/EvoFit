@@ -99,13 +99,13 @@ A configuração do servidor precisa entregar `APP_LATEST_IOS` e `APP_LATEST_AND
 
 | Requirement ID | Story | Phase | Status |
 | -------------- | ----- | ----- | ------ |
-| UPD-01 | P1: Aviso | Execute | Needs Fix |
-| UPD-02 | P1: Aviso | Execute | Needs Fix |
+| UPD-01 | P1: Aviso | Execute | Verified |
+| UPD-02 | P1: Aviso | Execute | Verified |
 | UPD-03 | P1: Aviso | Execute | Verified |
 | UPD-04 | P1: Aviso | Execute | Verified |
 | UPD-05 | P1: Aviso | Execute | Verified |
 | UPD-06 | P1: Aviso | Execute | Verified |
-| UPD-07 | P1: Aviso | Execute | Needs Fix |
+| UPD-07 | P1: Aviso | Execute | Verified |
 | UPD-08 | P1: Aviso | Execute | Verified |
 | UPD-09 | P1: Equipe | Execute | Verified |
 | UPD-10 | P1: Equipe | Execute | Verified |
