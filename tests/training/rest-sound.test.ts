@@ -51,6 +51,10 @@ describe('WUI-07, WUI-09, WUI-10: the beep of the rest', () => {
     expect(setAudioModeAsync).toHaveBeenCalledWith({ playsInSilentMode: false, interruptionMode: 'mixWithOthers' });
     expect(create).toHaveBeenCalledTimes(1);
     expect(plays()).toBe(2);
+    // Every beep starts from the beginning, or only the first one would be heard.
+    const { seekTo, play } = create.mock.results[0].value;
+    expect(jest.mocked(seekTo).mock.calls).toEqual([[0], [0]]);
+    expect(jest.mocked(seekTo).mock.invocationCallOrder[1]).toBeLessThan(jest.mocked(play).mock.invocationCallOrder[1]);
   });
 
   it('a failure of the audio is silent', async () => {

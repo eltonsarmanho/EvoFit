@@ -27,8 +27,8 @@ export async function saveRestSound(userId: string, on: boolean): Promise<void> 
 }
 
 /**
- * The beep of the end of a rest (WUI-07): it plays over the student's music and follows the silent switch of the
- * iPhone, so a silent phone only vibrates. A failure is silent, since the vibration and the text still tell (WUI-09).
+ * The beep of the end of a rest (WUI-07): it plays over the student's music and follows the silent mode of the
+ * phone (iOS and Android), so a silent phone only vibrates. A failure is silent, since the vibration and the text still tell (WUI-09).
  */
 export async function playRestSound(): Promise<void> {
   try {

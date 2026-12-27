@@ -8,11 +8,13 @@ import { AccessibilityInfo, Alert, StyleSheet } from 'react-native';
 
 import { ExerciseCard } from '@/features/training/components/exercise-card';
 import { useExerciseDraft } from '@/features/training/draft-store';
+import { playRestSound } from '@/features/training/rest-sound';
 import type { ExerciseStatus } from '@/features/training/domain/exercise-status';
 import type { DayExercise } from '@/services/endpoints/diary';
 
 jest.mock('@/features/training/draft-store', () => ({ useExerciseDraft: jest.fn() }));
 jest.mock('expo-router', () => ({ useIsFocused: () => true }));
+jest.mock('@/features/training/rest-sound', () => ({ playRestSound: jest.fn(() => Promise.resolve()) }));
 jest.mock('expo-haptics', () => ({
   notificationAsync: jest.fn(() => Promise.resolve()),
   NotificationFeedbackType: { Success: 'success' },
@@ -913,5 +915,40 @@ describe('WUI-01 to WUI-04: the muscle tag', () => {
     await render(<ExerciseCard exercise={{ ...exercise, category: null }} />);
 
     expect(screen.queryByLabelText(/Músculo trabalhado|^Tipo:/)).toBeNull();
+  });
+});
+
+describe('WUI-01, WUI-14: the place of the muscle tag', () => {
+  it('comes right after the prescription and lets a long category wrap', async () => {
+    const category = 'Posterior de coxa, glúteos e lombar';
+    await render(<ExerciseCard exercise={{ ...exercise, category }} />);
+
+    const tree = JSON.stringify(screen.toJSON());
+    expect(tree.indexOf(exercise.exercise_name)).toBeLessThan(tree.indexOf(`Músculo trabalhado: ${category}`));
+    expect(tree.indexOf(exercise.details!)).toBeGreaterThan(0);
+    expect(tree.indexOf(exercise.details!)).toBeLessThan(tree.indexOf(`Músculo trabalhado: ${category}`));
+    expect(screen.getByText(category).props.numberOfLines).toBeUndefined();
+  });
+});
+
+describe('WUI-08: an exercise out of view ends its rest without the beep', () => {
+  afterEach(() => useSettings.setState({ values: DEFAULT_SETTINGS, saveError: null }));
+
+  it.each([
+    [true, 1],
+    [false, 0],
+  ])('active=%s plays %i beep', async (active, beeps) => {
+    jest.mocked(playRestSound).mockClear();
+    jest.useFakeTimers();
+    useSettings.setState({ values: { ...DEFAULT_SETTINGS, rest_timer_enabled: true }, saveError: null });
+    await render(<ExerciseCard exercise={exercise} active={active} />);
+
+    await fireEvent.press(screen.getByRole('button', { name: /^Concluir série 1 de/ }));
+    await act(async () => {
+      jest.advanceTimersByTime(10 * 60 * 1000);
+    });
+
+    expect(playRestSound).toHaveBeenCalledTimes(beeps);
+    jest.useRealTimers();
   });
 });

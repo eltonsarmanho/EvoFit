@@ -83,21 +83,21 @@ Durante o treino o músculo trabalhado passa despercebido, o fim do descanso nã
 
 | Requirement ID | Story | Phase | Status |
 | -------------- | ----- | ----- | ------ |
-| WUI-01 | Músculo | Execute | Implemented |
-| WUI-02 | Músculo | Execute | Implemented |
-| WUI-03 | Músculo | Execute | Implemented |
-| WUI-04 | Músculo | Execute | Implemented |
-| WUI-05 | Descanso | Execute | Implemented |
-| WUI-06 | Descanso | Execute | Implemented |
-| WUI-07 | Descanso | Execute | Implemented |
-| WUI-08 | Descanso | Execute | Implemented |
-| WUI-09 | Descanso | Execute | Implemented |
-| WUI-10 | Descanso | Execute | Implemented |
-| WUI-11 | Esforço | Execute | Implemented |
-| WUI-12 | Esforço | Execute | Implemented |
-| WUI-13 | Esforço | Execute | Implemented |
-| WUI-14 | Bordas | Execute | Implemented |
-| WUI-15 | Bordas | Execute | Implemented |
+| WUI-01 | Músculo | Execute | Verified |
+| WUI-02 | Músculo | Execute | Verified |
+| WUI-03 | Músculo | Execute | Verified |
+| WUI-04 | Músculo | Execute | Verified |
+| WUI-05 | Descanso | Execute | Verified |
+| WUI-06 | Descanso | Execute | Verified |
+| WUI-07 | Descanso | Execute | Verified |
+| WUI-08 | Descanso | Execute | Needs Fix |
+| WUI-09 | Descanso | Execute | Verified |
+| WUI-10 | Descanso | Execute | Needs Fix |
+| WUI-11 | Esforço | Execute | Verified |
+| WUI-12 | Esforço | Execute | Verified |
+| WUI-13 | Esforço | Execute | Verified |
+| WUI-14 | Bordas | Execute | Verified |
+| WUI-15 | Bordas | Execute | Verified |
 
 ## Success Criteria
 

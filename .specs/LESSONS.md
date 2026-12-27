@@ -930,6 +930,24 @@ Seen once or not yet corroborated. Tracked, not trusted.
 - evidence: UXS-08, UXS-27 (training)
 - last seen: 2026-12-21T20:13:10Z
 
+### L-154 - Test every new control on its screen, not only the storage behind it.
+- signal: `ac_gap` · recurrence: 1 feature(s) · scope: `ui` · harmful: 0
+- features: workout-ui-tweaks
+- evidence: WUI-10 settings-section.tsx (ui)
+- last seen: 2026-12-27T02:46:57Z
+
+### L-155 - When a hook takes a flag from its component, assert the behavior through the component too.
+- signal: `surviving_mutant` · recurrence: 1 feature(s) · scope: `ui` · harmful: 0
+- features: workout-ui-tweaks
+- evidence: M3 exercise-card.tsx (ui)
+- last seen: 2026-12-27T02:46:57Z
+
+### L-156 - Assert that a reused media player is rewound before each replay.
+- signal: `surviving_mutant` · recurrence: 1 feature(s) · scope: `audio` · harmful: 0
+- features: workout-ui-tweaks
+- evidence: M6 rest-sound.ts (audio)
+- last seen: 2026-12-27T02:46:57Z
+
 ## Quarantined (failed when applied - ignore)
 
 A confirmed lesson that recurred alongside failure. Kept for the maintainer to review.

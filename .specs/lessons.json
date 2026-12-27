@@ -3,7 +3,7 @@
   "promote_threshold": 2,
   "window_days": 45,
   "quarantine_threshold": 2,
-  "next_id": 154,
+  "next_id": 157,
   "lessons": [
     {
       "id": "L-001",
@@ -2762,6 +2762,60 @@
       ],
       "created": "2026-12-21T20:13:10Z",
       "last_seen": "2026-12-21T20:13:10Z"
+    },
+    {
+      "id": "L-154",
+      "key": "ac_gap::test every new control on its screen not only the storage behind it",
+      "text": "Test every new control on its screen, not only the storage behind it.",
+      "signal": "ac_gap",
+      "scope": "ui",
+      "status": "candidate",
+      "features": [
+        "workout-ui-tweaks"
+      ],
+      "recurrence": 1,
+      "harmful": 0,
+      "evidence": [
+        "WUI-10 settings-section.tsx (ui)"
+      ],
+      "created": "2026-12-27T02:46:57Z",
+      "last_seen": "2026-12-27T02:46:57Z"
+    },
+    {
+      "id": "L-155",
+      "key": "surviving_mutant::when a hook takes a flag from its component assert the behavior through the component too",
+      "text": "When a hook takes a flag from its component, assert the behavior through the component too.",
+      "signal": "surviving_mutant",
+      "scope": "ui",
+      "status": "candidate",
+      "features": [
+        "workout-ui-tweaks"
+      ],
+      "recurrence": 1,
+      "harmful": 0,
+      "evidence": [
+        "M3 exercise-card.tsx (ui)"
+      ],
+      "created": "2026-12-27T02:46:57Z",
+      "last_seen": "2026-12-27T02:46:57Z"
+    },
+    {
+      "id": "L-156",
+      "key": "surviving_mutant::assert that a reused media player is rewound before each replay",
+      "text": "Assert that a reused media player is rewound before each replay.",
+      "signal": "surviving_mutant",
+      "scope": "audio",
+      "status": "candidate",
+      "features": [
+        "workout-ui-tweaks"
+      ],
+      "recurrence": 1,
+      "harmful": 0,
+      "evidence": [
+        "M6 rest-sound.ts (audio)"
+      ],
+      "created": "2026-12-27T02:46:57Z",
+      "last_seen": "2026-12-27T02:46:57Z"
     }
   ]
 }
