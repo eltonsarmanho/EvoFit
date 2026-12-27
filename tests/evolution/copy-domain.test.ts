@@ -190,16 +190,8 @@ describe('"Como ler" texts (ECL-03, ECL-04)', () => {
       expect(ZONE_HELP).toContain(zoneTitle(zone));
   });
 
-  it("the zone help gives the technical names and no longer says a high zone can come from a light workout", () => {
-    for (const name of [
-      "Repouso ou Aquecimento leve",
-      "Recuperação Ativa",
-      "Aeróbico Leve",
-      "Aeróbico Moderado",
-      "Limiar Anaeróbico",
-      "Alta Intensidade / VO2 Máx.",
-    ])
-      expect(ZONE_HELP).toContain(`(${name})`);
+  it("the zone help gives no technical names and no longer says a high zone can come from a light workout", () => {
+    expect(ZONE_HELP).not.toMatch(/Limiar|VO2|Recuperação Ativa|Aeróbico|nome técnico/);
     expect(ZONE_HELP).not.toContain("Um treino leve");
     expect(ZONE_HELP).not.toContain("pico do próprio treino");
   });
