@@ -89,10 +89,10 @@ Durante o treino o músculo trabalhado passa despercebido, o fim do descanso nã
 | WUI-04 | Músculo | Execute | Implemented |
 | WUI-05 | Descanso | Execute | Implemented |
 | WUI-06 | Descanso | Execute | Implemented |
-| WUI-07 | Descanso | Specify | Pending |
-| WUI-08 | Descanso | Specify | Pending |
-| WUI-09 | Descanso | Specify | Pending |
-| WUI-10 | Descanso | Specify | Pending |
+| WUI-07 | Descanso | Execute | Implemented |
+| WUI-08 | Descanso | Execute | Implemented |
+| WUI-09 | Descanso | Execute | Implemented |
+| WUI-10 | Descanso | Execute | Implemented |
 | WUI-11 | Esforço | Execute | Implemented |
 | WUI-12 | Esforço | Execute | Implemented |
 | WUI-13 | Esforço | Execute | Implemented |

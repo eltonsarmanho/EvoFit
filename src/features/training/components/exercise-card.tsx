@@ -121,7 +121,7 @@ export function ExerciseCard({
     setRestNotice(enabled ? REST_ON : null);
     void changeSettings({ rest_timer_enabled: enabled });
   };
-  const timer = useRestTimer(restSeconds);
+  const timer = useRestTimer(restSeconds, active);
   const [notice, setNotice] = useState<string | null>(null);
   // With a large font the main button scrolls with the card, which would be squeezed otherwise.
   const large = useFontScale() >= largeText;
