@@ -175,7 +175,7 @@ describe('"Como ler" texts (ECL-03, ECL-04)', () => {
 
   it("the zone help says what is compared and gives the six ranges of the server", () => {
     expect(ZONE_HELP).toContain(
-      "frequência cardíaca média da sessão com a frequência máxima da própria sessão",
+      "frequência cardíaca média da sessão com a sua frequência máxima, estimada pela sua idade ou pelos picos dos seus treinos",
     );
     for (const range of [
       "menos de 50%",
@@ -190,7 +190,7 @@ describe('"Como ler" texts (ECL-03, ECL-04)', () => {
       expect(ZONE_HELP).toContain(zoneTitle(zone));
   });
 
-  it("the zone help gives the technical names and warns what a high zone does not mean", () => {
+  it("the zone help gives the technical names and no longer says a high zone can come from a light workout", () => {
     for (const name of [
       "Repouso ou Aquecimento leve",
       "Recuperação Ativa",
@@ -200,9 +200,8 @@ describe('"Como ler" texts (ECL-03, ECL-04)', () => {
       "Alta Intensidade / VO2 Máx.",
     ])
       expect(ZONE_HELP).toContain(`(${name})`);
-    expect(ZONE_HELP).toContain(
-      "Um treino leve e de ritmo constante pode aparecer numa zona alta",
-    );
+    expect(ZONE_HELP).not.toContain("Um treino leve");
+    expect(ZONE_HELP).not.toContain("pico do próprio treino");
   });
 
   it("both helps say that only watch activities with heart rate count", () => {

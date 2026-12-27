@@ -849,7 +849,7 @@ describe('TrainingView "Como ler" (ECL-03, ECL-04)', () => {
     );
     expect(
       screen.getByText(
-        /compara a frequência cardíaca média da sessão com a frequência máxima da própria sessão/,
+        /compara a frequência cardíaca média da sessão com a sua frequência máxima, estimada pela sua idade ou pelos picos dos seus treinos/,
       ),
     ).toBeTruthy();
     expect(screen.getByText(/90% ou mais/)).toBeTruthy();

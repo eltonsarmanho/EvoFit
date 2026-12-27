@@ -126,7 +126,7 @@ export const LOAD_HELP = [
 
 /** "Como ler" of the intensity block (ECL-04): the zone definition, the six ranges and names of the server. */
 export const ZONE_HELP = [
-  'A zona mostra o nível de esforço do coração em uma sessão de treino. Ela compara a frequência cardíaca média da sessão com a frequência máxima da própria sessão, e cada sessão conta uma vez.',
+  'A zona mostra o nível de esforço do coração em uma sessão de treino. Ela compara a frequência cardíaca média da sessão com a sua frequência máxima, estimada pela sua idade ou pelos picos dos seus treinos, e cada sessão conta uma vez.',
   'Entre parênteses está o nome técnico de cada zona.',
   [
     `${zoneTitle(0)}: menos de 50% (Repouso ou Aquecimento leve)`,
@@ -136,7 +136,6 @@ export const ZONE_HELP = [
     `${zoneTitle(4)}: de 80% a 90% (Limiar Anaeróbico)`,
     `${zoneTitle(5)}: 90% ou mais (Alta Intensidade / VO2 Máx.)`,
   ].join('\n'),
-  'Um treino leve e de ritmo constante pode aparecer numa zona alta, porque a comparação é com o pico do próprio treino, não com o seu máximo.',
   WATCH_ONLY,
 ].join('\n\n');
 

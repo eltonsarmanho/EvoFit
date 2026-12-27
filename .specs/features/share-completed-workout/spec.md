@@ -33,7 +33,7 @@ O aluno conclui um treino e não tem como mostrá-lo. O app já guarda o que foi
 | Dados do relógio na arte | Só tempo, calorias e zona. Sem FC média e máxima e sem o nome ou a marca do relógio | Pedido do responsável | y |
 | Exibição do relógio | Ligada quando há dados, com "Mostrar dados do relógio" para desligar | Calorias e zona são dados de saúde numa publicação | y |
 | Qual atividade vale | A que o Diário mostra no dia, de qualquer esporte: kcal e zona do Diário e os minutos da mesma atividade | Pedido do responsável (2026-12-16): o aluno registra a musculação como "HIIT" no relógio, o Diário mostrava a zona e a arte não mostrava nada. Uma corrida do mesmo dia entra se for a atividade que o Diário leu, e o aluno pode desligar o bloco | y |
-| Zona | A mesma do Diário: FC média sobre a máxima da própria atividade | Não há tempo por zona nem a FC máxima do aluno | y |
+| Zona | A mesma do Diário: FC média sobre a FC máxima do aluno (idade ou picos dos treinos, calculada pelo servidor) | Não há tempo por zona, e a zona já vem pronta do servidor com a FC máxima do aluno | y |
 | Séries | Soma das séries marcadas, só quando todo exercício concluído tem ao menos uma marcada. Senão a arte não fala de séries | Dá para concluir um exercício sem marcar série, e o total ficaria menor que o real | y |
 | Volume total | Fora | Carga × repetição planejada é estimativa | y |
 | Cargas que subiram | Quantidade de exercícios cuja maior carga passou a da sessão anterior do ciclo. Zero não aparece | O servidor já informa a carga anterior à data do treino, também no histórico | y |
