@@ -26,6 +26,6 @@ it('HFN-05, HFN-09: reads the questionnaire and sends the answers with the conse
 
   expect(await getAnamnesis()).toEqual(body);
   await expect(getAnamnesis()).rejects.toMatchObject({ kind: 'invalid_response' });
-  expect(await sendAnamnesis({ has_pain: 'nao' }, true)).toEqual({ ok: true, seek_care: true });
-  expect(fake.calls[2].json).toEqual({ responses: { has_pain: 'nao' }, consent: true });
+  expect(await sendAnamnesis(8, { has_pain: 'nao' }, true)).toEqual({ ok: true, seek_care: true });
+  expect(fake.calls[2].json).toEqual({ request_id: 8, responses: { has_pain: 'nao' }, consent: true });
 });

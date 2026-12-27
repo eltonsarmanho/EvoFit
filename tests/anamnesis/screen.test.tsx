@@ -32,7 +32,7 @@ const read = jest.mocked(getAnamnesis);
 const send = jest.mocked(sendAnamnesis);
 const online = jest.mocked(useIsOnline);
 const data = (extra: Partial<Anamnesis> = {}): Anamnesis => ({
-  pending: { expires_at: '2027-01-02T12:00:00Z' },
+  pending: { id: 8, expires_at: '2027-01-02T12:00:00Z' },
   trainer_name: 'Ana',
   answered_at: null,
   questions: QUESTIONS,
@@ -153,6 +153,7 @@ describe('the form', () => {
     await flush();
 
     expect(send).toHaveBeenCalledWith(
+      8,
       { availability_per_week: 3, has_health_condition: 'nao', has_pain: 'nao', parq_1: 'nao' },
       true,
     );
@@ -215,5 +216,36 @@ describe('the form', () => {
     (buttons as AlertButton[])[1].onPress?.();
     expect(mockDispatch).toHaveBeenCalledWith({ type: 'GO_BACK' });
     alert.mockRestore();
+  });
+});
+
+describe('after sending, and the life of the answers in memory', () => {
+  it('HFN-07, HFN-09: repeats the health warning and reads the notices again', async () => {
+    send.mockResolvedValue({ seek_care: true });
+    const invalidate = jest.spyOn(queryClient, 'invalidateQueries');
+    await show();
+    await fill();
+    await press(CONSENT_TEXT, 'checkbox');
+
+    await press('Enviar ao professor');
+    await flush();
+
+    expect(screen.getByText(/Procure um profissional de saúde/)).toBeTruthy();
+    expect(invalidate).toHaveBeenCalledWith({ queryKey: ['notices'] });
+    invalidate.mockRestore();
+  });
+
+  it('drops the answers from memory once no screen uses them', async () => {
+    const view = await render(
+      <QueryClientProvider client={queryClient}>
+        <AnamnesisScreen />
+      </QueryClientProvider>,
+    );
+    await flush();
+
+    await view.unmount();
+    await flush();
+
+    expect(queryClient.getQueryCache().find({ queryKey: ['anamnesis'] })).toBeUndefined();
   });
 });

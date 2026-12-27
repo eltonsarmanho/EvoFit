@@ -3,7 +3,7 @@
   "promote_threshold": 2,
   "window_days": 45,
   "quarantine_threshold": 2,
-  "next_id": 157,
+  "next_id": 161,
   "lessons": [
     {
       "id": "L-001",
@@ -2816,6 +2816,78 @@
       ],
       "created": "2026-12-27T02:46:57Z",
       "last_seen": "2026-12-27T02:46:57Z"
+    },
+    {
+      "id": "L-157",
+      "key": "ac_gap::new app only backend routes must require the app bearer token and test a request without it",
+      "text": "New app-only backend routes must require the app Bearer token and test a request without it",
+      "signal": "ac_gap",
+      "scope": "",
+      "status": "candidate",
+      "features": [
+        "health-form-notices"
+      ],
+      "recurrence": 1,
+      "harmful": 0,
+      "evidence": [
+        "HFN-14 api/routes/student.py:15"
+      ],
+      "created": "2026-12-27T03:28:42Z",
+      "last_seen": "2026-12-27T03:28:42Z"
+    },
+    {
+      "id": "L-158",
+      "key": "surviving_mutant::test that a new component is rendered inside its host screen not only in isolation",
+      "text": "Test that a new component is rendered inside its host screen, not only in isolation",
+      "signal": "surviving_mutant",
+      "scope": "",
+      "status": "candidate",
+      "features": [
+        "health-form-notices"
+      ],
+      "recurrence": 1,
+      "harmful": 0,
+      "evidence": [
+        "A14 A15"
+      ],
+      "created": "2026-12-27T03:28:42Z",
+      "last_seen": "2026-12-27T03:28:42Z"
+    },
+    {
+      "id": "L-159",
+      "key": "surviving_mutant::test a single use claim by calling it twice not only through the route that filters used rows first",
+      "text": "Test a single-use claim by calling it twice, not only through the route that filters used rows first",
+      "signal": "surviving_mutant",
+      "scope": "",
+      "status": "candidate",
+      "features": [
+        "health-form-notices"
+      ],
+      "recurrence": 1,
+      "harmful": 0,
+      "evidence": [
+        "B4 HFN-26"
+      ],
+      "created": "2026-12-27T03:28:42Z",
+      "last_seen": "2026-12-27T03:28:42Z"
+    },
+    {
+      "id": "L-160",
+      "key": "surviving_mutant::when an edit can copy a record assert that side effects point to the new id",
+      "text": "When an edit can copy a record, assert that side effects point to the new id",
+      "signal": "surviving_mutant",
+      "scope": "",
+      "status": "candidate",
+      "features": [
+        "health-form-notices"
+      ],
+      "recurrence": 1,
+      "harmful": 0,
+      "evidence": [
+        "B11 HFN-18"
+      ],
+      "created": "2026-12-27T03:28:42Z",
+      "last_seen": "2026-12-27T03:28:42Z"
     }
   ]
 }

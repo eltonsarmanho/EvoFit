@@ -98,7 +98,7 @@ export function AnamnesisForm({ data, onClose }: { data: Anamnesis; onClose: () 
     setSending(true);
     setProblem(null);
     try {
-      const { seek_care: seekCare } = await sendAnamnesis(payload(data.questions, answers), consent);
+      const { seek_care: seekCare } = await sendAnamnesis(data.pending!.id, payload(data.questions, answers), consent);
       setResult({ kind: 'sent', seekCare });
       void client.invalidateQueries({ queryKey: noticesKey });
     } catch (error) {

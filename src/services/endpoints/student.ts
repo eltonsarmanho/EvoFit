@@ -32,7 +32,7 @@ const questionSchema = z.object({
 });
 const answersSchema = z.record(z.string(), z.union([z.string(), z.number(), z.array(z.string())]));
 const anamnesisSchema = z.object({
-  pending: z.object({ expires_at: z.string() }).nullable(),
+  pending: z.object({ id: z.number(), expires_at: z.string() }).nullable(),
   trainer_name: z.string(),
   answered_at: z.string().nullable(),
   questions: z.array(questionSchema),
@@ -57,7 +57,7 @@ export async function getAnamnesis(signal?: AbortSignal): Promise<Anamnesis> {
 }
 
 /** The answers are health data: they go from the screen to this call only, never to a cache or a log. */
-export async function sendAnamnesis(responses: Answers, consent: boolean): Promise<{ seek_care: boolean }> {
-  const { data } = await apiClient.post('/student/anamnesis', { responses, consent });
+export async function sendAnamnesis(requestId: number, responses: Answers, consent: boolean): Promise<{ seek_care: boolean }> {
+  const { data } = await apiClient.post('/student/anamnesis', { request_id: requestId, responses, consent });
   return parse(z.object({ ok: z.literal(true), seek_care: z.boolean() }), data);
 }

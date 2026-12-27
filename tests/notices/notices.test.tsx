@@ -63,6 +63,19 @@ describe('the bell', () => {
     expect(screen.getByRole('button', { name: 'Avisos' })).toBeTruthy();
   });
 
+  it('HFN-22: drops the number when a later read fails', async () => {
+    read.mockResolvedValueOnce({ unread: 2, notices: [] }).mockRejectedValue(new AppApiError('network'));
+    await show(<NoticeBell />);
+
+    await act(async () => {
+      await queryClient.refetchQueries();
+    });
+    await flush();
+
+    expect(screen.getByRole('button', { name: 'Avisos' })).toBeTruthy();
+    expect(screen.queryByText('2')).toBeNull();
+  });
+
   it('HFN-23: is hidden on a server without notices', async () => {
     read.mockRejectedValue(new AppApiError('http', { status: 404 }));
     await show(<NoticeBell />);

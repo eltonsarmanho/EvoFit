@@ -20,7 +20,7 @@
 - `services/endpoints/student.ts`: quatro chamadas validadas por Zod.
 - `features/notices`: `useNotices` (TanStack, releitura no foco e no primeiro plano, sem cópia em disco), sino no `HomeScreen`, rota `avisos`.
 - `features/anamnesis`: domínio puro (visibilidade por `show_if`, obrigatórias, passos por seção), `useAnamnesis`, rota `questionario`, seção no Perfil.
-- Nenhuma resposta vai para SQLite, log, parâmetro de rota ou cache persistido. O envio é função assíncrona com estado local, como nos fluxos sigilosos (AD-002), e o cache da consulta é removido ao sair da tela.
+- Nenhuma resposta vai para SQLite, log, parâmetro de rota ou cache persistido. O envio é função assíncrona com estado local, como nos fluxos sigilosos (AD-002), e o cache da consulta, só em memória, é removido quando nem o Perfil nem o formulário o usam. O envio leva o identificador do pedido que abriu o formulário, e um pedido substituído responde 410.
 - 404 em `/student/notices` significa servidor sem a função: o sino e a seção somem (HFN-23).
 
 ## Fora do desenho

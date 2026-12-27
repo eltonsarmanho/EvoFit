@@ -948,6 +948,30 @@ Seen once or not yet corroborated. Tracked, not trusted.
 - evidence: M6 rest-sound.ts (audio)
 - last seen: 2026-12-27T02:46:57Z
 
+### L-157 - New app-only backend routes must require the app Bearer token and test a request without it
+- signal: `ac_gap` · recurrence: 1 feature(s) · harmful: 0
+- features: health-form-notices
+- evidence: HFN-14 api/routes/student.py:15
+- last seen: 2026-12-27T03:28:42Z
+
+### L-158 - Test that a new component is rendered inside its host screen, not only in isolation
+- signal: `surviving_mutant` · recurrence: 1 feature(s) · harmful: 0
+- features: health-form-notices
+- evidence: A14 A15
+- last seen: 2026-12-27T03:28:42Z
+
+### L-159 - Test a single-use claim by calling it twice, not only through the route that filters used rows first
+- signal: `surviving_mutant` · recurrence: 1 feature(s) · harmful: 0
+- features: health-form-notices
+- evidence: B4 HFN-26
+- last seen: 2026-12-27T03:28:42Z
+
+### L-160 - When an edit can copy a record, assert that side effects point to the new id
+- signal: `surviving_mutant` · recurrence: 1 feature(s) · harmful: 0
+- features: health-form-notices
+- evidence: B11 HFN-18
+- last seen: 2026-12-27T03:28:42Z
+
 ## Quarantined (failed when applied - ignore)
 
 A confirmed lesson that recurred alongside failure. Kept for the maintainer to review.
