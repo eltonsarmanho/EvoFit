@@ -55,8 +55,8 @@ T3 → T4 → T5 → T6 → T7
 
 **Done when**:
 
-- [ ] Os requisitos da tarefa têm teste que confere o resultado da spec
-- [ ] Gate verde e commit atômico, sem push
+- [x] Os requisitos da tarefa têm teste que confere o resultado da spec
+- [x] Gate verde e commit atômico, sem push
 
 **Tests**: integration
 **Gate**: backend
@@ -70,8 +70,8 @@ T3 → T4 → T5 → T6 → T7
 
 **Done when**:
 
-- [ ] Os requisitos da tarefa têm teste que confere o resultado da spec
-- [ ] Gate verde e commit atômico, sem push
+- [x] Os requisitos da tarefa têm teste que confere o resultado da spec
+- [x] Gate verde e commit atômico, sem push
 
 **Tests**: integration
 **Gate**: backend
@@ -85,8 +85,8 @@ T3 → T4 → T5 → T6 → T7
 
 **Done when**:
 
-- [ ] Os requisitos da tarefa têm teste que confere o resultado da spec
-- [ ] Gate verde e commit atômico, sem push
+- [x] Os requisitos da tarefa têm teste que confere o resultado da spec
+- [x] Gate verde e commit atômico, sem push
 
 **Tests**: integration
 **Gate**: backend
