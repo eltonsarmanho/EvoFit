@@ -51,5 +51,9 @@ describe('design lab (EVI-02, EVI-03, EVI-12, EVI-15)', () => {
     expect(screen.getByTestId('recent-line', options).props.strokeDasharray).toBeFalsy();
     expect(screen.queryAllByRole('button')).toHaveLength(0);
     expect(screen.getByText('Mudanças no período (pontos na base)')).toBeTruthy();
+    // EVI-19: both axes, the two shaded areas and what each one means.
+    for (const id of ['axis-x', 'axis-y', 'area-above', 'area-below']) expect(screen.getByTestId(id, options)).toBeTruthy();
+    expect(screen.getByText('Sombra abaixo da linha cheia: dias acima do seu habitual.')).toBeTruthy();
+    expect(screen.getByText('Sombra acima da linha cheia: dias abaixo do seu habitual.')).toBeTruthy();
   });
 });

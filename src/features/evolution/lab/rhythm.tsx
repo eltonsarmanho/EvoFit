@@ -2,7 +2,7 @@
 import { CircleCheck } from 'lucide-react-native';
 import { useState } from 'react';
 import { View, type LayoutChangeEvent } from 'react-native';
-import Svg, { Circle, Line, Polyline, Text as SvgText } from 'react-native-svg';
+import Svg, { Circle, Line, Polygon, Polyline, Rect, Text as SvgText } from 'react-native-svg';
 
 import { BarList } from '@/components/charts/bar-list';
 import { dayNumber, integerTicks, scaleLinear } from '@/components/charts/scale';
@@ -104,8 +104,9 @@ export function statusChanges(sorted: LoadPoint[]): LoadPoint[] {
 }
 
 /**
- * C: the recent effort (solid) over the usual one (dashed), with no touch (EVI-18). A vertical line and a slanted
- * date mark every few days, counted back from the newest one so that it is always dated.
+ * C: the recent effort (solid) over the usual one (dashed), with no touch (EVI-18). The gap between them is shaded,
+ * below the solid line when it is the higher one and above it otherwise (EVI-19). A vertical line and a slanted date
+ * mark every few days, counted back from the newest one so that it is always dated.
  */
 export function RhythmLine({ series, days }: RhythmProps) {
   const { colors, spacing, typography } = useTheme();
@@ -127,7 +128,30 @@ export function RhythmLine({ series, days }: RhythmProps) {
     [],
   );
   const changes = statusChanges(sorted);
-  const text = { fontSize: size, fontFamily: fonts.textMedium, fill: colors.textMuted };
+  const text = { fontSize: size, fontFamily: fonts.textSemibold, fill: colors.text };
+  // Both lines with a point where they cross, so each shaded area ends exactly there.
+  const both = sorted.flatMap((p, i) => {
+    const here = { x: x(p), recent: p.carga_aguda, usual: p.carga_cronica };
+    const q = sorted[i - 1];
+    if (!q) return [here];
+    const before = q.carga_aguda - q.carga_cronica;
+    const after = p.carga_aguda - p.carga_cronica;
+    if (before * after >= 0) return [here];
+    const part = before / (before - after);
+    const value = q.carga_cronica + part * (p.carga_cronica - q.carga_cronica);
+    return [{ x: x(q) + part * (here.x - x(q)), recent: value, usual: value }, here];
+  });
+  type Both = (typeof both)[number];
+  const area = (upper: (p: Both) => number, lower: (p: Both) => number) =>
+    [...both.map((p) => `${p.x},${y(upper(p))}`), ...[...both].reverse().map((p) => `${p.x},${y(lower(p))}`)].join(' ');
+  const above = { fill: colors.link, opacity: 0.2 };
+  const below = { fill: colors.textMuted, opacity: 0.35 };
+  const legend = [
+    { key: 'recent', text: 'Linha cheia: últimos 7 dias.', mark: <Line x1={0} x2={24} y1={8} y2={8} stroke={colors.link} strokeWidth={3} /> },
+    { key: 'usual', text: 'Linha tracejada: seu habitual (4 semanas).', mark: <Line x1={0} x2={24} y1={8} y2={8} stroke={colors.textMuted} strokeWidth={2} strokeDasharray="6 4" /> },
+    { key: 'above', text: 'Sombra abaixo da linha cheia: dias acima do seu habitual.', mark: <Rect width={24} height={16} {...above} /> },
+    { key: 'below', text: 'Sombra acima da linha cheia: dias abaixo do seu habitual.', mark: <Rect width={24} height={16} {...below} /> },
+  ];
 
   return (
     <View style={{ gap: spacing.md }}>
@@ -146,7 +170,8 @@ export function RhythmLine({ series, days }: RhythmProps) {
               {formatNumber(tick, 0)}
             </SvgText>
           ))}
-          <Line x1={left} x2={width - 8} y1={base} y2={base} stroke={colors.border} strokeWidth={1} />
+          <Polygon testID="area-above" points={area((p) => Math.max(p.recent, p.usual), (p) => p.usual)} {...above} />
+          <Polygon testID="area-below" points={area((p) => p.usual, (p) => Math.min(p.recent, p.usual))} {...below} />
           {marked.map((p) => (
             <Line key={p.date} testID="date-line" x1={x(p)} x2={x(p)} y1={top} y2={base} stroke={colors.borderStrong} strokeWidth={1} />
           ))}
@@ -155,8 +180,13 @@ export function RhythmLine({ series, days }: RhythmProps) {
           {marked.map((p) => (
             <Circle key={p.date} cx={x(p)} cy={y(p.carga_aguda)} r={4} fill={colors.link} />
           ))}
+          <Line testID="axis-y" x1={left} x2={left} y1={top} y2={base} stroke={colors.text} strokeWidth={2} />
+          <Line testID="axis-x" x1={left} x2={width - 8} y1={base} y2={base} stroke={colors.text} strokeWidth={2} />
+          {axis.ticks.map((tick) => (
+            <Line key={tick} x1={left - 4} x2={left} y1={y(tick)} y2={y(tick)} stroke={colors.text} strokeWidth={2} />
+          ))}
           {changes.map((change) => (
-            <Circle key={change.date} cx={x(change)} cy={base} r={4} fill={colors.text} />
+            <Circle key={change.date} cx={x(change)} cy={base} r={5} fill={colors.text} />
           ))}
           {marked.map((p) => (
             <SvgText
@@ -173,7 +203,18 @@ export function RhythmLine({ series, days }: RhythmProps) {
           ))}
         </Svg>
       </View>
-      <Body muted>Linha cheia: últimos 7 dias. Linha tracejada: seu habitual (4 semanas).</Body>
+      <View style={{ gap: spacing.xs }}>
+        {legend.map((item) => (
+          <View key={item.key} style={{ flexDirection: 'row', alignItems: 'center', gap: spacing.sm }}>
+            <Svg width={24} height={16}>
+              {item.mark}
+            </Svg>
+            <View style={{ flex: 1 }}>
+              <Body muted>{item.text}</Body>
+            </View>
+          </View>
+        ))}
+      </View>
       {changes.length > 0 ? (
         <View style={{ gap: spacing.xs }}>
           <Strong>Mudanças no período (pontos na base)</Strong>

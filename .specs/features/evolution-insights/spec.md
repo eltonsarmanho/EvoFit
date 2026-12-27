@@ -34,6 +34,7 @@ Os três gráficos da visão Esforço mostram indicadores, mas não dizem o que 
 | Histórico curto | Primeira semana com registro há menos de 28 dias | O servidor já dá status no primeiro treino | n |
 | Escolha do responsável (2026-12-27) | Ritmo C com ajustes (EVI-18), Intensidade A, Semanas A | Dita pelo responsável depois de comparar no laboratório | y |
 | Linhas verticais do Ritmo C | Linhas cheias nas datas escritas, com um ponto onde cruzam a linha cheia | Ligam a data ao valor sem toque | n |
+| Duas áreas sombreadas do Ritmo C | O espaço entre a linha cheia e a tracejada, com cor neutra e sem cor de alerta | Mostra acima ou abaixo do habitual sem criar outro limite de saúde | n |
 | Conquista | Só constância (4 ou mais semanas seguidas com registro), nunca mais esforço | Premiar volume empurra o aluno a exagerar | n |
 
 **Open questions:** none - all resolved or logged above.
@@ -54,6 +55,7 @@ Os três gráficos da visão Esforço mostram indicadores, mas não dizem o que 
 4. WHEN "Meus dados" é escolhido THEN the system SHALL desenhar as leituras existentes dos três gráficos, com os estados de carregamento, erro e cópia guardada. <!-- EVI-04 -->
 
 5. WHEN o Ritmo C é exibido THEN the system SHALL desenhar só o gráfico, sem toque, com datas inclinadas, uma linha vertical cheia em cada data escrita, o habitual como linha tracejada sem área e a lista de mudanças do período. <!-- EVI-18 -->
+6. WHEN o Ritmo C é exibido THEN the system SHALL destacar os eixos X e Y, sombrear o espaço entre as duas linhas (abaixo da linha cheia quando ela é a mais alta, acima quando é a mais baixa) e explicar as duas sombras na legenda. <!-- EVI-19 -->
 
 **Independent Test**: abrir o laboratório no Expo Go e percorrer as nove alternativas.
 
@@ -115,6 +117,7 @@ Os três gráficos da visão Esforço mostram indicadores, mas não dizem o que 
 | EVI-16 | Entender | Execute | Implementing |
 | EVI-17 | Entender | Execute | Implementing |
 | EVI-18 | Comparar alternativas | Execute | Implementing |
+| EVI-19 | Comparar alternativas | Execute | Implementing |
 
 ## Success Criteria
 
