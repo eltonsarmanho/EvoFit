@@ -113,27 +113,27 @@ Na vista Cargas, os nomes de todos os treinos empilhados ocupam quase meia tela,
 
 | Requirement ID | Story | Phase | Status |
 | -------------- | ----- | ----- | ------ |
-| CRG-01 | P1: Campo Treino | Execute | Implementing |
-| CRG-02 | P1: Campo Treino | Execute | Implementing |
-| CRG-03 | P1: Campo Treino | Execute | Implementing |
-| CRG-04 | P1: Campo Treino | Execute | Implementing |
-| CRG-05 | P1: Campo Treino | Execute | Implementing |
-| CRG-06 | P1: Percentual | Execute | Implementing |
-| CRG-07 | P1: Percentual | Execute | Implementing |
-| CRG-08 | P1: Percentual | Execute | Implementing |
-| CRG-09 | P1: Percentual | Execute | Implementing |
-| CRG-10 | P1: Percentual | Execute | Implementing |
-| CRG-11 | P1: Percentual | Execute | Implementing |
-| CRG-12 | P1: Percentual | Execute | Implementing |
-| CRG-13 | P1: Percentual | Execute | Implementing |
-| CRG-14 | P1: Percentual | Execute | Implementing |
-| CRG-15 | P1: Grupos | Execute | Implementing |
-| CRG-16 | P1: Grupos | Execute | Implementing |
-| CRG-17 | P1: Grupos | Execute | Implementing |
-| CRG-18 | P1: Grupos | Execute | Implementing |
-| CRG-19 | P1: Grupos | Execute | Implementing |
-| CRG-20 | P1: Grupos | Execute | Implementing |
-| CRG-21 | P1: Grupos | Execute | Implementing |
+| CRG-01 | P1: Campo Treino | Execute | Verified |
+| CRG-02 | P1: Campo Treino | Execute | Verified |
+| CRG-03 | P1: Campo Treino | Execute | Verified |
+| CRG-04 | P1: Campo Treino | Execute | Verified |
+| CRG-05 | P1: Campo Treino | Execute | Verified |
+| CRG-06 | P1: Percentual | Execute | Verified |
+| CRG-07 | P1: Percentual | Execute | Verified |
+| CRG-08 | P1: Percentual | Execute | Verified |
+| CRG-09 | P1: Percentual | Execute | Verified |
+| CRG-10 | P1: Percentual | Execute | Verified |
+| CRG-11 | P1: Percentual | Execute | Verified |
+| CRG-12 | P1: Percentual | Execute | Verified |
+| CRG-13 | P1: Percentual | Execute | Verified |
+| CRG-14 | P1: Percentual | Execute | Verified |
+| CRG-15 | P1: Grupos | Execute | Verified |
+| CRG-16 | P1: Grupos | Execute | Verified |
+| CRG-17 | P1: Grupos | Execute | Verified |
+| CRG-18 | P1: Grupos | Execute | Verified |
+| CRG-19 | P1: Grupos | Execute | Verified |
+| CRG-20 | P1: Grupos | Execute | Verified |
+| CRG-21 | P1: Grupos | Execute | Verified |
 
 **Coverage:** 21 total, tarefas implícitas, uma por commit
 
