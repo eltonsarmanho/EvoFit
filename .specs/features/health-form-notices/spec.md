@@ -91,7 +91,7 @@ O questionário de saúde só chega por e-mail e é respondido no site. O aluno 
 | -------------- | ----- | ----- | ------ |
 | HFN-01 | Questionário | Execute | Verified |
 | HFN-02 | Questionário | Execute | Verified |
-| HFN-03 | Questionário | Execute | Needs Fix |
+| HFN-03 | Questionário | Execute | Verified |
 | HFN-04 | Questionário | Execute | Verified |
 | HFN-05 | Questionário | Execute | Verified |
 | HFN-06 | Questionário | Execute | Verified |

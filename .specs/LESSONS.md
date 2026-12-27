@@ -978,6 +978,12 @@ Seen once or not yet corroborated. Tracked, not trusted.
 - evidence: HFN-03 anamnesis-screen.tsx:61
 - last seen: 2026-12-27T03:46:12Z
 
+### L-162 - Test the failed refetch over cached data, not only the first load failure
+- signal: `surviving_mutant` · recurrence: 1 feature(s) · harmful: 0
+- features: health-form-notices
+- evidence: M2 anamnesis-screen.tsx:62
+- last seen: 2026-12-27T03:49:03Z
+
 ## Quarantined (failed when applied - ignore)
 
 A confirmed lesson that recurred alongside failure. Kept for the maintainer to review.

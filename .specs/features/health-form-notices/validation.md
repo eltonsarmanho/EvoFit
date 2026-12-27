@@ -1,25 +1,29 @@
 # health-form-notices Validation
 
-**Veredito**: FAIL
+**Veredito**: PASS
 
-**Data**: 2026-12-27 (2ª verificação, após a correção 1)
+**Data**: 2026-12-27 (3ª e última verificação, só HFN-03, após a correção 2)
 **Spec**: `.specs/features/health-form-notices/spec.md`
-**Diff**: app `6cd3055..42e9115`, backend `main..7c756b95` (`feat/mobile-anamnesis-notices`, já com a `main`)
+**Diff**: app `6cd3055..cc13a44`, backend `main..7c756b95` (`feat/mobile-anamnesis-notices`, já com a `main`)
 **Verificador**: subagente independente (autor ≠ verificador)
 
 ## Resumo
 
-O bloqueio da 1ª rodada (HFN-14) está resolvido. Resta uma falha no app, reproduzida (HFN-03).
+Os 27 critérios estão cobertos. HFN-14 foi resolvido na correção 1 e HFN-03 na correção 2.
 
-## Falha restante (HFN-03)
+## HFN-03 reverificado
 
-O formulário pode abrir com um pedido que já foi substituído. `AnamnesisScreen` fixa `opened` com o primeiro dado disponível (`src/features/anamnesis/components/anamnesis-screen.tsx:61`). A seção do Perfil mantém a consulta em memória, então o primeiro dado pode ser o antigo. A releitura traz o pedido novo, mas o formulário continua enviando o id antigo, que desde a correção vai no envio.
+A tela só abre o formulário depois de uma leitura feita por ela, sem erro (`src/features/anamnesis/components/anamnesis-screen.tsx:62`). O teste do repositório está em `tests/anamnesis/screen.test.tsx:253-262`.
 
-Reprodução em cópia isolada: consulta montada pelo Perfil com o pedido 8, servidor passa a responder 9, formulário aberto e preenchido. A consulta mostrou 9 e o envio levou 8. No servidor, um id diferente do pedido atual responde 410.
+Reprodução em cópia isolada do caso da 2ª rodada (consulta montada pelo Perfil com o pedido 8, servidor passa a 9): o envio levou 9. Segundo caso: leitura que falha sobre a cópia antiga não abre o formulário, mostra o erro, e "Tentar de novo" abre.
 
-Efeito: o aluno preenche os 4 passos, perde as respostas e lê "Peça um novo ao seu professor", embora já exista um novo. Nada é gravado. Exige que o professor reenvie o pedido com o app aberto e o Perfil já visitado (por exemplo, abrir o aviso novo pelo sino).
+| Mutação (`anamnesis-screen.tsx`) | Morreu? |
+| -------------------------------- | ------- |
+| A8, a tela troca o pedido aberto pela leitura nova (linha 63) | ❌ (quase equivalente: o formulário guarda as respostas) |
+| M1, remove `isFetchedAfterMount` (linha 62) | ✅ |
+| M2, remove `!anamnesis.isError` (linha 62) | ❌ (o comportamento está certo, falta o teste no repositório) |
 
-**Correção sugerida**: abrir o formulário só depois de uma leitura feita pela própria tela, ou usar o id do pedido mais recente sem apagar as respostas. Teste: consulta em cache com id antigo e leitura nova com outro id, conferindo o id enviado.
+Sobra sem bloqueio: um teste para a leitura que falha sobre a cópia antiga (M2).
 
 ## HFN-14 reproduzido de novo
 
@@ -49,7 +53,7 @@ Caminhos do app relativos a `tests/`. `B:` é `tests/tenancy/` do backend.
 | -- | ------------------ | --------- | --------- |
 | HFN-01 | Seção "Questionário" e linha no Perfil | `anamnesis/screen.test.tsx:81` cabeçalho, `auth/home-screen.test.tsx:278` seção dentro do Perfil | ✅ |
 | HFN-02 | "Pedido do professor" só com pedido | `anamnesis/screen.test.tsx:82` `press('Formulário Saúde, Pedido do professor')`, `:90` linha sem o texto | ✅ |
-| HFN-03 | 4 passos com a validade do pedido válido | `anamnesis/screen.test.tsx:119`, `anamnesis/domain.test.ts:27` | ❌ pode abrir com o pedido substituído (ver acima) |
+| HFN-03 | 4 passos com a validade do pedido válido | `anamnesis/screen.test.tsx:119`, `:262` `toBe(8)` (pedido lido pela tela), `anamnesis/domain.test.ts:27` | ✅ |
 | HFN-04 | "Sem pedido do professor", leitura, sem PAR-Q | `anamnesis/screen.test.tsx:106-110` | ✅ |
 | HFN-05 | Perguntas e condições do servidor, preenchidas | `anamnesis/domain.test.ts:10-12`, `anamnesis/screen.test.tsx:120` `checked).toBe(true)`, `api/student-endpoints.test.ts:27` | ✅ |
 | HFN-06 | Não avança e indica a pergunta | `anamnesis/screen.test.tsx:128-129`, `anamnesis/domain.test.ts:16,23` | ✅ |
@@ -75,16 +79,16 @@ Caminhos do app relativos a `tests/`. `B:` é `tests/tenancy/` do backend.
 | HFN-26 | Só o primeiro envio simultâneo | `B:test_student_anamnesis.py:81-82,154-155` (`claim` uma vez só) | ✅ |
 | HFN-27 | Troca de professor invalida | `B:test_student_anamnesis.py:103` | ✅ |
 
-**Status**: 26 cobertos, 1 falha (HFN-03).
+**Status**: 27 cobertos.
 
 ## Sensor de discriminação
 
-Mutantes em cópias via `git archive` no scratchpad. Nesta rodada rodaram os 11 sobreviventes anteriores e 3 novos sobre o código da correção. Os 15 mortos na 1ª rodada não foram repetidos.
+Mutantes em cópias via `git archive` no scratchpad. Tabela da 2ª rodada (a 3ª está em "HFN-03 reverificado"). Na 2ª rodada rodaram os 11 sobreviventes anteriores e 3 novos sobre o código da correção. Os 15 mortos na 1ª rodada não foram repetidos.
 
 | # | Mutação | Onde | Morreu? |
 | - | ------- | ---- | ------- |
 | A7 | sem orientação após o envio | `anamnesis-form.tsx:119` | ✅ |
-| A8 | a tela troca o pedido aberto pela leitura nova | `anamnesis-screen.tsx:61` | ❌ (nenhum teste cobre a troca, que é o caso da falha restante) |
+| A8 | a tela troca o pedido aberto pela leitura nova | `anamnesis-screen.tsx:61` | ❌ (repetido na 3ª rodada) |
 | A11 | `gcTime: Infinity` | `use-anamnesis.ts:20` | ✅ |
 | A12 | número mantido com erro | `notice-bell.tsx:19` | ✅ |
 | A13 | não relê avisos após o envio | `anamnesis-form.tsx:103` | ✅ |
@@ -120,13 +124,13 @@ Observações sem bloqueio (por leitura):
 
 | Comando | Resultado |
 | ------- | --------- |
-| `npm run typecheck` | sem erros |
-| `npm run lint` | sem erros |
-| `npx jest -w 4` | 216 suítes, 3860 testes passaram (antes da correção: 3856) |
-| `DATABASE_URL=sqlite:// venv/bin/pytest -q -p no:warnings` | 1443 passaram, 1 pulado (não investigado), 42 subtestes |
+| `npm run typecheck` | sem erros (3ª rodada) |
+| `npm run lint` | sem erros (3ª rodada) |
+| `npx jest -w 4` | 216 suítes, 3861 testes passaram (3ª rodada) |
+| `DATABASE_URL=sqlite:// venv/bin/pytest -q -p no:warnings` | 1443 passaram, 1 pulado (não investigado), 42 subtestes (2ª rodada, backend sem mudança desde então) |
 
-## Correções propostas
+## Pendências sem bloqueio
 
-1. HFN-03: não fixar o formulário num pedido lido do cache (ver "Falha restante"), com teste
+1. Teste para a leitura que falha sobre a cópia antiga (M2)
 
 O verificador não fez teste no aparelho.

@@ -3,7 +3,7 @@
   "promote_threshold": 2,
   "window_days": 45,
   "quarantine_threshold": 2,
-  "next_id": 162,
+  "next_id": 163,
   "lessons": [
     {
       "id": "L-001",
@@ -2906,6 +2906,24 @@
       ],
       "created": "2026-12-27T03:46:12Z",
       "last_seen": "2026-12-27T03:46:12Z"
+    },
+    {
+      "id": "L-162",
+      "key": "surviving_mutant::test the failed refetch over cached data not only the first load failure",
+      "text": "Test the failed refetch over cached data, not only the first load failure",
+      "signal": "surviving_mutant",
+      "scope": "",
+      "status": "candidate",
+      "features": [
+        "health-form-notices"
+      ],
+      "recurrence": 1,
+      "harmful": 0,
+      "evidence": [
+        "M2 anamnesis-screen.tsx:62"
+      ],
+      "created": "2026-12-27T03:49:03Z",
+      "last_seen": "2026-12-27T03:49:03Z"
     }
   ]
 }
