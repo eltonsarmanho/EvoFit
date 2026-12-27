@@ -29,8 +29,8 @@ O questionário de saúde só chega por e-mail e é respondido no site. O aluno 
 | Pedido em aberto | O convite válido do servidor (7 dias, uso único). Responder no app invalida o link do e-mail, e vice-versa | É a regra atual | s |
 | Perguntas | Vêm do servidor, o app não copia textos nem opções | Uma só fonte, o app não fica velho | s |
 | Respostas no aparelho | Ficam só na memória da tela, sem SQLite, cache ou log | Dado de saúde | s |
-| Quando um treino "mudou" | O professor altera os exercícios de um treino de um ciclo ativo do aluno | É o que o aluno vai executar | s |
-| Avisos repetidos | Um aviso não lido por treino, atualizado na data | Evita uma lista cheia a cada edição | s |
+| Quando há aviso de treino | Ciclo novo (manual, copiado de outro aluno ou gerado pela IA), ciclo renomeado, com datas mudadas, reativado ou excluído, treino adicionado, removido, reordenado ou editado. Salvar sem mudar nada, mexer em treino fora de ciclo aberto, no modelo global ou no catálogo de exercícios não avisa | Pedido do responsável em 2026-12-27: toda criação e modificação no ciclo | s |
+| Avisos repetidos | Um aviso não lido por ciclo e um por treino, atualizado na data | Evita uma lista cheia a cada edição | s |
 | Histórico | Os 30 avisos mais recentes | Uma lista curta basta | s |
 
 **Open questions:** none - all resolved or logged above.
@@ -69,7 +69,7 @@ O questionário de saúde só chega por e-mail e é respondido no site. O aluno 
 
 1. The system SHALL mostrar um sino no topo do Início, com o número de avisos não lidos e rótulo falado. <!-- HFN-16 -->
 2. WHEN o professor envia o questionário THEN the system SHALL registrar um aviso para o aluno. <!-- HFN-17 -->
-3. WHEN o professor altera os exercícios de um treino de um ciclo ativo THEN the system SHALL registrar um aviso com o nome do treino. <!-- HFN-18 -->
+3. WHEN o professor cria, altera ou remove um ciclo não encerrado do aluno, um treino dele ou um exercício desse treino THEN the system SHALL registrar um aviso com o nome do ciclo ou do treino. <!-- HFN-18 -->
 4. WHEN o aluno toca no sino THEN the system SHALL listar os avisos do mais novo ao mais antigo, dizendo "Lido" ou "Não lido" em texto. <!-- HFN-19 -->
 5. WHEN o aluno toca num aviso THEN the system SHALL marcá-lo como lido e abrir o formulário ou o treino correspondente. <!-- HFN-20 -->
 6. IF não há avisos THEN the system SHALL mostrar "Nenhum aviso". <!-- HFN-21 -->
