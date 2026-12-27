@@ -1,6 +1,6 @@
 # load-overview Specification
 
-**Status: aguardando aprovação.** Protótipo aprovado em 2026-12-27 (versão "só percentual"). Substitui a disposição de `progression-summary` (PROG-01 a PROG-06, PROG-08, PROG-10) e os textos de UXS-26 na vista Cargas.
+**Status: aprovada em 2026-12-27**, com as cinco escolhas marcadas "n" confirmadas. Protótipo aprovado em 2026-12-27 (versão "só percentual"). Substitui a disposição de `progression-summary` (PROG-01 a PROG-06, PROG-08, PROG-10) e os textos de UXS-26 na vista Cargas.
 
 ## Problem Statement
 
@@ -27,12 +27,12 @@ Na vista Cargas, os nomes de todos os treinos empilhados ocupam quase meia tela,
 | --------------------- | -------------- | --------- | ---------- |
 | O que comparar | Primeiro e último registro do exercício no treino do ciclo, a pirâmide pela maior carga | Regra atual de PROG | y |
 | Melhor marca | Maior carga entre as sessões do ciclo, só quando é maior que a última | Protótipo aprovado | y |
-| Casas do percentual | Inteiro, e "<1%" quando a mudança arredonda para zero | O inteiro foi aprovado no protótipo, e "+0%" diria que nada mudou | n |
-| Primeira carga é peso corporal | Vai para "Subiram" mostrando "+<d> kg" no lugar do percentual, depois dos percentuais | Não há percentual sobre zero | n |
-| Carga que não é um peso | Grupo "Sem comparação", com os dois textos registrados | O protótipo não mostra esse caso, e PROG-07 proíbe concluir | n |
+| Casas do percentual | Inteiro, e "<1%" quando a mudança arredonda para zero | O inteiro foi aprovado no protótipo, e "+0%" diria que nada mudou | y |
+| Primeira carga é peso corporal | Vai para "Subiram" mostrando "+<d> kg" no lugar do percentual, depois dos percentuais | Não há percentual sobre zero | y |
+| Carga que não é um peso | Grupo "Sem comparação", com os dois textos registrados | O protótipo não mostra esse caso, e PROG-07 proíbe concluir | y |
 | Ordem dentro do grupo | Do maior para o menor percentual, empate pela ordem do treino | Protótipo aprovado | y |
-| Datas por exercício | Saem da tela e da frase do leitor de tela, fica o período do ciclo | Removidas a pedido do responsável, e o leitor de tela diz o mesmo que a tela | n |
-| Nome do ciclo | Aparece no campo Treino e na lista só quando há mais de um ciclo ativo | Com um ciclo o nome não distingue nada | n |
+| Datas por exercício | Saem da tela e da frase do leitor de tela, fica o período do ciclo | Removidas a pedido do responsável, e o leitor de tela diz o mesmo que a tela | y |
+| Nome do ciclo | Aparece no campo Treino e na lista só quando há mais de um ciclo ativo | Com um ciclo o nome não distingue nada | y |
 
 **Open questions:** none - all resolved or logged above.
 
@@ -113,27 +113,27 @@ Na vista Cargas, os nomes de todos os treinos empilhados ocupam quase meia tela,
 
 | Requirement ID | Story | Phase | Status |
 | -------------- | ----- | ----- | ------ |
-| CRG-01 | P1: Campo Treino | Execute | Pending |
-| CRG-02 | P1: Campo Treino | Execute | Pending |
-| CRG-03 | P1: Campo Treino | Execute | Pending |
-| CRG-04 | P1: Campo Treino | Execute | Pending |
-| CRG-05 | P1: Campo Treino | Execute | Pending |
-| CRG-06 | P1: Percentual | Execute | Pending |
-| CRG-07 | P1: Percentual | Execute | Pending |
-| CRG-08 | P1: Percentual | Execute | Pending |
-| CRG-09 | P1: Percentual | Execute | Pending |
-| CRG-10 | P1: Percentual | Execute | Pending |
-| CRG-11 | P1: Percentual | Execute | Pending |
-| CRG-12 | P1: Percentual | Execute | Pending |
-| CRG-13 | P1: Percentual | Execute | Pending |
-| CRG-14 | P1: Percentual | Execute | Pending |
-| CRG-15 | P1: Grupos | Execute | Pending |
-| CRG-16 | P1: Grupos | Execute | Pending |
-| CRG-17 | P1: Grupos | Execute | Pending |
-| CRG-18 | P1: Grupos | Execute | Pending |
-| CRG-19 | P1: Grupos | Execute | Pending |
-| CRG-20 | P1: Grupos | Execute | Pending |
-| CRG-21 | P1: Grupos | Execute | Pending |
+| CRG-01 | P1: Campo Treino | Execute | Implementing |
+| CRG-02 | P1: Campo Treino | Execute | Implementing |
+| CRG-03 | P1: Campo Treino | Execute | Implementing |
+| CRG-04 | P1: Campo Treino | Execute | Implementing |
+| CRG-05 | P1: Campo Treino | Execute | Implementing |
+| CRG-06 | P1: Percentual | Execute | Implementing |
+| CRG-07 | P1: Percentual | Execute | Implementing |
+| CRG-08 | P1: Percentual | Execute | Implementing |
+| CRG-09 | P1: Percentual | Execute | Implementing |
+| CRG-10 | P1: Percentual | Execute | Implementing |
+| CRG-11 | P1: Percentual | Execute | Implementing |
+| CRG-12 | P1: Percentual | Execute | Implementing |
+| CRG-13 | P1: Percentual | Execute | Implementing |
+| CRG-14 | P1: Percentual | Execute | Implementing |
+| CRG-15 | P1: Grupos | Execute | Implementing |
+| CRG-16 | P1: Grupos | Execute | Implementing |
+| CRG-17 | P1: Grupos | Execute | Implementing |
+| CRG-18 | P1: Grupos | Execute | Implementing |
+| CRG-19 | P1: Grupos | Execute | Implementing |
+| CRG-20 | P1: Grupos | Execute | Implementing |
+| CRG-21 | P1: Grupos | Execute | Implementing |
 
 **Coverage:** 21 total, tarefas implícitas, uma por commit
 

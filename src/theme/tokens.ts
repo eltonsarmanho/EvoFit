@@ -57,6 +57,9 @@ export const palette = {
 
 export type ThemeColors = { [K in keyof typeof palette.light]: string };
 
+/** The opacity of the color laid under a group title, light enough to keep its text at 4,5:1. */
+export const groupTint = 0.08;
+
 /** The dim of the page behind a sheet, the same in both themes. */
 export const scrim = 'rgba(0, 0, 0, 0.5)';
 

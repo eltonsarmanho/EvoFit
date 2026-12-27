@@ -1,4 +1,4 @@
-import { palette } from '@/theme/tokens';
+import { groupTint, palette } from '@/theme/tokens';
 
 type Name = keyof typeof palette.light;
 
@@ -28,6 +28,22 @@ const TEXT = [
 // `primary` is a fill and a spinner on the plain screen (design system 6.3: 2,9:1 on `surface` in the dark theme, so it
 // is never the only sign there). Marks that sit on a card use `link`.
 const MARKS = [...on(['borderStrong', 'link', 'primaryAccent', 'zone0', 'zone1', 'zone2', 'zone3', 'zone4', 'zone5'], SURFACES), ...on(['link'], ['surfaceMuted'])];
+
+/** `color` laid over `base` at the opacity of a group title. */
+function tinted(color: string, base: string): string {
+  const channel = (hex: string, at: number) => parseInt(hex.slice(at, at + 2), 16);
+  return `#${[1, 3, 5]
+    .map((at) => Math.round(channel(color, at) * groupTint + channel(base, at) * (1 - groupTint)).toString(16).padStart(2, '0'))
+    .join('')}`;
+}
+
+describe.each(['light', 'dark'] as const)('CRG-16: group titles in the %s theme', (theme) => {
+  const colors = palette[theme];
+
+  it.each(['success', 'warning', 'textMuted'] as const)('%s on its own tint is at least 4.5:1', (color) => {
+    expect(contrast(colors[color], tinted(colors[color], colors.surface))).toBeGreaterThanOrEqual(4.5);
+  });
+});
 
 describe.each(['light', 'dark'] as const)('HARD-08: contrast in the %s theme', (theme) => {
   const colors = palette[theme];

@@ -1,15 +1,15 @@
 import { useState } from 'react';
-import { ActivityIndicator, Pressable, StyleSheet, Text, View } from 'react-native';
+import { ActivityIndicator, StyleSheet, Text, View } from 'react-native';
 
 import { Button } from '@/components/ui/button';
 import { ExerciseProgressList } from '@/features/diary/components/exercise-progress-list';
 import { StaleLabel } from '@/features/diary/components/stale-label';
+import { TrainingField } from '@/features/diary/components/training-field';
 import { doneCount, doneDates } from '@/features/diary/domain/done-dates';
 import { useProgression } from '@/features/diary/use-progression';
 import { formatBrDate } from '@/features/training/domain/dates';
 import { useLocalConcludedCounts, useLocalConcludedDates } from '@/features/training/use-local-concluded-dates';
 import type { CycleTraining, CycleTrainings } from '@/services/endpoints/diary';
-import { fonts, minTouch } from '@/theme/tokens';
 import { useTheme } from '@/theme/use-theme';
 
 type ProgressionListProps = {
@@ -19,11 +19,11 @@ type ProgressionListProps = {
 };
 
 /**
- * The trainings of the active cycles side by side and, for the chosen one, the concluded count and the loads of its
- * sessions (DIARY-28..34, UXS-26). Only the chosen training is read.
+ * One field with the trainings of the active cycles and, for the chosen one, the concluded count and the loads of its
+ * sessions (DIARY-28..34, CRG-01..05). Only the chosen training is read.
  */
 export function ProgressionList({ cycles, refresh = 0 }: ProgressionListProps) {
-  const { colors, spacing, radius, typography } = useTheme();
+  const { colors, spacing, typography } = useTheme();
   const local = useLocalConcludedCounts();
   const onDevice = useLocalConcludedDates();
   const [chosen, setChosen] = useState<string | null>(null);
@@ -54,63 +54,37 @@ export function ProgressionList({ cycles, refresh = 0 }: ProgressionListProps) {
   const { cycle, training } = current;
   const recorded = recordedOf(training);
 
+  // The cycle tells trainings apart only when there is more than one (CRG-05).
+  const cycleOf = (choice: (typeof choices)[number]) => (cycles.length > 1 ? choice.cycle.cycle_name : null);
+  const shortDate = (iso: string) => formatBrDate(iso).slice(0, 5);
+  const caption = `Do começo do ciclo até agora · ${doneCount(training, local)} de ${training.scheduled_count} treinos feitos · ${shortDate(cycle.start_date)} a ${shortDate(cycle.end_date)}`;
+
   return (
     <View style={{ gap: spacing.md }}>
-      <View accessibilityRole="radiogroup" accessibilityLabel="Treino" style={[styles.chips, { gap: spacing.sm }]}>
-        {choices.map((choice) => {
-          const checked = choice.key === current.key;
-          return (
-            <Pressable
-              key={choice.key}
-              accessibilityRole="radio"
-              accessibilityLabel={cycles.length > 1 ? `${choice.training.name}, ${choice.cycle.cycle_name}` : choice.training.name}
-              accessibilityState={{ checked }}
-              onPress={() => setChosen(choice.key)}
-              style={[
-                styles.chip,
-                {
-                  borderColor: checked ? colors.link : colors.borderStrong,
-                  borderWidth: checked ? 2 : 1,
-                  borderRadius: radius.pill,
-                  paddingHorizontal: spacing.md,
-                },
-              ]}>
-              <Text style={[typography.body, checked && styles.title, { color: checked ? colors.link : colors.text }]}>
-                {checked ? `✓ ${choice.training.name}` : choice.training.name}
-              </Text>
-            </Pressable>
-          );
-        })}
-      </View>
-      <View
-        style={[
-          styles.card,
-          { backgroundColor: colors.surface, borderColor: colors.border, borderRadius: radius.md, padding: spacing.md, gap: spacing.md },
-        ]}>
-        <View style={{ gap: spacing.xs }}>
-          <Text style={[typography.body, styles.title, { color: colors.text }]}>
-            {`${doneCount(training, local)} de ${training.scheduled_count} treinos feitos.`}
-          </Text>
-          <Text style={[typography.caption, { color: colors.textMuted }]}>
-            {`Compara o primeiro registro do ciclo com o último. ${cycle.cycle_name}, ${formatBrDate(cycle.start_date)} a ${formatBrDate(cycle.end_date)}.`}
-          </Text>
-        </View>
-        {recorded.length === 0 ? (
+      <TrainingField
+        choices={choices.map((choice) => ({ key: choice.key, name: choice.training.name, cycleName: cycleOf(choice) }))}
+        current={current.key}
+        onChoose={setChosen}
+      />
+      {recorded.length === 0 ? (
+        <>
+          <ExerciseProgressList exercises={[]} caption={caption} />
           <Text style={[typography.body, { color: colors.textMuted }]}>Nenhuma carga registrada neste ciclo ainda.</Text>
-        ) : (
-          <Sessions
-            key={`${current.key}-${attempt}-${refresh}`}
-            dates={recorded}
-            onReload={() => setAttempt((previous) => previous + 1)}
-          />
-        )}
-      </View>
+        </>
+      ) : (
+        <Sessions
+          key={`${current.key}-${attempt}-${refresh}`}
+          dates={recorded}
+          caption={caption}
+          onReload={() => setAttempt((previous) => previous + 1)}
+        />
+      )}
     </View>
   );
 }
 
 /** Mounted only for the chosen training, so only its recorded dates are loaded (DIARY-31); a new `key` reloads all. */
-function Sessions({ dates, onReload }: { dates: string[]; onReload: () => void }) {
+function Sessions({ dates, caption, onReload }: { dates: string[]; caption: string; onReload: () => void }) {
   const { colors, spacing, typography } = useTheme();
   const progression = useProgression(dates);
   const failedCount = progression.failed.length;
@@ -129,7 +103,7 @@ function Sessions({ dates, onReload }: { dates: string[]; onReload: () => void }
           </Text>
         </View>
       ) : null}
-      <ExerciseProgressList exercises={progression.exercises} />
+      <ExerciseProgressList exercises={progression.exercises} caption={caption} />
       {failedCount > 0 ? (
         <View style={{ gap: spacing.md }}>
           <Text accessibilityRole="alert" style={[typography.body, { color: colors.text }]}>
@@ -145,9 +119,5 @@ function Sessions({ dates, onReload }: { dates: string[]; onReload: () => void }
 
 const styles = StyleSheet.create({
   centered: { textAlign: 'center' },
-  card: { borderWidth: 1 },
-  title: { fontFamily: fonts.textSemibold },
-  chips: { flexDirection: 'row', flexWrap: 'wrap' },
-  chip: { minHeight: minTouch, justifyContent: 'center' },
   loading: { flexDirection: 'row', alignItems: 'center' },
 });

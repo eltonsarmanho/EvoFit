@@ -1,96 +1,117 @@
+import { CircleQuestionMark, Equal, Flag, TrendingDown, TrendingUp } from 'lucide-react-native';
 import { StyleSheet, Text, View } from 'react-native';
 
-import { compareProgress, spokenProgress, summarizeProgress, type ProgressPoint } from '@/features/diary/domain/progress';
+import {
+  byChange,
+  compareProgress,
+  GROUPS,
+  summarizeProgress,
+  type ExerciseProgress,
+  type ProgressGroup,
+} from '@/features/diary/domain/progress';
 import type { ProgressionExercise } from '@/features/diary/use-progression';
-import { fonts, largeText } from '@/theme/tokens';
+import { fonts, groupTint, largeText } from '@/theme/tokens';
 import { useFontScale } from '@/theme/use-font-scale';
 import { useTheme } from '@/theme/use-theme';
 
-type ExerciseProgressListProps = { exercises: ProgressionExercise[] };
+type ExerciseProgressListProps = {
+  exercises: ProgressionExercise[];
+  /** What is compared, under the summary (CRG-21). */
+  caption: string;
+};
 
-// Fixed columns, grown with the font, so the two bars of a card start and end at the same places.
-const DATE_WIDTH = 48;
-const LOAD_WIDTH = 104;
+const HEADINGS = {
+  up: { title: 'Subiram', Icon: TrendingUp, color: 'success' },
+  down: { title: 'Caíram', Icon: TrendingDown, color: 'warning' },
+  same: { title: 'Sem mudança', Icon: Equal, color: 'textMuted' },
+  other: { title: 'Sem comparação', Icon: CircleQuestionMark, color: 'textMuted' },
+  first: { title: 'Primeiro registro', Icon: Flag, color: 'textMuted' },
+} as const;
 
-/** Per exercise, how far the load went from the first record to the last, in words and in two bars (PROG-01..07). */
-export function ExerciseProgressList({ exercises }: ExerciseProgressListProps) {
-  const { colors, spacing, typography } = useTheme();
-  const items = exercises.map((exercise) => ({ ...exercise, progress: compareProgress(exercise.entries) }));
+type Item = { id: number; name: string; progress: ExerciseProgress };
+
+/** The exercises by what happened to their load, two lines each (CRG-06..21). */
+export function ExerciseProgressList({ exercises, caption }: ExerciseProgressListProps) {
+  const { colors, spacing, radius, typography } = useTheme();
+  const items: Item[] = exercises.map(({ id, name, entries }) => ({ id, name, progress: compareProgress(entries) }));
   const summary = summarizeProgress(items.map((item) => item.progress));
 
   return (
     <View style={{ gap: spacing.md }}>
-      {summary ? <Text style={[typography.body, styles.strong, { color: colors.text }]}>{summary}</Text> : null}
-      {items.map(({ id, name, progress }) => (
+      <View>
+        {summary ? <Text style={[typography.body, styles.strong, { color: colors.text }]}>{summary}</Text> : null}
+        <Text style={[typography.caption, { color: colors.textMuted }]}>{caption}</Text>
+      </View>
+      {items.length > 0 ? (
         <View
-          key={id}
-          accessible
-          accessibilityLabel={spokenProgress(name, progress)}
-          style={[styles.item, { gap: spacing.xs, paddingTop: spacing.md, borderTopColor: colors.border }]}>
-          <Text style={[typography.body, styles.strong, { color: colors.text }]}>{name}</Text>
-          {progress.verdict ? (
-            <Text style={[typography.body, { color: progress.trend === 'up' ? colors.success : colors.textMuted }]}>
-              {progress.verdict}
-            </Text>
-          ) : null}
-          {progress.points.map((point) => (
-            <Point key={point.date} point={point} testID={`bar-${id}-${point.date}`} />
-          ))}
+          style={[styles.card, { backgroundColor: colors.surface, borderColor: colors.border, borderRadius: radius.md }]}>
+          {GROUPS.map((group) => {
+            const members = items.filter((item) => item.progress.group === group).sort((a, b) => byChange(a.progress, b.progress));
+            return members.length > 0 ? <Group key={group} group={group} members={members} /> : null;
+          })}
         </View>
+      ) : null}
+    </View>
+  );
+}
+
+function Group({ group, members }: { group: ProgressGroup; members: Item[] }) {
+  const { colors, spacing, typography } = useTheme();
+  const { title, Icon, color } = HEADINGS[group];
+  const tone = colors[color];
+
+  return (
+    <View>
+      <View
+        accessible
+        accessibilityRole="header"
+        accessibilityLabel={`${title}, ${members.length}`}
+        style={[styles.heading, { gap: spacing.sm, paddingHorizontal: spacing.md, paddingVertical: spacing.sm }]}>
+        <View style={[StyleSheet.absoluteFill, { backgroundColor: tone, opacity: groupTint }]} />
+        <View testID={`group-icon-${group}`}>
+          <Icon size={18} color={tone} strokeWidth={2.5} />
+        </View>
+        <Text style={[typography.body, styles.strong, styles.fill, { color: tone }]}>{title}</Text>
+        <Text style={[typography.body, styles.strong, { color: tone }]}>{members.length}</Text>
+      </View>
+      {members.map((item, index) => (
+        <Row key={item.id} item={item} tone={tone} divided={index > 0} />
       ))}
     </View>
   );
 }
 
-function Point({ point, testID }: { point: ProgressPoint; testID: string }) {
-  const { colors, spacing, radius, typography } = useTheme();
-  const scale = useFontScale();
-  const stacked = scale >= largeText;
-  const date = (
-    <Text style={[typography.caption, { color: colors.textMuted }, !stacked && { width: DATE_WIDTH * scale }]}>
-      {`${point.date.slice(8, 10)}/${point.date.slice(5, 7)}`}
-    </Text>
-  );
-  const load = (
-    <Text style={[typography.body, { color: colors.text }, !stacked && [styles.load, { width: LOAD_WIDTH * scale }]]}>
-      {point.text}
-    </Text>
-  );
-  // An empty track keeps the columns in place when there is no bar (bodyweight or text that is not a weight).
-  const bar = (
-    <View style={[!stacked && styles.fill, styles.track, { height: spacing.sm, borderRadius: radius.sm }]}>
-      {point.share !== null ? (
-        <View
-          testID={testID}
-          style={{ width: `${point.share * 100}%`, height: spacing.sm, borderRadius: radius.sm, backgroundColor: colors.link }}
-        />
-      ) : null}
-    </View>
-  );
+function Row({ item: { id, name, progress }, tone, divided }: { item: Item; tone: string; divided: boolean }) {
+  const { colors, spacing, typography } = useTheme();
+  const stacked = useFontScale() >= largeText;
 
-  return stacked ? (
-    <View style={{ gap: spacing.xs }}>
-      <View style={[styles.wrap, { gap: spacing.sm }]}>
-        {date}
-        {load}
+  return (
+    <View
+      testID={`exercise-${id}`}
+      accessible
+      accessibilityLabel={`${name}. ${progress.spoken}`}
+      style={[
+        { paddingHorizontal: spacing.md, paddingVertical: spacing.sm },
+        divided && { borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: colors.border },
+      ]}>
+      <View testID={`exercise-head-${id}`} style={{ flexDirection: stacked ? 'column' : 'row', columnGap: spacing.md }}>
+        <Text style={[typography.body, !stacked && styles.fill, { color: colors.text }]}>{name}</Text>
+        {progress.badge ? <Text style={[typography.body, styles.strong, { color: tone }]}>{progress.badge}</Text> : null}
       </View>
-      {bar}
-    </View>
-  ) : (
-    <View style={[styles.row, { gap: spacing.sm }]}>
-      {date}
-      {bar}
-      {load}
+      <View style={[styles.wrap, { columnGap: spacing.md }]}>
+        <Text style={[typography.caption, { color: colors.textMuted }]}>{progress.loads}</Text>
+        {progress.best ? (
+          <Text style={[typography.caption, { color: colors.textMuted }]}>{`Melhor: ${progress.best}`}</Text>
+        ) : null}
+      </View>
     </View>
   );
 }
 
 const styles = StyleSheet.create({
   strong: { fontFamily: fonts.textSemibold },
-  item: { borderTopWidth: StyleSheet.hairlineWidth },
-  row: { flexDirection: 'row', alignItems: 'center' },
-  wrap: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'baseline' },
   fill: { flex: 1 },
-  track: { overflow: 'hidden' },
-  load: { textAlign: 'right' },
+  card: { borderWidth: 1, overflow: 'hidden' },
+  heading: { flexDirection: 'row', alignItems: 'center' },
+  wrap: { flexDirection: 'row', flexWrap: 'wrap' },
 });

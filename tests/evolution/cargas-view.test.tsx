@@ -64,7 +64,7 @@ const open = () =>
 it('shows the trainings of the active cycles', async () => {
   await open();
 
-  expect(await screen.findByRole('radio', { name: 'Treino A' })).toBeTruthy();
+  expect(await screen.findByText('Treino A')).toBeTruthy();
 });
 
 it('says it could not load and tries again', async () => {
@@ -75,7 +75,7 @@ it('says it could not load and tries again', async () => {
   read.mockResolvedValue(cycles);
   await fireEvent.press(screen.getByRole('button', { name: 'Tentar de novo' }));
 
-  expect(await screen.findByRole('radio', { name: 'Treino A' })).toBeTruthy();
+  expect(await screen.findByText('Treino A')).toBeTruthy();
 });
 
 it('labels the stored copy with its age', async () => {
@@ -83,6 +83,6 @@ it('labels the stored copy with its age', async () => {
   read.mockRejectedValue(new AppApiError('network'));
   await open();
 
-  expect(await screen.findByRole('radio', { name: 'Treino A' })).toBeTruthy();
+  expect(await screen.findByText('Treino A')).toBeTruthy();
   expect(screen.getByText('Atualizado há 5 min')).toBeTruthy();
 });
