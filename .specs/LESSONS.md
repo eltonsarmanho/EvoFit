@@ -1044,6 +1044,30 @@ Seen once or not yet corroborated. Tracked, not trusted.
 - evidence: G3 tests/build-guards.test.ts:49 (tests/guards)
 - last seen: 2026-12-27T22:18:45Z
 
+### L-173 - Test a binary-response request through the real auth interceptors with a 401 as bytes, so the token refresh still works
+- signal: `ac_gap` · recurrence: 1 feature(s) · scope: `services/api` · harmful: 0
+- features: student-report
+- evidence: REL-03 src/services/endpoints/report.ts:25 (services/api)
+- last seen: 2026-12-28T00:54:11Z
+
+### L-174 - Assert the alert role or the announcement when an AC says a result is announced to the screen reader
+- signal: `surviving_mutant` · recurrence: 1 feature(s) · scope: `ui` · harmful: 0
+- features: student-report
+- evidence: M7 report-screen.tsx:165 (ui)
+- last seen: 2026-12-28T00:54:11Z
+
+### L-175 - When an AC says a choice is kept, set every choice away from its default and assert each one
+- signal: `surviving_mutant` · recurrence: 1 feature(s) · scope: `ui` · harmful: 0
+- features: student-report
+- evidence: M8 report-screen.tsx:83 (ui)
+- last seen: 2026-12-28T00:54:11Z
+
+### L-176 - Test cancelling during each await of an async flow, not only during the network request
+- signal: `surviving_mutant` · recurrence: 1 feature(s) · scope: `tests` · harmful: 0
+- features: student-report
+- evidence: M9 report-screen.tsx:72 (tests)
+- last seen: 2026-12-28T00:54:11Z
+
 ## Quarantined (failed when applied - ignore)
 
 A confirmed lesson that recurred alongside failure. Kept for the maintainer to review.

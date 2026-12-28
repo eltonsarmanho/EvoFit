@@ -47,6 +47,8 @@ export function ReportScreen() {
   const [step, setStep] = useState<Step>({ at: 'choose' });
   const [problem, setProblem] = useState<string | null>(null);
   const request = useRef<AbortController | null>(null);
+  // The system refuses a second sheet or viewer while one is opening, and the first tap did work.
+  const handing = useRef(false);
 
   // Leaving aborts the request and takes the file away (REL-05, REL-14).
   useEffect(() => {
@@ -84,11 +86,15 @@ export function ReportScreen() {
   };
 
   const hand = async (action: () => Promise<void>) => {
+    if (handing.current) return;
+    handing.current = true;
     setProblem(null);
     try {
       await action();
     } catch {
       setProblem(Platform.OS === 'android' ? REPORT_COPY.notOpenedAndroid : REPORT_COPY.notOpened);
+    } finally {
+      handing.current = false;
     }
   };
 
@@ -151,7 +157,12 @@ export function ReportScreen() {
       </>
     );
   } else if (step.at === 'failed') {
-    body = <StatusMessage message={REPORT_COPY.failed} tone="danger" style={styles.center} />;
+    body = (
+      <>
+        <StatusMessage message={REPORT_COPY.failed} tone="danger" style={styles.center} />
+        {online ? null : <StatusMessage message={REPORT_COPY.offline} tone="warning" style={styles.center} />}
+      </>
+    );
     footer = (
       <>
         <Button label={REPORT_COPY.retry} disabled={!online} onPress={() => void generate()} />

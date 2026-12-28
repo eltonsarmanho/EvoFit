@@ -22,6 +22,7 @@ jest.mock('expo-file-system', () => {
     }
   }
   class File {
+    static written = async () => {};
     uri: string;
     contentUri: string;
     name: string;
@@ -33,7 +34,9 @@ jest.mock('expo-file-system', () => {
     create() {
       mockFiles.add(this.uri);
     }
-    async write() {}
+    async write() {
+      await File.written();
+    }
   }
   return { File, Directory, Paths: { cache: { uri: 'file:///cache/' } } };
 });
@@ -68,6 +71,8 @@ beforeEach(() => {
 afterEach(() => {
   Platform.OS = platform;
 });
+
+const { File: MockFile } = jest.requireMock('expo-file-system') as { File: { written: () => Promise<void> } };
 
 it('REL-02: offers the four periods with 30 selected and the two sizes with Resumido checked', async () => {
   await show();
@@ -117,6 +122,7 @@ it('REL-06, REL-07: on iOS shows the period, size and name, and shares the file'
   await show();
   await generate();
 
+  expect(screen.getByRole('alert')).toHaveTextContent('Relatório pronto');
   for (const text of ['Relatório pronto', '27/11/2026 a 26/12/2026', 'Resumido', NAME]) expect(screen.getByText(text)).toBeTruthy();
   expect(screen.queryByRole('button', { name: 'Abrir' })).toBeNull();
   await press('Abrir ou salvar');
@@ -155,10 +161,12 @@ it.each([
 it('REL-11, REL-14: going back keeps the choice and deletes the file', async () => {
   await show();
   await fireEvent.press(screen.getByRole('tab', { name: '90 dias' }));
+  await fireEvent.press(screen.getByRole('radio', { name: /Completo/ }));
   await generate();
   expect(mockFiles.size).toBe(1);
 
   await press('Mudar período ou tamanho');
+  expect(screen.getByRole('radio', { name: /Completo/ }).props.accessibilityState.checked).toBe(true);
 
   expect(screen.getByRole('tab', { name: '90 dias' }).props.accessibilityState.selected).toBe(true);
   expect(mockFiles.size).toBe(0);
@@ -216,4 +224,41 @@ it('REL-17: drops the answer when another student signed in', async () => {
 
   expect(screen.queryByText('Relatório pronto')).toBeNull();
   expect(mockFiles.size).toBe(0);
+});
+
+it('REL-05: a file written after a cancel is taken away', async () => {
+  let done: () => void = () => undefined;
+  MockFile.written = () => new Promise<void>((resolve) => (done = resolve));
+  await show();
+  await generate();
+  await press('Cancelar');
+  await act(async () => done());
+  MockFile.written = async () => {};
+
+  expect(screen.queryByText('Relatório pronto')).toBeNull();
+  expect(mockFiles.size).toBe(0);
+});
+
+it('REL-10: a second tap while the first is opening shows no error', async () => {
+  Platform.OS = 'android';
+  jest.mocked(startActivityAsync).mockReturnValueOnce(new Promise(() => undefined)).mockRejectedValue(new Error('busy'));
+  await show();
+  await generate();
+  await press('Abrir');
+  await press('Abrir');
+
+  expect(startActivityAsync).toHaveBeenCalledTimes(1);
+  expect(screen.queryByText(/Não foi possível abrir/)).toBeNull();
+});
+
+it('REL-12, REL-13: offline after a failure says why the retry is off', async () => {
+  read.mockImplementation(async () => {
+    mockOnline = false;
+    throw new Error('network');
+  });
+  await show();
+  await generate();
+
+  expect(screen.getByRole('button', { name: 'Tentar de novo' })).toBeDisabled();
+  expect(screen.getByText('Sem conexão. Para gerar o relatório, conecte-se à internet.')).toBeTruthy();
 });

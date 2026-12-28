@@ -2,6 +2,7 @@ import { sessionManager } from '@/features/auth/session';
 import { closeWorkout, forgetHeld } from '@/features/training/draft-store';
 import { getLocalDb } from '@/features/training/outbox';
 import { countUnsent } from '@/services/local-store/outbox-repo';
+import { removeReports } from '@/features/report/file';
 import { eraseUser } from '@/services/local-store/user-data';
 
 /** How many records of `userId` are not yet confirmed by the server: pending, sending and attention (TRAIN-39). */
@@ -17,6 +18,7 @@ export async function signOutDiscarding(userId: string): Promise<void> {
   closeWorkout(); // memory of the open workout would otherwise outlive the erased rows
   forgetHeld();
   try {
+    removeReports();
     await eraseUser(getLocalDb(), userId);
   } catch {
     // the purge of other users at the next login removes what is left (design: Error Handling)

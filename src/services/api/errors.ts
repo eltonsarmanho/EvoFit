@@ -55,9 +55,19 @@ export function toAppApiError(error: unknown): AppApiError {
   return new AppApiError('invalid_response');
 }
 
+/** A request that asks for bytes (the report) gets the error body as bytes too. UTF-8, on any engine. */
+function jsonBody(data: unknown): unknown {
+  if (!(data instanceof ArrayBuffer)) return data;
+  try {
+    return JSON.parse(decodeURIComponent(Array.from(new Uint8Array(data), (b) => `%${b.toString(16).padStart(2, '0')}`).join('')));
+  } catch {
+    return undefined;
+  }
+}
+
 /** True only for a 401 whose `detail` is exactly "Token inválido ou expirado" (AUTH-53). */
 export function isTokenInvalid401(error: unknown): boolean {
   if (!isAxiosError(error) || error.response?.status !== 401) return false;
-  const data: unknown = error.response.data;
+  const data = jsonBody(error.response.data);
   return typeof data === 'object' && data !== null && (data as { detail?: unknown }).detail === TOKEN_INVALID_DETAIL;
 }
