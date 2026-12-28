@@ -1068,6 +1068,12 @@ Seen once or not yet corroborated. Tracked, not trusted.
 - evidence: M9 report-screen.tsx:72 (tests)
 - last seen: 2026-12-28T00:54:11Z
 
+### L-177 - Make a file mock create the file on write, so a test can prove a late write is cleaned up
+- signal: `surviving_mutant` · recurrence: 1 feature(s) · scope: `tests` · harmful: 0
+- features: student-report
+- evidence: M9b report-screen.tsx:74 (tests)
+- last seen: 2026-12-28T01:01:15Z
+
 ## Quarantined (failed when applied - ignore)
 
 A confirmed lesson that recurred alongside failure. Kept for the maintainer to review.
