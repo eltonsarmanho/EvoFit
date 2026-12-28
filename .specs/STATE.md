@@ -110,7 +110,8 @@
 
 - **Feature**: `.specs/features/evolution-insights` (só o app, nenhuma mudança de servidor, API ou banco)
 - **Phase / Task**: fase 5 implementada (2026-12-27): a visão Esforço usa Ritmo C, Intensidade A e Semanas A, e o laboratório saiu. Três rodadas de verificação independente, todas FAIL, a última por um caso de leitura antiga na memória, corrigido depois em 36f4d01 com teste e sem nova verificação
-- **Next step**: o responsável testa no Expo Go (Android e iPhone, tema escuro, fonte grande, leitor de tela), confirma a linha de EVI-14 na spec (colunas semanais menores que 44 pt, com os botões anterior e próxima) e decide o push
+- **Aprovação**: o responsável testou e aprovou em 2026-12-27, incluindo as colunas semanais menores que 44 pt com os botões anterior e próxima (EVI-14)
+- **Next step**: push e PR só com o aval do responsável
 - **Blockers**: none
 - **Uncommitted files**: `design/prototipos/` (auditoria e imagens de antes e depois, não vai para o repositório público)
 - **Branch**: feat/evolucao-graficos (commits locais, sem push)

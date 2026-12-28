@@ -36,7 +36,7 @@ Os três gráficos da visão Esforço mostram indicadores, mas não dizem o que 
 | Linhas verticais do Ritmo C | Linhas cheias nas datas escritas, com um ponto onde cruzam a linha cheia | Ligam a data ao valor sem toque | n |
 | Duas áreas sombreadas do Ritmo C | O espaço entre a linha cheia e a tracejada, laranja acima do habitual e azul abaixo | O responsável pediu cores e contraste mais fortes, e o par laranja e azul é distinto para daltônicos | n |
 | "Mudanças no período" no Ritmo C | Removida, com os pontos na base que ela explicava | Pedido do responsável em 2026-12-27, depois de ter pedido para manter | y |
-| Colunas semanais menores que `minTouch` | Os botões anterior e próxima, de 44 pt, são o caminho equivalente para cada semana (EVI-14) | 14 semanas não cabem com 44 pt cada, como em `evolution-clarity` | n |
+| Colunas semanais menores que `minTouch` | Os botões anterior e próxima, de 44 pt, são o caminho equivalente para cada semana (EVI-14) | 14 semanas não cabem com 44 pt cada, como em `evolution-clarity` | y |
 | Aprovação da fase 5 | O responsável aprovou em 2026-12-27 trocar a visão Esforço e apagar o laboratório | "Aprovado" à pergunta que nomeava as duas ações | y |
 | O que continua da visão atual | Ordem e "Ver intensidade e semanas", razão "× o seu habitual", data do último treino, linha de orientação, "Como ler", "Zona N · nome" e os estados por bloco | A aprovação trocou os desenhos, não os indicadores | n |
 | Leituras de 90 dias | A visão lê os três gráficos também em 90 dias, e enquanto a de carga não chega o primeiro bloco espera | Sem elas não há comparação com o habitual e o início da série fica errado | n |
@@ -123,25 +123,25 @@ Os três gráficos da visão Esforço mostram indicadores, mas não dizem o que 
 | EVI-02 | Comparar alternativas | Execute | Superseded |
 | EVI-03 | Comparar alternativas | Execute | Superseded |
 | EVI-04 | Comparar alternativas | Execute | Superseded |
-| EVI-05 | Entender | Execute | Implementing |
-| EVI-06 | Entender | Execute | Implementing |
-| EVI-07 | Entender | Execute | Implementing |
-| EVI-08 | Entender | Execute | Implementing |
-| EVI-09 | Entender | Execute | Implementing |
-| EVI-10 | Entender | Execute | Implementing |
-| EVI-11 | Entender | Execute | Implementing |
-| EVI-12 | Acessibilidade | Execute | Implementing |
-| EVI-13 | Acessibilidade | Execute | Implementing |
-| EVI-14 | Acessibilidade | Execute | Implementing |
-| EVI-15 | Entender | Execute | Implementing |
-| EVI-16 | Entender | Execute | Implementing |
-| EVI-17 | Entender | Execute | Implementing |
-| EVI-18 | Comparar alternativas | Execute | Implementing |
-| EVI-19 | Comparar alternativas | Execute | Implementing |
-| EVI-20 | Ver na aba | Execute | Implementing |
-| EVI-21 | Ver na aba | Execute | Implementing |
-| EVI-22 | Ver na aba | Execute | Implementing |
-| EVI-23 | Ver na aba | Execute | Implementing |
+| EVI-05 | Entender | Execute | Verified |
+| EVI-06 | Entender | Execute | Verified |
+| EVI-07 | Entender | Execute | Verified |
+| EVI-08 | Entender | Execute | Verified |
+| EVI-09 | Entender | Execute | Verified |
+| EVI-10 | Entender | Execute | Verified |
+| EVI-11 | Entender | Execute | Verified |
+| EVI-12 | Acessibilidade | Execute | Verified |
+| EVI-13 | Acessibilidade | Execute | Verified |
+| EVI-14 | Acessibilidade | Execute | Verified |
+| EVI-15 | Entender | Execute | Verified |
+| EVI-16 | Entender | Execute | Verified |
+| EVI-17 | Entender | Execute | Verified |
+| EVI-18 | Comparar alternativas | Execute | Verified |
+| EVI-19 | Comparar alternativas | Execute | Verified |
+| EVI-20 | Ver na aba | Execute | Verified |
+| EVI-21 | Ver na aba | Execute | Verified |
+| EVI-22 | Ver na aba | Execute | Verified |
+| EVI-23 | Ver na aba | Execute | Verified |
 
 ## Success Criteria
 

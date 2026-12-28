@@ -10,6 +10,8 @@ Resumo: as duas lacunas da segunda rodada fecharam (mesma origem e mesmo dia) e 
 
 
 **Depois do relatório (autor, não o Verifier)**: a lacuna abaixo foi corrigida em 36f4d01 (`readDay` usa o `fetchedAt`, e um período lido num dia posterior pede os 90 dias de novo), com dois testes em `tests/evolution/training-view.test.tsx` (`TrainingView kept open across days`). Gate: typecheck, lint e 3886 testes. Sem nova rodada de verificação, porque o limite de três foi atingido, então o veredito acima continua o do Verifier.
+
+**Aprovação do responsável (2026-12-27)**: testado e aprovado, com a linha de EVI-14 confirmada. O veredito acima continua o do Verifier.
 ---
 
 ## Gate
