@@ -1014,37 +1014,97 @@ Seen once or not yet corroborated. Tracked, not trusted.
 - evidence: CRG-18, CRG-19, CRG-20 load-overview/spec.md (spec)
 - last seen: 2026-12-27T21:24:26Z
 
-### L-168 - Compare the age of every secondary read with the primary read before mixing their values on screen
+### L-168 - When a parent screen test mocks a new component away, add one test that asserts the screen really renders it
+- signal: `surviving_mutant` · recurrence: 1 feature(s) · scope: `tests/screens` · harmful: 0
+- features: app-update-notice
+- evidence: M1 src/features/home/components/home-screen.tsx:67 (tests/screens)
+- last seen: 2026-12-27T22:18:44Z
+
+### L-169 - Test a read-on-focus by firing the captured focus callback after mount, never by mocking useFocusEffect as a mount effect only
+- signal: `surviving_mutant` · recurrence: 1 feature(s) · scope: `tests/hooks` · harmful: 0
+- features: app-update-notice
+- evidence: M2 src/features/app-update/use-app-update.ts focus effect (tests/hooks)
+- last seen: 2026-12-27T22:18:44Z
+
+### L-170 - Test query failure paths also after a previous success, when cached data is still present
+- signal: `surviving_mutant` · recurrence: 1 feature(s) · scope: `tests/hooks` · harmful: 0
+- features: app-update-notice
+- evidence: M9 src/features/app-update/use-app-update.ts:55 (tests/hooks)
+- last seen: 2026-12-27T22:18:45Z
+
+### L-171 - Assert the stacking style of an edge case about enlarged text, since no behavior test sees the layout
+- signal: `surviving_mutant` · recurrence: 1 feature(s) · scope: `tests/ui` · harmful: 0
+- features: app-update-notice
+- evidence: M10 src/features/app-update/update-card.tsx:51 (tests/ui)
+- last seen: 2026-12-27T22:18:45Z
+
+### L-172 - End every allowlisted address in a guard test with a boundary so that a longer address does not pass
+- signal: `surviving_mutant` · recurrence: 1 feature(s) · scope: `tests/guards` · harmful: 0
+- features: app-update-notice
+- evidence: G3 tests/build-guards.test.ts:49 (tests/guards)
+- last seen: 2026-12-27T22:18:45Z
+
+### L-173 - Test a binary-response request through the real auth interceptors with a 401 as bytes, so the token refresh still works
+- signal: `ac_gap` · recurrence: 1 feature(s) · scope: `services/api` · harmful: 0
+- features: student-report
+- evidence: REL-03 src/services/endpoints/report.ts:25 (services/api)
+- last seen: 2026-12-28T00:54:11Z
+
+### L-174 - Assert the alert role or the announcement when an AC says a result is announced to the screen reader
+- signal: `surviving_mutant` · recurrence: 1 feature(s) · scope: `ui` · harmful: 0
+- features: student-report
+- evidence: M7 report-screen.tsx:165 (ui)
+- last seen: 2026-12-28T00:54:11Z
+
+### L-175 - When an AC says a choice is kept, set every choice away from its default and assert each one
+- signal: `surviving_mutant` · recurrence: 1 feature(s) · scope: `ui` · harmful: 0
+- features: student-report
+- evidence: M8 report-screen.tsx:83 (ui)
+- last seen: 2026-12-28T00:54:11Z
+
+### L-176 - Test cancelling during each await of an async flow, not only during the network request
+- signal: `surviving_mutant` · recurrence: 1 feature(s) · scope: `tests` · harmful: 0
+- features: student-report
+- evidence: M9 report-screen.tsx:72 (tests)
+- last seen: 2026-12-28T00:54:11Z
+
+### L-177 - Make a file mock create the file on write, so a test can prove a late write is cleaned up
+- signal: `surviving_mutant` · recurrence: 1 feature(s) · scope: `tests` · harmful: 0
+- features: student-report
+- evidence: M9b report-screen.tsx:74 (tests)
+- last seen: 2026-12-28T01:01:15Z
+
+### L-178 - Compare the age of every secondary read with the primary read before mixing their values on screen
 - signal: `ac_gap` · recurrence: 1 feature(s) · scope: `evolution` · harmful: 0
 - features: evolution-insights
 - evidence: EVI-22 training-view.tsx:58 (evolution) (+1 more)
 - last seen: 2026-12-28T00:52:18Z
 
-### L-169 - Derive wording about today from the current day, never from the day a stored copy was read
+### L-179 - Derive wording about today from the current day, never from the day a stored copy was read
 - signal: `ac_gap` · recurrence: 1 feature(s) · scope: `evolution` · harmful: 0
 - features: evolution-insights
 - evidence: ECL-06 insights.ts:40 (evolution)
 - last seen: 2026-12-28T00:40:41Z
 
-### L-170 - Apply every exclusion rule of a chart to its screen reader summary too
+### L-180 - Apply every exclusion rule of a chart to its screen reader summary too
 - signal: `ac_gap` · recurrence: 1 feature(s) · scope: `accessibility` · harmful: 0
 - features: evolution-insights
 - evidence: EVI-10 charts.ts:151 (accessibility)
 - last seen: 2026-12-28T00:40:41Z
 
-### L-171 - When replacing a chart component, port the assertions of the deleted tests before deleting them
+### L-181 - When replacing a chart component, port the assertions of the deleted tests before deleting them
 - signal: `surviving_mutant` · recurrence: 1 feature(s) · scope: `charts` · harmful: 0
 - features: evolution-insights
 - evidence: M21-M24 weeks-chart.tsx (charts)
 - last seen: 2026-12-28T00:40:41Z
 
-### L-172 - State which timestamp decides that a read is older than another
+### L-182 - State which timestamp decides that a read is older than another
 - signal: `spec_precision_gap` · recurrence: 1 feature(s) · scope: `specs` · harmful: 0
 - features: evolution-insights
 - evidence: EVI-22 (specs)
 - last seen: 2026-12-28T00:40:41Z
 
-### L-173 - Date every read by its own fetch time, network reads included, since query data outlives the day it was read
+### L-183 - Date every read by its own fetch time, network reads included, since query data outlives the day it was read
 - signal: `ac_gap` · recurrence: 1 feature(s) · scope: `evolution` · harmful: 0
 - features: evolution-insights
 - evidence: EVI-22 training-view.tsx:50 (evolution)

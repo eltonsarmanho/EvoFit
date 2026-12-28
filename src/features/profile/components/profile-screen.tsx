@@ -1,6 +1,6 @@
 import { router, useFocusEffect, type Href } from 'expo-router';
 import * as WebBrowser from 'expo-web-browser';
-import { Lock, LogOut, Shield, Trash2, Watch } from 'lucide-react-native';
+import { FileText, Lock, LogOut, Shield, Trash2, Watch } from 'lucide-react-native';
 import { useCallback, useRef, useState, type ComponentRef } from 'react';
 import { BackHandler, KeyboardAvoidingView, RefreshControl, ScrollView, StyleSheet, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
@@ -108,6 +108,19 @@ export function ProfileScreen() {
             <>
               <StatusMessage message={notice} tone="success" />
               <PersonalData read={profile} onEdit={() => openForm('data')} />
+              <View
+                style={[
+                  styles.card,
+                  { backgroundColor: colors.surface, borderColor: colors.border, borderRadius: radius.lg, paddingHorizontal: spacing.lg },
+                ]}>
+                <ListRow
+                  first
+                  icon={FileText}
+                  label="Relatório de evolução"
+                  value="Gerar PDF dos seus treinos"
+                  onPress={() => router.push('/relatorio' as Href)}
+                />
+              </View>
               <SettingsSection>
                 <ListRow
                   first

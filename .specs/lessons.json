@@ -3,7 +3,7 @@
   "promote_threshold": 2,
   "window_days": 45,
   "quarantine_threshold": 2,
-  "next_id": 174,
+  "next_id": 184,
   "lessons": [
     {
       "id": "L-001",
@@ -3019,6 +3019,186 @@
     },
     {
       "id": "L-168",
+      "key": "surviving_mutant::when a parent screen test mocks a new component away add one test that asserts the screen really renders it",
+      "text": "When a parent screen test mocks a new component away, add one test that asserts the screen really renders it",
+      "signal": "surviving_mutant",
+      "scope": "tests/screens",
+      "status": "candidate",
+      "features": [
+        "app-update-notice"
+      ],
+      "recurrence": 1,
+      "harmful": 0,
+      "evidence": [
+        "M1 src/features/home/components/home-screen.tsx:67 (tests/screens)"
+      ],
+      "created": "2026-12-27T22:18:44Z",
+      "last_seen": "2026-12-27T22:18:44Z"
+    },
+    {
+      "id": "L-169",
+      "key": "surviving_mutant::test a read on focus by firing the captured focus callback after mount never by mocking usefocuseffect as a mount effect only",
+      "text": "Test a read-on-focus by firing the captured focus callback after mount, never by mocking useFocusEffect as a mount effect only",
+      "signal": "surviving_mutant",
+      "scope": "tests/hooks",
+      "status": "candidate",
+      "features": [
+        "app-update-notice"
+      ],
+      "recurrence": 1,
+      "harmful": 0,
+      "evidence": [
+        "M2 src/features/app-update/use-app-update.ts focus effect (tests/hooks)"
+      ],
+      "created": "2026-12-27T22:18:44Z",
+      "last_seen": "2026-12-27T22:18:44Z"
+    },
+    {
+      "id": "L-170",
+      "key": "surviving_mutant::test query failure paths also after a previous success when cached data is still present",
+      "text": "Test query failure paths also after a previous success, when cached data is still present",
+      "signal": "surviving_mutant",
+      "scope": "tests/hooks",
+      "status": "candidate",
+      "features": [
+        "app-update-notice"
+      ],
+      "recurrence": 1,
+      "harmful": 0,
+      "evidence": [
+        "M9 src/features/app-update/use-app-update.ts:55 (tests/hooks)"
+      ],
+      "created": "2026-12-27T22:18:45Z",
+      "last_seen": "2026-12-27T22:18:45Z"
+    },
+    {
+      "id": "L-171",
+      "key": "surviving_mutant::assert the stacking style of an edge case about enlarged text since no behavior test sees the layout",
+      "text": "Assert the stacking style of an edge case about enlarged text, since no behavior test sees the layout",
+      "signal": "surviving_mutant",
+      "scope": "tests/ui",
+      "status": "candidate",
+      "features": [
+        "app-update-notice"
+      ],
+      "recurrence": 1,
+      "harmful": 0,
+      "evidence": [
+        "M10 src/features/app-update/update-card.tsx:51 (tests/ui)"
+      ],
+      "created": "2026-12-27T22:18:45Z",
+      "last_seen": "2026-12-27T22:18:45Z"
+    },
+    {
+      "id": "L-172",
+      "key": "surviving_mutant::end every allowlisted address in a guard test with a boundary so that a longer address does not pass",
+      "text": "End every allowlisted address in a guard test with a boundary so that a longer address does not pass",
+      "signal": "surviving_mutant",
+      "scope": "tests/guards",
+      "status": "candidate",
+      "features": [
+        "app-update-notice"
+      ],
+      "recurrence": 1,
+      "harmful": 0,
+      "evidence": [
+        "G3 tests/build-guards.test.ts:49 (tests/guards)"
+      ],
+      "created": "2026-12-27T22:18:45Z",
+      "last_seen": "2026-12-27T22:18:45Z"
+    },
+    {
+      "id": "L-173",
+      "key": "ac_gap::test a binary response request through the real auth interceptors with a 401 as bytes so the token refresh still works",
+      "text": "Test a binary-response request through the real auth interceptors with a 401 as bytes, so the token refresh still works",
+      "signal": "ac_gap",
+      "scope": "services/api",
+      "status": "candidate",
+      "features": [
+        "student-report"
+      ],
+      "recurrence": 1,
+      "harmful": 0,
+      "evidence": [
+        "REL-03 src/services/endpoints/report.ts:25 (services/api)"
+      ],
+      "created": "2026-12-28T00:54:11Z",
+      "last_seen": "2026-12-28T00:54:11Z"
+    },
+    {
+      "id": "L-174",
+      "key": "surviving_mutant::assert the alert role or the announcement when an ac says a result is announced to the screen reader",
+      "text": "Assert the alert role or the announcement when an AC says a result is announced to the screen reader",
+      "signal": "surviving_mutant",
+      "scope": "ui",
+      "status": "candidate",
+      "features": [
+        "student-report"
+      ],
+      "recurrence": 1,
+      "harmful": 0,
+      "evidence": [
+        "M7 report-screen.tsx:165 (ui)"
+      ],
+      "created": "2026-12-28T00:54:11Z",
+      "last_seen": "2026-12-28T00:54:11Z"
+    },
+    {
+      "id": "L-175",
+      "key": "surviving_mutant::when an ac says a choice is kept set every choice away from its default and assert each one",
+      "text": "When an AC says a choice is kept, set every choice away from its default and assert each one",
+      "signal": "surviving_mutant",
+      "scope": "ui",
+      "status": "candidate",
+      "features": [
+        "student-report"
+      ],
+      "recurrence": 1,
+      "harmful": 0,
+      "evidence": [
+        "M8 report-screen.tsx:83 (ui)"
+      ],
+      "created": "2026-12-28T00:54:11Z",
+      "last_seen": "2026-12-28T00:54:11Z"
+    },
+    {
+      "id": "L-176",
+      "key": "surviving_mutant::test cancelling during each await of an async flow not only during the network request",
+      "text": "Test cancelling during each await of an async flow, not only during the network request",
+      "signal": "surviving_mutant",
+      "scope": "tests",
+      "status": "candidate",
+      "features": [
+        "student-report"
+      ],
+      "recurrence": 1,
+      "harmful": 0,
+      "evidence": [
+        "M9 report-screen.tsx:72 (tests)"
+      ],
+      "created": "2026-12-28T00:54:11Z",
+      "last_seen": "2026-12-28T00:54:11Z"
+    },
+    {
+      "id": "L-177",
+      "key": "surviving_mutant::make a file mock create the file on write so a test can prove a late write is cleaned up",
+      "text": "Make a file mock create the file on write, so a test can prove a late write is cleaned up",
+      "signal": "surviving_mutant",
+      "scope": "tests",
+      "status": "candidate",
+      "features": [
+        "student-report"
+      ],
+      "recurrence": 1,
+      "harmful": 0,
+      "evidence": [
+        "M9b report-screen.tsx:74 (tests)"
+      ],
+      "created": "2026-12-28T01:01:15Z",
+      "last_seen": "2026-12-28T01:01:15Z"
+    },
+    {
+      "id": "L-178",
       "key": "ac_gap::compare the age of every secondary read with the primary read before mixing their values on screen",
       "text": "Compare the age of every secondary read with the primary read before mixing their values on screen",
       "signal": "ac_gap",
@@ -3037,7 +3217,7 @@
       "last_seen": "2026-12-28T00:52:18Z"
     },
     {
-      "id": "L-169",
+      "id": "L-179",
       "key": "ac_gap::derive wording about today from the current day never from the day a stored copy was read",
       "text": "Derive wording about today from the current day, never from the day a stored copy was read",
       "signal": "ac_gap",
@@ -3055,7 +3235,7 @@
       "last_seen": "2026-12-28T00:40:41Z"
     },
     {
-      "id": "L-170",
+      "id": "L-180",
       "key": "ac_gap::apply every exclusion rule of a chart to its screen reader summary too",
       "text": "Apply every exclusion rule of a chart to its screen reader summary too",
       "signal": "ac_gap",
@@ -3073,7 +3253,7 @@
       "last_seen": "2026-12-28T00:40:41Z"
     },
     {
-      "id": "L-171",
+      "id": "L-181",
       "key": "surviving_mutant::when replacing a chart component port the assertions of the deleted tests before deleting them",
       "text": "When replacing a chart component, port the assertions of the deleted tests before deleting them",
       "signal": "surviving_mutant",
@@ -3091,7 +3271,7 @@
       "last_seen": "2026-12-28T00:40:41Z"
     },
     {
-      "id": "L-172",
+      "id": "L-182",
       "key": "spec_precision_gap::state which timestamp decides that a read is older than another",
       "text": "State which timestamp decides that a read is older than another",
       "signal": "spec_precision_gap",
@@ -3109,7 +3289,7 @@
       "last_seen": "2026-12-28T00:40:41Z"
     },
     {
-      "id": "L-173",
+      "id": "L-183",
       "key": "ac_gap::date every read by its own fetch time network reads included since query data outlives the day it was read",
       "text": "Date every read by its own fetch time, network reads included, since query data outlives the day it was read",
       "signal": "ac_gap",

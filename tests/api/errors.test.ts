@@ -147,3 +147,10 @@ describe('isTokenInvalid401 (AUTH-53)', () => {
     expect(isTokenInvalid401(new AxiosError('Network Error', 'ERR_NETWORK'))).toBe(false);
   });
 });
+
+it('REL-03: reads the expired token answer also when it comes as bytes', () => {
+  const bytes = (text: string) => new TextEncoder().encode(text).buffer;
+  expect(isTokenInvalid401(httpError(401, bytes('{"detail":"Token inválido ou expirado"}')))).toBe(true);
+  expect(isTokenInvalid401(httpError(401, bytes('{"detail":"Outra coisa"}')))).toBe(false);
+  expect(isTokenInvalid401(httpError(401, bytes('<html>')))).toBe(false);
+});

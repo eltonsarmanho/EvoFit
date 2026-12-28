@@ -24,3 +24,4 @@ jest.mock('expo-file-system', () => {
   }
   return { File, Paths: { cache: { uri: 'file:///cache/' } }, deletedFiles: deleted };
 });
+jest.mock('expo-intent-launcher', () => ({ startActivityAsync: jest.fn(async () => ({ resultCode: 0 })) }));
