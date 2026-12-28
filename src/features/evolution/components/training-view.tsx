@@ -1,6 +1,6 @@
 import type { UseQueryResult } from '@tanstack/react-query';
 import { router } from 'expo-router';
-import { useState, type ReactNode } from 'react';
+import { useEffect, useState, type ReactNode } from 'react';
 import { ActivityIndicator, StyleSheet, Text, View } from 'react-native';
 
 import { Button } from '@/components/ui/button';
@@ -46,8 +46,8 @@ const PAUSED_TEXT = 'O ritmo volta a ser mostrado quando você treinar de novo.'
 /** The history every chart compares with, whatever the period on screen (EVI-22). */
 const HISTORY_DAYS = 90;
 
-/** A stored copy knows nothing about the days after it was read. */
-const readDay = (read: Sourced<unknown>) => localIsoDate(new Date(read.source === 'cache' ? read.fetchedAt : Date.now()));
+/** A read, stored or kept in memory, knows nothing about the days after it was made. */
+const readDay = (read: Sourced<unknown>) => localIsoDate(new Date(read.fetchedAt));
 
 const weeksOf = (read: Sourced<WeeklyLoad>) => fillWeeks(weeklyStacks(read.data.data), readDay(read));
 
@@ -218,6 +218,16 @@ export function TrainingView({ days, onChangeDays, reads }: TrainingViewProps) {
   const yearWeekly = matching(year.weekly.data, weekly?.read);
   // The first block only asks the history of weeks whether the record of the student is still short.
   const yearRecord = matching(year.weekly.data, load?.read);
+  // The history stays mounted while periods change, so a period read on a later day asks for it again (EVI-22).
+  const behind =
+    load !== null &&
+    [year.load, year.intensity, year.weekly].some((read) => read.data && readDay(read.data) < readDay(load.read));
+  const { refetch: rereadLoad } = year.load;
+  const { refetch: rereadIntensity } = year.intensity;
+  const { refetch: rereadWeekly } = year.weekly;
+  useEffect(() => {
+    if (behind) void Promise.allSettled([rereadLoad(), rereadIntensity(), rereadWeekly()]);
+  }, [behind, rereadLoad, rereadIntensity, rereadWeekly]);
   // The label follows what is on screen, held content and the history in use included (EVO-18).
   const copies = [load?.read, intensity?.read, weekly?.read, yearLoad, yearIntensity, yearWeekly, yearRecord].flatMap(
     (read) => (read?.source === 'cache' ? [read.fetchedAt] : []),

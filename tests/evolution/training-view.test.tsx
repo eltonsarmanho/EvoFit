@@ -1326,3 +1326,33 @@ describe("TrainingView comparisons with the history", () => {
     await waitFor(() => expect(loadMock.mock.calls.map(([days]) => days).sort()).toEqual([30, 90]));
   });
 });
+
+describe("TrainingView kept open across days (EVI-22)", () => {
+  const strong = { distribution: [{ zona: "Anaeróbico (Zona 4)", quantidade: 10 }] };
+  const light = { distribution: [{ zona: "Recuperação Ativa (Zona 1)", quantidade: 90 }] };
+  const openThenSevenDaysLater = async (history: () => Promise<Intensity>) => {
+    jest.setSystemTime(new Date(2026, 10, 28, 12));
+    answer(30, happy);
+    intensityMock.mockImplementation((days) => Promise.resolve(days === 90 ? light : intensity30));
+    await show();
+    await screen.findByLabelText("Zona 2 · Leve: 4 sessões · 67%");
+
+    jest.setSystemTime(new Date(2026, 11, 2, 12));
+    intensityMock.mockImplementation((days) => (days === 90 ? history() : Promise.resolve(strong)));
+    await fireEvent.press(screen.getByRole("tab", { name: "7 dias" }));
+    await screen.findByLabelText("Zona 4 · Forte: 10 sessões · 100%");
+  };
+
+  it("rereads the history kept in memory before comparing with it", async () => {
+    await openThenSevenDaysLater(() => Promise.resolve({ distribution: [{ zona: "Anaeróbico (Zona 4)", quantidade: 20 }, ...light.distribution] }));
+
+    // 10 of the 100 earlier sessions were strong, never 0% from the reading of 28/11.
+    expect(await screen.findByText(/forte eram 10% nos 83 dias anteriores e agora são 100%/)).toBeTruthy();
+  });
+
+  it("compares nothing when the history cannot be reread", async () => {
+    await openThenSevenDaysLater(() => Promise.reject(new AppApiError("http", { status: 400 })));
+
+    expect(screen.queryByText(/dias anteriores/)).toBeNull();
+  });
+});
