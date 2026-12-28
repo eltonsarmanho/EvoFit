@@ -137,6 +137,20 @@ it('UXS-34: the watch row opens the watches', async () => {
   expect(mockPush).toHaveBeenCalledWith('/relogios');
 });
 
+it('REL-01: the report row sits right below the personal data and opens the report', async () => {
+  await open();
+  await screen.findByRole('button', { name: CARD });
+  const row = 'Relatório de evolução, Gerar PDF dos seus treinos';
+  const rows = screen.getAllByRole('button').map((b) => String(b.props.accessibilityLabel));
+  const at = (start: string) => rows.findIndex((label) => label.startsWith(start));
+  expect(at(row)).toBe(at('Editar dados') + 1);
+  expect(at('Relógio')).toBe(at(row) + 1);
+
+  await press(row);
+
+  expect(mockPush).toHaveBeenCalledWith('/relatorio');
+});
+
 it('pull to refresh reloads the profile', async () => {
   await open();
   await screen.findByRole('button', { name: CARD });

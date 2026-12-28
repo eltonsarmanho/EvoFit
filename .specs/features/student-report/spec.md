@@ -1,6 +1,6 @@
 # Relatório de evolução do aluno no app
 
-Status: aguardando aprovação. Protótipo aprovado em 2026-12-27, com a entrada na aba Perfil.
+Status: aprovada em 2026-12-27. Protótipo aprovado em 2026-12-27, com a entrada na aba Perfil.
 
 ## Problem Statement
 
@@ -30,11 +30,11 @@ O backend já gera o PDF de evolução do aluno (`GET /student/report`, só com 
 | --------------------- | -------------- | --------- | ---------- |
 | Períodos | 30, 45, 60 e 90 dias, 30 marcado | Pedido do responsável, o serviço aceita de 7 a 365 | y |
 | Tamanhos | Resumido (`compacto`), marcado, e Completo (`completo`) | Protótipo aprovado | y |
-| Botões com o relatório pronto | iOS: "Abrir ou salvar" (folha do sistema). Android: "Abrir" e "Salvar ou enviar" | A folha de compartilhar do Android não abre o arquivo para leitura | n |
-| Pacote novo | `expo-intent-launcher`, só para "Abrir" no Android | Pacote do próprio Expo, entra no build 1.0.8 ainda não gerado | n |
-| Quantidade de páginas, que o protótipo mostrava | Não é exibida | O app não a conhece sem ler o PDF por dentro | n |
-| Arquivo no aparelho | Fica na área temporária e é apagado ao sair da tela ou gerar outro | O PDF tem dados pessoais de treino e coração | n |
-| Tempo limite | 60 segundos | O PDF é montado na hora do pedido | n |
+| Botões com o relatório pronto | iOS: "Abrir ou salvar" (folha do sistema). Android: "Abrir" e "Salvar ou enviar" | A folha de compartilhar do Android não abre o arquivo para leitura | y |
+| Pacote novo | `expo-intent-launcher`, só para "Abrir" no Android | Pacote do próprio Expo, entra no build 1.0.8 ainda não gerado | y |
+| Quantidade de páginas, que o protótipo mostrava | Não é exibida | O app não a conhece sem ler o PDF por dentro | y |
+| Arquivo no aparelho | Fica na área temporária e é apagado ao sair da tela ou gerar outro | O PDF tem dados pessoais de treino e coração | y |
+| Tempo limite | 60 segundos | O PDF é montado na hora do pedido | y |
 
 **Open questions:** none, all logged above.
 
@@ -87,23 +87,23 @@ Entrada: só as opções da tela. Falha: REL-10, REL-13. Repetição: um pedido 
 
 | Requirement ID | Story | Phase | Status |
 | -------------- | ----- | ----- | ------ |
-| REL-01 | P1: Gerar e abrir o relatório | Tasks | Pending |
-| REL-02 | P1: Gerar e abrir o relatório | Tasks | Pending |
-| REL-03 | P1: Gerar e abrir o relatório | Tasks | Pending |
-| REL-04 | P1: Gerar e abrir o relatório | Tasks | Pending |
-| REL-05 | P1: Gerar e abrir o relatório | Tasks | Pending |
-| REL-06 | P1: Gerar e abrir o relatório | Tasks | Pending |
-| REL-07 | P1: Gerar e abrir o relatório | Tasks | Pending |
-| REL-08 | P1: Gerar e abrir o relatório | Tasks | Pending |
-| REL-09 | P1: Gerar e abrir o relatório | Tasks | Pending |
-| REL-10 | P1: Gerar e abrir o relatório | Tasks | Pending |
-| REL-11 | P1: Gerar e abrir o relatório | Tasks | Pending |
-| REL-12 | Edge cases | Tasks | Pending |
-| REL-13 | Edge cases | Tasks | Pending |
-| REL-14 | Edge cases | Tasks | Pending |
-| REL-15 | Edge cases | Tasks | Pending |
-| REL-16 | Edge cases | Tasks | Pending |
-| REL-17 | Edge cases | Tasks | Pending |
+| REL-01 | P1: Gerar e abrir o relatório | Execute | Implementing |
+| REL-02 | P1: Gerar e abrir o relatório | Execute | Implementing |
+| REL-03 | P1: Gerar e abrir o relatório | Execute | Implementing |
+| REL-04 | P1: Gerar e abrir o relatório | Execute | Implementing |
+| REL-05 | P1: Gerar e abrir o relatório | Execute | Implementing |
+| REL-06 | P1: Gerar e abrir o relatório | Execute | Implementing |
+| REL-07 | P1: Gerar e abrir o relatório | Execute | Implementing |
+| REL-08 | P1: Gerar e abrir o relatório | Execute | Implementing |
+| REL-09 | P1: Gerar e abrir o relatório | Execute | Implementing |
+| REL-10 | P1: Gerar e abrir o relatório | Execute | Implementing |
+| REL-11 | P1: Gerar e abrir o relatório | Execute | Implementing |
+| REL-12 | Edge cases | Execute | Implementing |
+| REL-13 | Edge cases | Execute | Implementing |
+| REL-14 | Edge cases | Execute | Implementing |
+| REL-15 | Edge cases | Execute | Implementing |
+| REL-16 | Edge cases | Execute | Implementing |
+| REL-17 | Edge cases | Execute | Implementing |
 
 ## Success Criteria
 
