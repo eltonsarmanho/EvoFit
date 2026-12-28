@@ -85,7 +85,7 @@ Os três gráficos da visão Esforço mostram indicadores, mas não dizem o que 
 
 1. The system SHALL dar a cada desenho uma alternativa em texto para o leitor de tela. <!-- EVI-12 -->
 2. The system SHALL escrever nome, número e marcação de todo item, sem informação só por cor. <!-- EVI-13 -->
-3. The system SHALL usar alvos de toque de pelo menos `minTouch` em tudo que responde a toque. <!-- EVI-14 -->
+3. The system SHALL usar alvos de toque de pelo menos `minTouch` em tudo que responde a toque, exceto nas colunas semanais, que têm os botões anterior e próxima de `minTouch` como caminho equivalente. <!-- EVI-14 -->
 
 **Independent Test**: TalkBack, VoiceOver e fonte 2,0 no aparelho.
 
@@ -99,7 +99,7 @@ Os três gráficos da visão Esforço mostram indicadores, mas não dizem o que 
 
 1. The system SHALL exibir na visão Esforço, em cada bloco, o destaque e o desenho escolhidos (Ritmo C, Intensidade A com "Zona N · nome", Semanas A), mantendo período no topo, "Ver intensidade e semanas", "Como ler" e os estados de carregamento, erro, vazio e cópia guardada. <!-- EVI-20 -->
 2. WHEN o último registro tem até 7 dias THEN the system SHALL exibir a razão com duas casas (quando existe), "até o seu último treino, em dd/mm" e a linha de orientação (omitida em `high`); IF tem mais de 7 dias THEN the system SHALL dizer que o ritmo volta quando houver novo treino, sem razão e sem orientação. <!-- EVI-21 -->
-3. IF a leitura de 90 dias falha ou está mais velha que a do período THEN the system SHALL desenhar com a leitura do período, sem comparação inventada. <!-- EVI-22 -->
+3. IF a leitura de 90 dias falha, foi lida num dia anterior ao da leitura do período ou a sua série termina antes dela THEN the system SHALL desenhar com a leitura do período, sem comparação inventada, e SHALL NOT marcar como "em andamento" uma semana que já terminou. <!-- EVI-22 -->
 4. The system SHALL NOT conter a rota, o botão nem o código do laboratório de design (EVI-01 a EVI-04 deixam de valer). <!-- EVI-23 -->
 
 **Independent Test**: abrir Evolução > Esforço com relógio, trocar o período e abrir "Ver intensidade e semanas".

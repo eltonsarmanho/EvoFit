@@ -19,6 +19,7 @@ import {
   EMPTY_TEXT,
   TrainingView,
 } from "@/features/evolution/components/training-view";
+import { RhythmChart } from "@/features/evolution/components/rhythm-chart";
 import { formatDate } from "@/features/evolution/domain/format";
 import { useTrainingReads } from "@/features/evolution/queries";
 import { AppApiError } from "@/services/api/errors";
@@ -1072,5 +1073,158 @@ describe("TrainingView history of 90 days (EVI-17, EVI-20, EVI-22)", () => {
 
     await screen.findByText(/^Semana de 30\/11 a 06\/12/);
     expect(screen.queryByText(/semanas completas para comparar/)).toBeNull();
+  });
+});
+
+describe("TrainingView with an old history (EVI-22)", () => {
+  const DAY = 86_400_000;
+  const failing = () => Promise.reject(new AppApiError("http", { status: 500 }));
+  const onlyHistoryFails = () => {
+    loadMock.mockImplementation((days) => (days === 90 ? failing() : Promise.resolve({ data: [point("2026-12-02", 19, 10, 1.9, "high")] })));
+    intensityMock.mockImplementation((days) => (days === 90 ? failing() : Promise.resolve(intensity30)));
+    weeklyMock.mockImplementation((days) => (days === 90 ? failing() : Promise.resolve(weekly30)));
+  };
+  const store = async (days: number) => {
+    const at = Date.now() - days * DAY;
+    await putResponse(mockDb, "7", "charts:calories-over-time:90", { data: [point("2026-12-02", 10, 10, 1, "optimal")] }, at);
+    await putResponse(mockDb, "7", "charts:intensity-distribution:90", intensity90, at);
+    await putResponse(mockDb, "7", "charts:training-load:90", weekly90, at);
+  };
+
+  it("never shows nor compares a copy read on an earlier day than the period", async () => {
+    await store(12);
+    onlyHistoryFails();
+    await show();
+
+    expect(await screen.findByText(statusTitle.high)).toBeTruthy();
+    await screen.findByLabelText("Zona 2 · Leve: 4 sessões · 67%");
+    await screen.findByText(/^Semana de 30\/11 a 06\/12/);
+    expect(screen.queryByText(statusTitle.optimal)).toBeNull();
+    expect(screen.queryByText(/dias anteriores/)).toBeNull();
+    expect(screen.queryByText(/semanas completas para comparar/)).toBeNull();
+    expect(screen.queryByText("Atualizado há", { exact: false })).toBeNull();
+  });
+
+  it("uses a copy read today and labels it as stored", async () => {
+    await store(0);
+    onlyHistoryFails();
+    await show();
+
+    expect(await screen.findByText("Atualizado há", { exact: false })).toBeTruthy();
+    // The stored weeks of the history feed the comparison.
+    expect(screen.getByText(/^Na semana de 23\/11 a 29\/11 você fez menos esforço/)).toBeTruthy();
+  });
+
+  it("waits for the first history read, and never blanks a chart drawn without it", async () => {
+    const gate = deferred<LoadSeries>();
+    let history: () => Promise<LoadSeries> = () => gate.promise;
+    answer(30, happy);
+    loadMock.mockImplementation((days) => (days === 90 ? history() : Promise.resolve(load30)));
+    await show();
+    await screen.findByLabelText("Zona 2 · Leve: 4 sessões · 67%");
+    expect(screen.getByLabelText("Carregando Esforço dos seus treinos")).toBeTruthy();
+
+    await act(async () => gate.reject(new AppApiError("http", { status: 400 })));
+    await screen.findByText(statusTitle.optimal);
+
+    const again = deferred<LoadSeries>();
+    history = () => again.promise;
+    await act(async () => void client.refetchQueries({ queryKey: ["charts"], type: "active" }));
+    expect(screen.queryByLabelText("Carregando Esforço dos seus treinos")).toBeNull();
+    expect(screen.getByText(statusTitle.optimal)).toBeTruthy();
+    await act(async () => again.resolve(load30));
+  });
+
+  it("shows the trend at 7 days, read from the whole history", async () => {
+    const day = (i: number) => new Date(Date.UTC(2026, 10, 3 + i)).toISOString().slice(0, 10);
+    const history: LoadSeries = { data: Array.from({ length: 30 }, (_, i) => point(day(i), i + 1, 10, 1, "optimal")) };
+    answer(30, happy);
+    loadMock.mockImplementation(() => Promise.resolve(history));
+    await show();
+    await fireEvent.press(screen.getByRole("tab", { name: "7 dias" }));
+
+    await waitFor(() => expect(screen.getAllByText("Últimos 7 dias").length).toBeGreaterThan(0));
+    expect(await screen.findByText("Comparado com 7 dias antes, seu esforço recente subiu.")).toBeTruthy();
+  });
+
+  it("calls a week that ended after the copy was read incomplete, not in progress", async () => {
+    await putResponse(mockDb, "7", "charts:training-load:30", { data: [weekly3.data[1]] }, new Date(2026, 10, 25, 12).getTime());
+    answer(30, happy);
+    weeklyMock.mockRejectedValue(new AppApiError("network"));
+    await show();
+
+    expect(await screen.findByText("semana incompleta")).toBeTruthy();
+    expect(screen.queryByText("semana em andamento")).toBeNull();
+  });
+});
+
+describe("TrainingView chart marks (EVI-09, EVI-10, EVI-18, EVI-19, ECL-05..07)", () => {
+  const hidden = { includeHiddenElements: true };
+
+  it("draws a dated vertical line for each date, both axes and the two shades in their colors", async () => {
+    answer(30, happy);
+    loadMock.mockResolvedValue({ data: [point("2026-12-01", 3, 6, 0.5, "low"), point("2026-12-02", 2, 6, 0.33, "low")] });
+    await render(<Harness />, { wrapper });
+    await screen.findByText(statusTitle.low);
+
+    const labels = screen.getAllByTestId("date-label", hidden);
+    expect(screen.getAllByTestId("date-line", hidden)).toHaveLength(labels.length);
+    expect(screen.getByTestId("axis-x", hidden)).toBeTruthy();
+    expect(screen.getByTestId("axis-y", hidden)).toBeTruthy();
+    const fill = (id: string) => JSON.stringify(screen.getByTestId(id, hidden).props.fill);
+    expect(fill("area-above")).not.toBe(fill("area-below"));
+    expect(screen.getByLabelText(/os últimos 7 dias ficaram abaixo da média de 4 semanas\.$/)).toBeTruthy();
+  });
+
+  it("warns what the intensity does not measure and names a tie in the header", async () => {
+    answer(30, happy);
+    intensityMock.mockResolvedValue({
+      distribution: [
+        { zona: "Aeróbico Leve (Zona 2)", quantidade: 3 },
+        { zona: "Recuperação Ativa (Zona 1)", quantidade: 3 },
+      ],
+    });
+    await show();
+
+    expect(await screen.findByText(/não mede o peso levantado na musculação/)).toBeTruthy();
+    expect(screen.getByRole("header", { name: /Empate: Zona 1 · Muito leve e Zona 2 · Leve\./ })).toBeTruthy();
+  });
+
+  it("writes the weeks of the axis and the zone names, outlines the picked week and leaves incomplete weeks out of the largest", async () => {
+    answer(30, {
+      ...happy,
+      weekly: { data: [weekly3.data[0], weekly3.data[1], { date: "2026-11-30", zones: [{ zona: "Aeróbico Leve (Zona 2)", trimp: 999 }] }] },
+    });
+    await show();
+    await screen.findByText(/^Semana de 30\/11 a 06\/12/);
+
+    expect(screen.getByText("semana de 16/11")).toBeTruthy();
+    expect(screen.getByText("semana de 30/11")).toBeTruthy();
+    expect(screen.getByText("Zona 3 · Moderada")).toBeTruthy();
+    const width = (id: string) => StyleSheet.flatten(screen.getByTestId(id, hidden).props.style).borderWidth;
+    expect(width("column-2026-11-30")).toBe(2);
+    expect(width("column-2026-11-23")).toBe(0);
+    expect(width("week-bar-2026-11-30")).toBe(2);
+    expect(screen.getByRole("header", { name: /Maior: semana de 23\/11, 528 pontos de esforço\. Última: semana de 30\/11/ })).toBeTruthy();
+  });
+
+  it("keeps the dashed outline of a running week without points", async () => {
+    answer(30, { ...happy, weekly: { data: [weekly3.data[0]] } });
+    await show();
+    await screen.findByText(/^Semana de 30\/11 a 06\/12: 0 pontos/);
+
+    expect(StyleSheet.flatten(screen.getByTestId("week-bar-2026-11-30", hidden).props.style)).toMatchObject({
+      borderWidth: 2,
+      borderStyle: "dashed",
+      minHeight: 8,
+    });
+  });
+
+  it("draws at most 120 points of a series (EVO-23)", async () => {
+    const day = (i: number) => new Date(Date.UTC(2026, 4, 17 + i)).toISOString().slice(0, 10);
+    await render(<RhythmChart series={Array.from({ length: 200 }, (_, i) => point(day(i), i, 1, 1, "optimal"))} days={90} />);
+
+    const path = screen.getByTestId("recent-line").props.d as string;
+    expect(path.slice(1).trim().split(/\s+/)).toHaveLength(240);
   });
 });

@@ -27,9 +27,11 @@ const AREA = 140;
 const AXIS = 40;
 
 /** Everything that sets a week apart, written (never a color only). */
-function tags(week: Week, ext: ReturnType<typeof extremes>): string[] {
+function tags(week: Week, today: string, ext: ReturnType<typeof extremes>): string[] {
+  // A copy read during a week that has since ended: still incomplete, no longer in progress.
+  const over = week.partial === 'current' && !weekDetail(week, today).inProgress;
   return [
-    ...(week.partial ? [PARTIAL_LABEL[week.partial]] : []),
+    ...(week.partial ? [PARTIAL_LABEL[over ? 'start' : week.partial]] : []),
     ...(ext?.high === week.date ? ['maior esforço'] : []),
     ...(ext?.low === week.date ? ['menor esforço'] : []),
   ];
@@ -69,7 +71,7 @@ export function WeeksChart({ weeks, usual, today }: WeeksProps) {
   const ext = extremes(weeks);
   const axis = integerTicks(Math.max(usual ?? 0, ...weeks.map((w) => w.total)));
   const height = (value: number) => (value / axis.max) * AREA;
-  const marks = tags(week, ext);
+  const marks = tags(week, today, ext);
   const axisWidth = AXIS * Math.max(1, useFontScale());
   // Every color on the columns has its name written, not only the zones of the picked week (ECL-07).
   const zones = [...new Set(weeks.flatMap((w) => w.segments.map((segment) => segment.zone)))].sort();
@@ -109,7 +111,7 @@ export function WeeksChart({ weeks, usual, today }: WeeksProps) {
                 key={item.date}
                 testID={`column-${item.date}`}
                 accessibilityRole="button"
-                accessibilityLabel={label(item, today, tags(item, ext))}
+                accessibilityLabel={label(item, today, tags(item, today, ext))}
                 accessibilityState={{ selected: item.date === week.date }}
                 onPress={() => setPicked(item.date)}
                 style={{
@@ -124,13 +126,15 @@ export function WeeksChart({ weeks, usual, today }: WeeksProps) {
                 }}
               >
                 <View
+                  testID={`week-bar-${item.date}`}
                   style={{
                     height: height(item.total),
-                    minHeight: item.total > 0 ? 4 : 0,
+                    // An incomplete week without points keeps its dashed outline.
+                    minHeight: item.total > 0 ? 4 : item.partial ? 8 : 0,
                     flexDirection: 'column-reverse',
                     borderRadius: radius.sm,
                     overflow: 'hidden',
-                    borderWidth: item.partial && item.total > 0 ? 2 : 0,
+                    borderWidth: item.partial ? 2 : 0,
                     borderStyle: 'dashed',
                     borderColor: colors.text,
                   }}
@@ -147,7 +151,7 @@ export function WeeksChart({ weeks, usual, today }: WeeksProps) {
           ) : null}
         </View>
       </View>
-      <View style={{ flexDirection: 'row', justifyContent: 'space-between', paddingLeft: axisWidth }}>
+      <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: spacing.sm, justifyContent: 'space-between', paddingLeft: axisWidth }}>
         <Body muted>{`semana de ${formatDate(weeks[0].date)}`}</Body>
         {weeks.length > 1 ? <Body muted>{`semana de ${formatDate(weeks[weeks.length - 1].date)}`}</Body> : null}
       </View>

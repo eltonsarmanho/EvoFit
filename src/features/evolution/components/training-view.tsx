@@ -52,13 +52,20 @@ const readDay = (read: Sourced<unknown>) => localIsoDate(new Date(read.source ==
 const weeksOf = (read: Sourced<WeeklyLoad>) => fillWeeks(weeklyStacks(read.data.data), readDay(read));
 
 /**
- * The server only reads back as far as the period asked, so the start of a short series comes out wrong. The 90 day
- * series, cut to the period, is used unless it is missing or ends before the one of the period (EVI-17, EVI-22).
+ * A 90 day read only counts when it was not read on an earlier day than the read of the period, so a stale copy is
+ * never shown as today's nor compared with it (EVI-22).
  */
-function rhythmSeries(period: LoadSeries, year: LoadSeries | undefined, days: number) {
+function asFresh<T>(history: Sourced<T> | undefined, period: Sourced<unknown> | undefined): Sourced<T> | undefined {
+  return history && period && readDay(history) >= readDay(period) ? history : undefined;
+}
+
+/**
+ * The server only reads back as far as the period asked, so the start of a short series comes out wrong. The 90 day
+ * series is the source unless it is missing or ends before the one of the period (EVI-17, EVI-22).
+ */
+function rhythmSource(period: LoadSeries, year: LoadSeries | undefined): LoadSeries {
   const newest = latestLoad(period.data)!.date;
-  const whole = year && (latestLoad(year.data)?.date ?? '') >= newest;
-  return whole ? tail(year.data, days) : period.data;
+  return year && (latestLoad(year.data)?.date ?? '') >= newest ? year : period;
 }
 
 type Shown<T> = { days: number; read: Sourced<T> };
@@ -206,9 +213,13 @@ export function TrainingView({ days, onChangeDays, reads }: TrainingViewProps) {
   const intensity = useShown(reads.intensity, days);
   const weekly = useShown(reads.weekly, days);
   const year = useTrainingReads(HISTORY_DAYS);
-  const history = year.weekly.data ? weeksOf(year.weekly.data) : [];
-  // The label follows what is on screen, held content and history included (EVO-18).
-  const copies = [load?.read, intensity?.read, weekly?.read, year.load.data, year.intensity.data, year.weekly.data].flatMap(
+  const yearLoad = asFresh(year.load.data, load?.read);
+  const yearIntensity = asFresh(year.intensity.data, intensity?.read);
+  const yearWeekly = asFresh(year.weekly.data, weekly?.read);
+  // The first block only asks the history of weeks whether the record of the student is still short.
+  const yearRecord = asFresh(year.weekly.data, load?.read);
+  // The label follows what is on screen, held content and the history in use included (EVO-18).
+  const copies = [load?.read, intensity?.read, weekly?.read, yearLoad, yearIntensity, yearWeekly, yearRecord].flatMap(
     (read) => (read?.source === 'cache' ? [read.fetchedAt] : []),
   );
   const stale = copies.length > 0 ? Math.min(...copies) : null;
@@ -244,13 +255,16 @@ export function TrainingView({ days, onChangeDays, reads }: TrainingViewProps) {
         }
         render={(data, period) => {
           if (latestLoad(data.data) === null) return null;
-          // Waits for the history only online and before any failure: a stored period is drawn at once (EVI-22).
-          if (period < HISTORY_DAYS && year.load.isPending && year.load.failureCount === 0 && load!.read.source === 'network') {
+          // Waits for the history only online and before it ever failed: a stored period, or a chart already drawn
+          // without it, is never replaced by a spinner (EVI-22).
+          const firstRead = year.load.isPending && year.load.failureCount === 0 && year.load.errorUpdateCount === 0;
+          if (period < HISTORY_DAYS && firstRead && load!.read.source === 'network') {
             return {
               node: <ActivityIndicator accessibilityLabel="Carregando Esforço dos seus treinos" color={colors.primary} />,
             };
           }
-          const series = rhythmSeries(data, year.load.data?.data, period);
+          const source = rhythmSource(data, yearLoad?.data);
+          const series = tail(source.data, period);
           const last = latestLoad(series)!;
           const today = localIsoDate(new Date());
           const outdated = isOutdated(last.date, today);
@@ -258,7 +272,8 @@ export function TrainingView({ days, onChangeDays, reads }: TrainingViewProps) {
           return {
             node: (
               <View style={{ gap: spacing.md }}>
-                <InsightCard insights={loadInsights(series, history, today)!} />
+                {/* The trend looks 7 days back, so it reads the whole source, not only the days drawn. */}
+                <InsightCard insights={loadInsights(source.data, yearRecord ? weeksOf(yearRecord) : [], today)!} />
                 <View style={{ gap: spacing.xs }}>
                   {outdated ? (
                     <Text style={[typography.body, { color: colors.text }]}>{PAUSED_TEXT}</Text>
@@ -291,7 +306,7 @@ export function TrainingView({ days, onChangeDays, reads }: TrainingViewProps) {
           render={(data, period) => {
             const rows = intensityRows(data.distribution);
             if (rows.length === 0) return null;
-            const all = year.intensity.data ? intensityRows(year.intensity.data.data.distribution) : null;
+            const all = yearIntensity ? intensityRows(yearIntensity.data.distribution) : null;
             return {
               summary: intensitySummary(rows, period),
               node: (
@@ -314,16 +329,17 @@ export function TrainingView({ days, onChangeDays, reads }: TrainingViewProps) {
             const until = readDay(weekly!.read);
             const stacks = fillWeeks(weeklyStacks(data.data), until);
             if (stacks.length === 0) return null;
-            const past = year.weekly.data ? markWeeks(history, HISTORY_DAYS, readDay(year.weekly.data)) : [];
+            const past = yearWeekly ? markWeeks(weeksOf(yearWeekly), HISTORY_DAYS, readDay(yearWeekly)) : [];
+            const weeks = markWeeks(stacks, period, until);
             return {
-              summary: weeklySummary(stacks, period),
+              summary: weeklySummary(weeks, period),
               node: (
                 <View style={{ gap: spacing.md }}>
                   {past.length > 0 ? <InsightCard insights={weeklyInsights(past)} /> : null}
                   {/* Keyed by period: a new period, or going back to one, starts on its most recent week. */}
                   <WeeksChart
                     key={period}
-                    weeks={markWeeks(stacks, period, until)}
+                    weeks={weeks}
                     usual={weeklyHabit(past)?.usual ?? null}
                     today={localIsoDate(new Date())}
                   />
