@@ -50,7 +50,8 @@ describe.each(['light', 'dark'] as const)('EVI-19: the rhythm chart in the %s th
   const colors = palette[theme];
 
   it.each(['above', 'below'] as const)('the lines are at least 3:1 over the shade %s the usual', (side) => {
-    expect(contrast(colors.text, tinted(colors[SHADE[side]], colors.surface, SHADE.opacity))).toBeGreaterThanOrEqual(3);
+    const shade = tinted(colors[SHADE[side]], colors.surface, SHADE.opacity[theme]);
+    for (const line of [colors.link, colors.textMuted]) expect(contrast(line, shade)).toBeGreaterThanOrEqual(3);
   });
 });
 

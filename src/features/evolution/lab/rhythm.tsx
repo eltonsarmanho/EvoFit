@@ -95,8 +95,8 @@ export function RhythmScale({ series, outdated }: RhythmProps) {
   );
 }
 
-/** The two shades: warm for above the usual, cool for below it, strong enough to read and weak enough for the lines. */
-export const SHADE = { above: 'zone4', below: 'zone1', opacity: 0.72 } as const;
+/** The two shades: warm for above the usual, cool for below it. Softer in the dark theme so the lines stay readable. */
+export const SHADE = { above: 'zone4', below: 'zone1', opacity: { light: 0.45, dark: 0.25 } } as const;
 
 /** Height of the plot itself, without the texts above and below it. */
 const PLOT = 150;
@@ -112,7 +112,7 @@ export function statusChanges(sorted: LoadPoint[]): LoadPoint[] {
  * mark every few days, counted back from the newest one so that it is always dated.
  */
 export function RhythmLine({ series, days }: RhythmProps) {
-  const { colors, spacing, typography } = useTheme();
+  const { scheme, colors, spacing, typography } = useTheme();
   const [width, setWidth] = useState(320);
   const size = typography.caption.fontSize * Math.min(1.5, Math.max(1, useFontScale()));
   const sorted = downsample([...series].sort((a, b) => a.date.localeCompare(b.date)));
@@ -147,11 +147,12 @@ export function RhythmLine({ series, days }: RhythmProps) {
   type Both = (typeof both)[number];
   const area = (upper: (p: Both) => number, lower: (p: Both) => number) =>
     [...both.map((p) => `${p.x},${y(upper(p))}`), ...[...both].reverse().map((p) => `${p.x},${y(lower(p))}`)].join(' ');
-  const above = { fill: colors[SHADE.above], opacity: SHADE.opacity };
-  const below = { fill: colors[SHADE.below], opacity: SHADE.opacity };
+  const opacity = SHADE.opacity[scheme === 'dark' ? 'dark' : 'light'];
+  const above = { fill: colors[SHADE.above], opacity };
+  const below = { fill: colors[SHADE.below], opacity };
   const legend = [
-    { key: 'recent', text: 'Linha cheia: últimos 7 dias.', mark: <Line x1={0} x2={24} y1={8} y2={8} stroke={colors.text} strokeWidth={4} /> },
-    { key: 'usual', text: 'Linha tracejada: seu habitual (4 semanas).', mark: <Line x1={0} x2={24} y1={8} y2={8} stroke={colors.text} strokeWidth={2} strokeDasharray="6 4" /> },
+    { key: 'recent', text: 'Linha cheia: últimos 7 dias.', mark: <Line x1={0} x2={24} y1={8} y2={8} stroke={colors.link} strokeWidth={3} /> },
+    { key: 'usual', text: 'Linha tracejada: seu habitual (4 semanas).', mark: <Line x1={0} x2={24} y1={8} y2={8} stroke={colors.textMuted} strokeWidth={2} strokeDasharray="6 4" /> },
     { key: 'above', text: 'Sombra abaixo da linha cheia: dias acima do seu habitual.', mark: <Rect width={24} height={16} {...above} /> },
     { key: 'below', text: 'Sombra acima da linha cheia: dias abaixo do seu habitual.', mark: <Rect width={24} height={16} {...below} /> },
   ];
@@ -178,10 +179,10 @@ export function RhythmLine({ series, days }: RhythmProps) {
           {marked.map((p) => (
             <Line key={p.date} testID="date-line" x1={x(p)} x2={x(p)} y1={top} y2={base} stroke={colors.borderStrong} strokeWidth={1} />
           ))}
-          <Polyline testID="usual-line" points={points((p) => p.carga_cronica)} fill="none" stroke={colors.text} strokeWidth={2} strokeDasharray="6 4" />
-          <Polyline testID="recent-line" points={points((p) => p.carga_aguda)} fill="none" stroke={colors.text} strokeWidth={4} />
+          <Polyline testID="usual-line" points={points((p) => p.carga_cronica)} fill="none" stroke={colors.textMuted} strokeWidth={2} strokeDasharray="6 4" />
+          <Polyline testID="recent-line" points={points((p) => p.carga_aguda)} fill="none" stroke={colors.link} strokeWidth={2.5} />
           {marked.map((p) => (
-            <Circle key={p.date} cx={x(p)} cy={y(p.carga_aguda)} r={4} fill={colors.text} />
+            <Circle key={p.date} cx={x(p)} cy={y(p.carga_aguda)} r={3} fill={colors.link} />
           ))}
           <Line testID="axis-y" x1={left} x2={left} y1={top} y2={base} stroke={colors.text} strokeWidth={2} />
           <Line testID="axis-x" x1={left} x2={width - 8} y1={base} y2={base} stroke={colors.text} strokeWidth={2} />
@@ -189,7 +190,7 @@ export function RhythmLine({ series, days }: RhythmProps) {
             <Line key={tick} x1={left - 4} x2={left} y1={y(tick)} y2={y(tick)} stroke={colors.text} strokeWidth={2} />
           ))}
           {changes.map((change) => (
-            <Circle key={change.date} cx={x(change)} cy={base} r={5} fill={colors.text} />
+            <Circle key={change.date} cx={x(change)} cy={base} r={4} fill={colors.text} />
           ))}
           {marked.map((p) => (
             <SvgText
