@@ -8,13 +8,13 @@ Os três gráficos da visão Esforço mostram indicadores, mas não dizem o que 
 
 - [ ] Três alternativas navegáveis por gráfico, com dados de exemplo no formato da API e com os dados do próprio aluno.
 - [ ] Cada gráfico abre com uma conclusão em uma frase, calculada dos dados, sem contrariar o status do servidor.
-- [ ] A visão atual fica intacta até a escolha do responsável.
+- [x] A visão atual fica intacta até a escolha do responsável.
+- [ ] A visão Esforço passa a mostrar o Ritmo C, a Intensidade A e as Semanas A, sem o laboratório.
 
 ## Out of Scope
 
 | Feature | Reason |
 | ------- | ------ |
-| Substituir a visão Esforço | Fase 5, depois da escolha, com emenda nesta spec. |
 | Mudar rotas, cálculos ou limites do servidor | O app só desenha e explica. |
 | Explicações geradas por IA | Fica como ideia futura, sem chamada obrigatória. |
 | Biblioteca de gráficos ou de gestos | AD-006, `react-native-svg` e toque simples bastam. |
@@ -36,6 +36,9 @@ Os três gráficos da visão Esforço mostram indicadores, mas não dizem o que 
 | Linhas verticais do Ritmo C | Linhas cheias nas datas escritas, com um ponto onde cruzam a linha cheia | Ligam a data ao valor sem toque | n |
 | Duas áreas sombreadas do Ritmo C | O espaço entre a linha cheia e a tracejada, laranja acima do habitual e azul abaixo | O responsável pediu cores e contraste mais fortes, e o par laranja e azul é distinto para daltônicos | n |
 | "Mudanças no período" no Ritmo C | Removida, com os pontos na base que ela explicava | Pedido do responsável em 2026-12-27, depois de ter pedido para manter | y |
+| Aprovação da fase 5 | O responsável aprovou em 2026-12-27 trocar a visão Esforço e apagar o laboratório | "Aprovado" à pergunta que nomeava as duas ações | y |
+| O que continua da visão atual | Ordem e "Ver intensidade e semanas", razão "× o seu habitual", data do último treino, linha de orientação, "Como ler", "Zona N · nome" e os estados por bloco | A aprovação trocou os desenhos, não os indicadores | n |
+| Leituras de 90 dias | A visão lê os três gráficos também em 90 dias, e enquanto a de carga não chega o primeiro bloco espera | Sem elas não há comparação com o habitual e o início da série fica errado | n |
 | Conquista | Só constância (4 ou mais semanas seguidas com registro), nunca mais esforço | Premiar volume empurra o aluno a exagerar | n |
 
 **Open questions:** none - all resolved or logged above.
@@ -88,6 +91,21 @@ Os três gráficos da visão Esforço mostram indicadores, mas não dizem o que 
 
 ---
 
+### P1: Ver os gráficos escolhidos na aba Evolução
+
+**User Story**: Como aluno, quero os gráficos escolhidos na visão Esforço, para entender minha rotina sem sair do app que já uso.
+
+**Acceptance Criteria**:
+
+1. The system SHALL exibir na visão Esforço, em cada bloco, o destaque e o desenho escolhidos (Ritmo C, Intensidade A com "Zona N · nome", Semanas A), mantendo período no topo, "Ver intensidade e semanas", "Como ler" e os estados de carregamento, erro, vazio e cópia guardada. <!-- EVI-20 -->
+2. WHEN o último registro tem até 7 dias THEN the system SHALL exibir a razão com duas casas (quando existe), "até o seu último treino, em dd/mm" e a linha de orientação (omitida em `high`); IF tem mais de 7 dias THEN the system SHALL dizer que o ritmo volta quando houver novo treino, sem razão e sem orientação. <!-- EVI-21 -->
+3. IF a leitura de 90 dias falha ou está mais velha que a do período THEN the system SHALL desenhar com a leitura do período, sem comparação inventada. <!-- EVI-22 -->
+4. The system SHALL NOT conter a rota, o botão nem o código do laboratório de design (EVI-01 a EVI-04 deixam de valer). <!-- EVI-23 -->
+
+**Independent Test**: abrir Evolução > Esforço com relógio, trocar o período e abrir "Ver intensidade e semanas".
+
+---
+
 ## Edge Cases
 
 - IF o período não tem dados THEN the system SHALL exibir o texto de vazio atual, sem destaque inventado. <!-- EVI-15 -->
@@ -100,10 +118,10 @@ Os três gráficos da visão Esforço mostram indicadores, mas não dizem o que 
 
 | Requirement ID | Story | Phase | Status |
 | -------------- | ----- | ----- | ------ |
-| EVI-01 | Comparar alternativas | Execute | Implementing |
-| EVI-02 | Comparar alternativas | Execute | Implementing |
-| EVI-03 | Comparar alternativas | Execute | Implementing |
-| EVI-04 | Comparar alternativas | Execute | Implementing |
+| EVI-01 | Comparar alternativas | Execute | Superseded |
+| EVI-02 | Comparar alternativas | Execute | Superseded |
+| EVI-03 | Comparar alternativas | Execute | Superseded |
+| EVI-04 | Comparar alternativas | Execute | Superseded |
 | EVI-05 | Entender | Execute | Implementing |
 | EVI-06 | Entender | Execute | Implementing |
 | EVI-07 | Entender | Execute | Implementing |
@@ -119,6 +137,10 @@ Os três gráficos da visão Esforço mostram indicadores, mas não dizem o que 
 | EVI-17 | Entender | Execute | Implementing |
 | EVI-18 | Comparar alternativas | Execute | Implementing |
 | EVI-19 | Comparar alternativas | Execute | Implementing |
+| EVI-20 | Ver na aba | Execute | Implementing |
+| EVI-21 | Ver na aba | Execute | Implementing |
+| EVI-22 | Ver na aba | Execute | Implementing |
+| EVI-23 | Ver na aba | Execute | Implementing |
 
 ## Success Criteria
 
