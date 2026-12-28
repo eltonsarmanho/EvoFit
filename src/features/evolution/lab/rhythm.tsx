@@ -95,6 +95,9 @@ export function RhythmScale({ series, outdated }: RhythmProps) {
   );
 }
 
+/** The two shades: warm for above the usual, cool for below it, strong enough to read and weak enough for the lines. */
+export const SHADE = { above: 'zone4', below: 'zone1', opacity: 0.72 } as const;
+
 /** Height of the plot itself, without the texts above and below it. */
 const PLOT = 150;
 
@@ -144,11 +147,11 @@ export function RhythmLine({ series, days }: RhythmProps) {
   type Both = (typeof both)[number];
   const area = (upper: (p: Both) => number, lower: (p: Both) => number) =>
     [...both.map((p) => `${p.x},${y(upper(p))}`), ...[...both].reverse().map((p) => `${p.x},${y(lower(p))}`)].join(' ');
-  const above = { fill: colors.link, opacity: 0.2 };
-  const below = { fill: colors.textMuted, opacity: 0.35 };
+  const above = { fill: colors[SHADE.above], opacity: SHADE.opacity };
+  const below = { fill: colors[SHADE.below], opacity: SHADE.opacity };
   const legend = [
-    { key: 'recent', text: 'Linha cheia: últimos 7 dias.', mark: <Line x1={0} x2={24} y1={8} y2={8} stroke={colors.link} strokeWidth={3} /> },
-    { key: 'usual', text: 'Linha tracejada: seu habitual (4 semanas).', mark: <Line x1={0} x2={24} y1={8} y2={8} stroke={colors.textMuted} strokeWidth={2} strokeDasharray="6 4" /> },
+    { key: 'recent', text: 'Linha cheia: últimos 7 dias.', mark: <Line x1={0} x2={24} y1={8} y2={8} stroke={colors.text} strokeWidth={4} /> },
+    { key: 'usual', text: 'Linha tracejada: seu habitual (4 semanas).', mark: <Line x1={0} x2={24} y1={8} y2={8} stroke={colors.text} strokeWidth={2} strokeDasharray="6 4" /> },
     { key: 'above', text: 'Sombra abaixo da linha cheia: dias acima do seu habitual.', mark: <Rect width={24} height={16} {...above} /> },
     { key: 'below', text: 'Sombra acima da linha cheia: dias abaixo do seu habitual.', mark: <Rect width={24} height={16} {...below} /> },
   ];
@@ -175,10 +178,10 @@ export function RhythmLine({ series, days }: RhythmProps) {
           {marked.map((p) => (
             <Line key={p.date} testID="date-line" x1={x(p)} x2={x(p)} y1={top} y2={base} stroke={colors.borderStrong} strokeWidth={1} />
           ))}
-          <Polyline testID="usual-line" points={points((p) => p.carga_cronica)} fill="none" stroke={colors.textMuted} strokeWidth={2} strokeDasharray="6 4" />
-          <Polyline testID="recent-line" points={points((p) => p.carga_aguda)} fill="none" stroke={colors.link} strokeWidth={3} />
+          <Polyline testID="usual-line" points={points((p) => p.carga_cronica)} fill="none" stroke={colors.text} strokeWidth={2} strokeDasharray="6 4" />
+          <Polyline testID="recent-line" points={points((p) => p.carga_aguda)} fill="none" stroke={colors.text} strokeWidth={4} />
           {marked.map((p) => (
-            <Circle key={p.date} cx={x(p)} cy={y(p.carga_aguda)} r={4} fill={colors.link} />
+            <Circle key={p.date} cx={x(p)} cy={y(p.carga_aguda)} r={4} fill={colors.text} />
           ))}
           <Line testID="axis-y" x1={left} x2={left} y1={top} y2={base} stroke={colors.text} strokeWidth={2} />
           <Line testID="axis-x" x1={left} x2={width - 8} y1={base} y2={base} stroke={colors.text} strokeWidth={2} />
