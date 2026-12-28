@@ -10,6 +10,7 @@ import { createSqliteDb, type TestDb } from '../support/sqlite-db';
 let mockDb: TestDb;
 const mockEnd = jest.fn();
 
+jest.mock('@/features/report/file', () => ({ removeReports: jest.fn() }));
 jest.mock('@/features/training/outbox', () => ({
   getLocalDb: () => mockDb,
   getOutbox: () => ({ kick: jest.fn() }),
@@ -159,4 +160,13 @@ describe('partial-finish: signing out forgets the held conclusion', () => {
 
     expect(draftStore.getState().held).toBeNull();
   });
+});
+
+it('REL-14: signing out erases the report left on the device', async () => {
+  const { removeReports } = jest.requireMock('@/features/report/file') as { removeReports: jest.Mock };
+  removeReports.mockClear();
+
+  await signOutDiscarding('7');
+
+  expect(removeReports).toHaveBeenCalled();
 });
