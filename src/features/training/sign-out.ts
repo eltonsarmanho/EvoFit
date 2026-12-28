@@ -1,8 +1,8 @@
 import { sessionManager } from '@/features/auth/session';
 import { closeWorkout, forgetHeld } from '@/features/training/draft-store';
+import { removeReports } from '@/features/report/file';
 import { getLocalDb } from '@/features/training/outbox';
 import { countUnsent } from '@/services/local-store/outbox-repo';
-import { removeReports } from '@/features/report/file';
 import { eraseUser } from '@/services/local-store/user-data';
 
 /** How many records of `userId` are not yet confirmed by the server: pending, sending and attention (TRAIN-39). */
