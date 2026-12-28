@@ -52,11 +52,11 @@ const readDay = (read: Sourced<unknown>) => localIsoDate(new Date(read.source ==
 const weeksOf = (read: Sourced<WeeklyLoad>) => fillWeeks(weeklyStacks(read.data.data), readDay(read));
 
 /**
- * A 90 day read only counts when it was not read on an earlier day than the read of the period, so a stale copy is
- * never shown as today's nor compared with it (EVI-22).
+ * A 90 day read only counts when it comes from the same source (server or stored copy) and the same day as the read of
+ * the period. Anything else would compare two different windows, or show an old status over a newer one (EVI-22).
  */
-function asFresh<T>(history: Sourced<T> | undefined, period: Sourced<unknown> | undefined): Sourced<T> | undefined {
-  return history && period && readDay(history) >= readDay(period) ? history : undefined;
+function matching<T>(history: Sourced<T> | undefined, period: Sourced<unknown> | undefined): Sourced<T> | undefined {
+  return history && period && history.source === period.source && readDay(history) === readDay(period) ? history : undefined;
 }
 
 /**
@@ -213,11 +213,11 @@ export function TrainingView({ days, onChangeDays, reads }: TrainingViewProps) {
   const intensity = useShown(reads.intensity, days);
   const weekly = useShown(reads.weekly, days);
   const year = useTrainingReads(HISTORY_DAYS);
-  const yearLoad = asFresh(year.load.data, load?.read);
-  const yearIntensity = asFresh(year.intensity.data, intensity?.read);
-  const yearWeekly = asFresh(year.weekly.data, weekly?.read);
+  const yearLoad = matching(year.load.data, load?.read);
+  const yearIntensity = matching(year.intensity.data, intensity?.read);
+  const yearWeekly = matching(year.weekly.data, weekly?.read);
   // The first block only asks the history of weeks whether the record of the student is still short.
-  const yearRecord = asFresh(year.weekly.data, load?.read);
+  const yearRecord = matching(year.weekly.data, load?.read);
   // The label follows what is on screen, held content and the history in use included (EVO-18).
   const copies = [load?.read, intensity?.read, weekly?.read, yearLoad, yearIntensity, yearWeekly, yearRecord].flatMap(
     (read) => (read?.source === 'cache' ? [read.fetchedAt] : []),

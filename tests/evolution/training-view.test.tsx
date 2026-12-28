@@ -1105,9 +1105,40 @@ describe("TrainingView with an old history (EVI-22)", () => {
     expect(screen.queryByText("Atualizado há", { exact: false })).toBeNull();
   });
 
-  it("uses a copy read today and labels it as stored", async () => {
+  it("never mixes a stored history into a period read from the server, even a copy of today", async () => {
     await store(0);
     onlyHistoryFails();
+    await show();
+
+    expect(await screen.findByText(statusTitle.high)).toBeTruthy();
+    await screen.findByLabelText("Zona 2 · Leve: 4 sessões · 67%");
+    expect(screen.queryByText(statusTitle.optimal)).toBeNull();
+    expect(screen.queryByText(/dias anteriores/)).toBeNull();
+    expect(screen.queryByText("Atualizado há", { exact: false })).toBeNull();
+  });
+
+  it("never compares an old stored period with a newer history", async () => {
+    const old = Date.now() - 21 * DAY;
+    await putResponse(mockDb, "7", "charts:intensity-distribution:30", { distribution: [{ zona: "Recuperação Ativa (Zona 1)", quantidade: 10 }] }, old);
+    const yesterday = Date.now() - DAY;
+    await putResponse(mockDb, "7", "charts:intensity-distribution:90", intensity90, yesterday);
+    loadMock.mockRejectedValue(new AppApiError("network"));
+    intensityMock.mockRejectedValue(new AppApiError("network"));
+    weeklyMock.mockRejectedValue(new AppApiError("network"));
+    await show();
+
+    await screen.findByLabelText("Zona 1 · Muito leve: 10 sessões · 100%");
+    expect(screen.queryByText(/dias anteriores/)).toBeNull();
+  });
+
+  it("uses the stored history with a stored period of the same day, offline, and labels it", async () => {
+    await putResponse(mockDb, "7", "charts:calories-over-time:30", load30, Date.now());
+    await putResponse(mockDb, "7", "charts:intensity-distribution:30", intensity30, Date.now());
+    await putResponse(mockDb, "7", "charts:training-load:30", weekly30, Date.now());
+    await store(0);
+    loadMock.mockRejectedValue(new AppApiError("network"));
+    intensityMock.mockRejectedValue(new AppApiError("network"));
+    weeklyMock.mockRejectedValue(new AppApiError("network"));
     await show();
 
     expect(await screen.findByText("Atualizado há", { exact: false })).toBeTruthy();
@@ -1226,5 +1257,72 @@ describe("TrainingView chart marks (EVI-09, EVI-10, EVI-18, EVI-19, ECL-05..07)"
 
     const path = screen.getByTestId("recent-line").props.d as string;
     expect(path.slice(1).trim().split(/\s+/)).toHaveLength(240);
+  });
+});
+
+describe("TrainingView comparisons with the history", () => {
+  const hidden = { includeHiddenElements: true };
+  const week = (date: string, trimp: number) => ({ date, zones: [{ zona: "Aeróbico Leve (Zona 2)", trimp }] });
+  // Five complete weeks before the running one, all with effort.
+  const weeks: WeeklyLoad = {
+    data: [week("2026-10-26", 100), week("2026-11-02", 100), week("2026-11-09", 100), week("2026-11-16", 100), week("2026-11-23", 300)],
+  };
+
+  it("draws the usual line, tags the highest and lowest week and writes the value axis", async () => {
+    answer(30, { ...happy, weekly: weeks });
+    await show();
+    await screen.findByText(/^Semana de 30\/11 a 06\/12/);
+
+    expect(screen.getByText(/^Linha tracejada: seu habitual, \d+ pontos por semana/)).toBeTruthy();
+    expect(screen.getByLabelText(/^Semana de 23\/11: 300 pontos.*maior esforço$/)).toBeTruthy();
+    expect(screen.getByLabelText(/^Semana de 16\/11.*menor esforço$|^Semana de 09\/11.*menor esforço$|^Semana de 02\/11.*menor esforço$/)).toBeTruthy();
+    // Three whole marks above 300 points (ECL-05).
+    for (const mark of ["0", "200", "400"]) expect(screen.getByText(mark, hidden)).toBeTruthy();
+  });
+
+  it("leaves the week cut by the day a history copy was read out of the comparison", async () => {
+    const at = new Date(2026, 10, 25, 12).getTime();
+    await putResponse(mockDb, "7", "charts:training-load:30", weeks, at);
+    await putResponse(mockDb, "7", "charts:training-load:90", weeks, at);
+    answer(30, happy);
+    weeklyMock.mockRejectedValue(new AppApiError("network"));
+    loadMock.mockRejectedValue(new AppApiError("network"));
+    intensityMock.mockRejectedValue(new AppApiError("network"));
+    await show();
+
+    await screen.findByText(/^Semana de 23\/11/);
+    expect(screen.queryByText(/^Na semana de 23\/11/)).toBeNull();
+    expect(screen.getByText(/^Na semana de 16\/11 a 22\/11/)).toBeTruthy();
+  });
+
+  it("warns that a history shorter than 4 weeks can change a lot (EVI-08)", async () => {
+    answer(30, happy);
+    weeklyMock.mockResolvedValue({ data: [week("2026-11-23", 100)] });
+    await show();
+
+    expect(await screen.findByText("Seu histórico ainda é curto, então este ritmo pode mudar bastante.")).toBeTruthy();
+  });
+
+  it("opens an intensity row in a target of at least 44 pt (EVI-14)", async () => {
+    answer(30, happy);
+    await show();
+
+    const row = await screen.findByRole("button", { name: "Zona 2 · Leve: 4 sessões · 67%" });
+    expect(StyleSheet.flatten(row.props.style).minHeight).toBeGreaterThanOrEqual(44);
+  });
+
+  it('"Tentar de novo" of the stored copy rereads the 90 day history too', async () => {
+    await putResponse(mockDb, "7", "charts:calories-over-time:30", load30, Date.now());
+    await putResponse(mockDb, "7", "charts:calories-over-time:90", load30, Date.now());
+    loadMock.mockRejectedValue(new AppApiError("network"));
+    intensityMock.mockRejectedValue(new AppApiError("network"));
+    weeklyMock.mockRejectedValue(new AppApiError("network"));
+    await show();
+    await screen.findByText("Atualizado há", { exact: false });
+    loadMock.mockClear();
+
+    await fireEvent.press(screen.getByText("Tentar de novo", { exact: true }));
+
+    await waitFor(() => expect(loadMock.mock.calls.map(([days]) => days).sort()).toEqual([30, 90]));
   });
 });
