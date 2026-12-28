@@ -101,9 +101,16 @@ export const SHADE = { above: 'zone4', below: 'zone1', opacity: { light: 0.45, d
 /** Height of the plot itself, without the texts above and below it. */
 const PLOT = 150;
 
-/** The days on which the server status changed, newest first. */
-export function statusChanges(sorted: LoadPoint[]): LoadPoint[] {
-  return sorted.filter((point, index) => index > 0 && point.status !== sorted[index - 1].status).reverse();
+/** The shade in words, for the screen reader: since when the recent effort is above or below the usual one (EVI-19). */
+function sideText(sorted: LoadPoint[]): string {
+  const side = (p: LoadPoint) => Math.sign(p.carga_aguda - p.carga_cronica);
+  const last = sorted[sorted.length - 1];
+  let start = sorted.length - 1;
+  while (start > 0 && side(sorted[start - 1]) === side(last)) start -= 1;
+  const from = sorted[start];
+  const when = from === last ? `Em ${formatDate(last.date)}` : `De ${formatDate(from.date)} a ${formatDate(last.date)}`;
+  const where = side(last) === 0 ? 'iguais à' : side(last) > 0 ? 'acima da' : 'abaixo da';
+  return `${when}, os últimos 7 dias ficaram ${where} média de 4 semanas.`;
 }
 
 /**
@@ -130,7 +137,6 @@ export function RhythmLine({ series, days }: RhythmProps) {
     (kept, p) => (kept.length === 0 || x(kept[kept.length - 1]) - x(p) >= size * 2.5 ? [...kept, p] : kept),
     [],
   );
-  const changes = statusChanges(sorted);
   const text = { fontSize: size, fontFamily: fonts.textSemibold, fill: colors.text };
   // Both lines with a point where they cross, so each shaded area ends exactly there.
   const both = sorted.flatMap((p, i) => {
@@ -162,7 +168,7 @@ export function RhythmLine({ series, days }: RhythmProps) {
       <View
         accessible
         accessibilityRole="image"
-        accessibilityLabel={loadSummary(series, days)}
+        accessibilityLabel={`${loadSummary(series, days)} ${sideText(sorted)}`}
         onLayout={(event: LayoutChangeEvent) => setWidth(Math.round(event.nativeEvent.layout.width) || 320)}
       >
         <Svg width={width} height={height}>
@@ -188,9 +194,6 @@ export function RhythmLine({ series, days }: RhythmProps) {
           <Line testID="axis-x" x1={left} x2={width - 8} y1={base} y2={base} stroke={colors.text} strokeWidth={2} />
           {axis.ticks.map((tick) => (
             <Line key={tick} x1={left - 4} x2={left} y1={y(tick)} y2={y(tick)} stroke={colors.text} strokeWidth={2} />
-          ))}
-          {changes.map((change) => (
-            <Circle key={change.date} cx={x(change)} cy={base} r={4} fill={colors.text} />
           ))}
           {marked.map((p) => (
             <SvgText
@@ -219,14 +222,6 @@ export function RhythmLine({ series, days }: RhythmProps) {
           </View>
         ))}
       </View>
-      {changes.length > 0 ? (
-        <View style={{ gap: spacing.xs }}>
-          <Strong>Mudanças no período (pontos na base)</Strong>
-          {changes.slice(0, 3).map((change) => (
-            <Body key={change.date}>{`${formatDate(change.date)}: ${LEVEL[change.status].toLowerCase()}`}</Body>
-          ))}
-        </View>
-      ) : null}
     </View>
   );
 }

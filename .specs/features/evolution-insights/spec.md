@@ -35,6 +35,7 @@ Os três gráficos da visão Esforço mostram indicadores, mas não dizem o que 
 | Escolha do responsável (2026-12-27) | Ritmo C com ajustes (EVI-18), Intensidade A, Semanas A | Dita pelo responsável depois de comparar no laboratório | y |
 | Linhas verticais do Ritmo C | Linhas cheias nas datas escritas, com um ponto onde cruzam a linha cheia | Ligam a data ao valor sem toque | n |
 | Duas áreas sombreadas do Ritmo C | O espaço entre a linha cheia e a tracejada, laranja acima do habitual e azul abaixo | O responsável pediu cores e contraste mais fortes, e o par laranja e azul é distinto para daltônicos | n |
+| "Mudanças no período" no Ritmo C | Removida, com os pontos na base que ela explicava | Pedido do responsável em 2026-12-27, depois de ter pedido para manter | y |
 | Conquista | Só constância (4 ou mais semanas seguidas com registro), nunca mais esforço | Premiar volume empurra o aluno a exagerar | n |
 
 **Open questions:** none - all resolved or logged above.
@@ -54,8 +55,8 @@ Os três gráficos da visão Esforço mostram indicadores, mas não dizem o que 
 3. WHEN um cenário de exemplo é escolhido THEN the system SHALL desenhar os dados do cenário com o aviso "Dados de exemplo". <!-- EVI-03 -->
 4. WHEN "Meus dados" é escolhido THEN the system SHALL desenhar as leituras existentes dos três gráficos, com os estados de carregamento, erro e cópia guardada. <!-- EVI-04 -->
 
-5. WHEN o Ritmo C é exibido THEN the system SHALL desenhar só o gráfico, sem toque, com datas inclinadas, uma linha vertical cheia em cada data escrita, o habitual como linha tracejada sem área e a lista de mudanças do período. <!-- EVI-18 -->
-6. WHEN o Ritmo C é exibido THEN the system SHALL destacar os eixos X e Y, sombrear o espaço entre as duas linhas (abaixo da linha cheia quando ela é a mais alta, acima quando é a mais baixa) e explicar as duas sombras na legenda, com cor quente acima do habitual, fria abaixo e linhas com pelo menos 3:1 sobre elas nos dois temas. <!-- EVI-19 -->
+5. WHEN o Ritmo C é exibido THEN the system SHALL desenhar só o gráfico, sem toque, com datas inclinadas, uma linha vertical cheia em cada data escrita, o habitual como linha tracejada sem área, sem lista nem pontos de mudança de status. <!-- EVI-18 -->
+6. WHEN o Ritmo C é exibido THEN the system SHALL destacar os eixos X e Y, sombrear o espaço entre as duas linhas (abaixo da linha cheia quando ela é a mais alta, acima quando é a mais baixa) e explicar as duas sombras na legenda, com cor quente acima do habitual, fria abaixo linhas com pelo menos 3:1 sobre elas nos dois temas e, na alternativa em texto, desde quando os últimos dias estão acima ou abaixo do habitual. <!-- EVI-19 -->
 
 **Independent Test**: abrir o laboratório no Expo Go e percorrer as nove alternativas.
 

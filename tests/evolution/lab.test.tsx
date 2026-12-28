@@ -50,10 +50,20 @@ describe('design lab (EVI-02, EVI-03, EVI-12, EVI-15)', () => {
     expect(screen.getByTestId('usual-line', options).props.strokeDasharray).toBeTruthy();
     expect(screen.getByTestId('recent-line', options).props.strokeDasharray).toBeFalsy();
     expect(screen.queryAllByRole('button')).toHaveLength(0);
-    expect(screen.getByText('Mudanças no período (pontos na base)')).toBeTruthy();
+    expect(screen.queryByText(/Mudanças no período/)).toBeNull();
     // EVI-19: both axes, the two shaded areas and what each one means.
     for (const id of ['axis-x', 'axis-y', 'area-above', 'area-below']) expect(screen.getByTestId(id, options)).toBeTruthy();
     expect(screen.getByText('Sombra abaixo da linha cheia: dias acima do seu habitual.')).toBeTruthy();
     expect(screen.getByText('Sombra acima da linha cheia: dias abaixo do seu habitual.')).toBeTruthy();
+  });
+
+  it.each([
+    ['more', 'acima'],
+    ['less', 'abaixo'],
+  ] as const)('says in words which side of the usual the %s scenario ended on (EVI-12, EVI-19)', async (scenario, side) => {
+    await render(
+      <LabContent chart="rhythm" variant="c" days={30} reads={example(scenario, 30)} year={example(scenario, 90)} today={EXAMPLE_TODAY} />,
+    );
+    expect(screen.getByLabelText(new RegExp(`De \\d{2}/\\d{2}\\S* a .*, os últimos 7 dias ficaram ${side} da média de 4 semanas\\.`))).toBeTruthy();
   });
 });
