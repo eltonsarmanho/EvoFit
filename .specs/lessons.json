@@ -3,7 +3,7 @@
   "promote_threshold": 2,
   "window_days": 45,
   "quarantine_threshold": 2,
-  "next_id": 178,
+  "next_id": 184,
   "lessons": [
     {
       "id": "L-001",
@@ -3196,6 +3196,115 @@
       ],
       "created": "2026-12-28T01:01:15Z",
       "last_seen": "2026-12-28T01:01:15Z"
+    },
+    {
+      "id": "L-178",
+      "key": "ac_gap::compare the age of every secondary read with the primary read before mixing their values on screen",
+      "text": "Compare the age of every secondary read with the primary read before mixing their values on screen",
+      "signal": "ac_gap",
+      "scope": "evolution",
+      "status": "candidate",
+      "features": [
+        "evolution-insights"
+      ],
+      "recurrence": 1,
+      "harmful": 0,
+      "evidence": [
+        "EVI-22 training-view.tsx:58 (evolution)",
+        "re-verify d53a327, training-view.tsx asFresh (evolution)"
+      ],
+      "created": "2026-12-28T00:40:41Z",
+      "last_seen": "2026-12-28T00:52:18Z"
+    },
+    {
+      "id": "L-179",
+      "key": "ac_gap::derive wording about today from the current day never from the day a stored copy was read",
+      "text": "Derive wording about today from the current day, never from the day a stored copy was read",
+      "signal": "ac_gap",
+      "scope": "evolution",
+      "status": "candidate",
+      "features": [
+        "evolution-insights"
+      ],
+      "recurrence": 1,
+      "harmful": 0,
+      "evidence": [
+        "ECL-06 insights.ts:40 (evolution)"
+      ],
+      "created": "2026-12-28T00:40:41Z",
+      "last_seen": "2026-12-28T00:40:41Z"
+    },
+    {
+      "id": "L-180",
+      "key": "ac_gap::apply every exclusion rule of a chart to its screen reader summary too",
+      "text": "Apply every exclusion rule of a chart to its screen reader summary too",
+      "signal": "ac_gap",
+      "scope": "accessibility",
+      "status": "candidate",
+      "features": [
+        "evolution-insights"
+      ],
+      "recurrence": 1,
+      "harmful": 0,
+      "evidence": [
+        "EVI-10 charts.ts:151 (accessibility)"
+      ],
+      "created": "2026-12-28T00:40:41Z",
+      "last_seen": "2026-12-28T00:40:41Z"
+    },
+    {
+      "id": "L-181",
+      "key": "surviving_mutant::when replacing a chart component port the assertions of the deleted tests before deleting them",
+      "text": "When replacing a chart component, port the assertions of the deleted tests before deleting them",
+      "signal": "surviving_mutant",
+      "scope": "charts",
+      "status": "candidate",
+      "features": [
+        "evolution-insights"
+      ],
+      "recurrence": 1,
+      "harmful": 0,
+      "evidence": [
+        "M21-M24 weeks-chart.tsx (charts)"
+      ],
+      "created": "2026-12-28T00:40:41Z",
+      "last_seen": "2026-12-28T00:40:41Z"
+    },
+    {
+      "id": "L-182",
+      "key": "spec_precision_gap::state which timestamp decides that a read is older than another",
+      "text": "State which timestamp decides that a read is older than another",
+      "signal": "spec_precision_gap",
+      "scope": "specs",
+      "status": "candidate",
+      "features": [
+        "evolution-insights"
+      ],
+      "recurrence": 1,
+      "harmful": 0,
+      "evidence": [
+        "EVI-22 (specs)"
+      ],
+      "created": "2026-12-28T00:40:41Z",
+      "last_seen": "2026-12-28T00:40:41Z"
+    },
+    {
+      "id": "L-183",
+      "key": "ac_gap::date every read by its own fetch time network reads included since query data outlives the day it was read",
+      "text": "Date every read by its own fetch time, network reads included, since query data outlives the day it was read",
+      "signal": "ac_gap",
+      "scope": "evolution",
+      "status": "candidate",
+      "features": [
+        "evolution-insights"
+      ],
+      "recurrence": 1,
+      "harmful": 0,
+      "evidence": [
+        "EVI-22 training-view.tsx:50 (evolution)"
+      ],
+      "created": "2026-12-28T00:59:25Z",
+      "last_seen": "2026-12-28T00:59:25Z"
     }
   ]
 }

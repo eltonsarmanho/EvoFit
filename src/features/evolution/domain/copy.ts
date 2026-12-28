@@ -1,67 +1,4 @@
-import type { LoadStatus } from '@/services/endpoints/charts';
-import type { ThemeColors } from '@/theme/tokens';
-
-import { formatDate, formatNumber } from './format';
-
-export type StatusIcon = 'check' | 'down' | 'up' | 'alert' | 'help' | 'pause';
-
-export type StatusCopy = {
-  title: string;
-  message: string;
-  icon: StatusIcon;
-  /** Theme token of the icon and the accent; the status is always written too, never only a color (ECL-02). */
-  color: keyof ThemeColors;
-};
-
-const STATUS: Record<LoadStatus, StatusCopy> = {
-  optimal: {
-    title: 'Ritmo equilibrado',
-    message: 'Seu esforço recente está de acordo com o que você vem treinando.',
-    icon: 'check',
-    color: 'success',
-  },
-  low: {
-    title: 'Abaixo do seu ritmo',
-    message: 'Você treinou menos que o habitual. Pode retomar aos poucos.',
-    icon: 'down',
-    color: 'warning',
-  },
-  moderate: {
-    title: 'Esforço subindo',
-    message:
-      'Seu esforço recente passou um pouco do habitual. Evite aumentar mais por enquanto.',
-    icon: 'up',
-    color: 'warning',
-  },
-  high: {
-    title: 'Esforço muito acima do habitual',
-    message:
-      'Seu esforço recente está bem acima do habitual. Considere aliviar e fale com seu treinador.',
-    icon: 'alert',
-    color: 'danger',
-  },
-  unknown: {
-    title: 'Ainda sem referência',
-    message: 'São necessárias algumas semanas de treino para comparar.',
-    icon: 'help',
-    color: 'textMuted',
-  },
-};
-
-/** Title, sentence, icon and color token of the load status, in plain words (ECL-02). */
-export function statusCopy(status: LoadStatus): StatusCopy {
-  return STATUS[status];
-}
-
-/** Shown in place of the server status when the last record is too old to say anything about today (ECL-02). */
-export function noRecentCopy(lastDate: string): StatusCopy {
-  return {
-    title: 'Sem treinos recentes',
-    message: `Seu último registro foi em ${formatDate(lastDate)}. O ritmo volta a ser calculado quando você treinar de novo.`,
-    icon: 'pause',
-    color: 'textMuted',
-  };
-}
+import { formatNumber } from './format';
 
 /** `1,46× o seu habitual`, two decimals so it agrees with the status limits; `null` when the server has no ratio, so the line is left out (ECL-02). */
 export function ratioText(ratio: number | null | undefined): string | null {
@@ -78,6 +15,9 @@ const ZONE_NAMES = [
   'Forte',
   'Máxima',
 ] as const;
+
+/** The average heart rate of each zone, as a share of the maximum. */
+export const ZONE_RANGES = ['menos de 50%', 'de 50% a 60%', 'de 60% a 70%', 'de 70% a 80%', 'de 80% a 90%', '90% ou mais'] as const;
 
 /** `Moderada` for zone 3 (ECL-04). */
 export function zoneName(index: number): string {
@@ -115,11 +55,11 @@ const WATCH_ONLY =
 export const LOAD_HELP = [
   'O esforço de um treino é um número de pontos que combina quanto tempo você treinou com o quanto o seu coração trabalhou (o nome técnico é TRIMP).',
   WATCH_ONLY,
-  '"Últimos 7 dias" é a média diária de pontos de esforço de uma semana. "Média de 4 semanas" é a média diária de 28 dias: o seu ritmo habitual. A comparação vai até o seu último treino, não até hoje.',
-  'O status compara as duas linhas (o nome técnico é ACWR): quantas vezes o esforço recente é o seu habitual.',
-  'Ritmo equilibrado: de 0,8× a 1,3×, pode seguir como planejado. Abaixo do seu ritmo: menos de 0,8×, treinou menos que o habitual, pode retomar aos poucos. Esforço subindo: acima de 1,3× e abaixo de 1,5×, evite aumentar mais por enquanto. Esforço muito acima do habitual: 1,5× ou mais, considere aliviar. As faixas mostram a mudança no seu esforço e não preveem lesão.',
+  'No gráfico, a linha cheia é a média diária de pontos dos "Últimos 7 dias" e a linha tracejada é o seu habitual, a "Média de 4 semanas" (28 dias). A sombra abaixo da linha cheia marca dias acima do habitual, e a sombra acima dela marca dias abaixo. A comparação vai até o seu último treino, não até hoje.',
+  'A frase do topo compara as duas linhas (o nome técnico é ACWR): quantas vezes o esforço recente é o seu habitual.',
+  'Ritmo equilibrado: de 0,8× a 1,3×, pode seguir como planejado. Treinou menos do que costuma: menos de 0,8×, pode retomar aos poucos. Treinou mais do que costuma: acima de 1,3× e abaixo de 1,5×, evite aumentar mais por enquanto. Ritmo bem acima do habitual: 1,5× ou mais, considere aliviar. As faixas mostram a mudança no seu esforço e não preveem lesão.',
   'Bem no limite entre duas faixas, o número arredondado pode parecer da faixa ao lado.',
-  'Sem treinos recentes: seu último registro tem mais de 7 dias, e o ritmo não é mostrado. Ainda sem referência: a comparação não pôde ser calculada.',
+  'Sem treinos recentes: seu último registro tem mais de 7 dias, e o ritmo não é mostrado. Sem referência para comparar: a comparação não pôde ser calculada.',
   'Nas primeiras semanas de uso há pouco histórico, e o ritmo ainda não é confiável.',
   SEE_TRAINER,
 ].join('\n\n');
@@ -127,14 +67,7 @@ export const LOAD_HELP = [
 /** "Como ler" of the intensity block (ECL-04): the zone definition, the six ranges and names of the server. */
 export const ZONE_HELP = [
   'A zona mostra o nível de esforço do coração em uma sessão de treino. Ela compara a frequência cardíaca média da sessão com a sua frequência máxima, estimada pela sua idade ou pelos picos dos seus treinos, e cada sessão conta uma vez.',
-  [
-    `${zoneTitle(0)}: menos de 50%`,
-    `${zoneTitle(1)}: de 50% a 60%`,
-    `${zoneTitle(2)}: de 60% a 70%`,
-    `${zoneTitle(3)}: de 70% a 80%`,
-    `${zoneTitle(4)}: de 80% a 90%`,
-    `${zoneTitle(5)}: 90% ou mais`,
-  ].join('\n'),
+  ZONE_RANGES.map((range, zone) => `${zoneTitle(zone)}: ${range}`).join('\n'),
   WATCH_ONLY,
 ].join('\n\n');
 
@@ -142,5 +75,6 @@ export const ZONE_HELP = [
 export const WEEK_HELP = [
   'Cada barra é uma semana, a partir da data indicada. A altura é o total de pontos de esforço da semana.',
   'As cores dividem os pontos pelo nível de esforço do coração (a zona). Toque numa barra para ver os valores da semana.',
-  'A primeira e a última semana do período podem ter menos dias, e a semana em andamento ainda vai receber treinos.',
+  'A primeira e a última semana do período podem ter menos dias, e a semana em andamento ainda vai receber treinos. Elas têm contorno tracejado e ficam fora da comparação.',
+  'A linha tracejada é o seu habitual: a média das semanas completas dos últimos 90 dias, sem contar a mais recente.',
 ].join('\n\n');

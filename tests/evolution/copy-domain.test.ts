@@ -6,86 +6,14 @@ import {
 import {
   effortText,
   LOAD_HELP,
-  noRecentCopy,
   pointsText,
   ratioText,
-  statusCopy,
   WEEK_HELP,
   ZONE_HELP,
   zoneName,
   zoneTitle,
 } from "@/features/evolution/domain/copy";
-import type { LoadStatus } from "@/services/endpoints/charts";
 
-const STATUSES: LoadStatus[] = [
-  "optimal",
-  "low",
-  "moderate",
-  "high",
-  "unknown",
-];
-
-describe("statusCopy (ECL-02)", () => {
-  it.each([
-    [
-      "optimal",
-      "Ritmo equilibrado",
-      "Seu esforço recente está de acordo com o que você vem treinando.",
-      "success",
-    ],
-    [
-      "low",
-      "Abaixo do seu ritmo",
-      "Você treinou menos que o habitual. Pode retomar aos poucos.",
-      "warning",
-    ],
-    [
-      "moderate",
-      "Esforço subindo",
-      "Seu esforço recente passou um pouco do habitual. Evite aumentar mais por enquanto.",
-      "warning",
-    ],
-    [
-      "high",
-      "Esforço muito acima do habitual",
-      "Seu esforço recente está bem acima do habitual. Considere aliviar e fale com seu treinador.",
-      "danger",
-    ],
-    [
-      "unknown",
-      "Ainda sem referência",
-      "São necessárias algumas semanas de treino para comparar.",
-      "textMuted",
-    ],
-  ] as const)(
-    "%s reads title, sentence and token",
-    (status, title, message, color) => {
-      expect(statusCopy(status)).toMatchObject({ title, message, color });
-    },
-  );
-
-  it.each([
-    ["optimal", "check"],
-    ["low", "down"],
-    ["moderate", "up"],
-    ["high", "alert"],
-    ["unknown", "help"],
-  ] as const)("%s draws the %s icon", (status, icon) => {
-    expect(statusCopy(status).icon).toBe(icon);
-  });
-
-  it("gives every status its own icon, so the status never depends on color alone", () => {
-    const icons = STATUSES.map((status) => statusCopy(status).icon);
-    expect(new Set(icons).size).toBe(5);
-  });
-
-  it('writes neither "Risco alto" nor "ACWR" in any status text', () => {
-    for (const status of STATUSES) {
-      const { title, message } = statusCopy(status);
-      expect(`${title} ${message}`).not.toMatch(/Risco alto|ACWR/);
-    }
-  });
-});
 
 describe("ratioText (ECL-02)", () => {
   it("writes the ratio with a decimal comma and the habitual", () => {
@@ -137,8 +65,8 @@ describe('"Como ler" texts (ECL-03, ECL-04)', () => {
     expect(LOAD_HELP).toContain("ACWR");
     expect(LOAD_HELP).toContain('"Últimos 7 dias"');
     expect(LOAD_HELP).toContain('"Média de 4 semanas"');
-    for (const status of STATUSES)
-      expect(LOAD_HELP).toContain(statusCopy(status).title);
+    for (const title of ["Ritmo equilibrado", "Treinou menos do que costuma", "Treinou mais do que costuma", "Ritmo bem acima do habitual"])
+      expect(LOAD_HELP).toContain(title);
     for (const range of [
       "de 0,8× a 1,3×",
       "menos de 0,8×",
@@ -153,10 +81,10 @@ describe('"Como ler" texts (ECL-03, ECL-04)', () => {
   it("the load help says what each status suggests and means", () => {
     for (const sentence of [
       "Ritmo equilibrado: de 0,8× a 1,3×, pode seguir como planejado.",
-      "treinou menos que o habitual, pode retomar aos poucos.",
+      "menos de 0,8×, pode retomar aos poucos.",
       "evite aumentar mais por enquanto.",
       "considere aliviar.",
-      "Ainda sem referência: a comparação não pôde ser calculada.",
+      "Sem referência para comparar: a comparação não pôde ser calculada.",
       "Bem no limite entre duas faixas, o número arredondado pode parecer da faixa ao lado.",
     ])
       expect(LOAD_HELP).toContain(sentence);
@@ -269,11 +197,5 @@ describe("weekDetail (ECL-06, ECL-07)", () => {
     expect(weekDetail(week, "2026-12-20").accessibilityLabel).toBe(
       "Semana de 23/11: 528 pontos de esforço. Zona 1 · Muito leve: 408 pontos de esforço; Zona 3 · Moderada: 120 pontos de esforço",
     );
-  });
-});
-
-describe('ECL-02: the state without recent records', () => {
-  it('has its own icon and the muted color', () => {
-    expect(noRecentCopy('2026-11-24')).toMatchObject({ icon: 'pause', color: 'textMuted' });
   });
 });

@@ -1,3 +1,4 @@
+import { SHADE } from '@/features/evolution/components/rhythm-chart';
 import { groupTint, palette } from '@/theme/tokens';
 
 type Name = keyof typeof palette.light;
@@ -29,11 +30,11 @@ const TEXT = [
 // is never the only sign there). Marks that sit on a card use `link`.
 const MARKS = [...on(['borderStrong', 'link', 'primaryAccent', 'zone0', 'zone1', 'zone2', 'zone3', 'zone4', 'zone5'], SURFACES), ...on(['link'], ['surfaceMuted'])];
 
-/** `color` laid over `base` at the opacity of a group title. */
-function tinted(color: string, base: string): string {
+/** `color` laid over `base` at `opacity`, by default the one of a group title. */
+function tinted(color: string, base: string, opacity: number = groupTint): string {
   const channel = (hex: string, at: number) => parseInt(hex.slice(at, at + 2), 16);
   return `#${[1, 3, 5]
-    .map((at) => Math.round(channel(color, at) * groupTint + channel(base, at) * (1 - groupTint)).toString(16).padStart(2, '0'))
+    .map((at) => Math.round(channel(color, at) * opacity + channel(base, at) * (1 - opacity)).toString(16).padStart(2, '0'))
     .join('')}`;
 }
 
@@ -42,6 +43,15 @@ describe.each(['light', 'dark'] as const)('CRG-16: group titles in the %s theme'
 
   it.each(['success', 'warning', 'textMuted'] as const)('%s on its own tint is at least 4.5:1', (color) => {
     expect(contrast(colors[color], tinted(colors[color], colors.surface))).toBeGreaterThanOrEqual(4.5);
+  });
+});
+
+describe.each(['light', 'dark'] as const)('EVI-19: the rhythm chart in the %s theme', (theme) => {
+  const colors = palette[theme];
+
+  it.each(['above', 'below'] as const)('the lines are at least 3:1 over the shade %s the usual', (side) => {
+    const shade = tinted(colors[SHADE[side]], colors.surface, SHADE.opacity[theme]);
+    for (const line of [colors.link, colors.textMuted]) expect(contrast(line, shade)).toBeGreaterThanOrEqual(3);
   });
 });
 

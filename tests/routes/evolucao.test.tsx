@@ -154,7 +154,7 @@ describe('EVO-01, EVO-21: the tab and its selector', () => {
   it('UXS-27: Esforço reads 30 days, with the period one tap away and no native bar', async () => {
     await open();
 
-    expect(await screen.findByText('Ritmo equilibrado')).toBeTruthy();
+    expect(await screen.findByText('Seu ritmo está equilibrado.')).toBeTruthy();
     expect(screen).toHavePathname('/evolucao');
     expect(screen.getByRole('header', { name: 'Evolução' })).toBeTruthy();
     expect(screen.getByRole('tab', { name: 'Esforço' }).props.accessibilityState.selected).toBe(true);
@@ -168,12 +168,12 @@ describe('EVO-01, EVO-21: the tab and its selector', () => {
   it('"Corpo" shows the measurements and hides the training blocks', async () => {
     historyMock.mockResolvedValue(oneMeasurement);
     await open();
-    await screen.findByText('Ritmo equilibrado');
+    await screen.findByText('Seu ritmo está equilibrado.');
 
     await fireEvent.press(screen.getByRole('tab', { name: 'Corpo' }));
 
     expect(await screen.findByText('Peso atual')).toBeTruthy();
-    expect(screen.queryByText('Ritmo equilibrado')).toBeNull();
+    expect(screen.queryByText('Seu ritmo está equilibrado.')).toBeNull();
     expect(screen.getByRole('tab', { name: 'Corpo' }).props.accessibilityState.selected).toBe(true);
   });
 
@@ -186,10 +186,18 @@ describe('EVO-01, EVO-21: the tab and its selector', () => {
   });
 });
 
+describe('EVI-23: the design lab is gone', () => {
+  it('Esforço offers no lab button, even in development', async () => {
+    await open();
+    await screen.findByText('Seu ritmo está equilibrado.');
+    expect(screen.queryByRole('button', { name: /Laboratório/ })).toBeNull();
+  });
+});
+
 describe('HARD-07: "Atualizar" for the screen reader', () => {
   it('on the title reloads the view on screen', async () => {
     await open();
-    await screen.findByText('Ritmo equilibrado');
+    await screen.findByText('Seu ritmo está equilibrado.');
     loadMock.mockClear();
 
     await act(async () => void fireEvent(screen.getByRole('header', { name: 'Evolução' }), 'accessibilityAction'));
@@ -211,7 +219,7 @@ describe('EVO-18: offline and stored copies', () => {
     expect(await screen.findByText('Atualizado há 5 min')).toBeTruthy();
     expect(screen.getAllByText('Atualizado há 5 min')).toHaveLength(1);
     expect(screen.getByText(/^Sem conexão\. Seus registros/)).toBeTruthy();
-    expect(screen.getByText('Ritmo equilibrado')).toBeTruthy();
+    expect(screen.getByText('Seu ritmo está equilibrado.')).toBeTruthy();
 
     mockOnline = true;
     loadMock.mockResolvedValue(load);
@@ -225,7 +233,7 @@ describe('EVO-18: offline and stored copies', () => {
 
   it('online with fresh data shows neither the label nor the banner', async () => {
     await open();
-    await screen.findByText('Ritmo equilibrado');
+    await screen.findByText('Seu ritmo está equilibrado.');
 
     expect(screen.queryByText('Atualizado há', { exact: false })).toBeNull();
     expect(screen.queryByText(/^Sem conexão/)).toBeNull();
@@ -236,7 +244,7 @@ describe('EVO-18: offline and stored copies', () => {
     await putResponse(mockDb, '7', 'body-composition:history', oneMeasurement, NOW.getTime() - 2 * 3_600_000);
     historyMock.mockRejectedValue(new AppApiError('network'));
     await open();
-    await screen.findByText('Ritmo equilibrado');
+    await screen.findByText('Seu ritmo está equilibrado.');
     expect(screen.queryByText('Atualizado há', { exact: false })).toBeNull();
 
     await fireEvent.press(screen.getByRole('tab', { name: 'Corpo' }));
@@ -248,7 +256,7 @@ describe('EVO-18: offline and stored copies', () => {
 describe('EVO-19: pull to refresh', () => {
   it('reloads only the three charts of Treino, shows the indicator while it runs and clears it after', async () => {
     await open();
-    await screen.findByText('Ritmo equilibrado');
+    await screen.findByText('Seu ritmo está equilibrado.');
     loadMock.mockClear();
     intensityMock.mockClear();
     weeklyMock.mockClear();
@@ -261,15 +269,14 @@ describe('EVO-19: pull to refresh', () => {
     expect(control().props.refreshing).toBe(true);
     await act(async () => release());
     await waitFor(() => expect(control().props.refreshing).toBe(false));
-    expect(loadMock).toHaveBeenCalledTimes(1);
-    expect(intensityMock).toHaveBeenCalledTimes(1);
-    expect(weeklyMock).toHaveBeenCalledTimes(1);
+    // Each chart reads the period on screen and the 90 day history.
+    for (const mock of [loadMock, intensityMock, weeklyMock]) expect(mock.mock.calls.map(([days]) => days).sort()).toEqual([30, 90]);
     expect(historyMock).not.toHaveBeenCalled();
   });
 
   it('on Corpo reloads only the history', async () => {
     await open();
-    await screen.findByText('Ritmo equilibrado');
+    await screen.findByText('Seu ritmo está equilibrado.');
     await fireEvent.press(screen.getByRole('tab', { name: 'Corpo' }));
     await screen.findByText('Nenhuma medição registrada ainda.');
     loadMock.mockClear();
@@ -284,7 +291,7 @@ describe('EVO-19: pull to refresh', () => {
 
   it('clears the indicator when the reload fails', async () => {
     await open();
-    await screen.findByText('Ritmo equilibrado');
+    await screen.findByText('Seu ritmo está equilibrado.');
     for (const mock of [loadMock, intensityMock, weeklyMock]) mock.mockRejectedValue(new AppApiError('http', { status: 403 }));
 
     await act(async () => control().props.onRefresh());
@@ -304,7 +311,7 @@ describe('EVO-20: another user', () => {
 
     await fireEvent.press(await screen.findByRole('button', { name: 'Ver intensidade e semanas' }));
       expect(await screen.findAllByText('Não foi possível carregar este gráfico.')).toHaveLength(3);
-    expect(screen.queryByText('Ritmo equilibrado')).toBeNull();
+    expect(screen.queryByText('Seu ritmo está equilibrado.')).toBeNull();
     expect(screen.queryByText('Atualizado há', { exact: false })).toBeNull();
   });
 });
@@ -319,7 +326,7 @@ describe('EVO-20: signing in as another user on the same device', () => {
       loadMock.mockResolvedValue(risky);
       historyMock.mockResolvedValue(oneMeasurement);
       const first = await open('/evolucao', 7);
-      expect(await screen.findByText('Esforço muito acima do habitual')).toBeTruthy();
+      expect(await screen.findByText('Seu ritmo está bem acima do habitual. Converse com seu treinador.')).toBeTruthy();
       await fireEvent.press(screen.getByRole('tab', { name: 'Corpo' }));
       expect(await screen.findByText('Peso atual')).toBeTruthy();
       // A's stored copies exist on the device when B arrives
@@ -335,7 +342,7 @@ describe('EVO-20: signing in as another user on the same device', () => {
 
       await fireEvent.press(await screen.findByRole('button', { name: 'Ver intensidade e semanas' }));
       expect(await screen.findAllByText('Não foi possível carregar este gráfico.')).toHaveLength(3);
-      expect(screen.queryByText('Esforço muito acima do habitual')).toBeNull();
+      expect(screen.queryByText('Seu ritmo está bem acima do habitual. Converse com seu treinador.')).toBeNull();
       expect(screen.queryByText('Atualizado há', { exact: false })).toBeNull();
       await fireEvent.press(screen.getByRole('tab', { name: 'Corpo' }));
       expect(await screen.findByText('Não foi possível carregar as medições.')).toBeTruthy();
@@ -351,7 +358,7 @@ describe('EVO-20: signing in as another user on the same device', () => {
 describe('EVO-12, EVO-14, EVO-15: registering from Corpo', () => {
   const openForm = async () => {
     await open();
-    await screen.findByText('Ritmo equilibrado');
+    await screen.findByText('Seu ritmo está equilibrado.');
     await fireEvent.press(screen.getByRole('tab', { name: 'Corpo' }));
     await fireEvent.press(await screen.findByRole('button', { name: 'Registrar medição' }));
   };
@@ -416,7 +423,7 @@ describe('ECL-08..14: editing and deleting from Corpo', () => {
   const openEdit = async () => {
     historyMock.mockResolvedValue(oneMeasurement);
     await open();
-    await screen.findByText('Ritmo equilibrado');
+    await screen.findByText('Seu ritmo está equilibrado.');
     await fireEvent.press(screen.getByRole('tab', { name: 'Corpo' }));
     await fireEvent.press(await screen.findByRole('button', { name: ROW }));
   };
@@ -510,7 +517,7 @@ describe('ECL-08..14: editing and deleting from Corpo', () => {
     const scrollTo = jest.spyOn(ScrollView.prototype as unknown as { scrollTo: (to: object) => void }, 'scrollTo');
     historyMock.mockResolvedValue(oneMeasurement);
     await open();
-    await screen.findByText('Ritmo equilibrado');
+    await screen.findByText('Seu ritmo está equilibrado.');
     await fireEvent.press(screen.getByRole('tab', { name: 'Corpo' }));
     const row = await screen.findByRole('button', { name: ROW });
     const top = { y: 0, animated: false };

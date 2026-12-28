@@ -1,0 +1,145 @@
+/** Recent effort over the usual one, day by day, with the gap between them shaded (EVI-17 to EVI-19). */
+import { useState } from 'react';
+import { View, type LayoutChangeEvent } from 'react-native';
+import Svg, { Circle, Line, Polygon, Polyline, Rect, Text as SvgText } from 'react-native-svg';
+
+import { dayNumber, integerTicks, scaleLinear } from '@/components/charts/scale';
+import { downsample, loadSummary } from '@/features/evolution/domain/charts';
+import { formatDate, formatNumber } from '@/features/evolution/domain/format';
+import type { LoadPoint } from '@/services/endpoints/charts';
+import { fonts } from '@/theme/tokens';
+import { useFontScale } from '@/theme/use-font-scale';
+import { useTheme } from '@/theme/use-theme';
+
+import { Body } from './insight-card';
+
+/** The two shades: warm for above the usual, cool for below it. Softer in the dark theme so the lines stay readable. */
+export const SHADE = { above: 'zone4', below: 'zone1', opacity: { light: 0.45, dark: 0.25 } } as const;
+
+/** Height of the plot itself, without the texts above and below it. */
+const PLOT = 150;
+
+/** The shade in words, for the screen reader: since when the recent effort is above or below the usual one (EVI-19). */
+function sideText(sorted: LoadPoint[]): string {
+  const side = (p: LoadPoint) => Math.sign(p.carga_aguda - p.carga_cronica);
+  const last = sorted[sorted.length - 1];
+  let start = sorted.length - 1;
+  while (start > 0 && side(sorted[start - 1]) === side(last)) start -= 1;
+  const from = sorted[start];
+  const when = from === last ? `Em ${formatDate(last.date)}` : `De ${formatDate(from.date)} a ${formatDate(last.date)}`;
+  const where = side(last) === 0 ? 'iguais à' : side(last) > 0 ? 'acima da' : 'abaixo da';
+  return `${when}, os últimos 7 dias ficaram ${where} média de 4 semanas.`;
+}
+
+/**
+ * The recent effort (solid) over the usual one (dashed), with no touch (EVI-18). The gap between them is shaded,
+ * below the solid line when it is the higher one and above it otherwise (EVI-19). A vertical line and a slanted date
+ * mark every few days, counted back from the newest one so that it is always dated.
+ */
+export function RhythmChart({ series, days }: { series: LoadPoint[]; days: number }) {
+  const { scheme, colors, spacing, typography } = useTheme();
+  const [width, setWidth] = useState(320);
+  const size = typography.caption.fontSize * Math.min(1.5, Math.max(1, useFontScale()));
+  const sorted = downsample([...series].sort((a, b) => a.date.localeCompare(b.date)));
+  const axis = integerTicks(Math.max(...sorted.flatMap((p) => [p.carga_aguda, p.carga_cronica])));
+  const first = dayNumber(sorted[0].date);
+  const last = dayNumber(sorted[sorted.length - 1].date);
+  const left = size * 3.4;
+  const top = size * 2;
+  const base = top + PLOT;
+  const height = base + size * 3.6;
+  const x = (p: LoadPoint) => scaleLinear(dayNumber(p.date), first, last, left, width - 8);
+  const y = (value: number) => scaleLinear(value, 0, axis.max, base, top);
+  const points = (value: (p: LoadPoint) => number) => sorted.map((p) => `${x(p)},${y(value(p))}`).join(' ');
+  const marked = [...sorted].reverse().reduce<LoadPoint[]>(
+    (kept, p) => (kept.length === 0 || x(kept[kept.length - 1]) - x(p) >= size * 2.5 ? [...kept, p] : kept),
+    [],
+  );
+  const text = { fontSize: size, fontFamily: fonts.textSemibold, fill: colors.text };
+  // Both lines with a point where they cross, so each shaded area ends exactly there.
+  const both = sorted.flatMap((p, i) => {
+    const here = { x: x(p), recent: p.carga_aguda, usual: p.carga_cronica };
+    const q = sorted[i - 1];
+    if (!q) return [here];
+    const before = q.carga_aguda - q.carga_cronica;
+    const after = p.carga_aguda - p.carga_cronica;
+    if (before * after >= 0) return [here];
+    const part = before / (before - after);
+    const value = q.carga_cronica + part * (p.carga_cronica - q.carga_cronica);
+    return [{ x: x(q) + part * (here.x - x(q)), recent: value, usual: value }, here];
+  });
+  type Both = (typeof both)[number];
+  const area = (upper: (p: Both) => number, lower: (p: Both) => number) =>
+    [...both.map((p) => `${p.x},${y(upper(p))}`), ...[...both].reverse().map((p) => `${p.x},${y(lower(p))}`)].join(' ');
+  const opacity = SHADE.opacity[scheme === 'dark' ? 'dark' : 'light'];
+  const above = { fill: colors[SHADE.above], opacity };
+  const below = { fill: colors[SHADE.below], opacity };
+  const legend = [
+    { key: 'recent', text: 'Linha cheia: últimos 7 dias.', mark: <Line x1={0} x2={24} y1={8} y2={8} stroke={colors.link} strokeWidth={3} /> },
+    { key: 'usual', text: 'Linha tracejada: seu habitual (4 semanas).', mark: <Line x1={0} x2={24} y1={8} y2={8} stroke={colors.textMuted} strokeWidth={2} strokeDasharray="6 4" /> },
+    { key: 'above', text: 'Sombra abaixo da linha cheia: dias acima do seu habitual.', mark: <Rect width={24} height={16} {...above} /> },
+    { key: 'below', text: 'Sombra acima da linha cheia: dias abaixo do seu habitual.', mark: <Rect width={24} height={16} {...below} /> },
+  ];
+
+  return (
+    <View style={{ gap: spacing.md }}>
+      <View
+        accessible
+        accessibilityRole="image"
+        accessibilityLabel={`${loadSummary(series, days)} ${sideText(sorted)}`}
+        onLayout={(event: LayoutChangeEvent) => setWidth(Math.round(event.nativeEvent.layout.width) || 320)}
+      >
+        <Svg width={width} height={height}>
+          <SvgText x={0} y={size} {...text}>
+            pontos de esforço por dia
+          </SvgText>
+          {axis.ticks.map((tick) => (
+            <SvgText key={tick} x={left - 6} y={y(tick) + size / 3} textAnchor="end" {...text}>
+              {formatNumber(tick, 0)}
+            </SvgText>
+          ))}
+          <Polygon testID="area-above" points={area((p) => Math.max(p.recent, p.usual), (p) => p.usual)} {...above} />
+          <Polygon testID="area-below" points={area((p) => p.usual, (p) => Math.min(p.recent, p.usual))} {...below} />
+          {marked.map((p) => (
+            <Line key={p.date} testID="date-line" x1={x(p)} x2={x(p)} y1={top} y2={base} stroke={colors.borderStrong} strokeWidth={1} />
+          ))}
+          <Polyline testID="usual-line" points={points((p) => p.carga_cronica)} fill="none" stroke={colors.textMuted} strokeWidth={2} strokeDasharray="6 4" />
+          <Polyline testID="recent-line" points={points((p) => p.carga_aguda)} fill="none" stroke={colors.link} strokeWidth={2.5} />
+          {marked.map((p) => (
+            <Circle key={p.date} cx={x(p)} cy={y(p.carga_aguda)} r={3} fill={colors.link} />
+          ))}
+          <Line testID="axis-y" x1={left} x2={left} y1={top} y2={base} stroke={colors.text} strokeWidth={2} />
+          <Line testID="axis-x" x1={left} x2={width - 8} y1={base} y2={base} stroke={colors.text} strokeWidth={2} />
+          {axis.ticks.map((tick) => (
+            <Line key={tick} x1={left - 4} x2={left} y1={y(tick)} y2={y(tick)} stroke={colors.text} strokeWidth={2} />
+          ))}
+          {marked.map((p) => (
+            <SvgText
+              key={p.date}
+              testID="date-label"
+              x={x(p)}
+              y={base + size + 6}
+              transform={`rotate(-45, ${x(p)}, ${base + size + 6})`}
+              textAnchor="end"
+              {...text}
+            >
+              {formatDate(p.date).slice(0, 5)}
+            </SvgText>
+          ))}
+        </Svg>
+      </View>
+      <View style={{ gap: spacing.xs }}>
+        {legend.map((item) => (
+          <View key={item.key} style={{ flexDirection: 'row', alignItems: 'center', gap: spacing.sm }}>
+            <Svg width={24} height={16}>
+              {item.mark}
+            </Svg>
+            <View style={{ flex: 1 }}>
+              <Body muted>{item.text}</Body>
+            </View>
+          </View>
+        ))}
+      </View>
+    </View>
+  );
+}

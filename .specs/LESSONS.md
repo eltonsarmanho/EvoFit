@@ -1074,6 +1074,42 @@ Seen once or not yet corroborated. Tracked, not trusted.
 - evidence: M9b report-screen.tsx:74 (tests)
 - last seen: 2026-12-28T01:01:15Z
 
+### L-178 - Compare the age of every secondary read with the primary read before mixing their values on screen
+- signal: `ac_gap` · recurrence: 1 feature(s) · scope: `evolution` · harmful: 0
+- features: evolution-insights
+- evidence: EVI-22 training-view.tsx:58 (evolution) (+1 more)
+- last seen: 2026-12-28T00:52:18Z
+
+### L-179 - Derive wording about today from the current day, never from the day a stored copy was read
+- signal: `ac_gap` · recurrence: 1 feature(s) · scope: `evolution` · harmful: 0
+- features: evolution-insights
+- evidence: ECL-06 insights.ts:40 (evolution)
+- last seen: 2026-12-28T00:40:41Z
+
+### L-180 - Apply every exclusion rule of a chart to its screen reader summary too
+- signal: `ac_gap` · recurrence: 1 feature(s) · scope: `accessibility` · harmful: 0
+- features: evolution-insights
+- evidence: EVI-10 charts.ts:151 (accessibility)
+- last seen: 2026-12-28T00:40:41Z
+
+### L-181 - When replacing a chart component, port the assertions of the deleted tests before deleting them
+- signal: `surviving_mutant` · recurrence: 1 feature(s) · scope: `charts` · harmful: 0
+- features: evolution-insights
+- evidence: M21-M24 weeks-chart.tsx (charts)
+- last seen: 2026-12-28T00:40:41Z
+
+### L-182 - State which timestamp decides that a read is older than another
+- signal: `spec_precision_gap` · recurrence: 1 feature(s) · scope: `specs` · harmful: 0
+- features: evolution-insights
+- evidence: EVI-22 (specs)
+- last seen: 2026-12-28T00:40:41Z
+
+### L-183 - Date every read by its own fetch time, network reads included, since query data outlives the day it was read
+- signal: `ac_gap` · recurrence: 1 feature(s) · scope: `evolution` · harmful: 0
+- features: evolution-insights
+- evidence: EVI-22 training-view.tsx:50 (evolution)
+- last seen: 2026-12-28T00:59:25Z
+
 ## Quarantined (failed when applied - ignore)
 
 A confirmed lesson that recurred alongside failure. Kept for the maintainer to review.

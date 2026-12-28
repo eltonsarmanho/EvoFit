@@ -113,7 +113,9 @@ export function intensitySummary(rows: IntensityRow[], days: number): string {
   if (rows.length === 0) return `Sessões por zona nos últimos ${days} dias: sem dados.`;
   const top = rows.reduce((best, row) => (row.value > best.value ? row : best));
   const list = rows.map((row) => `${zoneTitle(row.zone)}: ${sessions(row.value)}`).join('; ');
-  return `Sessões por zona nos últimos ${days} dias. ${list}. Maior: ${zoneTitle(top.zone)}.`;
+  const tied = rows.filter((row) => row.value === top.value).map((row) => zoneTitle(row.zone));
+  const busiest = tied.length > 1 ? `Empate: ${tied.join(' e ')}` : `Maior: ${tied[0]}`;
+  return `Sessões por zona nos últimos ${days} dias. ${list}. ${busiest}.`;
 }
 
 /** `23/11 a 29/11`: a week from its first day, across a month or year change (ECL-06). */
@@ -147,14 +149,16 @@ export function weekDetail(week: WeekStack, today: string): WeekDetail {
   };
 }
 
-/** Screen reader text of the weekly chart: period, heaviest week and last week, in points of effort. */
-export function weeklySummary(stacks: WeekStack[], days: number): string {
+/** Screen reader text of the weekly chart: period, heaviest complete week and last week, in points of effort. */
+export function weeklySummary(stacks: (WeekStack & { partial?: unknown })[], days: number): string {
   if (stacks.length === 0) return `Esforço por semana nos últimos ${days} dias: sem dados.`;
-  const heaviest = stacks.reduce((best, stack) => (stack.total > best.total ? stack : best));
+  const complete = stacks.filter((stack) => !stack.partial);
+  const heaviest = complete.length > 0 ? complete.reduce((best, stack) => (stack.total > best.total ? stack : best)) : null;
   const last = stacks[stacks.length - 1];
   const week = (stack: WeekStack) => `semana de ${formatDate(stack.date)}, ${effortText(stack.total)}`;
   return (
     `Esforço por semana nos últimos ${days} dias, de ${formatDate(stacks[0].date)} a ${formatDate(last.date)}. ` +
-    `Maior: ${week(heaviest)}. Última: ${week(last)}.`
+    (heaviest ? `Maior: ${week(heaviest)}. ` : '') +
+    `Última: ${week(last)}.`
   );
 }
