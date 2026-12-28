@@ -1,4 +1,4 @@
-import { SHADE } from '@/features/evolution/lab/rhythm';
+import { SHADE } from '@/features/evolution/components/rhythm-chart';
 import { groupTint, palette } from '@/theme/tokens';
 
 type Name = keyof typeof palette.light;

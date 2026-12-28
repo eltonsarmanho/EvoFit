@@ -61,7 +61,6 @@ export default function RootLayout() {
           <Stack.Screen name="relogio" />
           <Stack.Screen name="relogio-polar" />
           <Stack.Screen name="peso-gordura" />
-          <Stack.Screen name="laboratorio-evolucao" />
         </Stack.Protected>
         <Stack.Protected guard={status === 'anonymous'} redirectTo="/">
           <Stack.Screen name="(auth)" />

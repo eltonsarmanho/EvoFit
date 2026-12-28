@@ -1,17 +1,18 @@
-/** TEMPORARY design lab (evolution-insights): three ways to show effort per week. */
+/** One column per week split by zone, with the usual effort as a dashed line (EVI-10, EVI-20). */
+import { ChevronLeft, ChevronRight, type LucideIcon } from 'lucide-react-native';
 import { useState } from 'react';
-import { Pressable, Text, View } from 'react-native';
+import { Pressable, StyleSheet, Text, View } from 'react-native';
 
 import { integerTicks } from '@/components/charts/scale';
-import { weekDetail, weekRange } from '@/features/evolution/domain/charts';
-import { effortText, pointsNumber, pointsText, zoneName } from '@/features/evolution/domain/copy';
+import { weekDetail } from '@/features/evolution/domain/charts';
+import { pointsNumber, pointsText, zoneTitle } from '@/features/evolution/domain/copy';
 import { formatDate } from '@/features/evolution/domain/format';
 import { extremes, PARTIAL_LABEL, type Week } from '@/features/evolution/domain/insights';
-import { minTouch, type ThemeColors } from '@/theme/tokens';
+import { fonts, minTouch, type ThemeColors } from '@/theme/tokens';
 import { useFontScale } from '@/theme/use-font-scale';
 import { useTheme } from '@/theme/use-theme';
 
-import { Body, Stepper, Strong } from './parts';
+import { Body } from './insight-card';
 
 export type WeeksProps = {
   weeks: Week[];
@@ -34,8 +35,8 @@ function tags(week: Week, ext: ReturnType<typeof extremes>): string[] {
   ];
 }
 
-const label = (week: Week, list: string[]) =>
-  [`Semana de ${formatDate(week.date)}: ${effortText(week.total)}`, ...list].join(', ');
+const label = (week: Week, today: string, list: string[]) =>
+  [weekDetail(week, today).accessibilityLabel, ...list].join(', ');
 
 function Zones({ week, today }: { week: Week; today: string }) {
   const { colors, spacing } = useTheme();
@@ -51,15 +52,15 @@ function Zones({ week, today }: { week: Week; today: string }) {
       {week.segments.map((segment) => (
         <View key={segment.zone} style={{ flexDirection: 'row', alignItems: 'center', gap: spacing.sm }}>
           <View style={{ width: 12, height: 12, borderRadius: 6, backgroundColor: colors[zoneToken(segment.zone)] }} />
-          <Body>{`${zoneName(segment.zone)}: ${pointsText(segment.value)}`}</Body>
+          <Body>{`${zoneTitle(segment.zone)}: ${pointsText(segment.value)}`}</Body>
         </View>
       ))}
     </View>
   );
 }
 
-/** Columns over a shared axis; an incomplete week is dashed, the usual effort is a dashed line. */
-function Columns({ weeks, usual, today, stacked }: WeeksProps & { stacked: boolean }) {
+/** An incomplete week is dashed and left out of the usual effort, of the highest and of the lowest week. */
+export function WeeksChart({ weeks, usual, today }: WeeksProps) {
   const { colors, spacing, radius, typography } = useTheme();
   const [picked, setPicked] = useState<string | null>(null);
   const found = weeks.findIndex((week) => week.date === picked);
@@ -70,6 +71,22 @@ function Columns({ weeks, usual, today, stacked }: WeeksProps & { stacked: boole
   const height = (value: number) => (value / axis.max) * AREA;
   const marks = tags(week, ext);
   const axisWidth = AXIS * Math.max(1, useFontScale());
+  // Every color on the columns has its name written, not only the zones of the picked week (ECL-07).
+  const zones = [...new Set(weeks.flatMap((w) => w.segments.map((segment) => segment.zone)))].sort();
+
+  /** 44 pt buttons, since the columns of 14 weeks are narrower than a finger. */
+  const step = (name: string, Icon: LucideIcon, onPress?: () => void) => (
+    <Pressable
+      accessibilityRole="button"
+      accessibilityLabel={name}
+      accessibilityState={{ disabled: !onPress }}
+      disabled={!onPress}
+      onPress={onPress}
+      style={[styles.step, { opacity: onPress ? 1 : 0.4 }]}
+    >
+      <Icon size={22} color={colors.text} />
+    </Pressable>
+  );
 
   return (
     <View style={{ gap: spacing.md }}>
@@ -90,11 +107,21 @@ function Columns({ weeks, usual, today, stacked }: WeeksProps & { stacked: boole
             {weeks.map((item) => (
               <Pressable
                 key={item.date}
+                testID={`column-${item.date}`}
                 accessibilityRole="button"
-                accessibilityLabel={label(item, tags(item, ext))}
+                accessibilityLabel={label(item, today, tags(item, ext))}
                 accessibilityState={{ selected: item.date === week.date }}
                 onPress={() => setPicked(item.date)}
-                style={{ flex: 1, height: AREA, justifyContent: 'flex-end', borderRadius: radius.sm, backgroundColor: item.date === week.date ? colors.surfaceMuted : undefined }}
+                style={{
+                  flex: 1,
+                  height: AREA,
+                  justifyContent: 'flex-end',
+                  borderRadius: radius.sm,
+                  backgroundColor: item.date === week.date ? colors.surfaceMuted : undefined,
+                  // An outline too, so the picked week is not told by color alone (ECL-06).
+                  borderWidth: item.date === week.date ? 2 : 0,
+                  borderColor: colors.text,
+                }}
               >
                 <View
                   style={{
@@ -106,14 +133,11 @@ function Columns({ weeks, usual, today, stacked }: WeeksProps & { stacked: boole
                     borderWidth: item.partial && item.total > 0 ? 2 : 0,
                     borderStyle: 'dashed',
                     borderColor: colors.text,
-                    backgroundColor: stacked ? undefined : item.partial ? colors.borderStrong : colors.link,
                   }}
                 >
-                  {stacked
-                    ? item.segments.map(({ zone, value: points }) => (
-                        <View key={zone} style={{ flex: points, backgroundColor: colors[zoneToken(zone)] }} />
-                      ))
-                    : null}
+                  {item.segments.map(({ zone, value: points }) => (
+                    <View key={zone} style={{ flex: points, backgroundColor: colors[zoneToken(zone)] }} />
+                  ))}
                 </View>
               </Pressable>
             ))}
@@ -124,23 +148,30 @@ function Columns({ weeks, usual, today, stacked }: WeeksProps & { stacked: boole
         </View>
       </View>
       <View style={{ flexDirection: 'row', justifyContent: 'space-between', paddingLeft: axisWidth }}>
-        <Body muted>{formatDate(weeks[0].date)}</Body>
-        <Body muted>{formatDate(weeks[weeks.length - 1].date)}</Body>
+        <Body muted>{`semana de ${formatDate(weeks[0].date)}`}</Body>
+        {weeks.length > 1 ? <Body muted>{`semana de ${formatDate(weeks[weeks.length - 1].date)}`}</Body> : null}
       </View>
       <Body muted>
         {usual !== null
           ? `Linha tracejada: seu habitual, ${pointsText(usual)} por semana. Barra com contorno tracejado: semana incompleta.`
           : 'Barra com contorno tracejado: semana incompleta.'}
       </Body>
+      <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: spacing.md }}>
+        {zones.map((zone) => (
+          <View key={zone} style={{ flexDirection: 'row', alignItems: 'center', gap: spacing.xs }}>
+            <View style={{ width: 12, height: 12, borderRadius: 6, backgroundColor: colors[zoneToken(zone)] }} />
+            <Body muted>{zoneTitle(zone)}</Body>
+          </View>
+        ))}
+      </View>
       <View accessibilityLiveRegion="polite" style={{ backgroundColor: colors.surfaceMuted, borderRadius: radius.md, padding: spacing.md, gap: spacing.sm }}>
-        <Stepper
-          title={weekRange(week.date)}
-          previous="Semana anterior"
-          next="Próxima semana"
-          onPrevious={index > 0 ? () => setPicked(weeks[index - 1].date) : undefined}
-          onNext={index < weeks.length - 1 ? () => setPicked(weeks[index + 1].date) : undefined}
-        />
-        <Strong>{pointsText(week.total)}</Strong>
+        <View style={styles.row}>
+          {step('Semana anterior', ChevronLeft, index > 0 ? () => setPicked(weeks[index - 1].date) : undefined)}
+          <Text accessibilityRole="header" style={[typography.body, styles.heading, { color: colors.text }]}>
+            {weekDetail(week, today).heading}
+          </Text>
+          {step('Próxima semana', ChevronRight, index < weeks.length - 1 ? () => setPicked(weeks[index + 1].date) : undefined)}
+        </View>
         {marks.length > 0 ? <Body>{marks.join(' · ')}</Body> : null}
         <Zones week={week} today={today} />
       </View>
@@ -148,63 +179,8 @@ function Columns({ weeks, usual, today, stacked }: WeeksProps & { stacked: boole
   );
 }
 
-/** A: every week split by zone. */
-export function WeekColumns(props: WeeksProps) {
-  return <Columns {...props} stacked />;
-}
-
-/** B: one total per week, the split only for the picked one. */
-export function WeekTotals(props: WeeksProps) {
-  return <Columns {...props} stacked={false} />;
-}
-
-/** C: a list from the latest week back, each row with its total in words. */
-export function WeekList({ weeks, usual, today }: WeeksProps) {
-  const { colors, spacing, radius } = useTheme();
-  const [open, setOpen] = useState<string | null>(weeks[weeks.length - 1].date);
-  const ext = extremes(weeks);
-  const max = Math.max(usual ?? 0, ...weeks.map((week) => week.total), 1);
-  return (
-    <View style={{ gap: spacing.sm }}>
-      {usual !== null ? <Body muted>{`Seu habitual: ${pointsText(usual)} por semana (traço na barra).`}</Body> : null}
-      {[...weeks].reverse().map((week) => {
-        const marks = tags(week, ext);
-        const expanded = open === week.date;
-        return (
-          <View key={week.date} style={{ borderBottomWidth: 1, borderColor: colors.border, paddingBottom: spacing.sm, gap: spacing.sm }}>
-            <Pressable
-              accessibilityRole="button"
-              accessibilityLabel={label(week, marks)}
-              accessibilityState={{ expanded }}
-              onPress={() => setOpen(expanded ? null : week.date)}
-              style={{ minHeight: minTouch, justifyContent: 'center', gap: spacing.xs }}
-            >
-              <View style={{ flexDirection: 'row', justifyContent: 'space-between', flexWrap: 'wrap', gap: spacing.sm }}>
-                <Body>{weekRange(week.date)}</Body>
-                <Strong>{pointsText(week.total)}</Strong>
-              </View>
-              <View style={{ height: 12, borderRadius: radius.sm, backgroundColor: colors.surfaceMuted }}>
-                <View
-                  style={{
-                    width: `${(week.total / max) * 100}%`,
-                    height: 12,
-                    borderRadius: radius.sm,
-                    backgroundColor: week.partial ? colors.borderStrong : colors.link,
-                    borderWidth: week.partial && week.total > 0 ? 2 : 0,
-                    borderStyle: 'dashed',
-                    borderColor: colors.text,
-                  }}
-                />
-                {usual !== null ? (
-                  <View style={{ position: 'absolute', left: `${(usual / max) * 100}%`, top: -2, width: 2, height: 16, backgroundColor: colors.text }} />
-                ) : null}
-              </View>
-              {marks.length > 0 ? <Body muted>{marks.join(' · ')}</Body> : null}
-            </Pressable>
-            {expanded ? <Zones week={week} today={today} /> : null}
-          </View>
-        );
-      })}
-    </View>
-  );
-}
+const styles = StyleSheet.create({
+  row: { flexDirection: 'row', alignItems: 'center' },
+  step: { width: minTouch, height: minTouch, alignItems: 'center', justifyContent: 'center' },
+  heading: { flex: 1, textAlign: 'center', fontFamily: fonts.textSemibold },
+});

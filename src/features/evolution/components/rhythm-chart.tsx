@@ -1,99 +1,17 @@
-/** TEMPORARY design lab (evolution-insights): three ways to show recent effort against the usual one. */
-import { CircleCheck } from 'lucide-react-native';
+/** Recent effort over the usual one, day by day, with the gap between them shaded (EVI-17 to EVI-19). */
 import { useState } from 'react';
 import { View, type LayoutChangeEvent } from 'react-native';
 import Svg, { Circle, Line, Polygon, Polyline, Rect, Text as SvgText } from 'react-native-svg';
 
-import { BarList } from '@/components/charts/bar-list';
 import { dayNumber, integerTicks, scaleLinear } from '@/components/charts/scale';
-import { downsample, latestLoad, loadSummary } from '@/features/evolution/domain/charts';
-import { pointsText, ratioText } from '@/features/evolution/domain/copy';
+import { downsample, loadSummary } from '@/features/evolution/domain/charts';
 import { formatDate, formatNumber } from '@/features/evolution/domain/format';
-import type { LoadPoint, LoadStatus } from '@/services/endpoints/charts';
+import type { LoadPoint } from '@/services/endpoints/charts';
 import { fonts } from '@/theme/tokens';
 import { useFontScale } from '@/theme/use-font-scale';
 import { useTheme } from '@/theme/use-theme';
 
-import { Body, Strong } from './parts';
-
-export type RhythmProps = {
-  series: LoadPoint[];
-  days: number;
-  /** The last record is too old: no status and no ratio are shown as today's (EVI-07). */
-  outdated: boolean;
-};
-
-/** Short names of the server status. */
-const LEVEL: Record<LoadStatus, string> = {
-  high: 'Muito acima do habitual',
-  moderate: 'Um pouco acima do habitual',
-  optimal: 'No seu habitual',
-  low: 'Abaixo do habitual',
-  unknown: 'Sem referência',
-};
-
-/** A: the two values of the last day, side by side. */
-export function RhythmBars({ series, outdated }: RhythmProps) {
-  const { spacing } = useTheme();
-  const last = latestLoad(series)!;
-  const ratio = outdated ? null : ratioText(last.acwr);
-  return (
-    <View style={{ gap: spacing.md }}>
-      <BarList
-        rows={[
-          { key: 'recent', label: 'Últimos 7 dias', value: last.carga_aguda, color: 'link' },
-          { key: 'usual', label: 'Seu habitual (4 semanas)', value: last.carga_cronica, color: 'textMuted' },
-        ]}
-        formatValue={(value) => `${pointsText(value)} por dia`}
-      />
-      {ratio ? <Strong>{ratio}</Strong> : null}
-      <Body muted>{`Valores até o seu último treino, em ${formatDate(last.date)}.`}</Body>
-    </View>
-  );
-}
-
-/** B: where the server status sits among the four possible ones. No positions, so no limit is redrawn. */
-export function RhythmScale({ series, outdated }: RhythmProps) {
-  const { colors, spacing, radius } = useTheme();
-  const last = latestLoad(series)!;
-  const status = outdated || last.acwr === null ? 'unknown' : last.status;
-  const ratio = ratioText(last.acwr);
-  return (
-    <View style={{ gap: spacing.sm }}>
-      {(['high', 'moderate', 'optimal', 'low'] as const).map((level) => {
-        const here = level === status;
-        return (
-          <View
-            key={level}
-            accessible
-            accessibilityLabel={here ? `${LEVEL[level]}: você está aqui` : LEVEL[level]}
-            style={{
-              flexDirection: 'row',
-              alignItems: 'center',
-              gap: spacing.sm,
-              padding: here ? spacing.lg : spacing.sm,
-              borderRadius: radius.md,
-              borderWidth: here ? 2 : 1,
-              borderColor: here ? colors.text : colors.border,
-              backgroundColor: here ? colors.surfaceMuted : undefined,
-            }}
-          >
-            {here ? <CircleCheck size={20} color={colors.link} /> : null}
-            <View style={{ flex: 1 }}>
-              {here ? <Strong>{LEVEL[level]}</Strong> : <Body>{LEVEL[level]}</Body>}
-              {here ? <Body>{ratio ? `Você está aqui: ${ratio}` : 'Você está aqui'}</Body> : null}
-            </View>
-          </View>
-        );
-      })}
-      <Body muted>
-        {outdated
-          ? `O ritmo volta a ser mostrado quando você treinar de novo. Último treino em ${formatDate(last.date)}.`
-          : `Situação até o seu último treino, em ${formatDate(last.date)}.`}
-      </Body>
-    </View>
-  );
-}
+import { Body } from './insight-card';
 
 /** The two shades: warm for above the usual, cool for below it. Softer in the dark theme so the lines stay readable. */
 export const SHADE = { above: 'zone4', below: 'zone1', opacity: { light: 0.45, dark: 0.25 } } as const;
@@ -114,11 +32,11 @@ function sideText(sorted: LoadPoint[]): string {
 }
 
 /**
- * C: the recent effort (solid) over the usual one (dashed), with no touch (EVI-18). The gap between them is shaded,
+ * The recent effort (solid) over the usual one (dashed), with no touch (EVI-18). The gap between them is shaded,
  * below the solid line when it is the higher one and above it otherwise (EVI-19). A vertical line and a slanted date
  * mark every few days, counted back from the newest one so that it is always dated.
  */
-export function RhythmLine({ series, days }: RhythmProps) {
+export function RhythmChart({ series, days }: { series: LoadPoint[]; days: number }) {
   const { scheme, colors, spacing, typography } = useTheme();
   const [width, setWidth] = useState(320);
   const size = typography.caption.fontSize * Math.min(1.5, Math.max(1, useFontScale()));
@@ -173,7 +91,7 @@ export function RhythmLine({ series, days }: RhythmProps) {
       >
         <Svg width={width} height={height}>
           <SvgText x={0} y={size} {...text}>
-            pontos por dia
+            pontos de esforço por dia
           </SvgText>
           {axis.ticks.map((tick) => (
             <SvgText key={tick} x={left - 6} y={y(tick) + size / 3} textAnchor="end" {...text}>

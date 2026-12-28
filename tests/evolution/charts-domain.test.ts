@@ -10,7 +10,6 @@ import {
   zoneIndex,
   zoneLabel,
 } from '@/features/evolution/domain/charts';
-import { statusCopy } from '@/features/evolution/domain/copy';
 import { formatDate, formatNumber } from '@/features/evolution/domain/format';
 import type { LoadPoint } from '@/services/endpoints/charts';
 
@@ -41,18 +40,6 @@ describe('zones (EVO-03)', () => {
   it.each(['Zona 6', 'Zona', '', 'Outra coisa'])('"%s" is not a zone', (name) => {
     expect(zoneIndex(name)).toBeNull();
     expect(zoneLabel(name)).toBeNull();
-  });
-});
-
-describe('status title (EVO-02, ECL-02)', () => {
-  it.each([
-    ['optimal', 'Ritmo equilibrado'],
-    ['low', 'Abaixo do seu ritmo'],
-    ['moderate', 'Esforço subindo'],
-    ['high', 'Esforço muito acima do habitual'],
-    ['unknown', 'Ainda sem referência'],
-  ] as const)('%s reads "%s"', (status, text) => {
-    expect(statusCopy(status).title).toBe(text);
   });
 });
 
